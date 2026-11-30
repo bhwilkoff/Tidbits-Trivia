@@ -103,7 +103,7 @@ fires **once per Apple sign-in on Windows** — a rounding error. Note the quota
 ## Deploy
 
 ```bash
-cd workers/tidbits-auth && npm test && npx wrangler deploy
+(cd workers/tidbits-auth && npm test) && tools/cf.sh wrangler deploy
 ```
 
 Live at **`https://tidbits-auth.benwilkoff.workers.dev`** (account `benwilkoff@gmail.com`).

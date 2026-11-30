@@ -1529,6 +1529,10 @@ Screenshot hooks (no-ops in prod): `TIDBITS_AUTOPLAY=mode:category`,
 
 ## Session log
 
+### 2026-11-30 — Workers deploy with the Keychain's Cloudflare token
+
+Found wrangler's login expired. Added `tools/cf.sh`, which hands wrangler the owner's shared Cloudflare API token from the Keychain (`cloudflare:CLOUDFLARE_API_TOKEN`); checked with `tools/cf.sh wrangler whoami` (signed in, read-only, nothing deployed). Deploy with `tools/cf.sh wrangler deploy`. Why and how: DECISIONS 061. Left: nothing for the owner to do.
+
 One-line-per-round; full detail in `ARCHIVE.md`.
 
 - **R1** iOS foundation (Core + iOS UI + corpus + research). **R2** local

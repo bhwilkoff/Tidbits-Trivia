@@ -130,6 +130,8 @@ private struct ExpeditionRow: View {
                 Text(expedition.title.uppercased())
                     .font(Tidbits.TypeRamp.l2)
                     .foregroundStyle(domainColor.legibleForeground)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
                     .font(Tidbits.TypeRamp.l5)
                     .foregroundStyle(domainColor.legibleForeground.opacity(0.85))

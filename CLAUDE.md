@@ -1,4 +1,4 @@
-# [APP NAME] — Claude Code Project Context
+# Tidbits Trivia — Claude Code Project Context
 
 ## Why we build
 
@@ -137,7 +137,9 @@ check before "done."
 
 ## What this app does
 
-<!-- FILL IN: One paragraph on what your app does and who it's for -->
+Tidbits Trivia is a trivia game built from Wikipedia: solo play, a daily
+set, hosted live nights and multiplayer, for people who want to learn
+something while they play.
 
 Available as a **web app**, a **native iOS/iPadOS app**, a **native
 Apple TV (tvOS) app**, a **native Android app**, a **native macOS app**,
@@ -170,7 +172,8 @@ column in PARITY.md with a reason, not a deletion.
 ## Web app
 
 **Stack**: Vanilla HTML/JS — no framework, no build step. Custom
-CSS, mobile-first. <!-- FILL IN: API / auth / hosting choices -->.
+CSS, mobile-first. Firebase for
+rooms and identity, a Cloudflare Worker for server work.
 GitHub Pages static hosting, branch `main`, root `/`.
 
 **Key directories**:
@@ -316,9 +319,8 @@ shipped apps — see the vendored skills for depth):
 
 ### macOS-specific guardrails (read `macos-platform-patterns` first)
 
-macOS is the **next major scope of work** — the skill + the
-`TidbitsTrivia/macOS/` starter scaffold are in place; the shell isn't
-built yet. Before building it:
+The Mac shell is built and shipping (`TidbitsTrivia/macOS/`). When
+changing it:
 
 - **macOS is a pointer + keyboard + menu-bar + resizable multi-window
   app, NOT the iOS app resized.** Reuse Core verbatim (AppStore, the
@@ -556,21 +558,16 @@ present in the config set"** banner is an Xbox-Live-config blocker
 | Primary | `--color-primary` in `:root` | `Color.primary` in `Design.swift` | `BrandPrimary` in `ui/theme/Color.kt` | `BrandPrimary` in `App.axaml` (+ FluentAvalonia `.accent`) |
 | Surface | `--color-surface` | `Color.surface` | `BrandSurface` | `BrandSurface` / `Border.card` |
 
-<!-- FILL IN your palette. Two systems, kept distinct:
-     - Brand (UI chrome only): primary CTA, accent, background, surface
-     - Semantic (content only): success / warning / error + domain-specific
-
-     The split is binding — never use a brand color for content meaning,
-     never use a semantic color for chrome. -->
+The palette lives in `Tidbits.Palette` (`Core/Design/Design.swift`), with
+the same values in the web, Android and Windows copies above.
 
 ```css
 :root {
-  --color-primary:    #FF5C35;  /* CTAs, active states */
-  --color-accent:     #0047FF;  /* links, interactive */
-  --color-bg:         #FFFFFF;
-  --color-surface:    #F7F7F7;
-  --color-text:       #0A0A0A;
-  --color-border:     #E0E0E0;
+  --color-bg:       #FBF3E4;  /* warm cream paper */
+  --color-surface:  #FFFFFF;
+  --color-ink:      #1A1714;  /* text and borders */
+  --color-primary:  #FF5C5C;  /* coral CTA */
+  --color-accent:   #2D5BFF;  /* blue interactive */
 }
 ```
 
@@ -611,8 +608,8 @@ templates, adapted to Tidbits' real trivia domain and shipped code):
 - `docs/tvOS-DESIGN.md` — the dark-first living-room surface
   (`TVTheme`, focus contract) — deliberately inverts the iOS look.
 - `docs/ANDROID-DESIGN.md` — Material 3, brand-first theme.
-- `docs/macOS-DESIGN.md` — binding **spec** for the next scope (shell
-  not yet built); leads with §0, the UIKit-guard compile blocker.
+- `docs/macOS-DESIGN.md` — the Mac app; leads with §0, the UIKit-guard
+  compile rule.
 
 The `binding-design-doc-discipline` skill defines the workflow:
 **quote the rule number before proposing UI work; fix the doc first,

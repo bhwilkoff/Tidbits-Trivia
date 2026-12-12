@@ -1,20 +1,10 @@
 #!/bin/bash
-# Runs silently at every Claude Code session start.
-# Injects project context without requiring manual orientation.
-
-if [ ! -f "CLAUDE.md" ]; then
-  echo "=== CLAUDE.md not found — fill it in to get started ==="
-  exit 0
-fi
-
-echo "=== PROJECT CONTEXT ==="
-cat CLAUDE.md
-echo ""
+# Runs at every Claude Code session start. Claude Code already loads CLAUDE.md
+# on its own, so this adds only the live state: the newest "Current state"
+# section of SCRATCHPAD.md.
 
 if [ -f "SCRATCHPAD.md" ]; then
-  echo "=== CURRENT STATE ==="
-  awk '/^## Current State/,/^---/' SCRATCHPAD.md | head -n -1
-  echo ""
+  echo "=== CURRENT STATE (from SCRATCHPAD.md) ==="
+  awk 'tolower($0) ~ /^## current state/ { if (on) exit; on = 1 } on' SCRATCHPAD.md
+  echo "=== END CURRENT STATE ==="
 fi
-
-echo "=== END OF SESSION CONTEXT ==="

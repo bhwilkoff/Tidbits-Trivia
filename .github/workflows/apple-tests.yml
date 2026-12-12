@@ -31,27 +31,28 @@ concurrency:
 
 jobs:
   test:
-    # macos-15 ships Xcode 16.4, whose macOS SDK is 15.x — and this project's
-    # deployment target is macOS 26 (the iOS 26 / macOS 26 / tvOS 26 baseline).
-    # xcodebuild refused every run for days with "My Mac's macOS 15.7.7 doesn't
-    # match TidbitsTriviaTests's macOS 26.0 deployment target". appstore-build.yml
-    # already ran on macos-26 and selected Xcode explicitly; this workflow never
-    # got the same treatment.
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Select Xcode 26
+      - name: Select the newest non-beta Xcode
         run: |
-          XC="$(ls -d /Applications/Xcode_26.*.app 2>/dev/null | sort -V | tail -1)"
-          [ -n "$XC" ] || { echo "no Xcode 26 on this image"; ls -d /Applications/Xcode*.app; exit 1; }
-          echo "Selected Xcode: $XC"
+          XC=""
+          for app in $(ls -d /Applications/Xcode_*.app | sort -V); do
+            real="$(cd "$app" && pwd -P)"
+            case "$real" in *[Bb]eta*) continue ;; esac
+            XC="$real"
+          done
+          [ -n "$XC" ] || { echo "::error::no non-beta Xcode on this image"; exit 1; }
           sudo xcode-select -s "$XC"
           echo "DEVELOPER_DIR=$XC/Contents/Developer" >> "$GITHUB_ENV"
           "$XC/Contents/Developer/usr/bin/xcodebuild" -version
+          "$XC/Contents/Developer/usr/bin/xcodebuild" -showsdks
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          brew install xcodegen
+          command -v xcbeautify >/dev/null || brew install xcbeautify
 
       # The pbxproj is generated, never hand-edited (the macOS config-clobber
       # ratchet) — so CI regenerates it rather than trusting the committed copy.
@@ -81,6 +82,7 @@ jobs:
           xcodebuild build -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia \
             -destination 'generic/platform=tvOS' CODE_SIGNING_ALLOWED=NO | xcbeautify
 
+      # One run: a retry here let a flaky failure pass on the second attempt.
       - name: Run Core tests
         run: |
           set -o pipefail
@@ -90,9 +92,4 @@ jobs:
             -destination 'platform=macOS' \
             -only-testing:TidbitsTriviaTests \
             CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify || xcodebuild test \
-            -project TidbitsTrivia.xcodeproj \
-            -scheme TidbitsTrivia \
-            -destination 'platform=macOS' \
-            -only-testing:TidbitsTriviaTests \
-            CODE_SIGNING_ALLOWED=NO
+            | xcbeautify

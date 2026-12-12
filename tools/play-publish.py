@@ -7,7 +7,7 @@ at the new versionCode with release notes, then commit.
 Usage:  play-publish.py <app-release.aab> [--track production|internal|alpha|beta]
                         [--notes "release notes"] [--rollout 0.1] [--draft]
 Env:    PLAY_SERVICE_ACCOUNT_JSON  path to the service-account JSON key (CI); locally the login Keychain
-        PLAY_PACKAGE               package name (default com.archivewatch.app)
+        PLAY_PACKAGE               package name (default com.tidbitstrivia.app)
 
 The service account must be granted release permissions for the app in Play Console
 (Users and permissions). The JSON key belongs in NO git repo — keep it under ~/.config/play.
@@ -24,7 +24,7 @@ def main():
     ap.add_argument("--draft", action="store_true", help="create the release as a draft (not live)")
     args = ap.parse_args()
 
-    pkg = os.environ.get("PLAY_PACKAGE", "com.archivewatch.app")
+    pkg = os.environ.get("PLAY_PACKAGE", "com.tidbitstrivia.app")
     import asc_key
     info_text = asc_key.play_json()
     if not os.path.isfile(args.aab):

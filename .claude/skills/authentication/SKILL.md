@@ -1,6 +1,6 @@
 ---
 name: authentication
-description: "Implement iOS authentication patterns including Sign in with Apple (ASAuthorizationAppleIDProvider, ASAuthorizationController, ASAuthorizationAppleIDCredential), credential state checking, identity token validation, ASWebAuthenticationSession for OAuth and third-party auth flows, ASAuthorizationPasswordProvider for AutoFill credential suggestions, and biometric authentication with LAContext. Use when implementing Sign in with Apple, handling Apple ID credentials, building OAuth login flows, integrating Password AutoFill, checking credential revocation state, or validating identity tokens server-side."
+description: "Implement iOS authentication patterns including Sign in with Apple (ASAuthorizationAppleIDProvider, ASAuthorizationController, ASAuthorizationAppleIDCredential), credential state checking, identity token validation, ASWebAuthenticationSession for OAuth and third-party auth flows, ASAuthorizationPasswordProvider for AutoFill credential suggestions, and biometric authentication with LAContext. Use when implementing Sign in with Apple, handling Apple ID credentials, building OAuth login flows, integrating Password AutoFill, checking credential revocation state, or validating identity tokens server-side. Also installed-app OAuth to third-party providers (PKCE vs Device Code, bundle-id redirect scheme, request-shape proofs, refresh-token persistence, the missing-credential state)."
 ---
 
 # Authentication
@@ -17,6 +17,7 @@ Password AutoFill, and biometric authentication.
 - [Token Validation](#token-validation)
 - [Existing Account Setup Flows](#existing-account-setup-flows)
 - [ASWebAuthenticationSession (OAuth)](#aswebauthenticationsession-oauth)
+- [Installed-app OAuth to third-party providers](#installed-app-oauth-to-third-party-providers)
 - [Password AutoFill Credentials](#password-autofill-credentials)
 - [Biometric Authentication](#biometric-authentication)
 - [SwiftUI SignInWithAppleButton](#swiftui-signinwithapplebutton)
@@ -298,6 +299,13 @@ struct OAuthLoginView: View {
 
 Callback types: `.customScheme("myapp")` for URL scheme redirects;
 `.https(host:path:)` for universal link redirects (preferred).
+
+## Installed-app OAuth to third-party providers
+
+What signing in to third-party providers from installed apps taught
+(the flow per provider, redirect schemes, platform-bound clients,
+refresh tokens, missing credentials) lives in the `installed-app-oauth`
+skill.
 
 ## Password AutoFill Credentials
 

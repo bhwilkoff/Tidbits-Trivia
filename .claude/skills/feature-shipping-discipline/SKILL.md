@@ -9,7 +9,7 @@ description: Use as the end-to-end workflow for shipping any feature change. The
 
 Every feature change follows this seven-step sequence. Each step prevents a specific failure mode:
 
-1. **Read relevant docs** (DESIGN.md / DECISIONS.md / CLAUDE.md / memory)
+1. **Read relevant docs** (DESIGN.md / DECISIONS.md / AGENTS.md / memory)
 2. **Propose the change** with the rule it implements quoted
 3. **Build** the change
 4. **Validate** — sim render / iOS build / web open in browser / etc.
@@ -30,7 +30,7 @@ Skipping any step is where bugs and trust-erosion enter.
 Before touching code, grep the project's binding/decision docs for keywords related to the feature:
 
 ```bash
-grep -ni "<keyword>" CLAUDE.md DESIGN.md WEB-DESIGN.md DECISIONS.md
+grep -ni "<keyword>" AGENTS.md DESIGN.md WEB-DESIGN.md DECISIONS.md
 ```
 
 What you're looking for:
@@ -86,9 +86,7 @@ Common skipping consequence: shipping a feature that compiles but is visually br
 
 ## Step 5: Bump version
 
-If the project uses version tags (e.g., iOS `AppVersion.xcconfig`, package.json), bump the patch / build number.
-
-For BOBA Playbook style: `MARKETING_VERSION = 2.NNN` + `CURRENT_PROJECT_VERSION = NNN+1`.
+Bump `AppVersion.xcconfig`, the one version number every platform reads. The convention: every app-source commit bumps PATCH and the build number; MINOR +1 and PATCH 0 only when a release carries something new since the last released version (a fix-only release keeps its minor); CI-only and docs-only commits do not bump. (Details: `docs/AUTONOMOUS-LOOPS.md` §3.)
 
 The bump connects the commit to a specific release artifact. Skipping makes git history harder to map to TestFlight builds / production releases.
 

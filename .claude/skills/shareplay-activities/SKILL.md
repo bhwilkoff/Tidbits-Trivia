@@ -459,6 +459,12 @@ final class ActivityManager {
 }
 ```
 
+## Production lessons
+
+What shipping SharePlay on tvOS, iOS, and macOS broke, with the fixes,
+lives in the `shareplay-production-lessons` skill. Read it before
+shipping coordinated playback.
+
 ## Review Checklist
 
 - [ ] Group Activities entitlement (`com.apple.developer.group-session`) added

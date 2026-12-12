@@ -19,7 +19,7 @@ cd "$(dirname "$0")/../.."
 
 CAT="${1:-mixed}"
 OUT="${2:-$PWD/tools/play/shots}"
-DEV="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+DEV="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 SIM="${TIDBITS_SIM:-iPhone 17 Pro}"
 BUNDLE=com.learningischange.tidbitstrivia
 MODES="${TIDBITS_WATCH_MODES:-classic timeAttack survival stake sweep pictureId thisOrThat closestCall ordering matching typeAnswer oddOneOut ladder enumerate}"

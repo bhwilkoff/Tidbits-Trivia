@@ -30,7 +30,7 @@ for a in "$@"; do
   if [ "$a" = "--regenerate" ]; then REGEN=1; else ARGS+=("$a"); fi
 done
 TOPICS="${ARGS[0]:-tools/create/parity-topics.txt}"
-DEV="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+DEV="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 SIM="${TIDBITS_SIM:-iPhone 17 Pro}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

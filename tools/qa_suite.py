@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from devharness import sh   # noqa: E402
 
 ADB = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
-DEVCTL = "/Applications/Xcode-beta.app/Contents/Developer/usr/bin/devicectl"
+DEVCTL = "/Applications/Xcode.app/Contents/Developer/usr/bin/devicectl"
 
 # The smoke set is the surfaces every platform shares, so a red cell means the
 # SAME feature broke somewhere — that is what makes the matrix readable.

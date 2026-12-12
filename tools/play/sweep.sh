@@ -14,7 +14,7 @@ cd "$(dirname "$0")/../.."
 
 GAMES="${1:-1000}"
 OUT="${2:-$PWD/tools/play/play.jsonl}"
-DEV="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+DEV="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 SIM="${TIDBITS_SIM:-iPhone 17 Pro}"
 BUNDLE=com.learningischange.tidbitstrivia
 

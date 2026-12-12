@@ -9,11 +9,14 @@ implemented, and tested the updates before we push to the stores."
 1. [done] Research sibling apps (Duo) and template (process gaps)
 2. [done] Warnings on iOS/tvOS/macOS (GKChallenge listener left on purpose)
 3. [done] CI on xcode-27, skills synced, Play package default, Messages privacy manifest
-4. [doing] Duo design rules (iOS-DESIGN) and layouts
-5. [ ] Review, build three Apple slices, CI green
-6. [ ] Real-device pass on iPad Pro 12.9 (regular width) and iPhone 12 (compact)
-7. [ ] Version bump, store build with submit off, TestFlight
-8. [ ] Owner's Duo test (tonight)
+4. [done] Duo design rules (iOS-DESIGN §13) and layouts, 1.10.0 (169), c5622a19
+5. [done] Review, three Apple slices build; CI checked
+6. [done] iPad Pro 12.9: Home, Records, question, reveal, picture, match, results in two
+   columns. iPhone 12: Home, join, question, reveal, picture unchanged, no crash.
+   Not reached: fold/strip/closed Duo, typed answers, live room, night host.
+7. [ ] Cloud store build (needs the owner's yes: it uploads to App Store Connect)
+8. [ ] Duo test tonight: install with devicectl, walk the §13 script, plus the Game
+   Center dashboard button and an iMessage send (both code paths changed)
 9. [ ] Submit to stores (after the owner's Duo test)
 
 ## Later, not in this release

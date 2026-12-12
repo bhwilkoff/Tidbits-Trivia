@@ -7,6 +7,17 @@
 > `docs/ROADMAP.md`, `docs/DATA-CONTRACT.md`. Detailed per-round history is in
 > `ARCHIVE.md`.
 
+## Current state (2026-12-12) — iPhone Duo support, Xcode 27, 1.10.0 (169)
+
+**Did:** iOS-DESIGN §13 and Decision 062 (two columns at regular width, one
+layout across a fold); CI and store builds on `xcode-27`, newest non-beta
+Xcode, store build fails below the iOS 27.1 SDK; warnings cleared; skills
+synced from UniversalAppTemplate c9ccf4c.
+
+**Verified:** iPad Pro 12.9 and iPhone 12 from the glass. **Not verified:** any
+Duo pose, the Game Center dashboard button, an iMessage send. Loop state in
+`AUTONOMOUS_PROGRESS.md`. No store upload yet.
+
 ## Current state (2026-09-10d) — the round scoreboard moves, and opens by itself (A2.15 / 3.83)
 
 **Did:** the between-rounds slide was doing half its job — a list of scores with

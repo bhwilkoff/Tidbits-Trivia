@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/../.."
 
 echo "--- apple golden (pass 1: fixtures + write apple frames)"
-DEVELOPER_DIR=/Applications/Xcode-beta.app/Contents/Developer xcrun swiftc -swift-version 6 \
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swiftc -swift-version 6 \
   TidbitsTrivia/Core/Design/Design.swift \
   TidbitsTrivia/Core/Models/Question.swift \
   TidbitsTrivia/Core/Models/GameMode.swift \

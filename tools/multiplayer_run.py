@@ -36,7 +36,7 @@ import webdrive  # noqa: E402
 from devharness import (OCR_FAILED, Grader, frame_text, frame_darkness, ocr,  # noqa: E402
                         qa_dir, sh)
 
-DEVELOPER_DIR = "/Applications/Xcode-beta.app/Contents/Developer"
+DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 BUNDLE = "com.learningischange.tidbitstrivia"
 ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
 APKG = "com.tidbitstrivia.app.debug"

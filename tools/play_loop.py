@@ -30,7 +30,7 @@ from devharness import (OCR_FAILED, frame_text, frame_darkness, ocr, qa_dir,  # 
                         sh)
 
 LEDGER = Path("build/qa/coverage.json")
-DEVELOPER_DIR = "/Applications/Xcode-beta.app/Contents/Developer"
+DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 BUNDLE = "com.learningischange.tidbitstrivia"
 ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
 APKG = "com.tidbitstrivia.app.debug"

@@ -25,7 +25,7 @@ GAMES="${1:-1008}"
 OUT="${2:-$PWD/tools/play/marathon}"
 DELAY="${3:-0.7}"
 SAMPLE_EVERY="${SAMPLE_EVERY:-60}"      # keep one boring frame in N as evidence
-DEV="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+DEV="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 SIM="${TIDBITS_SIM:-iPhone 17 Pro}"
 BUNDLE=com.learningischange.tidbitstrivia
 

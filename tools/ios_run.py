@@ -38,7 +38,7 @@ DEVICES = {
 }
 BUNDLE = "com.learningischange.tidbitstrivia"
 PROCESS_MATCH = "TidbitsTrivia.app/TidbitsTrivia"
-DEVELOPER_DIR = "/Applications/Xcode-beta.app/Contents/Developer"
+DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 SHOT_EVERY = 3.0
 
 BASE_ENV = {"TIDBITS_SKIP_ONBOARD": "1", "TIDBITS_NO_GAMECENTER": "1"}

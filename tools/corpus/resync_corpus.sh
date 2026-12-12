@@ -98,7 +98,7 @@ sqlite3 TidbitsTrivia/Resources/corpus.sqlite "SELECT id FROM questions" > /tmp/
 # category as well. Same ORDER BY id, so every engine walks the same list.
 sqlite3 -separator $'\t' TidbitsTrivia/Resources/corpus.sqlite \
   "SELECT id, category_id FROM questions" > /tmp/rc-cats.tsv
-DEVELOPER_DIR=/Applications/Xcode-beta.app/Contents/Developer xcrun swiftc -swift-version 6 \
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swiftc -swift-version 6 \
   TidbitsTrivia/Core/Engine/SeededRNG.swift TidbitsTrivia/Core/Engine/DailyPick.swift \
   tools/daily-parity/apple_pick.swift -o /tmp/rc-apple >/dev/null 2>&1
 /tmp/rc-apple /tmp/rc-ids.txt "$G/apple.txt" /tmp/rc-cats.tsv

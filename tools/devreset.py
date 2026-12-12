@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-DEVELOPER_DIR = "/Applications/Xcode-beta.app/Contents/Developer"
+DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 BUNDLE = "com.learningischange.tidbitstrivia"
 ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
 APKG = "com.tidbitstrivia.app.debug"

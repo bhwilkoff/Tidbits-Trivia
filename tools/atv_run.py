@@ -33,7 +33,7 @@ PYATV = str(Path.home() / ".pyatv-venv/bin/atvremote")
 # disabled the tvOS wake, so launches failed with "System is asleep -
 # foreground app launch forbidden". The UUID is unique to the Apple TV.
 PYATV_ARGS = ["--id", "783F0C4E-201E-48FF-8C0D-D45595F4433E", "--protocol", "companion"]
-DEVELOPER_DIR = "/Applications/Xcode-beta.app/Contents/Developer"
+DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
 BASE_ENV = {"TIDBITS_SKIP_ONBOARD": "1", "TIDBITS_NO_GAMECENTER": "1"}
 

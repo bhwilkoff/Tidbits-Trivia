@@ -23,7 +23,7 @@ PLATFORM="${1:-ios}"
 # return to is a capture you have to take twice.
 OUT="${2:-build/qa/$(date +%F)-$PLATFORM}"
 mkdir -p "$OUT"
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 BUNDLE=com.learningischange.tidbitstrivia
 
 case "$PLATFORM" in

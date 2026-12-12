@@ -19,7 +19,7 @@ PYATV_ARGS = ["--id", "783F0C4E-201E-48FF-8C0D-D45595F4433E", "--protocol", "com
 TOP = next((int(a.split("=",1)[1]) for a in sys.argv if a.startswith("--top=")), 12)
 DEVICE = "C3FBA9DE-4A60-555B-A65F-80D6809A275B"
 BUNDLE = "com.learningischange.tidbitstrivia"
-DD = "/Applications/Xcode-beta.app/Contents/Developer"
+DD = "/Applications/Xcode.app/Contents/Developer"
 OUTDIR = Path(f"build/qa/atv-{time.strftime('%F')}/prompt-audit-{int(time.time())}")
 OUTDIR.mkdir(parents=True, exist_ok=True)
 

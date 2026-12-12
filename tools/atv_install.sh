@@ -3,7 +3,7 @@
 # The whole loop: tools/atv_install.sh && python3 tools/atv_run.py --scenario home
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 DEV="${TB_ATV:-Ben Bedroom}"
 
 xcodebuild -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia \

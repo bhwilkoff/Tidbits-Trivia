@@ -10,7 +10,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 BUNDLE_APPLE="com.learningischange.tidbitstrivia"
 BUNDLE_ANDROID="com.tidbitstrivia.app.debug"
 ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"

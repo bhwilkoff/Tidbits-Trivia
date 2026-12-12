@@ -8,7 +8,7 @@
 # — the suite runs in seconds. The Windows analogue is `cd windows && dotnet test`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode-beta.app/Contents/Developer}"
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
 # The pbxproj is generated from project.yml; regenerate so a newly added test
 # file is actually in the target (forgetting this reads as "my test didn't run").

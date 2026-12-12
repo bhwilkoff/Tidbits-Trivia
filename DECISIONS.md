@@ -2240,3 +2240,35 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - Never `.preferredColorScheme(.light)` and never a `UIUserInterfaceStyle` plist pin; appearance comes from the setting (`AppearanceSetting` in `TidbitsTriviaApp.swift`).
 - Verify both appearances from the glass with `-tidbits.appearance dark|light`.
 - Web, Android and Windows are pending (PARITY "Dark mode" row); they port the same tokens.
+
+---
+
+## 065 — Timed rounds get an opt-in Relaxed timer: twice the clock in solo play, never more points
+
+*Date: 2026-12-12*
+
+**Rule**: Every platform offers Settings > **Relaxed timer**, off by default (key `tidbits.relaxedTimer`). When on, each per-question clock is doubled in solo rounds: every mode except the Daily (held for the owner: it feeds a shared board), a solo Trivia Night, created and shared quizzes, the Club modes. It never applies where another player shares the clock or the clock is the score: Time Attack, CPU and online matches, friend duels, Live rooms and hosted nights. Scoring does not change: the speed bonus is measured against the mode's standard clock, so time past it earns no speed points, and a correct answer still earns its base points.
+
+**Why**: The owner's queue asked for "timed rounds at accessibility text sizes (and VoiceOver): longer clock or pause, so answers below the fold are not a race", across all platforms. WCAG 2.2.1 (Timing Adjustable) wants a limit the user can turn off, adjust or extend; a trivia clock is close to its "essential" exception, so removing it would be a different game, but at 200% text or with a screen reader the four answers of a 12-second question sit below the fold and the clock is a reading test. Two alternatives were rejected. **Automatic** (a longer clock whenever the text size is large) would quietly give some Daily players more time than others and assume every large-text reader wants it. **A longer clock that also scored against the longer budget** would raise scores, which changes the Daily board and any comparison. Opt-in, doubled, and scored against the standard clock keeps the choice with the player and the scores comparable. The one honest cost is stated, not hidden: on the Daily a relaxed player has more time to find an answer (never more points for speed), and the board's time column records the real time.
+
+**How to apply**:
+- One multiplier at the place the per-question budget is set (web: `Game._clockScale()` in `js/app.js`); the scoring calls keep the mode's standard `perQuestion`.
+- Exclusions are by situation, not by mode list: a global clock, a CPU or online opponent, a duel, a live room.
+- The Settings caption says what it does and where it does not apply.
+- Web ✅ 2026-12-12. iOS/iPadOS, macOS, tvOS, Android, Windows ⏳ (PARITY row "Relaxed timer"); same key, same rule.
+
+---
+
+## 066 — The web themes from one resolved attribute, sizes type in rem with em breakpoints, and switches columns with a container query
+
+*Date: 2026-12-12*
+
+**Rule**: The web resolves the theme before first paint (`js/theme.js`, synchronous in `<head>`, sets `<html data-theme>` from `tidbits.appearance` or `prefers-color-scheme`) and keeps exactly two token blocks in `css/styles.css` (light; dark Die-cut), also usable as `.theme-light`/`.theme-dark` on a subtree. Every font size is `rem`, every breakpoint `em`, and Home, Records, Results and the game switch to two columns with `@container page (min-width: 45rem)` (the game also needs a landscape window). A light pop card is a light island: the `.on-*` rules set its text and repoint `--color-ink`/`--color-ink-soft` inside it. Binding detail: WEB-DESIGN §9.
+
+**Why**: The owner approved Direction A ("Die cut looks great. Let's do it!") and "yes to fixing everything you found". `light-dark()` per token was considered and not used: a browser without it (Safari before 17.5) would get an invalid colour for EVERY token, i.e. a broken page, not a light one, and guarding it means writing the light set twice. A resolved attribute works in every browser that runs the app, needs one dark block, lets the in-app override and the system preference share one switch, and lets the Night host's big screen take its own theme as a class. Rem plus em breakpoints makes the browser's text-size setting reach the layout as well as the glyphs: at 200% text a 375px phone stays in the compact rules instead of being handed the tablet layout, and a container query in rem does the same for the columns. Building it found what the dark-mode audit counted as "category data": most of the literals in `live.js` and the Night host's injected stylesheets were chrome (a third ink `#231E1A`, a grey `#8a8078`, white fills), including a light-mode bug, the Live "Add friend" button drawn white on cream; and revealed answers on the web had no ✓/✕ glyph, so correct vs wrong was hue alone.
+
+**How to apply**:
+- A new colour is a token in both blocks; nothing else holds a hex, `#fff` or `rgba()`. Category pops reach the page through `popOn()` / `popText()`.
+- Any custom property derived from a themed one (`--tint-base`, `--focus-ring`) is declared inside BOTH theme blocks, or a `.theme-*` subtree inherits the root's value.
+- A new two-column screen uses `.cols > .col`, declares the phone order, and needs a WEB-DESIGN §9.3 entry first.
+- Verify with `?appearance=dark|light`, widths 375 / 768 / 1440, and the browser default font size at 24px and 32px; bump `CACHE` in `sw.js`.

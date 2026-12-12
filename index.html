@@ -10,7 +10,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Tidbits">
-  <meta name="theme-color" content="#FBF3E4">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FBF3E4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2A2521" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon.png">
 
@@ -27,13 +29,14 @@
   <meta name="twitter:image" content="https://tidbitstrivia.com/assets/icon.png">
 
   <link rel="manifest" href="manifest.json">
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css">
   <script>
     window.addEventListener('error', (e) => {
       var app = document.getElementById('app');
       if (app && app.textContent.toLowerCase().includes('loading')) {
-        app.innerHTML = '<div style="padding:40px 24px;font-family:inherit"><h2>Something broke while loading</h2>' +
-          '<p style="opacity:.7">' + (e.message || 'Script error') + '</p>' +
+        app.innerHTML = '<div class="center-screen"><h2>Something broke while loading</h2>' +
+          '<p class="muted">' + (e.message || 'Script error') + '</p>' +
           '<p><a href="javascript:location.reload(true)">Reload</a></p></div>';
       }
     });

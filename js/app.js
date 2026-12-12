@@ -18,6 +18,16 @@ import { Duels } from './duels.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// Colour of text ON a pop fill (DARK-MODE-DESIGN §4 `on*`, Apple `Pop.on`): ink on the
+// five light pops, white on blue and grape. And a pop used AS text (`Pop.text`), which
+// needs its darker (light mode) / lighter (dark mode) variant to pass 4.5:1. Both take
+// the pop's hex identity (category data) and return a CSS colour that follows the theme.
+const POP_NAME = { '#FF5C5C': 'coral', '#2D5BFF': 'blue', '#FFC93C': 'yellow', '#2FCB8A': 'mint',
+  '#7C4DEF': 'grape', '#8B5CF6': 'grape', '#FF5DA2': 'pink', '#13B6C9': 'teal' };
+const popName = (c) => POP_NAME[String(c).toUpperCase()] || null;
+const popOn = (c) => `var(--on-${popName(c) || 'coral'})`;
+const popText = (c) => (popName(c) ? `var(--color-${popName(c)}-text)` : 'var(--color-ink)');
+
 const app = $('#app');
 let game = null;
 
@@ -57,7 +67,7 @@ function qaLabel() {
   el.textContent = text.slice(0, 60);
   el.setAttribute('aria-hidden', 'true');
   el.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);' +
-    'background:#FF5C35;color:#fff;font:700 12px/1.4 system-ui,sans-serif;' +
+    'background:var(--color-primary);color:var(--on-coral);font:700 0.75rem/1.4 system-ui,sans-serif;' +
     'padding:5px 14px;border-radius:0 0 10px 10px;z-index:99999;pointer-events:none';
   document.body.appendChild(el);
 }
@@ -182,9 +192,10 @@ function render() {
     document.title = id ? 'Tidbits Trivia — Expedition' : 'Tidbits Trivia — Expeditions'; return;
   }
   const tab = currentTab();
+  const wide = tab !== 'create';   // Home and Records take two columns when there is room
   app.innerHTML = `
-    ${header(tab)}
-    <main class="main">${tab === 'play' ? viewHome() : tab === 'create' ? viewCreate() : viewRecords()}</main>`;
+    ${header(tab, wide)}
+    <main class="main${wide ? ' wide' : ''}">${tab === 'play' ? viewHome() : tab === 'create' ? viewCreate() : viewRecords()}</main>`;
   if (tab === 'play') bindHome();
   if (tab === 'create') bindCreate();
   if (tab === 'records') bindRecords();
@@ -215,7 +226,7 @@ const ICON = {
 // The portable Tidbits identity — the web twin of the iOS/Android profile screens.
 function viewProfile() {
   const p = Identity.profile;
-  const back = `<button data-back style="background:none;border:none;font-weight:800;color:var(--color-accent);cursor:pointer;padding:8px 0;font-size:1rem">‹ Back</button>`;
+  const back = `<button data-back class="back-link">‹ Back</button>`;
   if (!p) return `${back}<div class="card pad muted">Setting up your profile…</div>`;
   const hue = avatarHue(p.avatarSeed), r = p.rating;
   const acc = p.stats.questionsAnswered ? Math.round(p.stats.correct / p.stats.questionsAnswered * 100) : 0;
@@ -224,22 +235,22 @@ function viewProfile() {
     <div style="font-size:2.3rem;font-weight:900;font-variant-numeric:tabular-nums">${val}</div></div>`;
   return `${back}
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 18px">
-      <button data-shuffle title="Shuffle your color" style="width:88px;height:88px;border-radius:999px;background:hsl(${hue} 55% 72%);border:3px solid #231E1A;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:2rem;color:#231E1A;cursor:pointer;padding:0">${h(initialsOf(p.name))}</button>
-      <button data-rename style="background:none;border:none;cursor:pointer;font-size:1.6rem;font-weight:900;color:#231E1A">${h(p.name)} <span style="font-size:1rem">✎</span></button>
+      <button data-shuffle aria-label="Shuffle your avatar color" title="Shuffle your color" style="width:5.5rem;height:5.5rem;border-radius:999px;background:hsl(${hue} 55% 72%);border:3px solid var(--color-border);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:2rem;color:var(--ink-fixed);cursor:pointer;padding:0">${h(initialsOf(p.name))}</button>
+      <button data-rename aria-label="Rename: ${h(p.name)}" style="background:none;border:none;cursor:pointer;font:inherit;font-size:1.6rem;font-weight:900;color:var(--color-ink)">${h(p.name)} <span aria-hidden="true" style="font-size:1rem">✎</span></button>
       <div class="muted" style="font-size:.75rem">Tap your avatar to shuffle its color</div>
     </div>
     ${line('TIDBITS RATING', r.provisional ? `Provisional · ${r.games}/15 games` : `${r.games} games rated`, Math.round(r.value))}
     ${line('STREAK', `Longest ${p.streak.longest} · ${p.streak.freezes} freeze${p.streak.freezes === 1 ? '' : 's'}`, p.streak.current)}
-    <div class="stat-row">${statBox(p.stats.gamesPlayed, 'Games', '#8B5CF6')}${statBox(acc + '%', 'Accuracy', '#2D5BFF')}${statBox(p.stats.liveNights, 'Live nights', '#FF5C35')}${statBox(p.stats.venuesVisited, 'Venues', '#2FCB8A')}</div>
+    <div class="stat-row">${statBox(p.stats.gamesPlayed, 'Games', 'var(--color-grape)')}${statBox(acc + '%', 'Accuracy', 'var(--color-accent)')}${statBox(p.stats.liveNights, 'Live nights', 'var(--color-primary)')}${statBox(p.stats.venuesVisited, 'Venues', 'var(--color-mint)')}</div>
     ${authBlock()}`;
 }
 
 // Federated sign-in makes records durable + roam across devices (docs/PLAYER-IDENTITY-CONTRACT.md).
 function authBlock() {
   if (Identity.signedIn) {
-    return `<div class="card pad" style="margin-top:16px;text-align:center"><div class="muted">✓ Signed in${Identity.email ? ' as ' + h(Identity.email) : ''}</div><div class="muted" style="font-size:.8rem">Your records are saved and follow you to every device.</div><button data-signout style="margin-top:12px;padding:8px 18px;font-weight:700;border:2px solid #231E1A;border-radius:12px;background:#fff;cursor:pointer">Sign out</button></div>${deleteAccountBlock()}`;
+    return `<div class="card pad" style="margin-top:16px;text-align:center"><div class="muted">✓ Signed in${Identity.email ? ' as ' + h(Identity.email) : ''}</div><div class="muted" style="font-size:.8rem">Your records are saved and follow you to every device.</div><button data-signout style="margin-top:12px;padding:8px 18px;font-weight:700;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:700;cursor:pointer;min-height:44px">Sign out</button></div>${deleteAccountBlock()}`;
   }
-  const btn = (id, label) => `<button data-signin="${id}" style="flex:1;padding:14px;font-weight:800;border:2.5px solid #231E1A;border-radius:14px;background:#fff;box-shadow:3px 3px 0 #231E1A;cursor:pointer">${label}</button>`;
+  const btn = (id, label) => `<button data-signin="${id}" style="flex:1;padding:14px;font:inherit;font-weight:800;border:2.5px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);box-shadow:3px 3px 0 var(--color-shadow);cursor:pointer">${label}</button>`;
   return `<div style="margin-top:18px">
     <div class="muted" style="text-align:center;margin-bottom:10px;font-weight:700">Save your progress — sign in so your records follow you to any device.</div>
     <div style="display:flex;gap:10px" id="signin-row">${btn('google.com', 'Continue with Google')}${btn('apple.com', 'Continue with Apple')}</div></div>${deleteAccountBlock()}`;
@@ -251,7 +262,7 @@ function authBlock() {
 // the requirement is that it is findable, not that it is prominent.
 function deleteAccountBlock() {
   return `<div style="margin-top:22px;text-align:center">
-    <button data-delete-account style="padding:8px 18px;font-weight:700;border:2px solid #C0392B;border-radius:12px;background:#fff;color:#C0392B;cursor:pointer">Delete account</button>
+    <button data-delete-account style="padding:8px 18px;font:inherit;font-weight:700;border:2px solid var(--color-coral-text);border-radius:12px;background:var(--color-surface);color:var(--color-coral-text);cursor:pointer;min-height:44px">Delete account</button>
     <div class="muted" style="font-size:.78rem;margin-top:6px">Permanently removes your profile, rating, streak and board entries.</div></div>`;
 }
 function bindProfile() {
@@ -297,11 +308,11 @@ function bindProfile() {
   }));
 }
 
-function header(tab) {
-  const tabBtn = (id, label, icon) => `<a class="tab ${tab === id ? 'active' : ''}" href="#/${id}">${icon}<span>${label}</span></a>`;
-  return `<header class="topbar">
+function header(tab, wide = false) {
+  const tabBtn = (id, label, icon) => `<a class="tab ${tab === id ? 'active' : ''}" href="#/${id}"${tab === id ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></a>`;
+  return `<header class="topbar${wide ? ' wide' : ''}">
     <div class="brand">TIDBITS</div>
-    <nav class="tabs">
+    <nav class="tabs" aria-label="Main">
       ${tabBtn('play', 'Play', ICON.play)}
       ${tabBtn('create', 'Create', ICON.create)}
       ${tabBtn('records', 'Records', ICON.records)}
@@ -359,6 +370,7 @@ function viewHome() {
   const first = !hasQuickPlayHistory();
   return `
     <h1 class="page-title">Trivia from the whole of Wikipedia.</h1>
+    <div class="cols"><div class="col">
     <button class="banner card hero" data-quickplay>
       <div class="hero-main">
         <div class="hero-title">${ICON.play} QUICK PLAY</div>
@@ -372,6 +384,7 @@ function viewHome() {
     </div>
     <button class="banner card join-banner-cta" data-join-game><div><div class="banner-title">${ICON.globe} JOIN A GAME</div>
       <div class="muted">Enter the host's 4-letter code, or scan the QR on the big screen.</div></div><span class="chev">›</span></button>
+    </div><div class="col">
     ${dailyBanner()}
     <button class="banner card night-banner-cta" data-night-open><div><div class="banner-title">TRIVIA NIGHT</div>
       <div class="muted">Host or join a night of mixed rounds.</div></div><span class="chev">›</span></button>
@@ -380,6 +393,7 @@ function viewHome() {
       <button class="tile card mp" data-multiplayer><span class="tile-ico">${ICON.globe}</span><span class="tile-name">Online Multiplayer</span><span class="tile-sub">Play vs CPU now</span></button>
     </div>
     ${clubDoorCard()}
+    </div></div>
     <dialog id="mp-dlg" class="night-dlg">
       <div class="night-form">
         <h2>Online Multiplayer</h2>
@@ -539,7 +553,7 @@ function startMarathonRound(startOver) {
 // Reachable by everyone — no Club gate here (see the design spec's "map as a
 // real preview" rule); only Play (bindExpeditionMap) is gated.
 function viewExpeditions() {
-  const back = `<button data-back style="background:none;border:none;font-weight:800;color:var(--color-accent);cursor:pointer;padding:8px 0;font-size:1rem">‹ Back</button>`;
+  const back = `<button data-back class="back-link">‹ Back</button>`;
   const certs = Expeditions.certificates();
   return `${back}<h1 class="page-title">Expeditions</h1>
     <p class="muted">Pick an expedition — a guided journey through a subject, one stage at a time, at your own pace.</p>
@@ -554,10 +568,10 @@ function expeditionRowHTML(expedition) {
     ? `Stage ${Math.min(p.currentStageIndex + 1, expedition.stages.length)} of ${expedition.stages.length} — tap to continue`
     : hasCert ? 'Completed — tap to play again' : expedition.subtitle;
   const col = catColor(catById(expedition.domain));
-  return `<a href="#/expeditions/${expedition.id}" class="card pad expedition-row" style="display:flex;align-items:center;gap:12px;background:${col};color:#fff;margin-bottom:12px">
+  return `<a href="#/expeditions/${expedition.id}" class="card pad expedition-row" style="display:flex;align-items:center;gap:12px;background:${col};color:${popOn(col)};margin-bottom:12px">
     <span style="font-size:1.7em;line-height:1">${expedition.symbol}</span>
-    <span style="flex:1"><b style="text-transform:uppercase;letter-spacing:.02em">${h(expedition.title)}</b>
-      <div style="font-size:.85em;opacity:.92">${h(subtitle)}</div></span>
+    <span style="flex:1;min-width:0"><b class="expedition-title">${h(expedition.title)}</b>
+      <div style="font-size:.85em">${h(subtitle)}</div></span>
     <span class="chev">›</span></a>`;
 }
 
@@ -578,7 +592,7 @@ function bindExpeditions() {
 // markers) — a REAL preview even for non-members (MONETIZATION §4a: never a
 // blank wall). Only tapping Play on the current stage is Club-gated.
 function viewExpeditionMap(id) {
-  const back = `<button data-back style="background:none;border:none;font-weight:800;color:var(--color-accent);cursor:pointer;padding:8px 0;font-size:1rem">‹ Back</button>`;
+  const back = `<button data-back class="back-link">‹ Back</button>`;
   const expedition = Expeditions.named(id);
   if (!expedition) return `${back}<div class="empty card pad"><p>Expedition not found.</p></div>`;
   const club = Entitlement.isClub;
@@ -608,7 +622,7 @@ function expeditionStageRowHTML(stage, currentStageIndex, domainColor) {
   const markerContent = done ? '✓' : locked ? '🔒' : String(stage.index + 1);
   const playBtn = isCurrent ? `<button type="button" class="btn btn-primary" data-expedition-play="${stage.index}" style="margin-top:8px">Play</button>` : '';
   return `<div class="card pad expedition-stage-row" style="opacity:${locked ? 0.55 : 1};margin-bottom:10px">
-    <span class="expedition-stage-marker" style="background:${markerBg}">${markerContent}</span>
+    <span class="expedition-stage-marker" style="background:${markerBg};color:${done ? 'var(--on-mint)' : isCurrent ? popOn(domainColor) : 'var(--color-ink)'}">${markerContent}</span>
     <span style="flex:1">
       <div class="body-strong">${h(stage.title)}</div>
       <div class="muted" style="font-size:.85em">${h(stage.blurb)}</div>
@@ -660,20 +674,20 @@ function renderExpeditionStageResult() {
     : passed
       ? `${stage.title} is done. Stage ${nextStageNumber} just unlocked.`
       : `Needed ${stage.passBar} of ${stage.questionCount} to advance — you got ${s.correct}. Give it another go.`;
-  const certCard = cert ? `<div class="card pad" style="text-align:center;background:#FF5DA2;color:#fff;margin-bottom:16px">
-      <div class="muted" style="color:rgba(255,255,255,.85)">CERTIFICATE EARNED</div>
+  const certCard = cert ? `<div class="card pad on-pink" style="text-align:center;margin-bottom:16px">
+      <div class="muted">CERTIFICATE EARNED</div>
       <div style="font-size:1.3em;font-weight:900">${h(cert.title)}</div>
-      <div class="muted" style="color:rgba(255,255,255,.85)">${cert.stagesCompleted} stages · ${cert.totalScore} correct total</div>
+      <div class="muted">${cert.stagesCompleted} stages · ${cert.totalScore} correct total</div>
     </div>` : '';
   app.innerHTML = `
     <div class="results">
-      <div class="card scorecard" style="--tint:${passed ? '#2FCB8A' : '#FF5C5C'}">
+      <div class="card scorecard" style="--tint:${passed ? 'var(--color-mint)' : 'var(--color-primary)'}">
         <div class="muted">${h(headline)}</div>
         <div class="huge">${s.correct}/${s.total}</div>
         <div class="muted">${h(bodyLine)}</div>
       </div>
       ${certCard}
-      <div class="stat-row">${statBox(s.correct + '/' + s.total, 'Correct', '#2D5BFF')}${statBox(stage.passBar, 'Pass bar', '#FF5DA2')}${statBox(`${Math.min(stage.index + (passed ? 2 : 1), expedition.stages.length)}/${expedition.stages.length}`, 'Stage', '#1A1714')}</div>
+      <div class="stat-row">${statBox(s.correct + '/' + s.total, 'Correct', 'var(--color-accent)')}${statBox(stage.passBar, 'Pass bar', 'var(--color-pink)')}${statBox(`${Math.min(stage.index + (passed ? 2 : 1), expedition.stages.length)}/${expedition.stages.length}`, 'Stage', 'var(--color-ink)')}</div>
       ${passed
         ? `<button class="btn btn-primary btn-full" data-expedition-continue>${cert ? 'Done' : 'Continue'}</button>`
         : `<button class="btn btn-primary btn-full" data-expedition-retry>Try Again</button>
@@ -694,7 +708,7 @@ function renderExpeditionStageResult() {
 // real preview (their own strongest/weakest domain, or an honest sample) + the
 // paywall — never a blank wall.
 function viewAtlas() {
-  const back = `<button data-back style="background:none;border:none;font-weight:800;color:var(--color-accent);cursor:pointer;padding:8px 0;font-size:1rem">‹ Back</button>`;
+  const back = `<button data-back class="back-link">‹ Back</button>`;
   if (!Entitlement.isClub) {
     const preview = KnowledgeAtlas.previewLine() || "Club maps every domain you play across 12 months and shows what's rising or drifting.";
     return `${back}<h1 class="page-title">Knowledge Atlas</h1>
@@ -727,7 +741,7 @@ function atlasDomainRowHTML(d) {
   return `<button class="card topic-row rec-tap" data-atlas-domain="${d.id}">
     <span class="topic-ic" style="background:${col}">${c.symbol}</span>
     <div class="topic-main">
-      <div class="topic-head"><b>${h(c.name)}</b>${traj}<span class="lvl" style="background:${col}">${Math.round(d.accuracy * 100)}%</span></div>
+      <div class="topic-head"><b>${h(c.name)}</b>${traj}<span class="lvl" style="background:${col};color:${popOn(col)}">${Math.round(d.accuracy * 100)}%</span></div>
       <div class="xp-track"><div class="xp-fill" style="width:${Math.max(6, d.accuracy * 100)}%;background:${col}"></div></div>
       <div class="muted topic-sub">${d.correct}/${d.total} answered · last 12 months</div>
     </div><span class="chev">›</span></button>`;
@@ -762,7 +776,7 @@ let archiveDomain = null, archiveFilter = null, archiveText = '';
 // honest static line) + the paywall panel → #/club — never a blank wall, and
 // never a gate on the free in-moment reveal itself (R-MON-1).
 function viewArchive() {
-  const back = `<button data-back style="background:none;border:none;font-weight:800;color:var(--color-accent);cursor:pointer;padding:8px 0;font-size:1rem">‹ Back</button>`;
+  const back = `<button data-back class="back-link">‹ Back</button>`;
   if (!Entitlement.isClub) {
     // A REAL preview when a story exists locally; else an honest sample — never
     // a nag, and never a blank wall (MONETIZATION §4a).
@@ -805,7 +819,7 @@ function archiveCardHTML(s) {
   const q = s.q, cat = catById(q.categoryID || 'mixed');
   return `<button type="button" class="card pad rec-tap story-card" data-story="${h(q.id)}" style="margin-bottom:10px">
     <div class="story-meta">
-      <span class="lvl" style="background:${catColor(cat)}">${h(cat.name)}</span>
+      <span class="lvl" style="background:${catColor(cat)};color:${popOn(catColor(cat))}">${h(cat.name)}</span>
       <span class="muted">${relTime(s.last)}</span>
       <span class="ans-seal ${s.everCorrect ? 'ok' : 'no'}" style="margin-left:auto">${s.everCorrect ? '✓' : '✕'}</span>
       <span class="fav-star${s.fav ? ' on' : ''}" data-fav="${h(q.id)}" title="Favorite">${s.fav ? '★' : '☆'}</span>
@@ -856,7 +870,7 @@ function openStoryDetail(qid) {
   if (!s) return;
   const q = s.q, cat = catById(q.categoryID || 'mixed');
   const body = `<h2>${h(q.prompt)}</h2>
-    <span class="lvl" style="background:${catColor(cat)}">${h(cat.name)}</span>
+    <span class="lvl" style="background:${catColor(cat)};color:${popOn(catColor(cat))}">${h(cat.name)}</span>
     <div class="ans">Answer: ${h(answerTextOf(q))}</div>
     ${q.explanation ? `<p style="margin-top:10px">${h(q.explanation)}</p>` : '<p class="muted" style="margin-top:10px">No story recorded for this one.</p>'}
     <div style="margin-top:14px;display:flex;gap:8px">
@@ -881,7 +895,7 @@ function openStoryDetail(qid) {
 // at #/marathon (reachable from the Home card, the post-game scorecard, and
 // Records — the web's URL-state superpower).
 function viewMarathon() {
-  const back = `<button data-back style="background:none;border:none;font-weight:800;color:var(--color-accent);cursor:pointer;padding:8px 0;font-size:1rem">‹ Back</button>`;
+  const back = `<button data-back class="back-link">‹ Back</button>`;
   if (!Entitlement.isClub) {
     return `${back}<h1 class="page-title">Marathon</h1>
       <div class="card pad" style="margin-bottom:14px"><p class="body-strong">${h(Marathon.previewLine())}</p></div>
@@ -983,12 +997,12 @@ function renderMarathonResults(entry) {
   const acc = Math.round(marathonAccuracy(entry) * 100);
   app.innerHTML = `
     <div class="results">
-      <div class="card scorecard" style="--tint:#13B6C9">
+      <div class="card scorecard" style="--tint:var(--color-teal)">
         <div class="muted">MARATHON COMPLETE</div><div class="huge">${entry.score}</div>
         <div class="muted">${entry.correct}/${entry.total} correct · ${marathonDurationLabel(entry.durationSeconds)}</div>
       </div>
       ${marathonCompareHTML(entry, previous)}
-      <div class="stat-row">${statBox(acc + '%', 'Accuracy', '#2D5BFF')}${statBox(entry.score, 'Score', '#13B6C9')}${statBox(runs.length, 'Marathons', '#FF5C5C')}</div>
+      <div class="stat-row">${statBox(acc + '%', 'Accuracy', 'var(--color-accent)')}${statBox(entry.score, 'Score', 'var(--color-teal)')}${statBox(runs.length, 'Marathons', 'var(--color-primary)')}</div>
       <h2 class="section">Where you stood this run</h2>
       ${marathonDomainRowsHTML(entry.domainBreakdown)}
       <button type="button" class="btn btn-text btn-full" data-marathon-history>See Marathon history</button>
@@ -1392,9 +1406,9 @@ const ONBOARDED_KEY = 'tidbits.onboarded';
 const ONBOARD_SLIDES = [
   { icon: '🌍', color: 'var(--color-accent)', title: 'All of Wikipedia, as trivia',
     body: "Thousands of questions built from real Wikipedia facts — and you can spin up a quiz on any topic you like." },
-  { icon: '💡', color: '#FFC93C', title: 'Learn something every round',
+  { icon: '💡', color: 'var(--color-yellow)', title: 'Learn something every round',
     body: "Miss one? We show you the fact and the article. Missed questions quietly come back so they actually stick." },
-  { icon: '🎉', color: '#8B5CF6', title: 'Solo or together',
+  { icon: '🎉', color: 'var(--color-grape)', title: 'Solo or together',
     body: "Chase your own best score, keep a daily streak, or share a quiz with a friend." },
 ];
 
@@ -1414,11 +1428,11 @@ function maybeShowOnboarding() {
     const s = ONBOARD_SLIDES[page];
     const last = page === ONBOARD_SLIDES.length - 1;
     dlg.innerHTML = `<div class="night-form" style="text-align:center;gap:16px">
-      <div aria-hidden="true" style="font-size:44px;line-height:1;width:104px;height:104px;margin:6px auto 0;
+      <div aria-hidden="true" style="font-size:2.75rem;line-height:1;width:6.5rem;height:6.5rem;margin:6px auto 0;
         display:flex;align-items:center;justify-content:center;border-radius:999px;
         background:${s.color};border:4px solid var(--color-border)">${s.icon}</div>
       <h2 style="font-size:1.5rem">${h(s.title)}</h2>
-      <p class="body" style="color:var(--color-ink);opacity:.75">${h(s.body)}</p>
+      <p class="body muted">${h(s.body)}</p>
       <div aria-hidden="true" style="display:flex;gap:8px;justify-content:center">${
         ONBOARD_SLIDES.map((_, i) => `<span style="width:9px;height:9px;border-radius:999px;background:${
           i === page ? 'var(--color-primary)' : 'var(--color-border)'};opacity:${i === page ? 1 : .3}"></span>`).join('')}</div>
@@ -1657,9 +1671,25 @@ const OnlineMatch = {
 window.OnlineMatch = OnlineMatch;
 
 // ---------------- Records ----------------
+// A native radio group styled as chips (DARK-MODE-DESIGN §7): keyboard and screen
+// readers get a real radio group, arrows included.
+function segControl(name, legend, options, current, showLegend = false) {
+  return `<fieldset class="seg${showLegend ? ' show-legend' : ''}"><legend>${h(legend)}</legend>${options.map(([v, label]) =>
+    `<label><input type="radio" name="${name}" value="${v}" ${v === current ? 'checked' : ''}>${h(label)}</label>`).join('')}</fieldset>`;
+}
+// Relaxed timer (Decision 065, WEB-DESIGN §9.4): opt-in, twice the per-question clock in
+// solo rounds; the speed bonus is still measured against the standard clock.
+const RELAXED_PREF = 'tidbits.relaxedTimer';
+const relaxedTimer = () => localStorage.getItem(RELAXED_PREF) === '1';
 function settingsSection() {
   const on = Store.reviewEnabled();
+  const appearance = window.TidbitsTheme ? window.TidbitsTheme.choice() : 'system';
   return `<h2 class="section">Settings</h2>
+    <div class="card setting-card" role="group" aria-labelledby="appearance-h"><b id="appearance-h">Appearance</b>
+      <div class="muted">System follows your device. Pick Light or Dark to keep Tidbits one way.</div>
+      ${segControl('appearance', 'Appearance', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], appearance)}</div>
+    <label class="card row review-toggle"><span><b>Relaxed timer</b><div class="muted">Twice the time on every question in solo games, for big text, a screen reader, or just a slower pace. The extra time never adds points. The Daily, Time Attack, CPU, online and duel matches, and live games keep their clocks.</div></span>
+      <input type="checkbox" id="relaxed-toggle" ${relaxedTimer() ? 'checked' : ''}></label>
     <label class="card row review-toggle"><span><b>Review questions</b><div class="muted">Re-ask questions you've missed, spaced out, so they stick. Off = only new questions.</div></span>
       <input type="checkbox" id="review-toggle" ${on ? 'checked' : ''}></label>
     ${reminderToggle()}`;
@@ -1678,7 +1708,7 @@ function reminderToggle() {
 }
 function profileCard() {
   const p = Identity.profile;
-  const av = (hue, inner) => `<div style="width:44px;height:44px;border-radius:999px;background:hsl(${hue} 55% 72%);border:2.5px solid #231E1A;display:flex;align-items:center;justify-content:center;font-weight:900;color:#231E1A;flex:none">${inner}</div>`;
+  const av = (hue, inner) => `<div aria-hidden="true" style="width:2.75rem;height:2.75rem;border-radius:999px;background:hsl(${hue} 55% 72%);border:2.5px solid var(--color-border);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--ink-fixed);flex:none">${inner}</div>`;
   const body = p
     ? `${av(avatarHue(p.avatarSeed), h(initialsOf(p.name)))}<div style="flex:1"><b>${h(p.name)}</b><div class="muted" style="font-size:.8rem">Rating ${Math.round(p.rating.value)} · ${p.streak.current}-day streak</div></div>`
     : `${av(210, '')}<div style="flex:1"><b>Your Profile</b></div>`;
@@ -1702,7 +1732,7 @@ function seasonMeta() {
 
 function viewLeaderboard() {
   return `<div style="max-width:640px;margin:0 auto;padding:8px 4px">
-    <a href="#/records" style="color:var(--color-accent);text-decoration:none;font-weight:700">‹ Records</a>
+    <a href="#/records" class="back-link">‹ Records</a>
     <h1 class="view-heading">Leaderboard</h1>
     <p class="body">Season standings across every venue where you've played a live Tidbits night.</p>
     <div id="lb-body"><p class="body">Loading…</p></div>
@@ -1719,7 +1749,7 @@ async function loadLeaderboard() {
         const me = !!(r.uid && r.uid === myUid);
         return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--color-surface);${me ? 'outline:2px solid var(--color-accent);outline-offset:-2px' : ''}">
            <span style="font-weight:900;width:28px;opacity:${i === 0 ? 1 : 0.5}">${i + 1}</span>
-           <span style="flex:1;font-weight:700">${e(r.name || 'Player')}${me ? ' <b style="font-size:.7em;color:var(--color-accent)">YOU</b>' : ''}${i === 0 ? ' <b style="font-size:.7em;color:var(--color-primary)">CHAMPION</b>' : ''}</span>
+           <span style="flex:1;font-weight:700">${e(r.name || 'Player')}${me ? ' <b style="font-size:.7em;color:var(--color-blue-text)">YOU</b>' : ''}${i === 0 ? ' <b style="font-size:.7em;color:var(--color-coral-text)">CHAMPION</b>' : ''}</span>
            <span style="font-weight:900;font-variant-numeric:tabular-nums">${r.score | 0}</span>
          </div>`;
       }).join('') + `</div>`;
@@ -1731,8 +1761,8 @@ async function loadLeaderboard() {
     const season = seasons[0];
     const overall = await fetch(`${base}/${season}/_overall.json`).then((r) => r.json()).catch(() => []);
     const sm = seasonMeta();   // L3 seasons: the fresh-start banner
-    let html = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--color-primary);color:#fff;margin:6px 0 16px">
-       <b>${e(sm.name)}</b><span style="opacity:.9;font-size:.85em">Resets in ${sm.days} day${sm.days === 1 ? '' : 's'} — a fresh climb</span></div>`;
+    let html = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--color-primary);color:var(--on-coral);margin:6px 0 16px;flex-wrap:wrap">
+       <b>${e(sm.name)}</b><span style="font-size:.85em">Resets in ${sm.days} day${sm.days === 1 ? '' : 's'} — a fresh climb</span></div>`;
     // L5 social graph: a Friends view — the people you added, ranked by their public standing.
     const myFriends = Identity.friends();
     if (myFriends.length) {
@@ -1743,9 +1773,9 @@ async function loadLeaderboard() {
         .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
       html += `<h2 class="section-header">Friends</h2><div style="display:flex;flex-direction:column;gap:6px;margin:8px 0 20px">` + fr.map((f, i) =>
         `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--color-surface);${f.me ? 'outline:2px solid var(--color-accent);outline-offset:-2px' : ''}">
-           <span style="font-weight:900;width:28px;opacity:.5">${i + 1}</span>
+           <span style="font-weight:900;min-width:1.75rem;color:var(--color-ink-soft)">${i + 1}</span>
            <span style="flex:1;font-weight:700">${e(f.name)}</span>
-           ${f.uid ? `<button data-challenge="${e(f.uid)}" data-cname="${e(f.name)}" style="padding:4px 12px;font-weight:800;border:2px solid var(--color-accent);border-radius:9px;background:transparent;color:var(--color-accent);cursor:pointer;font-size:.85em">Duel</button>` : ''}
+           ${f.uid ? `<button data-challenge="${e(f.uid)}" data-cname="${e(f.name)}" style="padding:4px 12px;font-weight:800;border:2px solid var(--color-accent);border-radius:9px;background:transparent;color:var(--color-blue-text);cursor:pointer;font-size:.85em">Duel</button>` : ''}
            <span style="font-weight:900;font-variant-numeric:tabular-nums">${f.score === null ? '—' : f.score}</span></div>`).join('') + `</div>`;
     }
     html += `<h2 class="section-header">${e(seasonDisplay(season))} · Overall</h2>${table(overall)}`;
@@ -1788,7 +1818,7 @@ async function playDuel(id) {
 
 function viewDuels() {
   return `<div style="max-width:640px;margin:0 auto;padding:8px 4px">
-    <a href="#/records" style="color:var(--color-accent);text-decoration:none;font-weight:700">‹ Records</a>
+    <a href="#/records" class="back-link">‹ Records</a>
     <h1 class="view-heading">Duels</h1>
     <p class="body">Challenge a friend to the same questions — whoever scores higher wins. Answer on your own time.</p>
     <div id="duels-body"><p class="body">Loading…</p></div>
@@ -1806,8 +1836,8 @@ async function loadDuels() {
       <button data-duel-play="${e(v.id)}" class="btn btn-primary" style="padding:8px 16px">Play</button></div>`;
   const statusOf = (d) => {
     if (d.myDone && d.oppDone) {
-      const res = d.myScore > d.oppScore ? `<b style="color:var(--color-primary)">Won ${d.myScore}–${d.oppScore}</b>` : d.myScore < d.oppScore ? `Lost ${d.myScore}–${d.oppScore}` : `Tied ${d.myScore}–${d.oppScore}`;
-      return `${res}${d.oppUid ? ` <button data-rematch="${e(d.oppUid)}" data-rname="${e(d.oppName)}" style="margin-left:8px;padding:4px 12px;font-weight:800;border:2px solid var(--color-accent);border-radius:9px;background:transparent;color:var(--color-accent);cursor:pointer;font-size:.85em">Rematch</button>` : ''}`;
+      const res = d.myScore > d.oppScore ? `<b style="color:var(--color-coral-text)">Won ${d.myScore}–${d.oppScore}</b>` : d.myScore < d.oppScore ? `Lost ${d.myScore}–${d.oppScore}` : `Tied ${d.myScore}–${d.oppScore}`;
+      return `${res}${d.oppUid ? ` <button data-rematch="${e(d.oppUid)}" data-rname="${e(d.oppName)}" style="margin-left:8px;padding:4px 12px;font-weight:800;border:2px solid var(--color-accent);border-radius:9px;background:transparent;color:var(--color-blue-text);cursor:pointer;font-size:.85em">Rematch</button>` : ''}`;
     }
     if (d.myDone) return `<span class="muted">Waiting on ${e(d.oppName)}</span>`;
     return `<button data-duel-play="${e(d.id)}" class="btn btn-primary" style="padding:6px 14px">Your turn</button>`;
@@ -1832,17 +1862,19 @@ function viewRecords() {
   const review = Store.reviewEnabled() ? Store.dueReview(8) : [];
   return `
     <h1 class="page-title">Records</h1>
+    <div class="cols"><div class="col">
     ${profileCard()}
     <a href="#/leaderboard" class="card pad" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-bottom:14px">${ICON.globe}<span style="flex:1;font-weight:700">Leaderboard</span><span class="chev">›</span></a>
     <a href="#/duels" class="card pad" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-bottom:14px"><span style="flex:1;font-weight:700">Duels</span><span class="chev">›</span></a>
     <div class="banner card daily"><div><div class="muted">DAY STREAK</div><div class="big">${(n => `${n} day${n === 1 ? '' : 's'}`)(Identity.profile?.streak?.current || 0)}</div></div><div class="muted">best ${Identity.profile?.streak?.longest || 0} 🔥</div></div>
     <div class="stat-row">
-      ${statBox(lt.games, 'Games', '#8B5CF6')}${statBox(lt.acc + '%', 'Accuracy', '#2D5BFF')}${statBox(lt.correct, 'Correct', '#2FCB8A')}
+      ${statBox(lt.games, 'Games', 'var(--color-grape)')}${statBox(lt.acc + '%', 'Accuracy', 'var(--color-accent)')}${statBox(lt.correct, 'Correct', 'var(--color-mint)')}
     </div>
     <h2 class="section">Your games</h2>
     <p class="muted">Your latest rounds — tap one to see the questions.</p>
     ${recs.slice(0, 3).map((r, i) => gameHistoryRow(r, i)).join('')}
     ${recs.length > 3 ? `<button class="card row rec-tap" data-all-games><span><b>See all ${recs.length} games</b></span><span class="chev">›</span></button>` : ''}
+    </div><div class="col">
     ${progressSection()}
     ${badgesSection()}
     ${calibrationSection()}
@@ -1850,8 +1882,9 @@ function viewRecords() {
     <p class="muted">Tap a mode to scroll your previous attempts.</p>
     ${bests.map((x) => `<button class="card row rec-tap" data-best="${x.m.id}"><span><b>${h(x.m.title)}</b><span class="muted"> · ${recs.filter((r) => r.mode === x.m.id).length} played</span></span><span class="big-sm">${x.best} ›</span></button>`).join('') || '<p class="muted">Play a mode to set a best.</p>'}
     ${review.length ? `<h2 class="section">Facts to review</h2><p class="muted">We slip these back into future games.</p>
-      ${review.map((q) => `<div class="card pad"><b>${h(q.prompt)}</b><div class="ans">Answer: ${h(q.options[q.correctIndex])}</div></div>`).join('')}` : ''}
-    ${settingsSection()}`;
+      ${review.map((q) => `<div class="card pad review-card"><b>${h(q.prompt)}</b><div class="ans">Answer: ${h(q.options[q.correctIndex])}</div></div>`).join('')}` : ''}
+    ${settingsSection()}
+    </div></div>`;
 }
 const statBox = (v, l, c) => `<div class="stat card" style="--tint:${c}"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`;
 
@@ -1884,7 +1917,7 @@ function progressSection() {
     return `<button class="card topic-row rec-tap" data-domain="${d.id}">
       <span class="topic-ic" style="background:${col}">${c.symbol}</span>
       <div class="topic-main">
-        <div class="topic-head"><b>${h(c.name)}</b>${d.hasWedge ? '<span class="wedge">✓</span>' : ''}<span class="lvl" style="background:${col}">Level ${d.level}</span></div>
+        <div class="topic-head"><b>${h(c.name)}</b>${d.hasWedge ? '<span class="wedge">✓</span>' : ''}<span class="lvl" style="background:${col};color:${popOn(col)}">Level ${d.level}</span></div>
         <div class="xp-track"><div class="xp-fill" style="width:${Math.max(6, d.levelProgress * 100)}%;background:${col}"></div></div>
         <div class="muted topic-sub">${remaining} more to Level ${d.level + 1}</div>
       </div><span class="chev">›</span></button>`;
@@ -1923,9 +1956,9 @@ function badgesSection() {
   if (!badges.some((b) => b.tier > 0)) return '';   // hide until the player earns their first
   const rows = badges.map((b) => `
     <div class="card topic-row" style="opacity:${b.tier > 0 ? 1 : 0.5}">
-      <span class="topic-ic" style="background:${b.tier > 0 ? 'var(--color-primary)' : 'var(--color-border)'};color:#fff">${b.tier || '·'}</span>
+      <span class="topic-ic" style="background:${b.tier > 0 ? 'var(--color-primary)' : 'var(--color-bg-deep)'};color:${b.tier > 0 ? 'var(--on-coral)' : 'var(--color-ink-soft)'}">${b.tier || '·'}</span>
       <div class="topic-main">
-        <div class="topic-head"><b>${h(b.name)}</b><span class="lvl" style="background:var(--color-accent)">Tier ${b.tier}/${b.max}</span></div>
+        <div class="topic-head"><b>${h(b.name)}</b><span class="lvl" style="background:var(--color-accent);color:var(--on-blue)">Tier ${b.tier}/${b.max}</span></div>
         <div class="xp-track"><div class="xp-fill" style="width:${b.pct}%;background:var(--color-primary)"></div></div>
         <div class="muted topic-sub">${b.next === null ? `Maxed — ${b.val} ${b.unit}` : `${b.val}/${b.next} ${b.unit} to Tier ${b.tier + 1}`}</div>
       </div></div>`).join('');
@@ -1968,7 +2001,7 @@ function openRecap(rec) {
   const m = MODES[rec.mode] || MODES.classic;
   const acc = rec.total ? Math.round(rec.correct / rec.total * 100) : 0;
   const body = `<h2>${h(m.title)} · ${rec.score}</h2>
-    <div class="stat-row">${statBox(rec.correct + '/' + rec.total, 'Correct', '#2FCB8A')}${statBox(acc + '%', 'Accuracy', '#2D5BFF')}</div>
+    <div class="stat-row">${statBox(rec.correct + '/' + rec.total, 'Correct', 'var(--color-mint)')}${statBox(acc + '%', 'Accuracy', 'var(--color-accent)')}</div>
     ${(rec.answers && rec.answers.length) ? rec.answers.map(answerLine).join('') : '<p class="muted">This game was played before per-question history was added, so only the totals are here.</p>'}`;
   showRecordsSheet(body);
 }
@@ -2013,6 +2046,8 @@ function bindRecords() {
   app.querySelectorAll('[data-best]').forEach((b) => b.addEventListener('click', () => openBests(b.dataset.best)));
   app.querySelector('[data-all-games]')?.addEventListener('click', openAllGames);
   const rt = $('#review-toggle'); if (rt) rt.addEventListener('change', (e) => Store.setReviewEnabled(e.target.checked));
+  const rx = $('#relaxed-toggle'); if (rx) rx.addEventListener('change', (e) => { if (e.target.checked) localStorage.setItem(RELAXED_PREF, '1'); else localStorage.removeItem(RELAXED_PREF); });
+  app.querySelectorAll('input[name="appearance"]').forEach((r) => r.addEventListener('change', () => window.TidbitsTheme?.set(r.value)));
   const pt = $('#reminder-toggle');
   if (pt) {
     // The switch reflects the REAL subscription, which is async, so it starts off and
@@ -2294,14 +2329,19 @@ class Game {
     }
     if (cur && cur.accepted) this.typedText = '';
     if (cur && cur.enumerate) { this.enumFilled = new Set(); this.enumNamed = []; this.enumLastHit = false; this.typedText = ''; }
-    this.budget = this._globalRemaining()
-      ?? (this.mode.id === 'barTrivia' || this.mode.id === 'mix' ? NIGHT.shapeBudget(cur) : this.mode.perQuestion)
-      ?? 30;
+    const g = this._globalRemaining();
+    this.budget = g ?? ((this.mode.id === 'barTrivia' || this.mode.id === 'mix' ? NIGHT.shapeBudget(cur) : this.mode.perQuestion) ?? 30) * this._clockScale();
     this.remaining = this.budget;
     clearInterval(this.timer);
     this.timer = setInterval(() => this._tick(), 100);
     renderGame();
   }
+  // Relaxed timer (Decision 065): doubles a per-question clock only where nobody else
+  // shares it. The Daily keeps the standard clock until the owner rules on its shared board.
+  // Time Attack's global clock IS the score; a CPU, online or duel opponent,
+  // and a live room, play against the same clock. Scoring is untouched: every Scoring.points call
+  // measures speed against the mode's standard perQuestion, so the extra time earns 0.
+  _clockScale() { return (relaxedTimer() && !this.versus && !this._online && !this._duelId && !this.globalDeadline && this.mode.id !== 'daily') ? 2 : 1; }
   _globalRemaining() { return this.globalDeadline ? Math.max(0, (this.globalDeadline - Date.now()) / 1000) : null; }
   _tick() {
     if (this.phase !== 'playing') return;
@@ -2588,7 +2628,10 @@ function renderGame() {
       else if (i === game.chosen) cls += ' wrong';
       else cls += ' dim';
     }
-    return `<button class="${cls}" data-opt="${i}" ${lockAnswers ? 'disabled' : ''}>${h(o)}</button>`;
+    // Never hue alone (DARK-MODE-DESIGN §6): the revealed answers carry a glyph and a name.
+    const mark = cls.endsWith(' correct') ? '<span class="opt-mark" aria-hidden="true">✓</span><span class="sr-only">, the right answer</span>'
+      : cls.endsWith(' wrong') ? '<span class="opt-mark" aria-hidden="true">✕</span><span class="sr-only">, your answer</span>' : '';
+    return `<button class="${cls}" data-opt="${i}" ${lockAnswers ? 'disabled' : ''}><span>${h(o)}</span>${mark}</button>`;
   }).join('');
   const stakeSel = (staking && game.phase === 'playing') ? stakeSelector() : '';
   const sweepGr = game.mode.id === 'sweep' ? sweepGrid() : '';
@@ -2616,9 +2659,9 @@ function renderGame() {
   const progress = game.mode.id === 'marathon' ? `${game._marathonOffset + game.index + 1} / ${game._marathonOffset + game.questions.length}`
     : fixedCount ? `${game.index + 1} / ${game.questions.length}` : `#${game.index + 1}`;
   app.innerHTML = `
-    <div class="game">
+    <div class="game two-col">
       <div class="hud">
-        <button class="x" data-quit>✕</button>
+        <button class="x" data-quit aria-label="Quit game">✕</button>
         <span class="pill streak ${game.streak >= 2 ? 'hot' : ''}">${ICON.flame} ${game.streak}</span>
         <span class="pill score">★ ${game.score}</span>
       </div>
@@ -2626,12 +2669,14 @@ function renderGame() {
       ${game.versus ? versusStrip() : ''}
       ${game._online ? onlineStrip() : ''}
       <div class="qwrap">
+        <div class="qcol">
         ${banner}
         ${pic}
-        <div class="card qcard"><div class="qcat" style="color:${catColor(cat)}">${h(cat.name.toUpperCase())}</div><div class="qprompt">${h(q.prompt)}</div></div>
+        <div class="card qcard"><div class="qcat" style="color:${popText(catColor(cat))}">${h(cat.name.toUpperCase())}</div><div class="qprompt">${h(q.prompt)}</div></div>
         ${weakReason ? `<div class="weakspot-reason">${h(weakReason)}</div>` : ''}
         ${expeditionLine ? `<div class="expedition-instage">${h(expeditionLine)}</div>` : ''}
         ${sweepGr}
+        </div><div class="acol">
         ${stakeSel}
         ${closest}
         ${order}
@@ -2640,6 +2685,7 @@ function renderGame() {
         ${enumP}
         <div class="opts">${opts}</div>
         ${reveal}
+        </div>
       </div>
       ${game.phase === 'reveal' ? `<button class="btn btn-ink btn-full" data-next>${isLast() ? 'See Results' : 'Next'}</button>` : ''}
     </div>`;
@@ -2709,7 +2755,7 @@ function orderingPanel() {
   const live = game.phase === 'playing';
   const rows = game.currentOrder.map((item, i) => `<div class="order-row card">
     <span class="order-n">${i + 1}</span><span class="order-name">${h(item)}</span>
-    ${live ? `<button class="order-btn" data-move="up" data-i="${i}" ${i === 0 ? 'disabled' : ''}>▲</button><button class="order-btn" data-move="down" data-i="${i}" ${i === game.currentOrder.length - 1 ? 'disabled' : ''}>▼</button>` : ''}
+    ${live ? `<button class="order-btn" data-move="up" data-i="${i}" aria-label="Move ${h(item)} up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="order-btn" data-move="down" data-i="${i}" aria-label="Move ${h(item)} down" ${i === game.currentOrder.length - 1 ? 'disabled' : ''}>▼</button>` : ''}
   </div>`).join('');
   return `<div class="order-wrap">${rows}${live ? '<button class="btn btn-full order-submit" data-submit-order>Submit Order</button>' : ''}</div>`;
 }
@@ -2802,7 +2848,7 @@ function streakMoment() {
   const freezeLine = st.freezes > 0
     ? `<div class="muted" style="font-size:.85rem">🧊 ${st.freezes} freeze${st.freezes === 1 ? '' : 's'} banked — miss a day and this keeps your streak alive</div>`
     : '';
-  return `<div class="card pad" style="text-align:center"><div class="huge" style="color:#FF7A00">🔥 ${st.current}</div><div class="muted"><b>day streak</b>${best}</div>${freezeLine}</div>`;
+  return `<div class="card pad" style="text-align:center"><div class="huge streak-huge">🔥 ${st.current}</div><div class="muted"><b>day streak</b>${best}</div>${freezeLine}</div>`;
 }
 
 function renderResults() {
@@ -2819,21 +2865,27 @@ function renderResults() {
   const missed = s.answered.filter((a) => !a.correct);
   const nailed = s.answered.filter((a) => a.correct && (a.q.difficulty || 3) >= 4);   // L5: hard-correct → "how did you know that?"
   const gapsClosed = game.weakSpotGapsClosed();   // Weak-Spot Arena's payoff (Club feature 1); null elsewhere
+  const two = missed.length > 0 || nailed.length > 0;   // a second column only when the recap exists (Decision 062)
   app.innerHTML = `
-    <div class="results">
+    <div class="results${two ? ' wide' : ''}">
+      <div class="cols"><div class="col">
       <div class="card scorecard" style="--tint:${catColor(game.category)}">
         <div class="muted">${h(headline.toUpperCase())}</div><div class="huge">${s.score}</div>
         <div class="muted">${h(game.label || game.mode.title)} · ${h(game.category.name)}</div></div>
       ${gapsClosed != null ? `<div class="card pad weakspot-gaps"><div class="gaps-headline">You closed ${gapsClosed} gap${gapsClosed === 1 ? '' : 's'}</div><div class="muted">${gapsClosed > 0 ? 'Turned a miss into a win' : 'Nothing to close yet this round'}</div></div>` : ''}
-      <div class="stat-row">${statBox(s.correct + '/' + s.total, 'Correct', '#2FCB8A')}${statBox(s.acc + '%', 'Accuracy', '#2D5BFF')}${statBox(s.maxStreak, 'Best streak', '#FF5C5C')}</div>
+      <div class="stat-row">${statBox(s.correct + '/' + s.total, 'Correct', 'var(--color-mint)')}${statBox(s.acc + '%', 'Accuracy', 'var(--color-accent)')}${statBox(s.maxStreak, 'Best streak', 'var(--color-primary)')}</div>
       <div class="card pad grid-card"><div class="emoji">${grid}</div><div class="muted">Spoiler-free — safe to share</div></div>
       ${streakMoment()}
+      </div><div class="col">
       ${missed.length ? `<h2 class="section">Tidbits to remember</h2>${missed.map((a) => `<div class="card pad"><b>${h(a.q.prompt)}</b><div class="ans">Answer: ${h(a.q.options[a.q.correctIndex])}</div><p class="muted">${h(a.q.explanation)}</p></div>`).join('')}` : ''}
-      ${nailed.length ? `<h2 class="section">Tough ones you nailed</h2>${nailed.map((a, i) => `<div class="card pad"><b>${h(a.q.prompt)}</b><div class="ans">You got it: ${h(a.q.options[a.q.correctIndex] || '')}</div><button class="btn btn-text" data-hdyk="${i}" style="padding:6px 0;color:var(--color-accent);text-align:left">How did you know that? · Share ›</button></div>`).join('')}` : ''}
+      ${nailed.length ? `<h2 class="section">Tough ones you nailed</h2>${nailed.map((a, i) => `<div class="card pad"><b>${h(a.q.prompt)}</b><div class="ans">You got it: ${h(a.q.options[a.q.correctIndex] || '')}</div><button class="btn btn-text" data-hdyk="${i}" style="padding:6px 0;color:var(--color-blue-text);text-align:left">How did you know that? · Share ›</button></div>`).join('')}` : ''}
+      </div>
+      <div class="col-foot results-actions">
       <button class="btn btn-blue btn-full" data-share>Share Score</button>
       ${game._custom && !game.quizID ? '<button class="btn btn-full" data-save-set>Save this quiz</button>' : ''}
       ${game.mode.id === 'daily' ? '' : '<button class="btn btn-primary btn-full" data-again>Play Again</button>'}
       <button class="btn btn-text btn-full" data-done>Done</button>
+      </div></div>
     </div>`;
   $('[data-share]').addEventListener('click', () => shareResult(s, grid));
   const saveBtn = $('[data-save-set]');
@@ -2872,8 +2924,8 @@ function renderResults() {
       if (results) {
         const card = document.createElement('div');
         card.className = 'card pad'; card.style.marginTop = '12px';
-        card.innerHTML = `<b>Duel result</b><div class="muted" style="margin:4px 0 8px">${line}</div><a href="#/duels" style="color:var(--color-accent);font-weight:700">See all duels ›</a>`;
-        results.insertBefore(card, results.children[1] || null);
+        card.innerHTML = `<b>Duel result</b><div class="muted" style="margin:4px 0 8px">${line}</div><a href="#/duels" style="color:var(--color-blue-text);font-weight:700">See all duels ›</a>`;
+        const col = results.querySelector('.col') || results; col.insertBefore(card, col.children[1] || null);
       }
     });
   }
@@ -2902,7 +2954,7 @@ async function submitDailyBoardResult(s) {
     card.innerHTML = `<b>The whole world played today’s set</b>
       <div class="muted" style="margin:4px 0 8px">Your ${s.score} is in. See where you landed against everyone today.</div>
       <button class="btn btn-blue" data-db-board>See the global board ›</button>`;
-    results.insertBefore(card, results.children[1] || null);
+    const col = results.querySelector('.col') || results; col.insertBefore(card, col.children[1] || null);
     // A finished game still owns render(); clear it so the board route can take over.
     card.querySelector('[data-db-board]').addEventListener('click', () => { game = null; renderDailyBoard(); });
   }
@@ -2924,7 +2976,7 @@ function linkWallLoadingHTML() {
     <div class="center-screen"><div class="spinner"></div></div>`;
 }
 function linkWallBackHTML() {
-  return `<button data-back style="background:none;border:none;font-weight:800;color:var(--color-accent);cursor:pointer;padding:8px 0;font-size:1rem">‹ Back</button>`;
+  return `<button data-back class="back-link">‹ Back</button>`;
 }
 
 // Entry point for the #/linkwall route — async because building today's board
@@ -3102,7 +3154,7 @@ function linkWallResultHTML() {
     ? `${result.mistakes} mistake${result.mistakes === 1 ? '' : 's'} — nice work.`
     : "Here's today's four groups. New wall tomorrow.";
   return `${linkWallBackHTML()}<div class="results">
-    <div class="card scorecard" style="--tint:${result.won ? '#2FCB8A' : '#FF5C5C'}">
+    <div class="card scorecard" style="--tint:${result.won ? 'var(--color-mint)' : 'var(--color-primary)'}">
       <div class="linkwall-result-icon">${result.won ? ICON.check : ICON.xmark}</div>
       <div class="muted">${result.won ? 'SOLVED' : 'NEXT TIME'}</div>
       <div class="muted">${h(sub)}</div>
@@ -3191,7 +3243,7 @@ function clubHub() {
     : (runs.length ? `${Math.round((runs[0].correct / runs[0].total) * 100)}% on your last run. Start another.`
                    : '200 questions, graded by domain. Stop and resume anytime.');
   return `<div style="max-width:640px;margin:0 auto;padding:8px 0">
-    <div class="card pad" style="--tint:#2FCB8A;margin-bottom:16px">
+    <div class="card pad" style="--tint:var(--color-mint);margin-bottom:16px">
       <h1 class="view-heading">You're a member</h1>
       <p class="muted">Everything below is yours. The rest of Tidbits stays free for everyone.</p>
     </div>
@@ -3228,14 +3280,14 @@ function viewClub() {
   const plans = CLUB.plans.map((p) => {
     const ready = !!p.checkout;
     return `<button class="club-plan" data-checkout="${h(p.checkout)}" ${ready ? '' : 'disabled'}
-      style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px;border-radius:16px;border:3px solid var(--color-border);background:${p.accent};color:#fff;cursor:${ready ? 'pointer' : 'default'};opacity:${ready ? 1 : 0.85};margin-bottom:10px">
-      <div style="flex:1"><div style="font-weight:900;font-size:1.05em">${h(p.name)}</div><div style="opacity:.9;font-size:.85em">${h(p.tag)}</div></div>
+      style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px;border-radius:16px;border:3px solid var(--color-border);background:${p.accent};color:${popOn(p.accent)};font:inherit;cursor:${ready ? 'pointer' : 'default'};opacity:${ready ? 1 : 0.85};margin-bottom:10px">
+      <div style="flex:1"><div style="font-weight:900;font-size:1.05em">${h(p.name)}</div><div style="font-size:.85em">${h(p.tag)}</div></div>
       <div style="font-weight:900;font-size:1.3em">${h(p.price)}</div></button>`;
   }).join('');
   const billingNote = CLUB.plans.some((p) => p.checkout) ? '' :
     `<p class="muted" style="text-align:center;font-size:.85em">Secure checkout is being set up — plans go live shortly.</p>`;
   return `<div style="max-width:640px;margin:0 auto;padding:8px 0">
-    <div class="card pad" style="text-align:center;--tint:#2D5BFF;margin-bottom:16px">
+    <div class="card pad" style="text-align:center;--tint:var(--color-accent);margin-bottom:16px">
       <div style="font-size:2.2em">⭐️</div>
       <h1 class="view-heading">Get better, not just play more</h1>
       <p class="muted">${h(CLUB.pitch)}</p>
@@ -3244,9 +3296,9 @@ function viewClub() {
     <div class="card pad" style="margin-bottom:16px">${pillars}</div>
     ${plans}
     ${billingNote}
-    <p class="muted" style="text-align:center;font-size:.85em;margin-top:12px">Bought Tidbits Club already? <a href="#/profile" style="color:var(--color-accent);font-weight:700">Sign in with the same email</a> — it's already yours.</p>
+    <p class="muted" style="text-align:center;font-size:.85em;margin-top:12px">Bought Tidbits Club already? <a href="#/profile" style="color:var(--color-blue-text);font-weight:700">Sign in with the same email</a> — it's already yours.</p>
     <p class="muted" style="text-align:center;font-size:.78em;margin-top:16px;line-height:1.5">Tidbits Club Monthly and Yearly are auto-renewing subscriptions at the prices shown. Each renews automatically at the end of its period unless you cancel first; cancel anytime from your purchase-confirmation email. Founding Member is a one-time purchase for lifetime access — it does not renew.</p>
-    <p class="muted" style="text-align:center;font-size:.8em;margin-top:8px"><a href="/terms.html" style="color:var(--color-accent);font-weight:700">Terms of Use</a> · <a href="/privacy.html" style="color:var(--color-accent);font-weight:700">Privacy Policy</a> · <a href="/refunds.html" style="color:var(--color-accent);font-weight:700">Refunds</a></p>
+    <p class="muted" style="text-align:center;font-size:.8em;margin-top:8px"><a href="/terms.html" style="color:var(--color-blue-text);font-weight:700">Terms of Use</a> · <a href="/privacy.html" style="color:var(--color-blue-text);font-weight:700">Privacy Policy</a> · <a href="/refunds.html" style="color:var(--color-blue-text);font-weight:700">Refunds</a></p>
   </div>`;
 }
 function bindClub() {
@@ -3270,7 +3322,7 @@ function bindClub() {
 async function renderDailyBoard() {
   const day = dayKey();
   const myScore = Number(localStorage.getItem('tidbits.dailyboard.score') || 0);
-  app.innerHTML = `<div class="results"><div class="card scorecard" style="--tint:#0047FF">
+  app.innerHTML = `<div class="results"><div class="card scorecard" style="--tint:var(--color-accent)">
     <div class="muted">DAILY · ${h(day)}</div><div class="huge">${myScore}</div>
     <div class="muted">everyone played the same set today</div></div>
     <div id="db-board" class="card pad">Loading today’s field…</div>
@@ -3293,8 +3345,8 @@ async function renderDailyBoard() {
   }).join('');
   const top = (data.top || []).slice(0, 20).map((r, i) =>
     `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--color-surface)">
-      <span style="font-weight:900;width:26px;opacity:${i === 0 ? 1 : 0.5}">${i + 1}</span>
-      <span style="flex:1;font-weight:700">${h(r.name || 'Player')}${i === 0 ? ' <b style="font-size:.7em;color:var(--color-primary)">TOP</b>' : ''}</span>
+      <span style="font-weight:900;min-width:1.625rem;color:${i === 0 ? 'var(--color-ink)' : 'var(--color-ink-soft)'}">${i + 1}</span>
+      <span style="flex:1;font-weight:700">${h(r.name || 'Player')}${i === 0 ? ' <b style="font-size:.7em;color:var(--color-coral-text)">TOP</b>' : ''}</span>
       <span style="font-weight:900;font-variant-numeric:tabular-nums">${r.score | 0}</span></div>`).join('');
   board.innerHTML = `${pct == null ? '' : `<div style="text-align:center;margin-bottom:10px"><span class="huge" style="font-size:2.2em">${pct}%</span><div class="muted">you beat ${pct}% of ${data.n.toLocaleString()} players today</div></div>`}
     <h2 class="section">How the world did</h2>${perQ}
@@ -3335,6 +3387,15 @@ const NH = { code: '', error: '', questions: [], index: 0, revealed: false, stag
              teams: {}, scores: {}, answers: {}, hostPlays: false, hostName: 'Host',
              hostChoice: null, plan: null, cat: null, unsubs: [], ansUnsub: null };
 let nhRoot = null;
+// The big screen follows the HOST's choice, not this laptop's appearance: the room
+// decides (DARK-MODE-DESIGN §6, D6). Default Dark; same key as the Mac cockpit.
+const PROJECTOR_PREF = 'tidbits.projector.theme';
+const projectorTheme = () => (localStorage.getItem(PROJECTOR_PREF) === 'light' ? 'light' : 'dark');
+function applyProjectorTheme() {
+  if (!nhRoot) return;
+  nhRoot.classList.toggle('theme-dark', projectorTheme() === 'dark');
+  nhRoot.classList.toggle('theme-light', projectorTheme() === 'light');
+}
 
 async function openNightHost(plan, cat) {
   Object.assign(NH, { code: '', error: '', questions: [], index: 0, revealed: false, stage: 'lobby',
@@ -3342,6 +3403,7 @@ async function openNightHost(plan, cat) {
     shuffledOrder: [], shuffledValues: [], speedBonus: false, locked: false });
   nhInjectStyles();
   if (!nhRoot) { nhRoot = document.createElement('div'); nhRoot.className = 'nh-ov'; document.body.appendChild(nhRoot); }
+  applyProjectorTheme();
   drawHost();
   try { const g = new Game('barTrivia', cat, { nightPlan: plan }); await g.load(); NH.questions = g.questions || []; }
   catch (e) {
@@ -3511,6 +3573,7 @@ function drawHost() {
       <label class="nh-toggle"><input type="checkbox" id="nh-plays" ${NH.hostPlays ? 'checked' : ''}> I'll play too</label>
       ${NH.hostPlays ? `<input class="nh-in" id="nh-name" placeholder="Your name" value="${h(NH.hostName)}">` : ''}
       <label class="nh-toggle"><input type="checkbox" id="nh-speed" ${NH.speedBonus ? 'checked' : ''}> Speed bonus (fastest +3/+2/+1)</label>
+      <div class="nh-theme">${segControl('nh-theme', 'Big screen', [['dark', 'Dark'], ['light', 'Light']], projectorTheme(), true)}</div>
       <button class="btn btn-primary" id="nh-start" ${NH.code ? '' : 'disabled'}>${NH.code ? 'Start the Night' : 'Opening room…'}</button>
       <p class="muted">You run the questions; everyone answers on their own device.</p>
     </div>`;
@@ -3518,6 +3581,9 @@ function drawHost() {
     nhRoot.querySelector('#nh-start').addEventListener('click', nhStart);
     nhRoot.querySelector('#nh-plays').addEventListener('change', (e) => { NH.hostPlays = e.target.checked; drawHost(); });
     nhRoot.querySelector('#nh-speed')?.addEventListener('change', (e) => { NH.speedBonus = e.target.checked; });
+    nhRoot.querySelectorAll('input[name="nh-theme"]').forEach((r) => r.addEventListener('change', () => {
+      localStorage.setItem(PROJECTOR_PREF, r.value); applyProjectorTheme();
+    }));
     const nm = nhRoot.querySelector('#nh-name'); if (nm) nm.addEventListener('input', (e) => { NH.hostName = e.target.value; });
     return;
   }
@@ -3546,7 +3612,7 @@ function drawHost() {
     ${img}
     <div class="nh-q">${h(p.prompt)}</div>
     ${body}
-    ${NH.locked && !NH.revealed ? '<div class="nh-answer" style="background:#FF5C35">Answers locked — pencils down!</div>' : ''}
+    ${NH.locked && !NH.revealed ? '<div class="nh-answer on-coral">Answers locked — pencils down!</div>' : ''}
     <div class="nh-actions">${NH.revealed
       ? '<button class="btn btn-primary" id="nh-next">Next</button>'
       : `${NH.locked ? '' : '<button class="btn" id="nh-lock">Lock</button> '}<button class="btn btn-primary" id="nh-reveal">Reveal</button>`}</div>
@@ -3563,28 +3629,31 @@ function nhInjectStyles() {
   if (document.getElementById('nh-styles')) return;
   const s = document.createElement('style'); s.id = 'nh-styles';
   s.textContent = `
-  .nh-ov{position:fixed;inset:0;z-index:9999;background:var(--color-bg,#FCF5E9);display:flex;flex-direction:column;overflow-y:auto}
-  .nh-card{margin:auto;max-width:460px;width:calc(100% - 40px);padding:28px;text-align:center;position:relative}
+  .nh-ov{position:fixed;inset:0;z-index:9999;background:var(--color-bg);color:var(--color-ink);display:flex;flex-direction:column;overflow-y:auto}
+  .nh-card{margin:auto;max-width:460px;width:calc(100% - 40px);padding:64px 28px 28px;text-align:center;position:relative}
   .nh-play{max-width:680px;width:100%;margin:0 auto;padding:16px;position:relative}
-  .nh-badge{display:inline-block;font-weight:900;letter-spacing:.08em;font-size:.8rem;color:#fff;background:var(--color-primary,#FF746F);padding:5px 12px;border-radius:999px;border:2.5px solid #231E1A}
-  .nh-code{font-family:ui-monospace,monospace;font-weight:900;font-size:3rem;letter-spacing:.3em;color:#231E1A;margin:6px 0}
-  .nh-link{font-weight:800;color:var(--color-accent,#2D5BFF);text-decoration:none}
-  .nh-err{color:#c0392b;font-weight:700;margin:6px 0}
-  .nh-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:999px;border:2.5px solid #231E1A;background:#fff;font-weight:900;cursor:pointer}
-  .nh-toggle{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;margin:10px 0;color:#231E1A}
-  .nh-in{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border:2.5px solid #231E1A;border-radius:12px;font-weight:700}
-  .nh-head{display:flex;align-items:center;gap:12px;padding:4px 0 12px}
-  .nh-round{font-weight:800;color:#8a8078;margin:6px 0}
-  .nh-q{font-weight:900;font-size:1.5rem;line-height:1.25;color:#231E1A;margin:6px 0 16px}
+  .nh-badge{display:inline-block;font-weight:900;letter-spacing:.08em;font-size:.8rem;color:var(--on-coral);background:var(--color-primary);padding:5px 12px;border-radius:999px;border:2.5px solid var(--color-border)}
+  .nh-code{font-family:ui-monospace,monospace;font-weight:900;font-size:3rem;letter-spacing:.3em;color:var(--color-ink);margin:6px 0;overflow-wrap:anywhere}
+  .nh-link{font-weight:800;color:var(--color-blue-text);text-decoration:none}
+  .nh-err{color:var(--color-coral-text);font-weight:700;margin:6px 0}
+  .nh-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:999px;border:2.5px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font-weight:900;cursor:pointer}
+  .nh-toggle{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:700;margin:10px 0;color:var(--color-ink);min-height:44px}
+  .nh-toggle input{width:1.4rem;height:1.4rem;accent-color:var(--color-accent)}
+  .nh-in{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border:2.5px solid var(--color-border);border-radius:12px;font:inherit;font-weight:700;background:var(--color-surface);color:var(--color-ink)}
+  .nh-theme{margin:6px 0 4px}.nh-theme .seg{justify-content:center}
+  .nh-head{display:flex;align-items:center;gap:12px;padding:4px 0 12px;padding-right:56px;flex-wrap:wrap}
+  .nh-round{font-weight:800;color:var(--color-ink-soft);margin:6px 0}
+  .nh-q{font-weight:900;font-size:1.5rem;line-height:1.25;color:var(--color-ink);margin:6px 0 16px}
   .nh-img{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:6px 0}
-  .nh-answer{font-weight:900;color:#231E1A;background:#3CCB8A;border-radius:12px;padding:12px;margin-bottom:14px}
+  .nh-answer{font-weight:900;color:var(--on-mint);background:var(--color-mint);border-radius:12px;padding:12px;margin-bottom:14px}
   .nh-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
-  .nh-opt{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;font-size:1.05rem;font-weight:800;color:#231E1A;background:#fff;border:2.5px solid #231E1A;border-radius:14px;box-shadow:3px 3px 0 #231E1A;cursor:pointer}
-  .nh-opt:disabled{cursor:default}.nh-opt.chosen{background:#DDE3FF}.nh-opt.correct{background:#3CCB8A;color:#fff}.nh-opt.wrong{background:#f3d1cd}
-  .nh-optn{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:8px;background:#231E1A;color:#fff;font-weight:900;font-size:.9rem;flex:none}
-  .nh-actions{display:flex;gap:10px;margin-bottom:14px}
-  .nh-stand{text-align:left;margin-top:10px;border-top:2px solid var(--color-border,#E7DFD2);padding-top:10px}
-  .nh-row{display:flex;justify-content:space-between;padding:6px 0;font-weight:800;color:#231E1A}`;
+  .nh-opt{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;font:inherit;font-size:1.05rem;font-weight:800;color:var(--color-ink);background:var(--color-surface);border:2.5px solid var(--color-border);border-radius:14px;box-shadow:3px 3px 0 var(--color-shadow);cursor:pointer}
+  .nh-opt:disabled{cursor:default}.nh-opt.chosen{background:color-mix(in srgb,var(--color-accent) 18%,var(--tint-base))}.nh-opt.correct{background:var(--color-mint);color:var(--on-mint)}.nh-opt.wrong{background:var(--color-wrong-tint)}
+  .nh-optn{display:inline-flex;width:1.625rem;height:1.625rem;align-items:center;justify-content:center;border-radius:8px;background:var(--color-ink);color:var(--color-on-ink);font-weight:900;font-size:.9rem;flex:none}
+  .nh-opt.correct .nh-optn{background:var(--ink-fixed);color:var(--paper-fixed)}
+  .nh-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .nh-stand{text-align:left;margin-top:10px;border-top:2px solid var(--color-border);padding-top:10px}
+  .nh-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-weight:800;color:var(--color-ink)}`;
   document.head.appendChild(s);
 }
 

@@ -28,8 +28,10 @@ native platform — every `tidbits://…` has an `https://…` twin
   through `js/api.js`; nothing else calls `fetch` directly.
 - **§1.4 Mobile-first density.** Every media query is `min-width`; test
   375px before 720px. Density comes from removing chrome, not adding it
-  (`mobile-first-density-design`). The one wide breakpoint caps `.main`
-  at 680px centered (`styles.css:293`).
+  (`mobile-first-density-design`). Breakpoints are written in `em`
+  (`30em`, `45em`) so a reader with a larger browser text size gets the
+  narrower layout; the reading measure is `42.5rem` (680px at the default
+  size) and two-column pages widen to `70rem` (§9.3).
 - **§1.5 Learning first.** Records exists so a player can revisit what
   they missed and compete against their past self — a door to curiosity,
   not a scoreboard dump (CLAUDE.md "Why we build").
@@ -146,10 +148,15 @@ Mirrors iOS-DESIGN §5.3–5.6 as the web idiom.
 
 ## §6 Look
 
-- **§6.1 Tokens are CSS custom properties in `:root`** (`styles.css:5`),
-  in lockstep with the Apple `Design.swift` palette (the DESIGN table in
-  CLAUDE.md). Warm cream `--color-bg`, ink text, the six pops. Never a
-  seventh hue.
+- **§6.1 Tokens are CSS custom properties** in two blocks at the top of
+  `styles.css`: light (`:root, .theme-light`) and dark Die-cut
+  (`:root[data-theme="dark"], .theme-dark`), value-for-value the Apple
+  `Tidbits.Palette` (DARK-MODE-DESIGN §4, §12). Warm cream / warm charcoal
+  `--color-bg`, ink text, the seven pops (same fills in both modes). **No
+  colour literal outside those blocks** — not in CSS, not in an inline
+  `style=`, not in the stylesheets `live.js` and the Night host inject. A
+  pop's hex may appear in JS only as category DATA, and reaches the screen
+  through `popOn()` / `popText()` (§9.1). Never a seventh hue.
 - **§6.2 Brand vs semantic split is absolute.** `--color-primary`
   (coral) = CTA/chrome; `--color-accent` (blue) = links/interactive;
   `--color-mint`/`--color-primary` = correct/wrong *content* meaning; a
@@ -184,3 +191,110 @@ Mirrors iOS-DESIGN §5.3–5.6 as the web idiom.
 - **§8.3 Headless-verify before "done"** — real JS in a Node DOM shim +
   pixel-measured screenshots; headless Chrome's virtual-time budget
   distorts timers (`web-platform-patterns`).
+
+## §9 Appearance, text size, wide screens, timing (binding, 2026-12-12)
+
+The web port of DARK-MODE-DESIGN (approved Direction A, "Die-cut") and of
+the iOS modernization (Decisions 062, 063), plus the cross-platform timing
+rule (Decision 065). Implementation notes in Decision 066.
+
+### §9.1 Dark mode and the Appearance setting (R-WEB-DARK-1)
+
+- **The theme is resolved before first paint.** `js/theme.js` is a classic
+  script loaded synchronously in `<head>` (index and every standalone page).
+  It reads `localStorage['tidbits.appearance']` (`system` | `light` |
+  `dark`, the Apple key), resolves System with `prefers-color-scheme`, and
+  sets `<html data-theme="light|dark">`. No cream flash for a dark reader,
+  and a live OS switch is followed while the choice is System.
+- **`<meta name="color-scheme" content="light dark">`** plus two
+  `theme-color` metas scoped by media query; with an override, `theme.js`
+  rewrites both to the chosen canvas.
+- **Settings > Appearance** is the first row of Settings (foot of Records,
+  §2.1): System / Light / Dark as a native radio group styled as chips
+  (`.seg`), caption "System follows your device. Pick Light or Dark to keep
+  Tidbits one way." `?appearance=dark|light` forces it for one load and is
+  never stored (the web twin of `-tidbits.appearance`).
+- **Light islands.** A card filled with a pop keeps its fill in both modes,
+  so its text is the pop's `on` colour (ink on coral, yellow, mint, pink,
+  teal; white on blue and grape), set by the `.on-*` island rules, which
+  also repoint `--color-ink`/`--color-ink-soft` for everything inside. The
+  Quick Play hero TITLE stays white on coral (large text, D4); the lines
+  under it are ink. `.btn` is coral, so button labels are ink.
+- **A pop as text** uses its `-text` token (`--color-coral-text` …), never the
+  fill: category labels (`popText()`), "Answer:" lines, links
+  (`--color-blue-text`), error and warning lines.
+- **Big screen.** The web Night host overlay (the screen the room sees) does
+  not follow the laptop: it takes the host's "Big screen: Dark / Light"
+  choice in its lobby (`localStorage['tidbits.projector.theme']`, default
+  Dark, the Mac key) by putting `.theme-dark`/`.theme-light` on the overlay.
+- Pictures are never re-tinted; in dark they are dimmed 10% (§6 of the
+  dark-mode doc). Share output on the web is text (emoji grids), so there
+  is no share image to pin light.
+
+### §9.2 Text follows the browser's text size (R-WEB-TYPE-1)
+
+- **Every font size is `rem`**; nothing sets `html { font-size }`, so the
+  browser's text-size preference flows through. Identical to the old px at
+  the 16px default.
+- A box that holds text never has a fixed height: `min-height` in rem, or
+  none. Icon boxes and round markers (`.topic-ic`, `.ans-seal`, the
+  expedition marker, the avatar) are sized in rem so the glyph inside grows
+  with it; inline SVG icons are `1em`.
+- Rows that hold a label and a value wrap (`flex-wrap`); fixed column
+  counts become `auto-fit` grids with a rem floor (stat row, match values,
+  store buttons, Link Wall), so at 200% a row of three becomes one column
+  instead of clipping.
+- **The bar: no clipped text and no horizontal scroll at 375px at 150% and
+  200% (WCAG 1.4.4).** The top bar wraps its tabs to a second line rather
+  than clipping.
+
+### §9.3 Wide screens (R-WEB-WIDE-1)
+
+- **Two columns only where the Apple app has them** (Decision 062): Home
+  (the R-HOME-1 run down to Join | Daily, Trivia Night, more ways, Club),
+  Records (how you have played | what you know, Settings last), Results
+  (score and stats | the recap, only when there is a recap), and the game
+  (question | answers). Everything else stays one column at the reading
+  measure.
+- **Markup is `.cols > .col + .col`, phone order = declaration order.** The
+  switch is a container query on the page scroller (`container: page`),
+  `@container page (min-width: 45rem)`: a tablet (768px) gets two columns,
+  a phone or a 200% text size keeps one, because the query is in rem.
+- **The game goes two-column only in a short, wide window**:
+  `(min-width: 45em) and (orientation: landscape)`; the question column is
+  sticky so the prompt stays beside the answers.
+- **Foldables:** with two viewport segments
+  (`horizontal-viewport-segments: 2`) the columns sit one per screen with
+  the hinge in the gap (`env(viewport-segment-*)`). Unverified on hardware.
+
+### §9.4 Keyboard, names, targets, motion (R-WEB-A11Y-1)
+
+- `:focus-visible` draws a 3px `--focus-ring` outline on everything; no
+  `outline: none` without a `:focus-visible` replacement.
+- Every icon-only control has an accessible name (quit, reorder arrows,
+  close, avatar, rename, add-friend); the tab bar is `nav[aria-label]` with
+  `aria-current`.
+- Interactive targets are at least 44px (tabs, chips, the game's quit
+  button, reorder arrows, close buttons, selects, text links used as
+  buttons).
+- Revealed answers carry a ✓ / ✕ glyph and a screen-reader phrase, never
+  hue alone (coral vs mint is a red/green pair).
+- `prefers-reduced-motion` stops every animation and transition.
+- Link Wall tiles and Expedition titles never truncate: tiles wrap whole
+  words and the board drops to three or two columns at large text;
+  expedition titles wrap.
+
+### §9.5 Timed rounds: the Relaxed timer (Decision 065, all platforms)
+
+- **Settings > Relaxed timer**, off by default, key
+  `tidbits.relaxedTimer`. On: every per-question clock is **doubled** in
+  solo rounds (every mode, a solo Trivia Night, shared and created
+  quizzes, Club modes).
+- **Not applied** where someone else shares the clock or the clock is the
+  score: Time Attack, CPU and online matches, friend duels, Live rooms.
+- **Scoring is unchanged.** The speed bonus is always measured against the
+  mode's standard clock, so the extra time earns no points; a correct
+  answer after the standard clock still earns the base 100.
+- **The Daily is not included** (owner question open): it feeds a shared
+  board, so it keeps the standard clock for everyone.
+

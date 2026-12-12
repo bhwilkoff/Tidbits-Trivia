@@ -298,7 +298,7 @@ struct CreateQuizView: View {
             // of topic-matched OTHER shapes (picture / this-or-that / closest) so
             // the set mixes question types AND categories, not 8 near-identical
             // questions. Live Wikipedia only when the corpus is thin.
-            var result = await QuestionProvider.shared.createSet(topic: q)
+            let result = await QuestionProvider.shared.createSet(topic: q)
             isWorking = false
             if result.count >= 3 {
                 generated = result

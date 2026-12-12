@@ -412,7 +412,8 @@ final class TVAppleSignInCoordinator: NSObject, ASAuthorizationControllerDelegat
             let scene = UIApplication.shared.connectedScenes.first { $0.activationState == .foregroundActive } as? UIWindowScene
             let anchor = scene?.windows.first { $0.isKeyWindow }
             print("[AppleSignIn/tvOS] presentationAnchor — foreground scene found: \(scene != nil), key window found: \(anchor != nil)")
-            return anchor ?? ASPresentationAnchor()
+            // An app asking for a sign-in sheet always has a window scene to hang it on.
+            return anchor ?? ASPresentationAnchor(windowScene: scene ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first!)
         }
     }
 

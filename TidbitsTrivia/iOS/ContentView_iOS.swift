@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import SwiftData
 
 /// iPhone/iPad root. Three content tabs (Play / Records / Create) — the
 /// tab bar is reserved for verbs; settings would be a toolbar sheet, not

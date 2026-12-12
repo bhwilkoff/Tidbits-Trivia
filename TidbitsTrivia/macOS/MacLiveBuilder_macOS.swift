@@ -777,7 +777,7 @@ struct LiveBuilderView_macOS: View {
                             }
                             busy = false
                         }
-                    } label: { Label("Fill with \(ch) answers", systemImage: "textformat.abc") }
+                    } label: { Label("Fill with \(String(ch)) answers", systemImage: "textformat.abc") }
                     .buttonStyle(.bordered).controlSize(.small)
                     .disabled(busy)
                 }

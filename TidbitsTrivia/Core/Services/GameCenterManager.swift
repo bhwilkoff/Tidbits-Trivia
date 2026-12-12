@@ -110,21 +110,7 @@ final class GameCenterManager {
     /// Open the full Game Center dashboard (leaderboards + achievements + profile).
     func showDashboard() {
         guard isAuthenticated else { return }
-        #if canImport(UIKit)
-        guard let top = Self.topViewController() else { return }
-        let vc = GKGameCenterViewController(state: .dashboard)
-        vc.gameCenterDelegate = DashboardDelegate.shared
-        top.present(vc, animated: true)
-        #elseif canImport(AppKit)
-        // macOS presents the Game Center dashboard via GKDialogController,
-        // parented to the key window. Safe no-op if there's no window yet.
-        let vc = GKGameCenterViewController(state: .dashboard)
-        vc.gameCenterDelegate = DashboardDelegate.shared
-        if let window = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first {
-            GKDialogController.shared().parentWindow = window
-            GKDialogController.shared().present(vc)
-        }
-        #endif
+        GKAccessPoint.shared.trigger(state: .dashboard) {}
     }
 
     // MARK: Leaderboards
@@ -169,19 +155,6 @@ final class GameCenterManager {
         return vc
     }
     #endif
-}
-
-/// Dashboard dismissal — GKGameCenterControllerDelegate must be an NSObject, so
-/// it lives here rather than on the @Observable manager.
-private final class DashboardDelegate: NSObject, GKGameCenterControllerDelegate {
-    static let shared = DashboardDelegate()
-    func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
-        #if canImport(UIKit)
-        gameCenterViewController.dismiss(animated: true)
-        #elseif canImport(AppKit)
-        GKDialogController.shared().dismiss(gameCenterViewController)
-        #endif
-    }
 }
 
 /// Challenge events. Must be an NSObject (GKLocalPlayerListener). When the player

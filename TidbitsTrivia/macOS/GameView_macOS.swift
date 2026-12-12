@@ -300,7 +300,7 @@ struct GameView_macOS: View {
         let rank: [String: Int] = q.ordering.map {
             Dictionary(uniqueKeysWithValues: $0.enumerated().map { ($0.element, $0.offset) })
         } ?? [:]
-        return VStack(spacing: 8) {
+        VStack(spacing: 8) {
             ForEach(Array(game.currentOrder.enumerated()), id: \.offset) { i, item in
                 let correctIdx = rank[item]
                 let graded = game.phase != .playing && correctIdx != nil

@@ -268,7 +268,7 @@ enum QuizSync {
             guard let wire = raw as? [String: Any], let quiz = SavedQuiz(wire: wire) else { continue }
             let alreadyHave = await MainActor.run { QuizStore.record(id: quiz.id, in: context) != nil }
             if alreadyHave { continue }
-            await MainActor.run { QuizStore.save(quiz, in: context) }
+            _ = await MainActor.run { QuizStore.save(quiz, in: context) }
             added += 1
         }
         return added

@@ -240,7 +240,7 @@ final class LiveHostNet {
         streamTasks.append(Task { [weak self, db] in
             while !Task.isCancelled {
                 if let stream = try? await db.stream("\(LiveRoom.path(code))/teams") {
-                    do { for try await ev in stream { await self?.applyTeams(ev) } } catch { }
+                    do { for try await ev in stream { self?.applyTeams(ev) } } catch { }
                 }
                 if !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)) }
             }
@@ -271,7 +271,7 @@ final class LiveHostNet {
         streamTasks.append(Task { [weak self, db] in
             while !Task.isCancelled {
                 if let stream = try? await db.stream("\(LiveRoom.path(code))/control") {
-                    do { for try await ev in stream { await self?.applyRemote(ev) } } catch { }
+                    do { for try await ev in stream { self?.applyRemote(ev) } } catch { }
                 }
                 if !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)) }
             }
@@ -292,7 +292,7 @@ final class LiveHostNet {
         streamTasks.append(Task { [weak self, db] in
             while !Task.isCancelled {
                 if let stream = try? await db.stream("\(LiveRoom.path(code))/scores") {
-                    do { for try await ev in stream { await self?.applyScores(ev) } } catch { }
+                    do { for try await ev in stream { self?.applyScores(ev) } } catch { }
                 }
                 if !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)) }
             }
@@ -302,7 +302,7 @@ final class LiveHostNet {
         streamTasks.append(Task { [weak self, db] in
             while !Task.isCancelled {
                 if let stream = try? await db.stream("\(LiveRoom.path(code))/jokers") {
-                    do { for try await ev in stream { await self?.applyJokers(ev) } } catch { }
+                    do { for try await ev in stream { self?.applyJokers(ev) } } catch { }
                 }
                 if !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)) }
             }
@@ -316,7 +316,7 @@ final class LiveHostNet {
         answersTask = Task { [weak self, db] in
             while !Task.isCancelled {
                 if let stream = try? await db.stream("\(LiveRoom.path(code))/answers/\(qid)") {
-                    do { for try await ev in stream { await self?.applyAnswers(ev, qid: qid) } } catch { }
+                    do { for try await ev in stream { self?.applyAnswers(ev, qid: qid) } } catch { }
                 }
                 if !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)) }
             }
@@ -342,7 +342,7 @@ final class LiveHostNet {
         streamTasks.append(Task { [weak self, db] in
             while !Task.isCancelled {
                 if let stream = try? await db.stream("\(LiveRoom.path(code))/meta/names") {
-                    do { for try await ev in stream { await self?.applyNames(ev) } } catch { }
+                    do { for try await ev in stream { self?.applyNames(ev) } } catch { }
                 }
                 if !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)) }
             }

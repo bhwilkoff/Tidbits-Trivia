@@ -1,4 +1,4 @@
-import Messages
+@preconcurrency import Messages
 import SwiftUI
 import UIKit
 
@@ -171,17 +171,17 @@ final class MessagesViewController: MSMessagesAppViewController {
         // no background execution, so the message IS the transport. What changes is
         // that the turn costs one tap instead of two, and MSSession keeps it to one
         // bubble rather than one per answer.
-        conversation.send(message) { [weak self] error in
-            guard let self else { return }
-            guard error != nil else {
-                self.dismiss()
-                return
+        Task { @MainActor [weak self] in
+            do {
+                try await conversation.send(message)
+            } catch {
+                // Fall back to staging. `send` can legitimately refuse — the touch-recency
+                // rule is not something this code can guarantee — and a refused send with
+                // no fallback would drop the player's answer with nothing on screen to say
+                // so. Staged, the worst case is the old behaviour: press send.
+                try? await conversation.insert(message)
             }
-            // Fall back to staging. `send` can legitimately refuse — the touch-recency
-            // rule is not something this code can guarantee — and a refused send with
-            // no fallback would drop the player's answer with nothing on screen to say
-            // so. Staged, the worst case is the old behaviour: press send.
-            conversation.insert(message) { _ in self.dismiss() }
+            self?.dismiss()
         }
     }
 

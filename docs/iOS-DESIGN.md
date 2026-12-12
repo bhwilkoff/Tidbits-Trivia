@@ -376,11 +376,40 @@ pink; teal reserved for sweep/mix). The app never invents a seventh hue
 meaning. A category's color carries *content* meaning only (which domain)
 — never a brand CTA color. Never repurpose correct-green as chrome.
 
-9.3 **Legibility is centralized.** Text/icons over a pop use
-`color.legibleForeground`; a pop used as accent text on white uses
-`color.legibleAccent` (`Design.swift:70`, `:78`) — yellow and mint fall
-back to ink. Never hand-pick a foreground per call site (the dark-on-dark
-class of bug; `legibility-check-compositing` memory).
+9.3 **Legibility is centralized, in a `Pop` enum** (Decision 064, replacing
+the old `legibleForeground`/`legibleAccent`, which compared colours for
+equality and could fall through silently). Text/icons ON a pop use
+`pop.on` (ink on coral, yellow, mint, pink, teal; white on blue and grape);
+a hero title on a pop uses `pop.onTitle` (white stays on coral and grape,
+D4); a pop used as TEXT uses `pop.text` / `Palette.coralText` etc. Models
+expose `.pop` (`TriviaCategory`, `GameMode`, `Player`, `LinkWallPalette.pop(for:)`).
+Never hand-pick a foreground per call site, and never write `.white` or a
+hex outside `Design.swift` (the dark-on-dark class of bug;
+`legibility-check-compositing` memory).
+
+9.4 **Dark mode is Direction A, "Die-cut"** (docs/DARK-MODE-DESIGN.md, binding).
+Every neutral in `Tidbits.Palette` is a light/dark pair: warm charcoal page
+`bg #2A2521`, surfaces lighter as they rise (`bgDeep < bg < surface <
+surfaceRaised`), cream die-cut `border`, a `shadow` slab that stays near-black.
+Pop fills never change. Ink on an ink fill uses `onInk`. Settings >
+Appearance (System / Light / Dark, default System) is stored under
+`tidbits.appearance`; `-tidbits.appearance dark` forces it from a launch
+argument. There is no plist pin and no `.preferredColorScheme` on iOS; the
+window's `overrideUserInterfaceStyle` is set from the setting (going back
+to `nil` does not reliably release a SwiftUI override).
+
+9.5 **A light pop card is a light island.** `chunkyCard(fill:)` measures its
+fill: an opaque fill brighter than relative luminance 0.2 (coral, yellow,
+mint, pink, teal) resolves its CONTENT in light tokens, so `Palette.ink` inside
+a Daily (yellow) card stays ink in dark mode. A pop drawn some other way (a
+`Capsule().fill(pop)`) must use `pop.on` explicitly.
+
+9.6 **Always-light artefacts.** The QR plate is `Palette.qrPlate` (white) in
+every mode; print and share renders set `.environment(\.colorScheme, .light)`.
+Native grouped Forms/Lists use `.tidbitsGroupedBackground()` + rows
+`.listRowBackground(Palette.groupedRow)`: unchanged system greys in light,
+warm charcoal in dark. Sign in with Apple uses `.appearanceAppleButtonStyle()`
+(black in light, white in dark).
 
 ---
 

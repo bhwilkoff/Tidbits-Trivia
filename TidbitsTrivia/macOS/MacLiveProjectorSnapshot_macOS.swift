@@ -105,8 +105,8 @@ enum LiveProjectorSnapshot {
                     coord.session = session
                     let view = LiveBigScreen_macOS()
                         .environment(coord)
-                        .tint(Tidbits.Palette.blue)
-                        .preferredColorScheme(.light)
+                        .tint(Tidbits.Palette.accent)
+                        .environment(\.colorScheme, elements.theme)
                         .frame(width: w, height: h)
                     let renderer = ImageRenderer(content: view)
                     renderer.scale = 1

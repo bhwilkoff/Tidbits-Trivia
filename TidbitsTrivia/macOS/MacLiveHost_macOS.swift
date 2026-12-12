@@ -1102,7 +1102,7 @@ struct LiveHostView_macOS: View {
                           systemImage: "list.number")
                 }
                 .buttonStyle(CompactButtonStyle(fill: session.showScores ? Tidbits.Palette.blue : Tidbits.Palette.surface,
-                                                textColor: session.showScores ? .white : Tidbits.Palette.ink))
+                                                textColor: session.showScores ? Pop.blue.on : Tidbits.Palette.ink))
                 .help("Show the standings so far on the big screen")
                 // G6: pair a phone as a remote. The PIN is shown HERE, on the
                 // laptop, and nowhere else — the room code is on the projector, so
@@ -1114,7 +1114,7 @@ struct LiveHostView_macOS: View {
                           systemImage: "iphone.radiowaves.left.and.right")
                 }
                 .buttonStyle(CompactButtonStyle(fill: net.remotePIN.isEmpty ? Tidbits.Palette.surface : Tidbits.Palette.blue,
-                                                textColor: net.remotePIN.isEmpty ? Tidbits.Palette.ink : .white))
+                                                textColor: net.remotePIN.isEmpty ? Tidbits.Palette.ink : Pop.blue.on))
                 .help(net.remotePIN.isEmpty
                       ? "Pair your phone to reveal and advance while you walk the room"
                       : "Type this PIN into your phone. Click again to unpair.")
@@ -1168,6 +1168,8 @@ struct LiveHostView_macOS: View {
                     Button("Show everything") { LiveProjectorElements.shared.showEverything() }
                         .disabled(LiveProjectorElements.shared.hiddenCount == 0)
                     Divider()
+                    ProjectorThemePicker()
+                    Divider()
                     // A8.10: the projector goes full screen from here — on the
                     // display the host names, or wherever the window is now.
                     Button(LiveProjectorWindow.isFullScreen ? "Exit full screen" : "Full screen") {
@@ -1200,6 +1202,7 @@ struct LiveHostView_macOS: View {
                 HStack(spacing: 8) {
                     if let qr = makeLiveQR(liveJoinURL(net.code)) {
                         Image(nsImage: qr).interpolation(.none).resizable().frame(width: 40, height: 40)
+                            .padding(3).background(RoundedRectangle(cornerRadius: 4).fill(Tidbits.Palette.qrPlate))
                     }
                     Text("Players scan, or join at tidbitstrivia.com/live").font(.callout).foregroundStyle(Tidbits.Palette.inkSoft)
                     Text("CODE \(net.code)").font(.system(size: 15, weight: .black, design: .monospaced)).foregroundStyle(Tidbits.Palette.ink)
@@ -1207,7 +1210,7 @@ struct LiveHostView_macOS: View {
                         // Phones, not teams: this line tells the host whether the
                         // ROOM is filling up, and a table of three phones is three
                         // people who got in.
-                        Text("· \(net.joined.count) joined").font(.callout).foregroundStyle(Tidbits.Palette.mint)
+                        Text("· \(net.joined.count) joined").font(.callout).foregroundStyle(Tidbits.Palette.mintText)
                     }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 10)
@@ -1240,7 +1243,7 @@ struct LiveHostView_macOS: View {
                         if let pts = session.currentQuestionPoints { Label("\(pts) pt\(pts == 1 ? "" : "s") for this one", systemImage: "star.fill") }
                         else if let pts = session.currentRoundPoints { Label("\(pts) pts a question this round", systemImage: "star.fill").accessibilityIdentifier("live.roundPoints") }
                     }
-                    .font(.callout).foregroundStyle(Tidbits.Palette.coral)
+                    .font(.callout).foregroundStyle(Tidbits.Palette.coralText)
                 }
                 Text(q.prompt).font(.system(size: 30, weight: .bold, design: .rounded))
                     .foregroundStyle(Tidbits.Palette.ink).fixedSize(horizontal: false, vertical: true)
@@ -1252,35 +1255,35 @@ struct LiveHostView_macOS: View {
                 if let note = session.currentRoundNote, !note.isEmpty {   // Wave A: host prep note (cockpit only)
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "note.text").foregroundStyle(Tidbits.Palette.blue)
-                        Text(note).font(.callout).foregroundStyle(Tidbits.Palette.blue).fixedSize(horizontal: false, vertical: true)
+                        Text(note).font(.callout).foregroundStyle(Tidbits.Palette.blueText).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Tidbits.Palette.blue.opacity(0.12)))
                 }
                 if session.currentIsPoll {   // A2.10
                     Label("Poll — the room votes, nobody scores", systemImage: "chart.bar.fill")
-                        .font(.callout).foregroundStyle(Tidbits.Palette.coral)
+                        .font(.callout).foregroundStyle(Tidbits.Palette.coralText)
                 }
                 if let note = session.currentQuestionNote {   // A2.9: the host's cue for THIS question
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "text.bubble").foregroundStyle(Tidbits.Palette.blue)
-                        Text(note).font(.callout).foregroundStyle(Tidbits.Palette.blue).fixedSize(horizontal: false, vertical: true)
+                        Text(note).font(.callout).foregroundStyle(Tidbits.Palette.blueText).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(8).background(RoundedRectangle(cornerRadius: 8).fill(Tidbits.Palette.blue.opacity(0.12)))
                     .accessibilityIdentifier("live.cockpitQuestionNote")
                 }
                 if let note = session.rescoreNote {   // A3.13
                     Label(note, systemImage: "arrow.triangle.2.circlepath")
-                        .font(.callout).foregroundStyle(Tidbits.Palette.coral)
+                        .font(.callout).foregroundStyle(Tidbits.Palette.coralText)
                         .accessibilityIdentifier("live.rescoreNote")
                 }
                 if session.currentRoundIsWager {   // Wave A: wager round indicator
                     Label(session.showScores ? "Wager round — the standings are on the big screen so the tables can stake; hide them when they are ready"
                                              : "Wager round — teams stake points (correct +stake, wrong −stake)", systemImage: "dollarsign.circle.fill")
-                        .font(.callout).foregroundStyle(Tidbits.Palette.coral)
+                        .font(.callout).foregroundStyle(Tidbits.Palette.coralText)
                 }
                 if session.currentRoundIsSpeed {   // Wave B: speed round indicator
                     Label("Speed round — fastest correct answers earn a bonus (+3/+2/+1)", systemImage: "bolt.fill")
-                        .font(.callout).foregroundStyle(Tidbits.Palette.yellow)
+                        .font(.callout).foregroundStyle(Tidbits.Palette.yellowText)
                 }
                 // An audio/video round shows either a WORKING play control or an
                 // explicit "unavailable" line — never a Play button that does
@@ -1294,11 +1297,11 @@ struct LiveHostView_macOS: View {
                         } label: {
                             Label("Play this clip", systemImage: "play.circle.fill").font(.body)
                         }
-                        .buttonStyle(.bordered).tint(Tidbits.Palette.blue)
+                        .buttonStyle(.bordered).tint(Tidbits.Palette.accent)
                         mediaNoteLine
                     } else {
                         Label("Clip unavailable — re-attach it in the builder", systemImage: "exclamationmark.triangle.fill")
-                            .font(.callout).foregroundStyle(Tidbits.Palette.coral)
+                            .font(.callout).foregroundStyle(Tidbits.Palette.coralText)
                     }
                 }
                 if let vid = session.currentVideoBookmark {   // Wave B: video round — play on the big screen
@@ -1309,11 +1312,11 @@ struct LiveHostView_macOS: View {
                         } label: {
                             Label("Play video on the big screen", systemImage: "play.rectangle.fill").font(.body)
                         }
-                        .buttonStyle(.bordered).tint(Tidbits.Palette.blue)
+                        .buttonStyle(.bordered).tint(Tidbits.Palette.accent)
                         mediaNoteLine
                     } else {
                         Label("Video unavailable — re-attach it in the builder", systemImage: "exclamationmark.triangle.fill")
-                            .font(.callout).foregroundStyle(Tidbits.Palette.coral)
+                            .font(.callout).foregroundStyle(Tidbits.Palette.coralText)
                     }
                 }
                 if session.revealed {
@@ -1362,7 +1365,7 @@ struct LiveHostView_macOS: View {
                     // Lock/Skip/Reveal row here acts on a question nobody has asked.
                     if session.currentRoundBoard?.isComplete == true {
                         Button("Board clear — next round") { session.showBoard = false; session.next() }
-                            .buttonStyle(TransportButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                            .buttonStyle(TransportButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                             .keyboardShortcut(.defaultAction)
                     } else {
                         Text("Waiting for the room to pick a cell.")
@@ -1386,7 +1389,7 @@ struct LiveHostView_macOS: View {
                     if session.currentRoundIsBuzz, !session.revealed,
                        let uid = LiveNightHost.firstBuzz(net.answers, excluding: session.buzzedOut) {
                         let who = net.teams[uid]?.name ?? "Team"
-                        Text("\(who) buzzed").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.coral)
+                        Text("\(who) buzzed").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.coralText)
                         Button("Correct") {
                             Task {
                                 await net.setScore(uid, (net.scores[uid] ?? 0) + session.currentPoints)
@@ -1400,7 +1403,7 @@ struct LiveHostView_macOS: View {
                             .help("Rule this team out and reopen the buzzer to the rest")
                     }
                     Button("Reveal answer") { session.reveal() }
-                        .buttonStyle(TransportButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                        .buttonStyle(TransportButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                         .keyboardShortcut(.defaultAction)
                         .help("Show the answer on the big screen (Space)")
                 } else if session.currentRoundBoard != nil {
@@ -1417,11 +1420,11 @@ struct LiveHostView_macOS: View {
                             Task { await net.publish(session.currentPub()) }
                         }
                     }
-                    .buttonStyle(TransportButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                    .buttonStyle(TransportButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                     .keyboardShortcut(.defaultAction)
                 } else {
                     Button(session.index + 1 >= session.questions.count ? "Finish night" : "Next question") { session.next() }
-                        .buttonStyle(TransportButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                        .buttonStyle(TransportButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                         .keyboardShortcut(.defaultAction)
                         .help("Move the room on (Space)")
                 }
@@ -1550,7 +1553,7 @@ struct LiveHostView_macOS: View {
             Button { pickMusicBed() } label: { Label("Music bed…", systemImage: "music.quarternote.3") }
                 .buttonStyle(CompactButtonStyle())
             if bed.ducked {   // A9.2: under a clip
-                Text("ducked").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coral).accessibilityIdentifier("live.bedDucked")
+                Text("ducked").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coralText).accessibilityIdentifier("live.bedDucked")
             }
             if !bed.trackName.isEmpty {
                 Button { bed.toggle() } label: { Image(systemName: bed.isPlaying ? "pause.fill" : "play.fill") }
@@ -1624,7 +1627,7 @@ struct LiveHostView_macOS: View {
                             Text("JOINED").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                             Spacer()
                             if session.revealed == false, !net.answers.isEmpty {
-                                Text("\(net.answeredTeamCount) answered").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.mint)
+                                Text("\(net.answeredTeamCount) answered").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.mintText)
                             }
                         }
                         // G7: one row per TEAM. Listing net.joined showed a table
@@ -1774,7 +1777,7 @@ struct LiveHostView_macOS: View {
                 if let jr = session.jokerRound(teamName: team.name, picks: net.jokerPicks, members: net.members) {   // A2.14
                     let live = jr == session.currentRoundIndex
                     Text("JOKER · R\(jr + 1)").font(.system(size: 10, weight: .heavy))
-                        .foregroundStyle(live ? .white : Tidbits.Palette.inkSoft)
+                        .foregroundStyle(live ? Pop.coral.on : Tidbits.Palette.inkSoft)
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(Capsule().fill(live ? Tidbits.Palette.coral : Tidbits.Palette.surface))
                         .help(live ? "This table's joker round — every point counts double" : "Joker on round \(jr + 1)")
@@ -1793,7 +1796,7 @@ struct LiveHostView_macOS: View {
                 // this team alone, or (the menu) everyone who typed the same thing (§A3.3).
                 if let q, let ans, session.revealed, q.accepted != nil, !autoMatched(q, ans) {
                     if session.manuallyAccepted.contains(team.id) {
-                        Label("Accepted", systemImage: "checkmark").font(.caption).foregroundStyle(Tidbits.Palette.mint)
+                        Label("Accepted", systemImage: "checkmark").font(.caption).foregroundStyle(Tidbits.Palette.mintText)
                     } else {
                         Menu {
                             if let typed = ans.text?.trimmingCharacters(in: .whitespacesAndNewlines), !typed.isEmpty {
@@ -1823,7 +1826,7 @@ struct LiveHostView_macOS: View {
                 .help(session.blockedTeams.contains(team.id) ? "Hidden from the big screen — tap to show" : "Hide this name from the big screen")
             }
             if session.blockedTeams.contains(team.id) {
-                Text("Hidden from the big screen").font(.caption).foregroundStyle(Tidbits.Palette.coral)
+                Text("Hidden from the big screen").font(.caption).foregroundStyle(Tidbits.Palette.coralText)
             }
             if let q, let ans, let typed = submittedText(q, ans) {
                 HStack(spacing: 6) {

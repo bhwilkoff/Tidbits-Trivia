@@ -91,7 +91,7 @@ struct LeaderboardView_macOS: View {
             if i == 0 { Image(systemName: "crown.fill").foregroundStyle(Tidbits.Palette.yellow) }
             Text(r.name).fontWeight(.semibold).foregroundStyle(Tidbits.Palette.ink)
             if mine {
-                Text("YOU").font(.caption2.weight(.black)).foregroundStyle(.white)
+                Text("YOU").font(.caption2.weight(.black)).foregroundStyle(Pop.blue.on)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Tidbits.Palette.blue, in: Capsule())
             }

@@ -64,7 +64,7 @@ struct MarathonHistoryView_macOS: View {
             Spacer()
             Text("\(s.score)")
                 .font(.system(size: 20, weight: .black, design: .rounded))
-                .foregroundStyle(Tidbits.Palette.teal)
+                .foregroundStyle(Tidbits.Palette.tealText)
         }
         .padding(14).chunkyCard()
     }

@@ -559,10 +559,16 @@ Shared `Core/Design/Design.swift`, so one change set covers both:
 - Headless visual gate: baselines double (light + dark), captured on `windows-latest`
   in the same change (memory `windows-gate-baseline-refresh`).
 
-### §8.6 iMessage extensions (deferred)
+### §8.6 iMessage extensions (follow the system)
 
-Keep `UIUserInterfaceStyle: Light` pinned (it was pinned to fix white-on-white text
-entry). Revisit after the main app ships.
+**Amended 2026-12-12 (Apple implementation):** the extension FOLLOWS THE SYSTEM. It
+cannot read the app's Appearance setting (a separate process with no shared
+defaults), and a light island inside a dark Messages sheet is the mismatch this
+design exists to remove. The white-on-white bug that caused the pin was a fixed
+white field under a system-coloured label; every colour in `MsgPalette`
+(`TidbitsMessages/RoundViews.swift`) is now a light/dark pair, so the field and its
+text flip together. The bubble image (`BubbleImage.swift`) stays light: it is a
+share artefact seen in other people's threads (§6).
 
 ### §8.7 Total
 
@@ -638,6 +644,49 @@ web (fastest feedback, headless-verifiable) → Apple → Android → Windows �
 | D8 | Share images always light. | **Yes.** |
 
 ---
+
+## §12 Apple implementation notes (2026-12-12, Decision 064)
+
+What building it on iOS, iPadOS, macOS, tvOS and the iMessage extension settled,
+including the places this document was wrong or silent.
+
+1. **Light pop-as-text values** (§4 gave only the failing light values). Chosen to
+   pass 4.5:1 on white and cream, keeping the hue: coralText `#C42B2B`, blueText
+   `#2049E8`, mintText `#187049`, grapeText `#6B3FE0`, pinkText `#C41A63`, tealText
+   `#0B7380`; yellowText stays ink. Dark values as §4. A pop used as an ICON keeps
+   its fill (non-text, 3:1); a pop used as TEXT uses the variant.
+2. **The coral hero title is white in BOTH modes, not ink in dark** (the mockup
+   draws QUICK PLAY in ink on the dark board). A coral card is a "light island"
+   (item 3), so its content resolves light tokens, and D4 keeps white hero titles on
+   coral; one look per pop (P5). Sub-title lines on coral are ink in both modes.
+3. **New rule: a light pop card is a light island.** The doc assumed every `ink`
+   inside a yellow / mint / coral / pink / teal card would be found and swapped.
+   There were too many to trust that (Daily, the streak card, every pop hero), and
+   missing one is cream text on yellow at 1.2:1. `chunkyCard(fill:)` measures its
+   fill's luminance (not an equality check, so it cannot fall through on a dynamic
+   colour) and resolves its content in light tokens above 0.2. Translucent tints and
+   themed surfaces measure dark in dark mode and are left alone.
+4. **`.preferredColorScheme(nil)` is not used for "System".** Going back to nil from
+   an explicit scheme does not reliably release the override. iOS sets every window's
+   `overrideUserInterfaceStyle`; macOS sets `NSApp.appearance`. tvOS pins dark with
+   `.preferredColorScheme(.dark)`, which never needs releasing.
+5. **The projector theme is a host-level setting, not stored "with the event".** The
+   event file is a cross-platform contract with Windows (docs/LIVE-EVENT-FILE.md);
+   adding a field there belongs with the Windows pass. On the Mac it lives in
+   `tidbits.projector.theme` (default Dark), in the cockpit's Big Screen menu and the
+   menu bar, beside the A8.7 element switches; `TIDBITS_PROJECTOR_THEME` overrides it
+   for one launch. Deliberately dark slides (category board, round intro) use
+   `inkFixed`.
+6. **A bug the dark board exposed:** revealed answer buttons were `.plain` and
+   `.disabled`, and the system dims a disabled plain button, so the correct answer
+   had always been a half-strength mint. Invisible in light (pale mint, ink text),
+   ink on dark green in dark. The answer button now has its own style; the reveal is
+   full strength in both modes (a small, intended light change).
+7. **Native grouped Forms stay system grey in light** (no visible light change);
+   in dark they take the charcoal canvas with `surfaceRaised` rows
+   (`tidbitsGroupedBackground()`). Sign in with Apple is black in light, white in dark.
+8. **Mac verification** was build-only plus offline reasoning: the owner's firewall
+   prompts on a new local build, so the Mac app was not launched (see the Decision).
 
 ## Appendix A — Full contrast tables
 

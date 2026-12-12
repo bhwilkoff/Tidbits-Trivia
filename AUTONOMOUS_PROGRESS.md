@@ -37,8 +37,10 @@ approaches". One platform at a time; nothing to any store.
       §14, Decision 063). Unseen at large sizes: live join/remote/host, iMessage;
       no VoiceOver walkthrough.
 - [done] Dark mode design pass; owner approved A: "Die cut looks great. Let's do it!"
-- [doing] Dark mode, Apple (iOS, iPadOS, macOS, tvOS)
-- [ ] Web: dark mode, rem type, wide layout
+- [done] Dark mode, Apple (iOS, iPadOS, macOS, tvOS). Fixed on review: a crash
+      from main-actor color closures, a truncated walkthrough title. Unseen: Mac,
+      iMessage, any Duo.
+- [doing] Web: dark mode, rem type, wide layout
 - [ ] Android: dark mode, large-screen adaptive layouts, font scale (141 fixed heights)
 - [ ] Windows: dark mode, honor Text size, resize behavior
 - [ ] Verify each on real hardware / CI, then report owner decisions

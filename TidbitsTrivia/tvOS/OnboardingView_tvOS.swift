@@ -13,12 +13,12 @@ struct OnboardingView_tvOS: View {
     let onDone: () -> Void
     @FocusState private var startFocused: Bool
 
-    private let points: [(String, Color, String, String)] = [
-        ("globe.americas.fill", Tidbits.Palette.blue, "All of Wikipedia, as trivia",
+    private let points: [(String, Pop, String, String)] = [
+        ("globe.americas.fill", .blue, "All of Wikipedia, as trivia",
          "Thousands of questions built from real Wikipedia facts."),
-        ("lightbulb.fill", Tidbits.Palette.yellow, "Learn something every round",
+        ("lightbulb.fill", .yellow, "Learn something every round",
          "Miss one and we show you the fact. Missed questions quietly come back so they stick."),
-        ("person.2.fill", Tidbits.Palette.grape, "Solo or together",
+        ("person.2.fill", .grape, "Solo or together",
          "Chase your own best score, keep a daily streak, or host a trivia night for the room."),
     ]
 
@@ -34,9 +34,9 @@ struct OnboardingView_tvOS: View {
                         HStack(alignment: .top, spacing: 28) {
                             Image(systemName: p.0)
                                 .font(.system(size: 34, weight: .black))
-                                .foregroundStyle(p.1.legibleForeground)
+                                .foregroundStyle(p.1.on)
                                 .frame(width: 76, height: 76)
-                                .background(Circle().fill(p.1))
+                                .background(Circle().fill(p.1.fill))
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(p.2).font(.system(size: 34, weight: .bold, design: .rounded))
                                     .foregroundStyle(TVTheme.text)

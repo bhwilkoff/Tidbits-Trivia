@@ -114,27 +114,29 @@ enum GameMode: String, CaseIterable, Identifiable, Sendable, Codable {
         }
     }
 
-    var accent: Color {
+    var accent: Color { pop.fill }
+
+    var pop: Pop {
         switch self {
-        case .classic:    return Tidbits.Palette.blue
-        case .timeAttack: return Tidbits.Palette.coral
-        case .survival:   return Tidbits.Palette.grape
-        case .stake:      return Tidbits.Palette.mint
-        case .sweep:      return Tidbits.Palette.teal
-        case .pictureId:  return Tidbits.Palette.pink
-        case .thisOrThat: return Tidbits.Palette.grape
-        case .closestCall: return Tidbits.Palette.yellow
-        case .ordering:   return Tidbits.Palette.blue
-        case .matching:   return Tidbits.Palette.coral
-        case .typeAnswer: return Tidbits.Palette.mint
-        case .oddOneOut:  return Tidbits.Palette.grape
-        case .ladder:     return Tidbits.Palette.coral
-        case .enumerate:  return Tidbits.Palette.teal
-        case .barTrivia:  return Tidbits.Palette.coral
-        case .mix:        return Tidbits.Palette.teal
-        case .daily:      return Tidbits.Palette.yellow
-        case .weakSpot:   return Tidbits.Palette.grape
-        case .marathon:   return Tidbits.Palette.teal
+        case .classic:    return .blue
+        case .timeAttack: return .coral
+        case .survival:   return .grape
+        case .stake:      return .mint
+        case .sweep:      return .teal
+        case .pictureId:  return .pink
+        case .thisOrThat: return .grape
+        case .closestCall: return .yellow
+        case .ordering:   return .blue
+        case .matching:   return .coral
+        case .typeAnswer: return .mint
+        case .oddOneOut:  return .grape
+        case .ladder:     return .coral
+        case .enumerate:  return .teal
+        case .barTrivia:  return .coral
+        case .mix:        return .teal
+        case .daily:      return .yellow
+        case .weakSpot:   return .grape
+        case .marathon:   return .teal
         }
     }
 

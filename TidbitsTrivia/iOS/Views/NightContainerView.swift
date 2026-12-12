@@ -112,7 +112,7 @@ struct RoundIntroView: View {
                 } label: {
                     Text("Start Round \(game.currentRoundNumber)").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Tidbits.Palette.coral.legibleForeground))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
             }
         }
         .padding(Tidbits.Metric.pad)

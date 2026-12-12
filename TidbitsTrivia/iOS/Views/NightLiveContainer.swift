@@ -96,10 +96,10 @@ struct NightLiveContainer: View {
                     .padding(16).chunkyCard(fill: Tidbits.Palette.surface).padding(.trailing, Tidbits.Metric.shadowOffset)
                 if case .failed(let msg) = live.client?.status {
                     Label(msg, systemImage: "exclamationmark.triangle.fill")
-                        .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coral)
+                        .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coralText)
                 }
                 Button("Join") { live.join(code: code, name: name) }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Tidbits.Palette.coral.legibleForeground))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                     .disabled(code.count < 4)
                 Text("On the same Wi-Fi as the host. You'll be asked to allow local-network access.")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -162,7 +162,7 @@ struct NightLiveContainer: View {
                     }
                 } else if live.role == .host {
                     Button("Start the Night") { Task { await live.startNight() } }
-                        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Tidbits.Palette.coral.legibleForeground))
+                        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                     Text("You'll play too — answer on this device, then reveal for everyone.")
                         .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).multilineTextAlignment(.center)
                 } else {
@@ -185,7 +185,7 @@ struct NightLiveContainer: View {
                     Image(systemName: p.isHost ? "star.fill" : "person.fill")
                         .scaledFont(13).foregroundStyle(p.isHost ? Tidbits.Palette.yellow : Tidbits.Palette.inkSoft)
                     Text(p.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                    if p.seat == live.mySeat { Text("YOU").scaledFont(10, weight: .black).foregroundStyle(Tidbits.Palette.coral) }
+                    if p.seat == live.mySeat { Text("YOU").scaledFont(10, weight: .black).foregroundStyle(Tidbits.Palette.coralText) }
                     Spacer()
                 }
                 .padding(.horizontal, 12).padding(.vertical, 10)
@@ -206,7 +206,7 @@ struct NightLiveContainer: View {
                 Text("You answered \(game.summary.correct) of \(game.summary.total) · \(game.summary.score) pts")
                     .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
                 Button("Done") { close() }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk))
             }
             .padding(Tidbits.Metric.pad)
             .readableColumn()          // §13.4

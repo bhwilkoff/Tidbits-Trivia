@@ -90,7 +90,7 @@ struct DailyBoardContent: View {
                         .frame(minWidth: 26, alignment: .leading)
                     Text(r.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink).lineLimit(2)
                     if i == 0 {
-                        Text("TOP").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coral)
+                        Text("TOP").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coralText)
                     }
                     Spacer()
                     Text("\(r.score)").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.ink)

@@ -104,6 +104,18 @@ final class LiveProjectorElements {
             hidden = Set(UserDefaults.standard.stringArray(forKey: Self.key) ?? [])
             persists = true
         }
+        let rawTheme = ProcessInfo.processInfo.environment["TIDBITS_PROJECTOR_THEME"]
+            ?? UserDefaults.standard.string(forKey: Self.themeKey)
+        theme = rawTheme == "light" ? .light : .dark
+    }
+
+    /// The projector's theme (DARK-MODE-DESIGN §6, D6): a HOST setting, because the
+    /// room decides, not the laptop. Default Dark: most nights run in dim rooms and a
+    /// cream slide floods them. `TIDBITS_PROJECTOR_THEME=light|dark` overrides it for
+    /// one launch, unpersisted, like `TIDBITS_LIVE_HIDE`.
+    private static let themeKey = "tidbits.projector.theme"
+    var theme: ColorScheme {
+        didSet { if persists { UserDefaults.standard.set(theme == .light ? "light" : "dark", forKey: Self.themeKey) } }
     }
 
     func shows(_ id: String) -> Bool { !hidden.contains(id) }
@@ -182,7 +194,7 @@ struct LiveBigScreen_macOS: View {
     private func boardSlide(_ board: LiveBoard, chooser: String?) -> some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 14), count: max(board.categories.count, 1))
         return ZStack {
-            Tidbits.Palette.ink.ignoresSafeArea()
+            Tidbits.Palette.inkFixed.ignoresSafeArea()   // a deliberately dark slide in either projector theme
             VStack(spacing: 20) {
                 Text(chooser.map { "\($0.uppercased()) PICKS" } ?? "PICK A CATEGORY")
                     .font(.system(size: 40, weight: .heavy, design: .rounded))
@@ -229,7 +241,7 @@ struct LiveBigScreen_macOS: View {
     private func roundIntroCard(_ round: Int, title: String, count: Int,
                                 letter: Character? = nil) -> some View {
         ZStack {
-            Tidbits.Palette.ink.ignoresSafeArea()
+            Tidbits.Palette.inkFixed.ignoresSafeArea()   // a deliberately dark slide in either projector theme
             VStack(spacing: 18) {
                 Text("ROUND \(round)").font(.system(size: 40, weight: .heavy, design: .rounded)).foregroundStyle(Tidbits.Palette.coral)
                 Text(title.isEmpty ? "LET'S PLAY" : title.uppercased())
@@ -242,7 +254,7 @@ struct LiveBigScreen_macOS: View {
                 if let letter {
                     Text(LiveLetterRound.banner(for: letter))
                         .font(.system(size: 34, weight: .black, design: .rounded))
-                        .foregroundStyle(Tidbits.Palette.coral)
+                        .foregroundStyle(Tidbits.Palette.coralText)
                         .padding(.top, 6)
                 }
             }
@@ -330,7 +342,7 @@ struct LiveBigScreen_macOS: View {
                             .lineLimit(1).minimumScaleFactor(0.6)
                         if !s.event.venue.isEmpty {
                             Text(s.event.venue).font(.system(size: 18, weight: .heavy, design: .rounded))
-                                .foregroundStyle(Tidbits.Palette.coral).lineLimit(1)
+                                .foregroundStyle(Tidbits.Palette.coralText).lineLimit(1)
                         }
                     }
                 }
@@ -343,7 +355,7 @@ struct LiveBigScreen_macOS: View {
                     }
                     if let jokers {
                         Text(jokers.uppercased())
-                            .font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundStyle(Tidbits.Palette.coral)
+                            .font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundStyle(Tidbits.Palette.coralText)
                             .lineLimit(1).minimumScaleFactor(0.6)
                             .accessibilityIdentifier("big.jokers")
                     }
@@ -406,7 +418,7 @@ struct LiveBigScreen_macOS: View {
                         voteTally(q, revealed: s.revealed && !s.currentIsPoll)   // A8: the room watches the votes land; a poll never lights a "right" bar
                     } else if s.revealed, !s.currentIsPoll {   // a poll has no answer capsule
                         Text(q.correctAnswer)
-                            .font(.system(size: 44, weight: .black, design: .rounded)).foregroundStyle(.white)
+                            .font(.system(size: 44, weight: .black, design: .rounded)).foregroundStyle(Pop.mint.onTitle)
                             .lineLimit(2).minimumScaleFactor(0.5)   // a long answer fits the capsule
                             .padding(.horizontal, 28).padding(.vertical, 12)
                             .background(Capsule().fill(Tidbits.Palette.mint))
@@ -422,7 +434,7 @@ struct LiveBigScreen_macOS: View {
                             let who = coordinator.net?.teams[uid]?.name ?? "Team"
                             Text("\(who) buzzed!")
                                 .font(.system(size: 40, weight: .black, design: .rounded))
-                                .foregroundStyle(Tidbits.Palette.coral)
+                                .foregroundStyle(Tidbits.Palette.coralText)
                                 .lineLimit(2).minimumScaleFactor(0.5)
                                 .transition(.scale(scale: 0.7).combined(with: .opacity))
                         } else if s.currentRoundIsBuzz {
@@ -437,7 +449,7 @@ struct LiveBigScreen_macOS: View {
                         if el.shows("answersIn"), !s.revealed, let line = answersInLine(s) {
                             Text(line)
                                 .font(.system(size: 26, weight: .black, design: .rounded))
-                                .foregroundStyle(Tidbits.Palette.blue)
+                                .foregroundStyle(Tidbits.Palette.blueText)
                                 .accessibilityIdentifier("big.answersIn")
                         }
                     }
@@ -458,7 +470,7 @@ struct LiveBigScreen_macOS: View {
                             if !src.isEmpty {
                                 Label("From Wikipedia · \(src)", systemImage: "book.closed")
                                     .font(.system(size: 18, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(Tidbits.Palette.blue)
+                                    .foregroundStyle(Tidbits.Palette.blueText)
                                     .lineLimit(1).minimumScaleFactor(0.7)
                             }
                         }
@@ -504,12 +516,12 @@ struct LiveBigScreen_macOS: View {
                 Label(format.title, systemImage: format.symbol)
                     .font(.system(size: 24, weight: .heavy, design: .rounded)).foregroundStyle(Tidbits.Palette.inkSoft)
             }
-            let (label, color): (String, Color) = q.difficulty <= 2 ? ("EASY", Tidbits.Palette.mint)
-                : q.difficulty == 3 ? ("MEDIUM", Tidbits.Palette.blue) : ("HARD", Tidbits.Palette.coral)
+            let (label, pop): (String, Pop) = q.difficulty <= 2 ? ("EASY", .mint)
+                : q.difficulty == 3 ? ("MEDIUM", .blue) : ("HARD", .coral)
             Text(label)
-                .font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(.white)
+                .font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(pop.on)
                 .padding(.horizontal, 16).padding(.vertical, 5)
-                .background(Capsule().fill(color))
+                .background(Capsule().fill(pop.fill))
         }
         .padding(.bottom, 4)
     }
@@ -622,7 +634,7 @@ struct LiveBigScreen_macOS: View {
                     if let moves = s.scoreboardMoves, let climb = LiveStandingsMove.biggestClimb(moves) {
                         Text(climb.uppercased())
                             .font(.system(size: 26, weight: .heavy, design: .rounded))
-                            .foregroundStyle(Tidbits.Palette.coral)
+                            .foregroundStyle(Tidbits.Palette.coralText)
                             .accessibilityIdentifier("big.biggestClimb")
                     }
                 }
@@ -683,13 +695,36 @@ struct LiveBigScreen_macOS: View {
                     Text("Join \(s.event.venue.isEmpty ? "our" : "\(s.event.venue)'s") mailing list")
                         .font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundStyle(Tidbits.Palette.inkSoft)
                     Image(nsImage: qr).interpolation(.none).resizable().frame(width: 180, height: 180)
-                        .padding(10).background(RoundedRectangle(cornerRadius: 12).fill(.white))
+                        .padding(10).background(RoundedRectangle(cornerRadius: 12).fill(Tidbits.Palette.qrPlate))
                 }
                 .padding(.top, 24)
             }
             sponsorLine(s)
         } }
         .padding(.horizontal, 48).padding(.vertical, 24)
+    }
+}
+
+extension View {
+    /// The projector window wears the host's projector theme, whatever the app's
+    /// own appearance is (§6). An explicit scheme, never nil.
+    func projectorAppearance() -> some View { modifier(ProjectorAppearance()) }
+}
+
+private struct ProjectorAppearance: ViewModifier {
+    private var el: LiveProjectorElements { LiveProjectorElements.shared }
+    func body(content: Content) -> some View { content.preferredColorScheme(el.theme) }
+}
+
+/// "Big Screen Theme: Light / Dark", for the cockpit's Big Screen menu and the menu bar.
+struct ProjectorThemePicker: View {
+    var body: some View {
+        Picker("Big Screen Theme", selection: Binding(
+            get: { LiveProjectorElements.shared.theme },
+            set: { LiveProjectorElements.shared.theme = $0 })) {
+            Text("Dark").tag(ColorScheme.dark)
+            Text("Light").tag(ColorScheme.light)
+        }
     }
 }
 
@@ -805,7 +840,7 @@ struct LiveJoinCard: View {
             if let img = makeLiveQR(liveJoinURL(code)) {
                 Image(nsImage: img).interpolation(.none).resizable()
                     .frame(width: 84, height: 84)
-                    .padding(6).background(RoundedRectangle(cornerRadius: 10).fill(.white))
+                    .padding(6).background(RoundedRectangle(cornerRadius: 10).fill(Tidbits.Palette.qrPlate))
                     .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             }
             VStack(alignment: .leading, spacing: 2) {

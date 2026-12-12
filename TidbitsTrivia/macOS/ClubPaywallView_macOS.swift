@@ -137,7 +137,7 @@ struct ClubPaywallView_macOS: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(CompactButtonStyle(fill: isLifetime ? Tidbits.Palette.coral : Tidbits.Palette.blue, textColor: .white, prominent: true))
+        .buttonStyle(CompactButtonStyle(fill: isLifetime ? Tidbits.Palette.coral : Tidbits.Palette.blue, textColor: isLifetime ? Pop.coral.on : Pop.blue.on, prominent: true))
         .disabled(busy != nil)
     }
 
@@ -163,7 +163,7 @@ struct ClubPaywallView_macOS: View {
                 Link("Terms of Use", destination: URL(string: "https://tidbitstrivia.com/terms.html")!)
                 Link("Privacy Policy", destination: URL(string: "https://tidbitstrivia.com/privacy.html")!)
             }
-            .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+            .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
         }
         .padding(.top, 4)
     }

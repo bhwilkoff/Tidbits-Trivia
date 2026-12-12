@@ -11,6 +11,7 @@ struct SettingsView_macOS: View {
     @Environment(PlayerIdentityStore.self) private var identity
     @Environment(\.modelContext) private var modelContext
     @AppStorage(GameSettings.reviewKey) private var reviewEnabled = true
+    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
     @State private var confirmReset = false
     @State private var confirmDelete = false
     @State private var deleting = false
@@ -68,7 +69,7 @@ struct SettingsView_macOS: View {
                                 identity.reportAuthError("Apple sign-in failed: \((err as NSError).localizedDescription)")
                             }
                         }
-                        .signInWithAppleButtonStyle(.black).frame(height: 36)
+                        .appearanceAppleButtonStyle().frame(height: 36)
                         if let e = identity.authError {
                             Text(e).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
                         }
@@ -76,6 +77,16 @@ struct SettingsView_macOS: View {
                 } else {
                     Text("Setting up your profile…").foregroundStyle(.secondary)
                 }
+            }
+            // DARK-MODE-DESIGN §7 (D2): System / Light / Dark, default System. The
+            // projector has its own theme (Big Screen menu): the room decides that one.
+            Section {
+                Picker("Appearance", selection: $appearance) {
+                    ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .pickerStyle(.segmented)
+                Text("System follows your Mac. Pick Light or Dark to keep Tidbits one way.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Gameplay") {
                 Toggle("Review questions", isOn: $reviewEnabled)

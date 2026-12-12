@@ -34,7 +34,7 @@ struct MarathonResultsView: View {
                 if !isHistorical {
                     Button { showHistory = true } label: {
                         Label("See Marathon history", systemImage: "clock.arrow.circlepath")
-                            .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.blue)
+                            .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.blueText)
                     }
                 }
                 buttons
@@ -126,7 +126,7 @@ struct MarathonResultsView: View {
         return VStack(alignment: .leading, spacing: 5) {
             ReflowStack(spacing: 8, columnAt: .accessibility1) {
                 HStack {
-                    Image(systemName: cat.symbol).scaledFont(13, weight: .bold).foregroundStyle(cat.color.legibleAccent)
+                    Image(systemName: cat.symbol).scaledFont(13, weight: .bold).foregroundStyle(cat.pop.text)
                     Text(cat.name).font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.ink)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,7 +148,7 @@ struct MarathonResultsView: View {
         VStack(spacing: 12) {
             if let onPlayAgain {
                 Button("Start a new Marathon", action: onPlayAgain)
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.teal, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.teal, textColor: Pop.teal.on))
             }
             Button("Done", action: onDone)
                 .font(Tidbits.TypeRamp.l3)
@@ -216,7 +216,7 @@ struct MarathonHistoryView: View {
             Spacer()
             Text("\(s.score)")
                 .scaledFont(20, weight: .black, design: .rounded)
-                .foregroundStyle(Tidbits.Palette.teal)
+                .foregroundStyle(Tidbits.Palette.tealText)
         }
         .padding(.vertical, 4)
     }

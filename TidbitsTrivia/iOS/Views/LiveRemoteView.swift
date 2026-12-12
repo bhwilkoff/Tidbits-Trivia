@@ -45,7 +45,7 @@ struct LiveRemoteView: View {
         // a column held apart by Spacers pushed the fields off screen.
         ScrollView {
         VStack(spacing: 16) {
-            Text("HOST REMOTE").font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
+            Text("HOST REMOTE").font(Tidbits.TypeRamp.l5).foregroundStyle(Pop.blue.on)
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Capsule().fill(Tidbits.Palette.blue))
                 .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -54,20 +54,20 @@ struct LiveRemoteView: View {
             TextField("CODE", text: $code)
                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
                 .multilineTextAlignment(.center).scaledFont(30, weight: .black, design: .monospaced).kerning(8).padding(16)
-                .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                .background(RoundedRectangle(cornerRadius: 14).fill(Tidbits.Palette.surface))
                 .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                 .onChange(of: code) { _, v in let c = v.uppercased().filter { $0.isLetter || $0.isNumber }; if c != v || c.count > 4 { code = String(c.prefix(4)) } }
                 .accessibilityIdentifier("remote.code")
             TextField("PIN", text: $pin)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.center).scaledFont(30, weight: .black, design: .monospaced).kerning(6).padding(16)
-                .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                .background(RoundedRectangle(cornerRadius: 14).fill(Tidbits.Palette.surface))
                 .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                 .onChange(of: pin) { _, v in let d = v.filter(\.isNumber); if d != v || d.count > 6 { pin = String(d.prefix(6)) } }
                 .accessibilityIdentifier("remote.pin")
             if let error { Text(error).font(Tidbits.TypeRamp.l5).foregroundStyle(.red) }
             Button { Task { await pair() } } label: { Text("Pair").frame(maxWidth: .infinity) }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: Pop.blue.on))
                 .disabled(code.count < 4 || pin.count < 6)
             Text("The PIN is on the host screen, not the projector — the room code alone cannot drive the show.")
                 .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft).multilineTextAlignment(.center)
@@ -100,17 +100,17 @@ struct LiveRemoteView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("remote.prompt")
                     if let p = pub, p.phase == "reveal", let opts = p.options, let i = p.answerIndex, i < opts.count {
-                        Text("Answer: \(opts[i])").font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.mint)
+                        Text("Answer: \(opts[i])").font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.mintText)
                     } else if let a = pub?.answer, pub?.phase == "reveal" {
-                        Text("Answer: \(a)").font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.mint)
+                        Text("Answer: \(a)").font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.mintText)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                remoteButton("Reveal", "eye.fill", verb: "reveal", fill: Tidbits.Palette.coral)
-                remoteButton("Next", "forward.fill", verb: "next", fill: Tidbits.Palette.ink)
+                remoteButton("Reveal", "eye.fill", verb: "reveal", fill: Tidbits.Palette.coral, text: Pop.coral.on)
+                remoteButton("Next", "forward.fill", verb: "next", fill: Tidbits.Palette.ink, text: Tidbits.Palette.onInk)
                 remoteButton("Skip", "forward.end.fill", verb: "skip", fill: Tidbits.Palette.surface, text: Tidbits.Palette.ink)
                 remoteButton("Scores", "list.number", verb: "scores", fill: Tidbits.Palette.surface, text: Tidbits.Palette.ink)
             }
@@ -122,7 +122,7 @@ struct LiveRemoteView: View {
         .readableColumn(ReadableWidth.control)
     }
 
-    private func remoteButton(_ title: String, _ icon: String, verb: String, fill: Color, text: Color = .white) -> some View {
+    private func remoteButton(_ title: String, _ icon: String, verb: String, fill: Color, text: Color) -> some View {
         Button { Task { await send(verb) } } label: {
             Label(title, systemImage: icon).scaledFont(20, weight: .black, design: .rounded)
                 .frame(maxWidth: .infinity).padding(.vertical, 26)

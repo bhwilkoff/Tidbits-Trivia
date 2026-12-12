@@ -139,7 +139,7 @@ struct LinkWallView_macOS: View {
                 if let oneAwayMessage {
                     Text(oneAwayMessage)
                         .font(Tidbits.TypeRamp.l3)
-                        .foregroundStyle(Tidbits.Palette.ink)
+                        .foregroundStyle(Pop.yellow.on)
                         .padding(.horizontal, 14).padding(.vertical, 8)
                         .background(Capsule().fill(Tidbits.Palette.yellow))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -177,10 +177,10 @@ struct LinkWallView_macOS: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(g.label.uppercased())
                 .font(Tidbits.TypeRamp.l3)
-                .foregroundStyle(LinkWallPalette_macOS.color(for: g.difficulty).legibleForeground)
+                .foregroundStyle(LinkWallPalette_macOS.pop(for: g.difficulty).on)
             Text(g.members.joined(separator: " · "))
                 .font(Tidbits.TypeRamp.l5)
-                .foregroundStyle(LinkWallPalette_macOS.color(for: g.difficulty).legibleForeground.opacity(0.85))
+                .foregroundStyle(LinkWallPalette_macOS.pop(for: g.difficulty).on.opacity(0.85))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
@@ -209,7 +209,7 @@ struct LinkWallView_macOS: View {
                 .buttonStyle(CompactButtonStyle())
             Spacer(minLength: 0)
             Button("Submit") { submit() }
-                .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true))
+                .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on, prominent: true))
                 .keyboardShortcut(.defaultAction)
                 .disabled(selected.count != 4)
         }
@@ -284,7 +284,7 @@ private struct LinkWallResultView_macOS: View {
                     Label("Share", systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.blue, textColor: .white, prominent: true))
+                .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.blue, textColor: Pop.blue.on, prominent: true))
             }
             .padding(20)
         }
@@ -331,10 +331,10 @@ private struct LinkWallResultView_macOS: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(g.label.uppercased())
                         .font(Tidbits.TypeRamp.l3)
-                        .foregroundStyle(LinkWallPalette_macOS.color(for: g.difficulty).legibleForeground)
+                        .foregroundStyle(LinkWallPalette_macOS.pop(for: g.difficulty).on)
                     Text(g.why)
                         .font(Tidbits.TypeRamp.l5)
-                        .foregroundStyle(LinkWallPalette_macOS.color(for: g.difficulty).legibleForeground.opacity(0.9))
+                        .foregroundStyle(LinkWallPalette_macOS.pop(for: g.difficulty).on.opacity(0.9))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
@@ -363,12 +363,14 @@ private struct LinkWallResultView_macOS: View {
 // MARK: - Shared difficulty → color/emoji (yellow → green → blue → purple, the Connections convention)
 
 private enum LinkWallPalette_macOS {
-    static func color(for difficulty: Int) -> Color {
+    static func color(for difficulty: Int) -> Color { pop(for: difficulty).fill }
+
+    static func pop(for difficulty: Int) -> Pop {
         switch difficulty {
-        case 1: return Tidbits.Palette.yellow
-        case 2: return Tidbits.Palette.mint
-        case 3: return Tidbits.Palette.blue
-        default: return Tidbits.Palette.grape
+        case 1: return .yellow
+        case 2: return .mint
+        case 3: return .blue
+        default: return .grape
         }
     }
 
@@ -397,7 +399,7 @@ private struct LinkWallTileButton_macOS: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
                 .minimumScaleFactor(0.6)
-                .foregroundStyle(isSelected ? Color.white : Tidbits.Palette.ink)
+                .foregroundStyle(isSelected ? Tidbits.Palette.onInk : Tidbits.Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 76)
                 .padding(6)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)

@@ -106,7 +106,7 @@ struct CreateQuizView: View {
                 progressCard
             } else {
                 Button(action: generate) { Text("Generate Quiz") }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.grape, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.grape, textColor: Pop.grape.on))
                     .disabled(topic.trimmingCharacters(in: .whitespaces).count < 2)
             }
         }
@@ -187,7 +187,7 @@ struct CreateQuizView: View {
                 } label: {
                     Text("See all")
                         .font(Tidbits.TypeRamp.l5)
-                        .foregroundStyle(Tidbits.Palette.grape)
+                        .foregroundStyle(Tidbits.Palette.grapeText)
                 }
             }
         }
@@ -534,7 +534,7 @@ private struct SharedQuizSheet: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 18) {
                 Button(action: onPlay) { Text("Play this quiz") }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.grape, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.grape, textColor: Pop.grape.on))
                 Button("Later") { dismiss() }
                     .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.surface, textColor: Tidbits.Palette.ink))
             }

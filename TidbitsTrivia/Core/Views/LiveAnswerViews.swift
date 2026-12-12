@@ -23,7 +23,7 @@ struct LiveNumericAnswer: View {
             Text(value == value.rounded() ? "\(Int(value))\(unit)" : String(format: "%.1f%@", value, unit))
                 .scaledFont(30, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             Slider(value: $value, in: spec.min...spec.max, step: spec.step > 0 ? spec.step : 1)
-                .tint(Tidbits.Palette.blue).disabled(locked || sent)
+                .tint(Tidbits.Palette.accent).disabled(locked || sent)
             if !sent { liveSubmitButton(disabled: locked) { sent = true; onSubmit(value) } }
         }
     }
@@ -104,7 +104,7 @@ struct LiveOrderingAnswer: View {
                             .disabled(pos == order.count - 1).buttonStyle(.plain).accessibilityLabel("Move \(items[idx]) down")
                     }
                 }
-                .padding(12).frame(maxWidth: .infinity, alignment: .leading).chunkyCard(fill: .white)
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading).chunkyCard(fill: Tidbits.Palette.surface)
             }
             if !sent { liveSubmitButton(disabled: locked) { sent = true; onSubmit(order) } }
         }
@@ -137,7 +137,7 @@ struct LiveMatchingAnswer: View {
                             .font(Tidbits.TypeRamp.l4).foregroundStyle(pairs[i] >= 0 ? Tidbits.Palette.blue : Tidbits.Palette.inkSoft)
                     }.disabled(locked || sent)
                 }
-                .padding(12).frame(maxWidth: .infinity, alignment: .leading).chunkyCard(fill: .white)
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading).chunkyCard(fill: Tidbits.Palette.surface)
             }
             if !sent { liveSubmitButton(disabled: locked || pairs.contains(-1)) { sent = true; onSubmit(pairs) } }
         }
@@ -147,7 +147,7 @@ struct LiveMatchingAnswer: View {
 /// Shared submit button for the answer surfaces.
 @ViewBuilder func liveSubmitButton(title: String = "Submit", disabled: Bool, _ action: @escaping () -> Void) -> some View {
     Button(title, action: action)
-        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
         .disabled(disabled).frame(maxWidth: .infinity)
 }
 

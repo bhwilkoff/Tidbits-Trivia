@@ -27,7 +27,7 @@ struct GameView_macOS: View {
                     if let q = game.current {
                         if let cat = TriviaCategory.all.first(where: { $0.id == q.categoryID }) {
                             Text(cat.name.uppercased())
-                                .font(Tidbits.TypeRamp.l5).foregroundStyle(cat.color.legibleAccent)
+                                .font(Tidbits.TypeRamp.l5).foregroundStyle(cat.pop.text)
                         }
                         Text(q.prompt)
                             .font(.system(size: 28, weight: .bold, design: .rounded))
@@ -96,7 +96,7 @@ struct GameView_macOS: View {
             clockBar
 
             pill("\(game.score)", fill: Tidbits.Palette.yellow)
-            if game.streak >= 2 { pill("🔥 \(game.streak)", fill: Tidbits.Palette.coral, fg: .white) }
+            if game.streak >= 2 { pill("🔥 \(game.streak)", fill: Tidbits.Palette.coral, fg: Pop.coral.on) }
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
     }
@@ -120,7 +120,7 @@ struct GameView_macOS: View {
     private func weakSpotReasonCaption(_ reason: String) -> some View {
         Text(reason)
             .font(Tidbits.TypeRamp.l5)
-            .foregroundStyle(Tidbits.Palette.grape)
+            .foregroundStyle(Tidbits.Palette.grapeText)
     }
 
     private func pill(_ text: String, fill: Color, fg: Color = Tidbits.Palette.ink) -> some View {
@@ -192,7 +192,8 @@ struct GameView_macOS: View {
     }
     private func optionFG(_ q: Question, _ i: Int) -> Color {
         guard game.phase == .reveal else { return Tidbits.Palette.ink }
-        if i == q.correctIndex || i == game.chosenIndex { return .white }
+        if i == q.correctIndex { return Pop.mint.on }
+        if i == game.chosenIndex { return Pop.coral.on }
         return Tidbits.Palette.ink
     }
 
@@ -330,7 +331,7 @@ struct GameView_macOS: View {
             }
             if game.phase == .playing {
                 Button("Lock in order") { game.submitOrder() }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: Pop.blue.on))
                     .keyboardShortcut(.defaultAction)
             }
         }
@@ -351,7 +352,7 @@ struct GameView_macOS: View {
                         Text(key).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         Spacer()
                         if graded && !right, let truth {
-                            Text(truth).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coral)
+                            Text(truth).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coralText)
                         } else {
                             Text(matched ?? "—")
                                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -398,7 +399,7 @@ struct GameView_macOS: View {
                 }
                 if game.phase == .playing {
                     Button("Lock in matches") { game.submitMatch() }
-                        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: .white))
+                        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: Pop.blue.on))
                 }
             }
         }
@@ -438,7 +439,7 @@ struct GameView_macOS: View {
             }
             if let url = q.sourceURL {
                 Link("Read \(q.sourceTitle) on Wikipedia ↗", destination: url)
-                    .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+                    .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
             }
             if let versus {
                 ForEach(versus.seats) { seat in
@@ -450,7 +451,7 @@ struct GameView_macOS: View {
                 }
             }
             Button(game.mode == .survival && !correct ? "See results" : "Continue") { game.advance() }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                 .keyboardShortcut(.defaultAction)
         }
         .padding(16)

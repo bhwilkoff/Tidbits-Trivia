@@ -2222,3 +2222,21 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - Cap only an element that stops being itself when it reflows (the HUD, a board grid, the remote's verbs, the pinned paywall plans, the iMessage drawer) and say where in iOS-DESIGN §14.3; decorative glyphs beside text use `glyphGrowthCap()`.
 - Icon-only controls get labels; small visuals get `expandedHitTarget()`; movement checks `accessibilityReduceMotion`.
 - Verify on a real device at the default size and AccessibilityL/XXXL via `-UIPreferredContentSizeCategoryName` (iOS-DESIGN §14.8).
+
+---
+
+## 064 — Dark mode is a second design of the sticker book (Die-cut), driven by one Appearance setting; on Apple every colour is a token pair and text-on-pop is an enum
+
+*Date: 2026-12-12*
+
+**Rule**: Every neutral colour is a light/dark pair in one token file per platform (Apple: `Tidbits.Palette` in `Core/Design/Design.swift`); in dark the page is warm charcoal `#2A2521`, surfaces get lighter as they rise, the sticker edge flips to a cream die-cut `#E6DCCB` and the offset slab stays near-black. Pop fills never change. Text on a pop is `Pop.on` / `Pop.onTitle`, a pop as text is `Pop.text`, never a colour-equality helper and never a `.white`/hex at a call site. A card filled with a light pop resolves its content in light tokens ("light island"). Settings > Appearance (System / Light / Dark, default System, key `tidbits.appearance`) on every platform but tvOS, which is always dark; the iMessage extension follows the system; the projector follows the host's Big Screen Theme (default Dark); QR plates, print and share images are always light. Binding detail: docs/DARK-MODE-DESIGN.md (§12 records what building Apple settled).
+
+**Why**: The owner asked for "a full design pass with full research for how to implement it successfully given our aesthetic", then approved Direction A: "Die cut looks great. Let's do it!" Pinning light was a legibility patch, not a design: a dark-mode device got a cream app with light system pieces on tvOS and an unpinned, undesigned dark on Android and Windows. The helper `legibleForeground` decided text colour by `color == Palette.yellow`, which becomes unreliable the moment palette entries are dynamic and falls through silently to white-on-yellow; an enum cannot fall through. Building it found the hidden class the doc only estimated: `Palette.ink` inside yellow and coral cards turns cream in dark (1.2:1 on yellow), too many sites to trust a sweep, hence the measured light island. It also exposed an old bug: revealed answers were disabled `.plain` buttons the system dims, so the correct answer had always been half-strength mint.
+
+**How to apply**:
+- New colour = a `Color.tidbits(light:dark:)` pair in `Design.swift` with a row in `docs/design/dark-mode/contrast.py`; nothing else may hold a hex or `.white`.
+- Text on a pop fill: `pop.on` (ink on coral/yellow/mint/pink/teal, white on blue/grape); hero titles `pop.onTitle` (white stays on coral and grape, D4); a model exposes `.pop` rather than handing out a bare `Color`.
+- Ink-filled controls take `Palette.onInk`; deliberately dark slides use `Palette.inkFixed`.
+- Never `.preferredColorScheme(.light)` and never a `UIUserInterfaceStyle` plist pin; appearance comes from the setting (`AppearanceSetting` in `TidbitsTriviaApp.swift`).
+- Verify both appearances from the glass with `-tidbits.appearance dark|light`.
+- Web, Android and Windows are pending (PARITY "Dark mode" row); they port the same tokens.

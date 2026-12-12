@@ -31,10 +31,10 @@ struct MultiplayerSheet: View {
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").scaledFont(15, weight: .bold).glyphGrowthCap()
                     }
-                    .foregroundStyle(Tidbits.Palette.blue.legibleForeground)
+                    .foregroundStyle(Pop.blue.on)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .chunkyCard(fill: Tidbits.Palette.blue)
+                    .chunkyCard(fill: .blue)
                 }
                 .buttonStyle(.plain)
                 .padding(.trailing, Tidbits.Metric.shadowOffset)
@@ -45,10 +45,10 @@ struct MultiplayerSheet: View {
 
                 botRow(BotProfile.house(playerAccuracy: recentAccuracy),
                        blurb: "Adapts to how you've been playing — a fair fight",
-                       fill: Tidbits.Palette.coral)
-                botRow(.rookie, blurb: "Takes it easy. Strong on sports and film", fill: Tidbits.Palette.mint)
-                botRow(.regular, blurb: "A solid all-rounder. Loves history", fill: Tidbits.Palette.blue)
-                botRow(.ace, blurb: "Fast and sharp. Science is its home turf", fill: Tidbits.Palette.grape)
+                       fill: .coral)
+                botRow(.rookie, blurb: "Takes it easy. Strong on sports and film", fill: .mint)
+                botRow(.regular, blurb: "A solid all-rounder. Loves history", fill: .blue)
+                botRow(.ace, blurb: "Fast and sharp. Science is its home turf", fill: .grape)
             }
             .padding(24)
         }
@@ -56,7 +56,7 @@ struct MultiplayerSheet: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func botRow(_ bot: BotProfile, blurb: String, fill: Color) -> some View {
+    private func botRow(_ bot: BotProfile, blurb: String, fill: Pop) -> some View {
         Button { onPickBot(bot) } label: {
             HStack(spacing: 14) {
                 Image(systemName: "cpu").scaledFont(24, weight: .black).glyphGrowthCap()
@@ -70,10 +70,10 @@ struct MultiplayerSheet: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").scaledFont(15, weight: .bold).glyphGrowthCap()
             }
-            .foregroundStyle(fill.legibleForeground)
+            .foregroundStyle(fill.on)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .chunkyCard(fill: fill)
+            .chunkyCard(fill: fill.fill)
         }
         .buttonStyle(.plain)
         .padding(.trailing, Tidbits.Metric.shadowOffset)
@@ -237,7 +237,7 @@ struct VersusResultsView: View {
                     .font(Tidbits.TypeRamp.l5)
                     .foregroundStyle(Tidbits.Palette.inkSoft)
                 Button("Rematch", action: onRematch)
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                 Button("Done", action: onDone)
                     .font(Tidbits.TypeRamp.l3)
                     .foregroundStyle(Tidbits.Palette.inkSoft)

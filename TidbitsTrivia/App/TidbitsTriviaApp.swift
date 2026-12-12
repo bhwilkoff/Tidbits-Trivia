@@ -30,12 +30,13 @@ struct TidbitsTriviaApp: App {
         WindowGroup {
             RootView()
                 .qaLabel()                                 // TIDBITS_QA_LABEL; absent unless set
+                .appliesAppearanceSetting()                // DARK-MODE-DESIGN §7: System / Light / Dark
                 .environment(store)
                 .environment(gameCenter)
                 #if os(macOS)
                 .environment(liveCoordinator)
                 #endif
-                .tint(Tidbits.Palette.blue)
+                .tint(Tidbits.Palette.accent)
                 .environment(PlayerIdentityStore.shared)
                 .environment(EntitlementStore.shared)
                 .task {
@@ -91,8 +92,8 @@ struct TidbitsTriviaApp: App {
                 .environment(PlayerIdentityStore.shared)   // CRASH FIX: the Settings scene does NOT inherit the
                 .environment(store)                        // WindowGroup's .environment injections — a missing
                 .environment(EntitlementStore.shared)      // @Environment(PlayerIdentityStore) was a fatal crash on open.
-                .tint(Tidbits.Palette.blue)                // Same rule for the Club paywall's EntitlementStore.
-                .preferredColorScheme(.light)
+                .tint(Tidbits.Palette.accent)              // Same rule for the Club paywall's EntitlementStore.
+                .appliesAppearanceSetting()                // the Settings scene inherits nothing: apply it here too
         }
         .modelContainer(modelContainer)
 
@@ -113,8 +114,8 @@ struct TidbitsTriviaApp: App {
         Window("Tidbits Live", id: "tidbits-bigscreen") {
             LiveBigScreen_macOS()
                 .environment(liveCoordinator)
-                .tint(Tidbits.Palette.blue)
-                .preferredColorScheme(.light)
+                .tint(Tidbits.Palette.accent)
+                .projectorAppearance()                     // the HOST's projector setting, not the laptop's (§6, D6)
         }
         .modelContainer(modelContainer)
         .windowResizability(.contentMinSize)   // projector must resize to any display
@@ -159,18 +160,60 @@ struct TidbitsTriviaApp: App {
 struct RootView: View {
     var body: some View {
         #if os(tvOS)
-        ContentView_tvOS()
+        // tvOS is dark in every mode (tvOS-DESIGN §5.1, DARK-MODE-DESIGN D7). The
+        // views draw TVTheme themselves; this makes the SYSTEM pieces (alerts, the
+        // keyboard, the Sign in with Apple sheet) dark to match.
+        ContentView_tvOS().preferredColorScheme(.dark)
         #elseif os(macOS)
-        // The Tidbits sticker design is a light "cream paper" theme — pin light
-        // appearance so the Mac chrome (title bar, sidebar, List, fields) matches
-        // instead of following system dark mode (the iOS §7.2 analog).
-        ContentView_macOS().preferredColorScheme(.light)
+        ContentView_macOS()
         #else
         ContentView_iOS()
         #endif
     }
 }
 
+
+/// Applies the Settings > Appearance choice (stored under `tidbits.appearance`, so
+/// `-tidbits.appearance dark` forces it from a launch argument).
+///
+/// Not `.preferredColorScheme`: going back to `nil` (System) from an explicit value
+/// does not reliably release the override, which would leave "System" stuck on the
+/// last pick. The window/app appearance is set directly instead, which also covers
+/// sheets, alerts and system pickers in one place. tvOS has no setting (always dark).
+private struct AppearanceSetting: ViewModifier {
+    @AppStorage(Appearance.storageKey) private var raw = Appearance.system.rawValue
+    private var appearance: Appearance { Appearance(rawValue: raw) ?? .system }
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { apply() }
+            .task { apply() }                      // again once the window surely exists
+            .onChange(of: raw) { apply() }
+    }
+
+    private func apply() {
+        #if os(iOS)
+        let style: UIUserInterfaceStyle = switch appearance {
+        case .system: .unspecified
+        case .light:  .light
+        case .dark:   .dark
+        }
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { window.overrideUserInterfaceStyle = style }
+        }
+        #elseif os(macOS)
+        NSApp.appearance = switch appearance {
+        case .system: nil
+        case .light:  NSAppearance(named: .aqua)
+        case .dark:   NSAppearance(named: .darkAqua)
+        }
+        #endif
+    }
+}
+
+private extension View {
+    func appliesAppearanceSetting() -> some View { modifier(AppearanceSetting()) }
+}
 
 /// The QA bench banner (TIDBITS_QA_LABEL).
 ///

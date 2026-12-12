@@ -10,14 +10,14 @@ struct OnboardingView: View {
     @State private var pageHeight: CGFloat = 0
 
     private struct Slide: Identifiable {
-        let id = UUID(); let symbol: String; let color: Color; let title: String; let body: String
+        let id = UUID(); let symbol: String; let pop: Pop; let title: String; let body: String
     }
     private let slides = [
-        Slide(symbol: "globe.americas.fill", color: Tidbits.Palette.blue,
+        Slide(symbol: "globe.americas.fill", pop: .blue,
               title: "All of Wikipedia,\nas trivia", body: "Thousands of questions built from real Wikipedia facts — and you can spin up a quiz on any topic you like."),
-        Slide(symbol: "lightbulb.fill", color: Tidbits.Palette.yellow,
+        Slide(symbol: "lightbulb.fill", pop: .yellow,
               title: "Learn something\nevery round", body: "Miss one? We show you the fact and the article. Missed questions quietly come back so they actually stick."),
-        Slide(symbol: "person.2.fill", color: Tidbits.Palette.grape,
+        Slide(symbol: "person.2.fill", pop: .grape,
               title: "Solo or\ntogether", body: "Chase your own best score, keep a daily streak, or pass the phone for 2–4 player trivia night."),
     ]
 
@@ -40,13 +40,14 @@ struct OnboardingView: View {
                             .scaledFont(72, weight: .black)
                             .glyphGrowthCap()
                             .accessibilityHidden(true)
-                            .foregroundStyle(slide.color.legibleForeground)
+                            .foregroundStyle(slide.pop.on)
                             .frame(width: 132, height: 132)
-                            .background(Circle().fill(slide.color))
+                            .background(Circle().fill(slide.pop.fill))
                             .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 4))
                         Text(slide.title)
                             .scaledFont(32, weight: .black, design: .rounded)
                             .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(Tidbits.Palette.ink)
                         Text(slide.body)
                             .font(Tidbits.TypeRamp.l4)

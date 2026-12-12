@@ -109,10 +109,16 @@ the tvOS surface language — **not** the cream `Tidbits.Palette.bg` or the
 `chunkyCard` sticker used on iOS/web. Reserve brightness for the focused
 element.
 
+5.1a **tvOS is dark in every mode** (DARK-MODE-DESIGN D7, Decision 064): there is
+no Appearance setting, and the root pins `.preferredColorScheme(.dark)` so the
+SYSTEM pieces (alerts, the keyboard, the Sign in with Apple sheet) match the
+dark app. `Tidbits.Palette`'s light/dark pairs resolve to their LIGHT values on
+tvOS, so a palette surface on the TV looks exactly as before.
+
 5.2 **Category and mode accents come from `Tidbits.Palette`** (the six
 pops, shared with every platform) and carry content meaning only;
-`legibleForeground` keeps text readable on a pop
-(`RecordsView_tvOS.swift:128`). Brand vs semantic split is absolute —
+`pop.on` keeps text readable on a pop (`RecordsView_tvOS.swift:128`; ink
+on the five light pops, white on blue and grape). Brand vs semantic split is absolute —
 never a brand accent for content meaning or vice versa.
 
 5.3 **Custom `ButtonStyle`s only; every one reads

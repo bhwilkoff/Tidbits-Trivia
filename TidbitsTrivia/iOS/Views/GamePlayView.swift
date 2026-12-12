@@ -255,7 +255,7 @@ struct GamePlayView: View {
     private func weakSpotReasonCaption(_ reason: String) -> some View {
         Text(reason)
             .font(Tidbits.TypeRamp.l5)
-            .foregroundStyle(Tidbits.Palette.grape)
+            .foregroundStyle(Tidbits.Palette.grapeText)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -267,7 +267,7 @@ struct GamePlayView: View {
         HStack(spacing: 10) {
             Image(systemName: round.symbol)
                 .scaledFont(16, weight: .black)
-                .foregroundStyle(game.mode.accent.legibleForeground)
+                .foregroundStyle(game.mode.pop.on)
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(game.mode.accent))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -345,7 +345,7 @@ struct GamePlayView: View {
                 .disabled(!live)
             if live {
                 Button("Submit") { game.submitText() }
-                    .buttonStyle(ChunkyButtonStyle(fill: game.mode.accent, textColor: game.mode.accent.legibleForeground))
+                    .buttonStyle(ChunkyButtonStyle(fill: game.mode.accent, textColor: game.mode.pop.on))
                     .disabled(game.typedText.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
@@ -419,7 +419,7 @@ struct GamePlayView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if graded && !right, let truth {
                             Text(truth).font(Tidbits.TypeRamp.l5)
-                                .foregroundStyle(Tidbits.Palette.coral)
+                                .foregroundStyle(Tidbits.Palette.coralText)
                         } else {
                             Text(matched ?? "tap a value →").font(Tidbits.TypeRamp.l5)
                                 .foregroundStyle(matched != nil ? Tidbits.Palette.ink : Tidbits.Palette.inkSoft)
@@ -471,7 +471,7 @@ struct GamePlayView: View {
             }
             if live {
                 Button("Submit") { game.submitMatch() }
-                    .buttonStyle(ChunkyButtonStyle(fill: game.mode.accent, textColor: game.mode.accent.legibleForeground))
+                    .buttonStyle(ChunkyButtonStyle(fill: game.mode.accent, textColor: game.mode.pop.on))
             }
         }
     }
@@ -539,7 +539,7 @@ struct GamePlayView: View {
             if live {
                 Button("Submit Order") { game.submitOrder() }
                     .buttonStyle(ChunkyButtonStyle(fill: game.mode.accent,
-                                                   textColor: game.mode.accent.legibleForeground))
+                                                   textColor: game.mode.pop.on))
             }
         }
     }
@@ -574,7 +574,7 @@ struct GamePlayView: View {
             if live {
                 Button("Lock In") { game.submitGuess() }
                     .buttonStyle(ChunkyButtonStyle(fill: game.mode.accent,
-                                                   textColor: game.mode.accent.legibleForeground))
+                                                   textColor: game.mode.pop.on))
             }
         }
         .padding(16)
@@ -675,7 +675,7 @@ struct GamePlayView: View {
                 if game.mode == .stake {
                     Text(correct ? "+\(game.currentStake)" : "+0")
                         .scaledFont(15, weight: .black, design: .rounded)
-                        .foregroundStyle(correct ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
+                        .foregroundStyle(correct ? Pop.mint.on : Tidbits.Palette.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(correct ? Tidbits.Palette.mint : Tidbits.Palette.surface))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
@@ -683,7 +683,7 @@ struct GamePlayView: View {
                 if game.mode == .closestCall {
                     Text("+\(game.lastGuessPoints)")
                         .scaledFont(15, weight: .black, design: .rounded)
-                        .foregroundStyle(game.lastGuessPoints > 0 ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
+                        .foregroundStyle(game.lastGuessPoints > 0 ? Pop.mint.on : Tidbits.Palette.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(game.lastGuessPoints > 0 ? Tidbits.Palette.mint : Tidbits.Palette.surface))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
@@ -691,7 +691,7 @@ struct GamePlayView: View {
                 if game.mode == .ordering {
                     Text("+\(game.lastOrderPoints)")
                         .scaledFont(15, weight: .black, design: .rounded)
-                        .foregroundStyle(game.lastOrderPoints > 0 ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
+                        .foregroundStyle(game.lastOrderPoints > 0 ? Pop.mint.on : Tidbits.Palette.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(game.lastOrderPoints > 0 ? Tidbits.Palette.mint : Tidbits.Palette.surface))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
@@ -699,7 +699,7 @@ struct GamePlayView: View {
                 if game.mode == .matching {
                     Text("+\(game.lastMatchPoints)")
                         .scaledFont(15, weight: .black, design: .rounded)
-                        .foregroundStyle(game.lastMatchPoints > 0 ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
+                        .foregroundStyle(game.lastMatchPoints > 0 ? Pop.mint.on : Tidbits.Palette.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(game.lastMatchPoints > 0 ? Tidbits.Palette.mint : Tidbits.Palette.surface))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
@@ -744,7 +744,7 @@ struct GamePlayView: View {
                 Link(destination: url) {
                     Label("Read \(q.sourceTitle) on Wikipedia", systemImage: "arrow.up.right.square")
                         .font(Tidbits.TypeRamp.l5)
-                        .foregroundStyle(Tidbits.Palette.blue)
+                        .foregroundStyle(Tidbits.Palette.blueText)
                 }
             }
         }
@@ -760,7 +760,7 @@ struct GamePlayView: View {
             Text(isLast ? "See Results"
                  : (game.nextRoundAfterCurrent.map { "Start \($0.title)" } ?? "Next"))
         }
-        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: .white))
+        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk))
         .padding(.trailing, Tidbits.Metric.shadowOffset)
     }
 
@@ -803,7 +803,7 @@ struct GamePlayView: View {
                               : "Reveal")
             }
             .buttonStyle(ChunkyButtonStyle(fill: revealed ? Tidbits.Palette.ink : game.mode.accent,
-                                           textColor: revealed ? .white : game.mode.accent.legibleForeground))
+                                           textColor: revealed ? Tidbits.Palette.onInk : game.mode.pop.on))
         }
         .padding(.trailing, Tidbits.Metric.shadowOffset)
     }
@@ -876,7 +876,7 @@ private struct StakeChip: View {
                 Text(tier.label).scaledFont(15, weight: .black, design: .rounded)
                 Text("+\(tier.value) · \(tier.remaining) left").scaledFont(11, weight: .bold, design: .rounded)
             }
-            .foregroundStyle(selected ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
+            .foregroundStyle(selected ? Pop.mint.on : Tidbits.Palette.ink)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(selected ? Tidbits.Palette.mint : Tidbits.Palette.surface))

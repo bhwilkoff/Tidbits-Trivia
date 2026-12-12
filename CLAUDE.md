@@ -555,19 +555,24 @@ present in the config set"** banner is an Xbox-Live-config blocker
 
 | Token | Web | Apple (iOS/macOS/tvOS Core) | Android | Windows |
 |---|---|---|---|---|
-| Primary | `--color-primary` in `:root` | `Color.primary` in `Design.swift` | `BrandPrimary` in `ui/theme/Color.kt` | `BrandPrimary` in `App.axaml` (+ FluentAvalonia `.accent`) |
-| Surface | `--color-surface` | `Color.surface` | `BrandSurface` | `BrandSurface` / `Border.card` |
+| Primary | `--color-primary` in `:root` | `Tidbits.Palette.coral` / `Pop.coral` in `Design.swift` | `BrandPrimary` in `ui/theme/Color.kt` | `BrandPrimary` in `App.axaml` (+ FluentAvalonia `.accent`) |
+| Surface | `--color-surface` | `Tidbits.Palette.surface` | `BrandSurface` | `BrandSurface` / `Border.card` |
 
 The palette lives in `Tidbits.Palette` (`Core/Design/Design.swift`), with
-the same values in the web, Android and Windows copies above.
+the same values in the web, Android and Windows copies above. **Every neutral
+is a light/dark pair** (docs/DARK-MODE-DESIGN.md, Direction A "Die-cut",
+Decision 064); pop fills are the same in both. Apple is done; web, Android and
+Windows are pending.
 
 ```css
-:root {
-  --color-bg:       #FBF3E4;  /* warm cream paper */
-  --color-surface:  #FFFFFF;
-  --color-ink:      #1A1714;  /* text and borders */
-  --color-primary:  #FF5C5C;  /* coral CTA */
-  --color-accent:   #2D5BFF;  /* blue interactive */
+:root {                     /* light      dark (Die-cut) */
+  --color-bg:       #FBF3E4;  /* #2A2521  warm cream paper / warm charcoal */
+  --color-surface:  #FFFFFF;  /* #3A342E  one step above the page */
+  --color-ink:      #1A1714;  /* #F7EFE2  text */
+  --color-border:   #1A1714;  /* #E6DCCB  the sticker edge: cream die-cut in dark */
+  --color-shadow:   #1A1714;  /* #080706  the offset slab stays dark */
+  --color-primary:  #FF5C5C;  /* same      coral CTA (one coral everywhere, D5) */
+  --color-accent:   #2D5BFF;  /* #93AAFF  blue interactive (fill stays #2D5BFF) */
 }
 ```
 

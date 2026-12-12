@@ -121,18 +121,19 @@ struct ClubPaywallView: View {
         let isLifetime = product.id == StoreKitStore.Product.lifetime.rawValue
         let isAnnual = product.id == StoreKitStore.Product.annual.rawValue
         let tag = isLifetime ? "Founding Member · limited time" : (isAnnual ? "Best value" : nil)
+        let onFill = isLifetime ? Pop.coral.on : Pop.blue.on
         return Button {
             Task { await buy(product) }
         } label: {
             // §14.4: the price drops under the plan's name at the accessibility sizes.
             ReflowStack(spacing: 6, columnAt: .accessibility1) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(product.displayName).font(Tidbits.TypeRamp.l3).foregroundStyle(.white)
-                    if let tag { Text(tag).font(Tidbits.TypeRamp.l5).foregroundStyle(.white.opacity(0.85)) }
+                    Text(product.displayName).font(Tidbits.TypeRamp.l3).foregroundStyle(onFill)
+                    if let tag { Text(tag).font(Tidbits.TypeRamp.l5).foregroundStyle(onFill.opacity(0.85)) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if busy == product.id { ProgressView().tint(.white) }
-                else { Text(Self.priceLabel(product)).font(Tidbits.TypeRamp.l2).foregroundStyle(.white) }
+                if busy == product.id { ProgressView().tint(onFill) }
+                else { Text(Self.priceLabel(product)).font(Tidbits.TypeRamp.l2).foregroundStyle(onFill) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16).frame(maxWidth: .infinity)
@@ -145,7 +146,7 @@ struct ClubPaywallView: View {
 
     private var restoreRow: some View {
         Button("Restore Purchases") { Task { await store.restore(); message = entitlement.isClub ? nil : "No purchase found to restore." } }
-            .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+            .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
     }
 
     /// R-MON-2 — an existing membership unlocks by SIGNING IN, never a code field. Worded
@@ -165,7 +166,7 @@ struct ClubPaywallView: View {
                 Link("Terms of Use", destination: URL(string: "https://tidbitstrivia.com/terms.html")!)
                 Link("Privacy Policy", destination: URL(string: "https://tidbitstrivia.com/privacy.html")!)
             }
-            .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+            .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
         }
         .padding(.top, 4)
     }

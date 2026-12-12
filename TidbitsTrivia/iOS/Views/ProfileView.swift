@@ -34,7 +34,7 @@ struct ProfileView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(ChunkyButtonStyle(fill: entitlement.isClub ? Tidbits.Palette.surface : Tidbits.Palette.blue,
-                                                   textColor: entitlement.isClub ? Tidbits.Palette.ink : .white))
+                                                   textColor: entitlement.isClub ? Tidbits.Palette.ink : Pop.blue.on))
                     NavigationLink { LeaderboardView() } label: {   // Wave E: cross-venue / season standings
                         Label("Leaderboard", systemImage: "trophy.fill").frame(maxWidth: .infinity)
                     }
@@ -48,7 +48,7 @@ struct ProfileView: View {
                             Label("Game Center — Leaderboards & Achievements", systemImage: "gamecontroller.fill")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: .white))
+                        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: Pop.blue.on))
                     }
                     saveProgress
                     deleteAccountSection
@@ -107,7 +107,7 @@ struct ProfileView: View {
                     .multilineTextAlignment(.center)
             }
             if let e = identity.deleteError {
-                Text(e).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coral)
+                Text(e).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coralText)
                     .multilineTextAlignment(.center)
             }
         }
@@ -235,7 +235,7 @@ struct ProfileView: View {
                         identity.reportAuthError("Apple sign-in failed: \((err as NSError).localizedDescription)")
                     }
                 }
-                .signInWithAppleButtonStyle(.black)
+                .appearanceAppleButtonStyle()
                 .frame(height: 48)
                 if let e = identity.authError {
                     Text(e).font(Tidbits.TypeRamp.l5).foregroundStyle(.red)
@@ -279,6 +279,7 @@ struct LeaderboardView: View {
 
     var body: some View {
         List {
+            Group {
             if loading {
                 HStack { Spacer(); ProgressView(); Spacer() }
             } else if overall.isEmpty && venues.isEmpty {
@@ -303,7 +304,10 @@ struct LeaderboardView: View {
                     Section(v.venue) { ForEach(Array(v.rows.enumerated()), id: \.element.id) { row($0.offset, $0.element) } }
                 }
             }
+            }
+            .listRowBackground(Tidbits.Palette.groupedRow)
         }
+        .tidbitsGroupedBackground()
         .navigationTitle("Leaderboard")
         .task { await load() }
     }
@@ -326,7 +330,7 @@ struct LeaderboardView: View {
                     Text("Sent").font(.caption2).foregroundStyle(Tidbits.Palette.inkSoft)
                 } else {
                     Button("Duel") { Task { await challenge(f.id, f.name) } }
-                        .buttonStyle(.borderless).font(.caption.weight(.bold)).foregroundStyle(Tidbits.Palette.blue)
+                        .buttonStyle(.borderless).font(.caption.weight(.bold)).foregroundStyle(Tidbits.Palette.blueText)
                 }
             }
             Spacer()
@@ -347,8 +351,8 @@ struct LeaderboardView: View {
             Text("\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(i == 0 ? Tidbits.Palette.ink : Tidbits.Palette.inkSoft).frame(minWidth: 30, alignment: .leading)
             if i == 0 { Image(systemName: "crown.fill").foregroundStyle(Tidbits.Palette.yellow) }
             Text(r.name).fontWeight(.semibold)
-            if mine { Text("YOU").font(.caption2.weight(.black)).foregroundStyle(Tidbits.Palette.blue) }
-            if i == 0 { Text("CHAMPION").font(.caption2.weight(.black)).foregroundStyle(Tidbits.Palette.coral) }
+            if mine { Text("YOU").font(.caption2.weight(.black)).foregroundStyle(Tidbits.Palette.blueText) }
+            if i == 0 { Text("CHAMPION").font(.caption2.weight(.black)).foregroundStyle(Tidbits.Palette.coralText) }
             Spacer()
             Text("\(r.score)").font(.headline.monospacedDigit())
         }
@@ -386,6 +390,7 @@ struct DuelsView: View {
 
     var body: some View {
         List {
+            Group {
             if loading {
                 HStack { Spacer(); ProgressView(); Spacer() }
             } else {
@@ -402,7 +407,7 @@ struct DuelsView: View {
                                 Text("\(inv.fromName) challenged you").fontWeight(.semibold)
                                 Spacer()
                                 Button("Play") { Task { await play(inv.id) } }
-                                    .buttonStyle(.borderless).foregroundStyle(Tidbits.Palette.blue)
+                                    .buttonStyle(.borderless).foregroundStyle(Tidbits.Palette.blueText)
                             }
                         }
                     }
@@ -411,7 +416,10 @@ struct DuelsView: View {
                     Section("Your duels") { ForEach(mine) { duelRow($0) } }
                 }
             }
+            }
+            .listRowBackground(Tidbits.Palette.groupedRow)
         }
+        .tidbitsGroupedBackground()
         .navigationTitle("Duels")
         .task { await load() }
         .fullScreenCover(item: $playing) { pd in
@@ -428,13 +436,13 @@ struct DuelsView: View {
                     .fontWeight(.bold).foregroundStyle(d.myScore > d.oppScore ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft)
                 if !d.oppUid.isEmpty {
                     Button("Rematch") { Task { await rematch(d.oppUid, d.oppName) } }
-                        .buttonStyle(.borderless).font(.caption.weight(.bold)).foregroundStyle(Tidbits.Palette.blue)
+                        .buttonStyle(.borderless).font(.caption.weight(.bold)).foregroundStyle(Tidbits.Palette.blueText)
                 }
             } else if d.myDone {
                 Text("Waiting on \(d.oppName)").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
             } else {
                 Button("Your turn") { Task { await play(d.id) } }
-                    .buttonStyle(.borderless).foregroundStyle(Tidbits.Palette.blue)
+                    .buttonStyle(.borderless).foregroundStyle(Tidbits.Palette.blueText)
             }
         }
     }

@@ -112,7 +112,8 @@ private struct ExpeditionRow: View {
     let progress: ExpeditionProgress?
     let hasCertificate: Bool
 
-    private var domainColor: Color { TriviaCategory.named(expedition.domain).color }
+    private var domainPop: Pop { TriviaCategory.named(expedition.domain).pop }
+    private var domainColor: Color { domainPop.fill }
     private var subtitle: String {
         if let progress {
             return "Stage \(min(progress.currentStageIndex + 1, expedition.stageCount)) of \(expedition.stageCount) — tap to continue"
@@ -128,16 +129,16 @@ private struct ExpeditionRow: View {
             Image(systemName: expedition.symbol)
                 .scaledFont(28, weight: .black)
                 .glyphGrowthCap()
-                .foregroundStyle(domainColor.legibleForeground)
+                .foregroundStyle(domainPop.on)
             VStack(alignment: .leading, spacing: 3) {
                 Text(expedition.title.uppercased())
                     .font(Tidbits.TypeRamp.l2)
-                    .foregroundStyle(domainColor.legibleForeground)
+                    .foregroundStyle(domainPop.on)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
                     .font(Tidbits.TypeRamp.l5)
-                    .foregroundStyle(domainColor.legibleForeground.opacity(0.85))
+                    .foregroundStyle(domainPop.on.opacity(0.85))
                     .multilineTextAlignment(.leading)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
             }
@@ -145,7 +146,7 @@ private struct ExpeditionRow: View {
             Image(systemName: "chevron.right.circle.fill")
                 .scaledFont(24, weight: .bold)
                 .glyphGrowthCap()
-                .foregroundStyle(domainColor.legibleForeground)
+                .foregroundStyle(domainPop.on)
         }
         .padding(16)
         .chunkyCard(fill: domainColor)
@@ -203,7 +204,7 @@ private struct ExpeditionMapView: View {
             if hasCertificate && progress == nil {
                 Label("Completed — play again for another certificate", systemImage: "rosette")
                     .font(Tidbits.TypeRamp.l5)
-                    .foregroundStyle(Tidbits.Palette.mint)
+                    .foregroundStyle(Tidbits.Palette.mintText)
             } else {
                 Text("\(expedition.stageCount) stages · pick up where you left off, any time")
                     .font(Tidbits.TypeRamp.l5)
@@ -225,11 +226,11 @@ private struct ExpeditionMapView: View {
                     .frame(width: 34, height: 34)
                     .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                 if done {
-                    Image(systemName: "checkmark").scaledFont(14, weight: .black).foregroundStyle(.white)
+                    Image(systemName: "checkmark").scaledFont(14, weight: .black).foregroundStyle(Pop.mint.on)
                 } else if locked {
                     Image(systemName: "lock.fill").scaledFont(12, weight: .bold).foregroundStyle(Tidbits.Palette.inkSoft)
                 } else {
-                    Text("\(stage.index + 1)").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.pink.legibleForeground)
+                    Text("\(stage.index + 1)").font(Tidbits.TypeRamp.l6).foregroundStyle(Pop.pink.on)
                 }
             }
             .glyphGrowthCap()
@@ -345,10 +346,10 @@ struct ExpeditionStageResultView: View {
         VStack(spacing: 12) {
             if passed {
                 Button(certificate != nil ? "Done" : "Continue", action: onDone)
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.pink, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.pink, textColor: Pop.pink.on))
             } else {
                 Button("Try Again", action: onRetry)
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                 Button("Back to map", action: onDone)
                     .font(Tidbits.TypeRamp.l3)
                     .foregroundStyle(Tidbits.Palette.inkSoft)

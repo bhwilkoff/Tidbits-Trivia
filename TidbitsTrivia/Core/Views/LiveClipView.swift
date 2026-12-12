@@ -51,7 +51,7 @@ struct LiveClipView: View {
                 offerButton
             }
             if let errorText {
-                Text(errorText).font(captionFont).foregroundStyle(Tidbits.Palette.coral)
+                Text(errorText).font(captionFont).foregroundStyle(Tidbits.Palette.coralText)
             }
         }
         // The host's cue: fetch now so the tap is instant. Never plays on its own.
@@ -85,7 +85,7 @@ struct LiveClipView: View {
                 }
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Pop.blue.on)
             .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: 14).fill(Tidbits.Palette.blue))

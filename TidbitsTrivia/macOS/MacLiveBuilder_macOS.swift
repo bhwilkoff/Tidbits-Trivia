@@ -276,7 +276,7 @@ struct LiveBuilderView_macOS: View {
         if let r = resumable {
             VStack(alignment: .leading, spacing: 6) {
                 Label("A night is still going", systemImage: "exclamationmark.arrow.circlepath")
-                    .font(.headline).foregroundStyle(Tidbits.Palette.coral)
+                    .font(.headline).foregroundStyle(Tidbits.Palette.coralText)
                 Text("\(r.event.name) — \(r.positionLine), room \(r.code)")
                     .font(.callout).foregroundStyle(Tidbits.Palette.ink)
                 Text("Picking it back up keeps the room's scores and your paper teams.")
@@ -333,7 +333,7 @@ struct LiveBuilderView_macOS: View {
                             .font(.callout).foregroundStyle(Tidbits.Palette.inkSoft)
                         if let next = ev.nextOccurrence, let day = ev.weekdayName {   // Wave D: recurring series
                             Label("Every \(day) · next \(next.formatted(.dateTime.month().day()))", systemImage: "repeat")
-                                .font(.caption).foregroundStyle(Tidbits.Palette.coral)
+                                .font(.caption).foregroundStyle(Tidbits.Palette.coralText)
                         }
                     }
                     .tag(ev.id)
@@ -435,7 +435,7 @@ struct LiveBuilderView_macOS: View {
                 Label("Host live", systemImage: "dot.radiowaves.left.and.right")
             }
             .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral,
-                                            textColor: .white, prominent: true))
+                                            textColor: Pop.coral.on, prominent: true))
             .disabled(working.totalQuestions == 0)
             .keyboardShortcut(.return, modifiers: .command)
             .help("Open the host cockpit and put this night on the big screen (⌘↩)")
@@ -603,7 +603,7 @@ struct LiveBuilderView_macOS: View {
                 .buttonStyle(RoundIconButtonStyle())
                 .help("Show this round's questions")
                 .accessibilityLabel(expandedRounds.contains(round.id) ? "Hide questions" : "Show questions")
-                Image(systemName: round.symbol).foregroundStyle(round.format.accent.legibleForeground)
+                Image(systemName: round.symbol).foregroundStyle(round.format.pop.on)
                     .font(.system(size: 16, weight: .black))
                     .frame(width: 38, height: 38).background(Circle().fill(round.format.accent))
                     .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
@@ -693,7 +693,7 @@ struct LiveBuilderView_macOS: View {
                 HStack(spacing: 8) {
                     Label(heard == 1 ? "1 question the room has heard" : "\(heard) questions the room has heard",
                           systemImage: "clock.arrow.circlepath")
-                        .font(.callout).foregroundStyle(Tidbits.Palette.coral)
+                        .font(.callout).foregroundStyle(Tidbits.Palette.coralText)
                     Button(heard == 1 ? "Swap it for a fresh one" : "Swap them for fresh ones") {
                         Task { await refreshRepeats(rounds: [i]) }
                     }
@@ -802,7 +802,7 @@ struct LiveBuilderView_macOS: View {
             Button { isOn.wrappedValue = false } label: {
                 Label(title, systemImage: systemImage + ".fill")
             }
-            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
             .fixedSize().help(help)
             .accessibilityAddTraits(.isSelected)
         } else {
@@ -832,21 +832,21 @@ struct LiveBuilderView_macOS: View {
                 let qTimer = LiveEvent.override(working.rounds[ri].questionTimers, qi)
                 let qPoints = LiveEvent.override(working.rounds[ri].questionPoints, qi)
                 if LiveEvent.isPoll(working.rounds[ri].questionPolls, qi) {   // A2.10
-                    Label("Poll · the room votes, nobody scores", systemImage: "chart.bar.fill").font(.caption).foregroundStyle(Tidbits.Palette.coral)
+                    Label("Poll · the room votes, nobody scores", systemImage: "chart.bar.fill").font(.caption).foregroundStyle(Tidbits.Palette.coralText)
                 }
                 if let n = LiveEvent.note(working.rounds[ri].questionNotes, qi) {   // A2.9: the host's cue
-                    Label(n, systemImage: "note.text").font(.caption).foregroundStyle(Tidbits.Palette.blue).lineLimit(1)
+                    Label(n, systemImage: "note.text").font(.caption).foregroundStyle(Tidbits.Palette.blueText).lineLimit(1)
                 }
                 if qTimer != nil || qPoints != nil {   // A2.8: this question's own timer / points
                     HStack(spacing: 8) {
                         if let t = qTimer { Label("\(t) s", systemImage: "timer") }
                         if let pts = qPoints { Label("\(pts) pt\(pts == 1 ? "" : "s")", systemImage: "star.fill") }
                     }
-                    .font(.caption).foregroundStyle(Tidbits.Palette.blue)
+                    .font(.caption).foregroundStyle(Tidbits.Palette.blueText)
                 }
                 if let e = played.entry(q.id) {   // A2.6: the room has heard this one
                     Label(LivePlayedLog.askedLine(e), systemImage: "clock.arrow.circlepath")
-                        .font(.caption).foregroundStyle(Tidbits.Palette.coral).lineLimit(1)
+                        .font(.caption).foregroundStyle(Tidbits.Palette.coralText).lineLimit(1)
                         .accessibilityIdentifier("live.askedBefore")
                 }
             }
@@ -1103,7 +1103,7 @@ struct LiveBuilderView_macOS: View {
                     busy = false
                 }
             } label: { Label("Add round", systemImage: "plus.circle.fill") }
-            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
             .keyboardShortcut("r", modifiers: .command)
             .disabled(busy)
             .help("Draw a round from the Tidbits question bank (⌘R)")
@@ -1137,7 +1137,7 @@ struct LiveBuilderView_macOS: View {
                 Text(byCat.prefix(6).map { "\($0.key.capitalized) \($0.value)" }.joined(separator: " · "))
                     .font(.callout).foregroundStyle(Tidbits.Palette.inkSoft)
                 if let hint = balanceHint(easy: easy, hard: hard, byCat: byCat, total: qs.count) {
-                    Text(hint).font(.callout).foregroundStyle(Tidbits.Palette.coral)
+                    Text(hint).font(.callout).foregroundStyle(Tidbits.Palette.coralText)
                 }
             }
             .padding(14)

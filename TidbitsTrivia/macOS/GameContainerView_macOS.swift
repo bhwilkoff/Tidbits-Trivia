@@ -346,7 +346,7 @@ struct ResultsView_macOS: View {
                                 Text("You got it: \(a.question.correctAnswer)").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                                 ShareLink(item: Self.howDidYouKnowText(a)) {
                                     Label("How did you know that? · Share", systemImage: "square.and.arrow.up")
-                                        .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+                                        .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -376,7 +376,7 @@ struct ResultsView_macOS: View {
                 HStack(spacing: 14) {
                     if let onPlayAgain {
                         Button("Play again", action: onPlayAgain)
-                            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true))
+                            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on, prominent: true))
                             .keyboardShortcut(.defaultAction)
                     }
                     Button("Done", action: onDone)
@@ -552,7 +552,7 @@ struct MarathonResultsView_macOS: View {
         let cat = TriviaCategory.named(stat.categoryID)
         return VStack(alignment: .leading, spacing: 5) {
             HStack {
-                Image(systemName: cat.symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(cat.color.legibleAccent)
+                Image(systemName: cat.symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(cat.pop.text)
                 Text(cat.name).font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.ink)
                 Spacer()
                 Text("\(stat.correct)/\(stat.total) · \(Int(stat.accuracy * 100))%")
@@ -573,7 +573,7 @@ struct MarathonResultsView_macOS: View {
         HStack(spacing: 14) {
             if let onPlayAgain {
                 Button("Start a new Marathon", action: onPlayAgain)
-                    .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.teal, textColor: .white, prominent: true))
+                    .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.teal, textColor: Pop.teal.on, prominent: true))
                     .keyboardShortcut(.defaultAction)
             }
             Button("Done", action: onDone)
@@ -685,11 +685,11 @@ struct ExpeditionStageResultView_macOS: View {
         HStack(spacing: 14) {
             if passed {
                 Button(certificate != nil ? "Done" : "Continue", action: onDone)
-                    .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.pink, textColor: .white, prominent: true))
+                    .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.pink, textColor: Pop.pink.on, prominent: true))
                     .keyboardShortcut(.defaultAction)
             } else {
                 Button("Try Again", action: onRetry)
-                    .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true))
+                    .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on, prominent: true))
                     .keyboardShortcut(.defaultAction)
                 Button("Back to map", action: onDone)
                     .buttonStyle(CompactButtonStyle())

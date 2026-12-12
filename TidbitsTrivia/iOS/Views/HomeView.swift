@@ -338,10 +338,10 @@ struct HomeView: View {
                 .foregroundStyle(Tidbits.Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             ReflowStack(spacing: 14) {
-                SmallTile(symbol: "person.2.fill", title: "Pass & Play", fill: Tidbits.Palette.grape) { showParty = true }
+                SmallTile(symbol: "person.2.fill", title: "Pass & Play", fill: .grape) { showParty = true }
                 // Live surface now (Decision 038): v0 Play-vs-CPU inside;
                 // the Quick Match row is the honest v1 slot.
-                SmallTile(symbol: "globe.americas.fill", title: "Online Multiplayer", fill: Tidbits.Palette.blue) { showMultiplayer = true }
+                SmallTile(symbol: "globe.americas.fill", title: "Online Multiplayer", fill: .blue) { showMultiplayer = true }
             }
         }
     }
@@ -354,7 +354,7 @@ private struct QuickPlayHero: View {
     let isFirstRun: Bool
     let onPlay: () -> Void
 
-    private var fg: Color { Tidbits.Palette.coral.legibleForeground }
+    private var fg: Color { Pop.coral.on }
 
     // ONE action, one real Button (R-HOME-1a) — no embedded second target.
     var body: some View {
@@ -366,7 +366,7 @@ private struct QuickPlayHero: View {
                         .scaledFont(30, weight: .black, design: .rounded).kerning(0.5)
                     Spacer(minLength: 0)
                 }
-                .foregroundStyle(fg)
+                .foregroundStyle(Pop.coral.onTitle)   // D4: the hero title stays white on coral in light
                 Text("\(request.mode.title.uppercased()) · \(request.category.name.uppercased())")
                     .font(Tidbits.TypeRamp.l6)
                     .foregroundStyle(fg.opacity(0.95))
@@ -410,7 +410,7 @@ private struct QuickActionButton: View {
 private struct SmallTile: View {
     let symbol: String
     let title: String
-    let fill: Color
+    let fill: Pop
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -418,10 +418,10 @@ private struct SmallTile: View {
                 Image(systemName: symbol).scaledFont(24, weight: .black).glyphGrowthCap()
                 Text(title).font(Tidbits.TypeRamp.l3)
             }
-            .foregroundStyle(fill.legibleForeground)
+            .foregroundStyle(fill.on)
             .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
             .padding(14)
-            .chunkyCard(fill: fill)
+            .chunkyCard(fill: fill.fill)
         }
         .buttonStyle(.plain)
         .padding(.trailing, Tidbits.Metric.shadowOffset)
@@ -442,12 +442,12 @@ private struct NightEntrySheet: View {
                 .font(Tidbits.TypeRamp.l5)
                 .foregroundStyle(Tidbits.Palette.inkSoft)
             Button(action: onStart) {
-                nightRow(symbol: "play.fill", title: "Start a night", sub: "Host for others, or play solo")
+                nightRow(symbol: "play.fill", title: "Start a night", sub: "Host for others, or play solo", on: .coral)
                     .chunkyCard(fill: Tidbits.Palette.coral)
             }
             .buttonStyle(.plain)
             Button(action: onJoin) {
-                nightRow(symbol: "number", title: "Join a night", sub: "Enter a host's 4-letter code")
+                nightRow(symbol: "number", title: "Join a night", sub: "Enter a host's 4-letter code", on: .teal)
                     .chunkyCard(fill: Tidbits.Palette.teal)
             }
             .buttonStyle(.plain)
@@ -459,7 +459,7 @@ private struct NightEntrySheet: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func nightRow(symbol: String, title: String, sub: String) -> some View {
+    private func nightRow(symbol: String, title: String, sub: String, on: Pop) -> some View {
         HStack(spacing: 14) {
             Image(systemName: symbol).scaledFont(24, weight: .black).glyphGrowthCap()
             VStack(alignment: .leading, spacing: 2) {
@@ -469,7 +469,7 @@ private struct NightEntrySheet: View {
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").scaledFont(15, weight: .bold).glyphGrowthCap()
         }
-        .foregroundStyle(Color.white)
+        .foregroundStyle(on.on)
         .padding(16)
         .frame(maxWidth: .infinity)
     }
@@ -561,7 +561,7 @@ private struct CustomizeSheet: View {
                     Label(modes.count > 1 ? "Start the Mix (\(modes.count) modes)" : "Start",
                           systemImage: "play.fill").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                 .padding(.horizontal, 20).padding(.vertical, 12)
                 .background(.ultraThinMaterial)
             }
@@ -611,7 +611,7 @@ private struct CustomizeSheet: View {
                 .foregroundStyle(Tidbits.Palette.inkSoft)
             Button { withAnimation { showAllModes.toggle() } } label: {
                 Text(showAllModes ? "Show fewer modes" : "Show all modes")
-                    .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+                    .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
             }
         }
     }
@@ -635,7 +635,7 @@ private struct CustomizeSheet: View {
                         Text(c.name)
                             .font(Tidbits.TypeRamp.l3)
                             .lineLimit(chipLines).minimumScaleFactor(0.8)
-                            .foregroundStyle(on ? c.color.legibleForeground : Tidbits.Palette.ink)
+                            .foregroundStyle(on ? c.pop.on : Tidbits.Palette.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.horizontal, 12).padding(.vertical, 11)
                             .background(Capsule().fill(on ? c.color : Tidbits.Palette.surface))
@@ -748,6 +748,7 @@ private struct DailyArchiveSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 Section {
                     ForEach(DailyLog.recentDays(), id: \.day) { entry in
                         row(for: entry)
@@ -755,7 +756,10 @@ private struct DailyArchiveSheet: View {
                 } footer: {
                     Text("Every day has its own set of 7 — the same for everyone. Catching up on a missed day doesn't change your streak.")
                 }
+                }
+                .listRowBackground(Tidbits.Palette.groupedRow)
             }
+            .tidbitsGroupedBackground()
             .navigationTitle("Previous Tidbits")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -801,20 +805,20 @@ private struct TriviaNightCard: View {
             HStack(spacing: 14) {
                 Image(systemName: "party.popper.fill")
                     .scaledFont(30, weight: .black).glyphGrowthCap()
-                    .foregroundStyle(Tidbits.Palette.coral.legibleForeground)
+                    .foregroundStyle(Pop.coral.onTitle)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("TRIVIA NIGHT")
                         .font(Tidbits.TypeRamp.l2)
-                        .foregroundStyle(Tidbits.Palette.coral.legibleForeground)
+                        .foregroundStyle(Pop.coral.onTitle)
                     Text("Host or join a night of mixed rounds.")
                         .font(Tidbits.TypeRamp.l5)
-                        .foregroundStyle(Tidbits.Palette.coral.legibleForeground.opacity(0.85))
+                        .foregroundStyle(Pop.coral.on.opacity(0.85))
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right.circle.fill")
                     .scaledFont(26, weight: .bold).glyphGrowthCap()
-                    .foregroundStyle(Tidbits.Palette.coral.legibleForeground)
+                    .foregroundStyle(Pop.coral.onTitle)
             }
             .padding(18)
             .chunkyCard(fill: Tidbits.Palette.coral)
@@ -846,7 +850,7 @@ private struct JoinGameCard: View {
                 Image(systemName: "chevron.right.circle.fill")
                     .scaledFont(26, weight: .bold).glyphGrowthCap()
             }
-            .foregroundStyle(Tidbits.Palette.teal.legibleForeground)
+            .foregroundStyle(Pop.teal.on)
             .padding(18)
             .chunkyCard(fill: Tidbits.Palette.teal)
         }
@@ -901,7 +905,7 @@ private struct ModeChip: View {
                 Text(mode.title).font(Tidbits.TypeRamp.l3)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
             }
-            .foregroundStyle(selected ? mode.accent.legibleForeground : Tidbits.Palette.ink)
+            .foregroundStyle(selected ? mode.pop.on : Tidbits.Palette.ink)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 14).padding(.vertical, 11)
             .background(Capsule().fill(selected ? mode.accent : Tidbits.Palette.surface))

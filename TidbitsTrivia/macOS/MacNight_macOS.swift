@@ -47,7 +47,7 @@ struct NightSetupSheet_macOS: View {
                             let on = category.id == c.id
                             Button { category = c } label: {
                                 Text(c.name).font(Tidbits.TypeRamp.l3).lineLimit(1)
-                                    .foregroundStyle(on ? c.color.legibleForeground : Tidbits.Palette.ink)
+                                    .foregroundStyle(on ? c.pop.on : Tidbits.Palette.ink)
                                     .frame(maxWidth: .infinity).padding(.horizontal, 12).padding(.vertical, 11)
                                     .background(Capsule().fill(on ? c.color : Tidbits.Palette.surface))
                                     .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -64,7 +64,7 @@ struct NightSetupSheet_macOS: View {
             } label: {
                 Label("Start the night", systemImage: "play.fill").frame(maxWidth: .infinity)
             }
-            .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+            .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
             .keyboardShortcut(.defaultAction)
             .padding()
         }
@@ -147,7 +147,7 @@ struct RoundIntroView_macOS: View {
                 Text("\(c) question\(c == 1 ? "" : "s")").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
             }
             Button("Start round") { game.startRound() }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                 .keyboardShortcut(.defaultAction)
                 .frame(maxWidth: 300)
             Spacer()

@@ -59,14 +59,14 @@ struct CustomizeSheet_macOS: View {
                     section("Mode") {
                         LazyVGrid(columns: grid, alignment: .leading, spacing: 10) {
                             ForEach(showAllModes ? playableModes : coreModes) { m in
-                                chip(m.title, m.symbol, on: modes.contains(m), accent: m.accent) {
+                                chip(m.title, m.symbol, on: modes.contains(m), accent: m.pop) {
                                     if modes.contains(m) { if modes.count > 1 { modes.remove(m) } } else { modes.insert(m) }
                                 }
                             }
                         }
                         Text(modeBlurb).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                         Button(showAllModes ? "Show fewer modes" : "Show all modes") { withAnimation { showAllModes.toggle() } }
-                            .buttonStyle(.plain).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+                            .buttonStyle(.plain).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
                     }
                     section("Category") {
                         LazyVGrid(columns: grid, alignment: .leading, spacing: 10) {
@@ -74,7 +74,7 @@ struct CustomizeSheet_macOS: View {
                                 // Dimmed, not disabled: the round still plays, it just won't be
                                 // the category you asked for. Removing the choice is a worse
                                 // answer than telling the truth (same rule as iOS + web).
-                                chip(c.name, c.symbol, on: category.id == c.id, accent: c.color) { category = c }
+                                chip(c.name, c.symbol, on: category.id == c.id, accent: c.pop) { category = c }
                                     .opacity(canFill(c) || category.id == c.id ? 1 : 0.45)
                             }
                         }
@@ -114,7 +114,7 @@ struct CustomizeSheet_macOS: View {
                 Label(modes.count > 1 ? "Start the Mix (\(modes.count) modes)" : "Start", systemImage: "play.fill")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+            .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
             .keyboardShortcut(.defaultAction)
             .padding()
         }
@@ -155,15 +155,15 @@ struct CustomizeSheet_macOS: View {
             content()
         }
     }
-    private func chip(_ title: String, _ symbol: String, on: Bool, accent: Color, action: @escaping () -> Void) -> some View {
+    private func chip(_ title: String, _ symbol: String, on: Bool, accent: Pop, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: symbol).font(.system(size: 15, weight: .bold))
                 Text(title).font(Tidbits.TypeRamp.l3).lineLimit(1).minimumScaleFactor(0.8)
             }
-            .foregroundStyle(on ? accent.legibleForeground : Tidbits.Palette.ink)
+            .foregroundStyle(on ? accent.on : Tidbits.Palette.ink)
             .frame(maxWidth: .infinity).padding(.horizontal, 14).padding(.vertical, 11)
-            .background(Capsule().fill(on ? accent : Tidbits.Palette.surface))
+            .background(Capsule().fill(on ? accent.fill : Tidbits.Palette.surface))
             .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
         }
         .buttonStyle(.plain)
@@ -240,7 +240,7 @@ struct OnboardingSheet_macOS: View {
                 }
             }
             Button("Get started", action: onDone)
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                 .keyboardShortcut(.defaultAction)
         }
         .padding(32)

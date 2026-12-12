@@ -61,7 +61,7 @@ struct PartyContainerView: View {
     private var handoff: some View {
         PinnedActionPage(spacing: 22) {
             Image(systemName: "iphone.gen3.radiowaves.left.and.right")
-                .scaledFont(54, weight: .bold).foregroundStyle(players[turn].color.legibleAccent)
+                .scaledFont(54, weight: .bold).foregroundStyle(players[turn].pop.text)
                 .accessibilityHidden(true)
             Text("Pass the phone to").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
             Text(players[turn].name)
@@ -71,7 +71,7 @@ struct PartyContainerView: View {
                 .multilineTextAlignment(.center)
         } actions: {
             Button("I'm \(players[turn].name) — Start") { beginTurn() }
-                .buttonStyle(ChunkyButtonStyle(fill: players[turn].color, textColor: players[turn].color.legibleForeground))
+                .buttonStyle(ChunkyButtonStyle(fill: players[turn].color, textColor: players[turn].pop.on))
                 .padding(.horizontal, Tidbits.Metric.pad)
                 .padding(.trailing, Tidbits.Metric.shadowOffset)
             Button { dismiss() } label: { Text("Quit").expandedHitTarget() }
@@ -83,13 +83,13 @@ struct PartyContainerView: View {
     private var turnDone: some View {
         PinnedActionPage(spacing: 20) {
             Text("\(players[turn].name) scored").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
-            Text("\(lastTurnScore)").scaledFont(60, weight: .black, design: .rounded).foregroundStyle(players[turn].color.legibleAccent)
+            Text("\(lastTurnScore)").scaledFont(60, weight: .black, design: .rounded).foregroundStyle(players[turn].pop.text)
             if turn + 1 < players.count {
                 runningBoard
             }
         } actions: {
             Button(turn + 1 < players.count ? "Next Player" : "See Results") { advanceTurn() }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk))
                 .padding(.horizontal, Tidbits.Metric.pad).padding(.trailing, Tidbits.Metric.shadowOffset)
                 .padding(.bottom, 16)
         }
@@ -185,7 +185,7 @@ private struct PartySetupView: View {
                     ForEach(TriviaCategory.all) { c in Button(c.name) { category = c } }
                 } label: {
                     HStack {
-                        Image(systemName: category.symbol).foregroundStyle(category.color.legibleAccent)
+                        Image(systemName: category.symbol).foregroundStyle(category.pop.text)
                         Text(category.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         Spacer(); Image(systemName: "chevron.up.chevron.down").foregroundStyle(Tidbits.Palette.inkSoft)
                     }
@@ -250,7 +250,7 @@ private struct PartyScoreboardView: View {
                 }
                 ShareLink(item: shareText) {
                     Label("Share Result", systemImage: "square.and.arrow.up")
-                        .font(Tidbits.TypeRamp.l3).frame(maxWidth: .infinity).foregroundStyle(.white).padding(.vertical, 16)
+                        .font(Tidbits.TypeRamp.l3).frame(maxWidth: .infinity).foregroundStyle(Pop.blue.on).padding(.vertical, 16)
                         .background(RoundedRectangle(cornerRadius: Tidbits.Metric.radius).fill(Tidbits.Palette.blue))
                         .overlay(RoundedRectangle(cornerRadius: Tidbits.Metric.radius).strokeBorder(Tidbits.Palette.border, lineWidth: 3))
                 }.padding(.trailing, Tidbits.Metric.shadowOffset)

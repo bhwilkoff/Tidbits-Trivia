@@ -9,7 +9,7 @@ struct LiveSourceLine: View {
         if let u = source.url, let url = URL(string: u) {
             Link(destination: url) {
                 Label("Learn more on Wikipedia · \(source.title)", systemImage: "book.closed")
-                    .font(Tidbits.TypeRamp.l4.weight(.bold)).foregroundStyle(Tidbits.Palette.blue)
+                    .font(Tidbits.TypeRamp.l4.weight(.bold)).foregroundStyle(Tidbits.Palette.blueText)
             }
             .frame(maxWidth: .infinity, alignment: .center)
         } else {

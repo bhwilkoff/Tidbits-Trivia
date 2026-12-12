@@ -107,7 +107,8 @@ private struct ExpeditionRow_macOS: View {
     let progress: ExpeditionProgress?
     let hasCertificate: Bool
 
-    private var domainColor: Color { TriviaCategory.named(expedition.domain).color }
+    private var domainPop: Pop { TriviaCategory.named(expedition.domain).pop }
+    private var domainColor: Color { domainPop.fill }
     private var subtitle: String {
         if let progress {
             return "Stage \(min(progress.currentStageIndex + 1, expedition.stageCount)) of \(expedition.stageCount) — click to continue"
@@ -120,21 +121,21 @@ private struct ExpeditionRow_macOS: View {
         HStack(spacing: 14) {
             Image(systemName: expedition.symbol)
                 .font(.system(size: 24, weight: .black))
-                .foregroundStyle(domainColor.legibleForeground)
+                .foregroundStyle(domainPop.on)
             VStack(alignment: .leading, spacing: 3) {
                 Text(expedition.title.uppercased())
                     .font(Tidbits.TypeRamp.l3)
-                    .foregroundStyle(domainColor.legibleForeground)
+                    .foregroundStyle(domainPop.on)
                 Text(subtitle)
                     .font(Tidbits.TypeRamp.l5)
-                    .foregroundStyle(domainColor.legibleForeground.opacity(0.85))
+                    .foregroundStyle(domainPop.on.opacity(0.85))
                     .multilineTextAlignment(.leading)
                     .lineLimit(3)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right.circle.fill")
                 .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(domainColor.legibleForeground)
+                .foregroundStyle(domainPop.on)
         }
         .padding(14)
         .chunkyCard(fill: domainColor)
@@ -196,7 +197,7 @@ private struct ExpeditionMapView_macOS: View {
             if hasCertificate && progress == nil {
                 Label("Completed — play again for another certificate", systemImage: "rosette")
                     .font(Tidbits.TypeRamp.l5)
-                    .foregroundStyle(Tidbits.Palette.mint)
+                    .foregroundStyle(Tidbits.Palette.mintText)
             } else {
                 Text("\(expedition.stageCount) stages · pick up where you left off, any time")
                     .font(Tidbits.TypeRamp.l5)
@@ -218,11 +219,11 @@ private struct ExpeditionMapView_macOS: View {
                     .frame(width: 30, height: 30)
                     .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
                 if done {
-                    Image(systemName: "checkmark").font(.system(size: 12, weight: .black)).foregroundStyle(.white)
+                    Image(systemName: "checkmark").font(.system(size: 12, weight: .black)).foregroundStyle(Pop.mint.on)
                 } else if locked {
                     Image(systemName: "lock.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(Tidbits.Palette.inkSoft)
                 } else {
-                    Text("\(stage.index + 1)").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.pink.legibleForeground)
+                    Text("\(stage.index + 1)").font(Tidbits.TypeRamp.l6).foregroundStyle(Pop.pink.on)
                 }
             }
             VStack(alignment: .leading, spacing: 3) {
@@ -235,7 +236,7 @@ private struct ExpeditionMapView_macOS: View {
                     .lineLimit(2)
                 if isCurrent {
                     Button("Play") { onPlayStage(stage.index) }
-                        .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.pink, textColor: .white, prominent: true))
+                        .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.pink, textColor: Pop.pink.on, prominent: true))
                         .keyboardShortcut(.defaultAction)
                         .padding(.top, 4)
                 }

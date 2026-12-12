@@ -43,7 +43,7 @@ struct SharedItemView: View {
                             if let url = q.sourceURL {
                                 Button("Read on Wikipedia") { openURL(url) }
                                     .font(Tidbits.TypeRamp.l3)
-                                    .foregroundStyle(Tidbits.Palette.blue)
+                                    .foregroundStyle(Tidbits.Palette.blueText)
                             }
                         }
                         .padding(16)

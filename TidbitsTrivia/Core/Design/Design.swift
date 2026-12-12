@@ -10,30 +10,74 @@ enum Tidbits {
     //
     // Warm-paper background + bold ink + a fixed set of "pop" colors.
     // Category accents are drawn ONLY from `pops` so the app never
-    // invents a seventh hue. Hex chosen for AA contrast of ink-on-pop.
+    // invents a seventh hue.
+    //
+    // Every neutral is a light/dark PAIR (docs/DARK-MODE-DESIGN.md §4, Direction A
+    // "Die-cut"): in dark the sticker edge flips to cream, the offset slab stays
+    // near-black, and surfaces get LIGHTER as they rise (bgDeep < bg < surface <
+    // surfaceRaised). The pop FILLS are the same in both modes (P5); what changes
+    // is the text on them (`Pop.on`) and the text OF them (`Pop.text`). This file
+    // is the only place a hex may appear.
 
     enum Palette {
-        static let bg       = Color(hex: 0xFBF3E4) // warm cream "paper"
-        static let bgDeep   = Color(hex: 0xF3E7CE) // recessed cream
-        static let surface  = Color.white
-        static let ink      = Color(hex: 0x1A1714) // near-black text
-        static let inkSoft  = Color(hex: 0x6B6157) // secondary text
-        static let border   = Color(hex: 0x1A1714) // chunky outlines = ink
+        static let bg            = Color.tidbits(light: 0xFBF3E4, dark: 0x2A2521) // warm cream "paper" / warm charcoal
+        static let bgDeep        = Color.tidbits(light: 0xF3E7CE, dark: 0x1E1A17) // recessed plate: reveal, track, picture
+        static let surface       = Color.tidbits(light: 0xFFFFFF, dark: 0x3A342E) // card / option / chip fill
+        static let surfaceRaised = Color.tidbits(light: 0xFFFFFF, dark: 0x453E37) // sheets, dialogs, popovers
+        static let ink           = Color.tidbits(light: 0x1A1714, dark: 0xF7EFE2) // primary text, icons
+        static let inkSoft       = Color.tidbits(light: 0x6B6157, dark: 0xC8BDAE,
+                                                 lightHC: 0x4F463E, darkHC: 0xE0D6C8) // secondary text
+        static let border        = Color.tidbits(light: 0x1A1714, dark: 0xE6DCCB,
+                                                 darkHC: 0xFFF7EA)                   // the sticker edge (die-cut in dark)
+        static let shadow        = Color.tidbits(light: 0x1A1714, dark: 0x080706) // the hard offset slab: stays dark
+        /// Text on an INK-filled control (Next, a toast): white in light, ink in dark,
+        /// where the ink fill itself has turned cream.
+        static let onInk         = Color.tidbits(light: 0xFFFFFF, dark: 0x1A1714)
+        /// The app tint (AccentColor pair): blue in light, the lighter blueText in dark.
+        static let accent        = Color.tidbits(light: 0x2D5BFF, dark: 0x93AAFF)
+        /// The fill of a chosen-and-wrong answer in a live room (was a hard-coded pale pink).
+        static let wrongTint     = Color.tidbits(light: 0xF3D1CD, dark: 0x6B3E39)
+        /// Ink that does NOT flip: text on a light pop fill, and on the always-light
+        /// artefacts (QR plate, share images). Never use it on a themed surface.
+        static let inkFixed      = Color(hex: 0x1A1714)
+        #if os(iOS)
+        /// A native grouped Form/List in a sheet: the system greys in light (unchanged),
+        /// the warm charcoal canvas with `surfaceRaised` rows in dark, so a dark
+        /// Settings sheet is not the cool system grey beside our warm cards.
+        static let groupedBg  = Color(uiColor: UIColor { @Sendable in $0.userInterfaceStyle == .dark
+            ? UIColor(tidbitsHex: 0x2A2521) : UIColor.systemGroupedBackground.resolvedColor(with: $0) })
+        static let groupedRow = Color(uiColor: UIColor { @Sendable in $0.userInterfaceStyle == .dark
+            ? UIColor(tidbitsHex: 0x453E37) : UIColor.secondarySystemGroupedBackground.resolvedColor(with: $0) })
+        #endif
+        /// The QR plate: white in every mode, so the code stays dark-on-light (§6).
+        static let qrPlate       = Color.white
 
-        // The six "pops" — playful primaries + Memphis accents.
-        static let coral    = Color(hex: 0xFF5C5C) // primary CTA
-        static let blue     = Color(hex: 0x2D5BFF) // interactive / links
-        static let yellow   = Color(hex: 0xFFC93C) // highlight / streak
-        static let mint      = Color(hex: 0x2FCB8A) // correct / go
-        static let grape    = Color(hex: 0x8B5CF6) // category accent
-        static let pink     = Color(hex: 0xFF5DA2) // category accent
-        static let teal     = Color(hex: 0x13B6C9) // sweep mode accent
+        // The pops — playful primaries + Memphis accents. Same fill in both modes.
+        static let coral    = Pop.coral.fill   // primary CTA
+        static let blue     = Pop.blue.fill    // interactive / links
+        static let yellow   = Pop.yellow.fill  // highlight / streak
+        static let mint     = Pop.mint.fill    // correct / go
+        static let grape    = Pop.grape.fill   // category accent (#7C4DEF so white text passes, D4)
+        static let pink     = Pop.pink.fill    // category accent
+        static let teal     = Pop.teal.fill    // sweep mode accent
+
+        // A pop used as TEXT or a small glyph on surface/bg (D4: every pop-as-text
+        // passes 4.5:1 in both modes).
+        static let coralText  = Pop.coral.text
+        static let blueText   = Pop.blue.text
+        static let yellowText = Pop.yellow.text
+        static let mintText   = Pop.mint.text
+        static let grapeText  = Pop.grape.text
+        static let pinkText   = Pop.pink.text
+        static let tealText   = Pop.teal.text
 
         static let correct  = mint
         static let wrong    = coral
 
         /// The rotation used to color categories deterministically.
-        static let pops: [Color] = [coral, blue, yellow, mint, grape, pink]
+        static let popOrder: [Pop] = [.coral, .blue, .yellow, .mint, .grape, .pink]
+        static let pops: [Color] = popOrder.map(\.fill)
+        static func pop(at index: Int) -> Pop { popOrder[((index % popOrder.count) + popOrder.count) % popOrder.count] }
     }
 
     // MARK: - Typography
@@ -157,26 +201,94 @@ extension View {
     }
 }
 
-// MARK: - Hex init
+// MARK: - Pops (fill, the text on it, the text of it)
+//
+// Replaces the old `Color.legibleForeground` / `legibleAccent`, which decided by
+// comparing colours for EQUALITY (`self == Palette.yellow`). That comparison is
+// not reliable once palette entries are dynamic, and when it fell through it
+// fell through silently to white-on-yellow. An enum cannot fall through: every
+// call site names the pop, and the compiler checks the switch.
+
+enum Pop: CaseIterable, Sendable {
+    case coral, blue, yellow, mint, grape, pink, teal
+
+    /// The fill. Identical in light and dark (DARK-MODE-DESIGN P5).
+    var fill: Color {
+        switch self {
+        case .coral:  Color(hex: 0xFF5C5C)
+        case .blue:   Color(hex: 0x2D5BFF)
+        case .yellow: Color(hex: 0xFFC93C)
+        case .mint:   Color(hex: 0x2FCB8A)
+        case .grape:  Color(hex: 0x7C4DEF)
+        case .pink:   Color(hex: 0xFF5DA2)
+        case .teal:   Color(hex: 0x13B6C9)
+        }
+    }
+
+    /// Text or an icon ON this fill, below hero-title size. Ink on the five light
+    /// pops (white on coral was 3.03:1, on teal 2.45:1), white on blue and grape.
+    var on: Color {
+        switch self {
+        case .blue, .grape: .white
+        case .coral, .yellow, .mint, .pink, .teal: Tidbits.Palette.inkFixed
+        }
+    }
+
+    /// A HERO TITLE (28pt+ heavy, the large-text 3:1 rule) on this fill. White stays
+    /// on coral and grape, where it passes (D4), in BOTH modes: a coral card is a light
+    /// island (its content resolves light tokens), and a pop keeps one look (P5).
+    /// Elsewhere it is `on`.
+    var onTitle: Color {
+        switch self {
+        case .coral, .blue, .grape: .white
+        case .yellow, .mint, .pink, .teal: Tidbits.Palette.inkFixed
+        }
+    }
+
+    /// This pop used as TEXT (a category label, a "correct" line) on surface or bg.
+    var text: Color {
+        switch self {
+        case .coral:  Color.tidbits(light: 0xC42B2B, dark: 0xFF8A85)
+        case .blue:   Color.tidbits(light: 0x2049E8, dark: 0x93AAFF)
+        case .yellow: Color.tidbits(light: 0x1A1714, dark: 0xFFD266)
+        case .mint:   Color.tidbits(light: 0x187049, dark: 0x5FDDA6)
+        case .grape:  Color.tidbits(light: 0x6B3FE0, dark: 0xBBA1FF)
+        case .pink:   Color.tidbits(light: 0xC41A63, dark: 0xFF8FBF)
+        case .teal:   Color.tidbits(light: 0x0B7380, dark: 0x4FD3E2)
+        }
+    }
+}
+
+// MARK: - Appearance (DARK-MODE-DESIGN §7, D2)
+//
+// One Settings row, System / Light / Dark, default System, on every platform but
+// tvOS (always dark). Stored under "tidbits.appearance" so a launch argument
+// (`-tidbits.appearance dark`) forces it for testing.
+
+enum Appearance: String, CaseIterable, Identifiable, Sendable {
+    case system, light, dark
+    static let storageKey = "tidbits.appearance"
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .system: "System"
+        case .light:  "Light"
+        case .dark:   "Dark"
+        }
+    }
+    /// nil = follow the device.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light:  .light
+        case .dark:   .dark
+        }
+    }
+}
+
+// MARK: - Hex + light/dark init
 
 extension Color {
-    /// The legible text/icon color to lay over THIS color used as a fill.
-    /// White reads on the saturated pops (coral/blue/grape/pink) and ink; the two
-    /// LIGHT pops (yellow, mint) need ink instead — white on them is unreadable.
-    /// One decision, reused everywhere a dynamic pop becomes a background.
-    var legibleForeground: Color {
-        (self == Tidbits.Palette.yellow || self == Tidbits.Palette.mint)
-            ? Tidbits.Palette.ink : .white
-    }
-
-    /// This pop used as ACCENT TEXT on a light surface (e.g. a category label on
-    /// a white card). The saturated pops read fine; yellow & mint are too light
-    /// as text on white, so they fall back to ink.
-    var legibleAccent: Color {
-        (self == Tidbits.Palette.yellow || self == Tidbits.Palette.mint)
-            ? Tidbits.Palette.ink : self
-    }
-
     init(hex: UInt32, alpha: Double = 1) {
         self.init(
             .sRGB,
@@ -186,7 +298,55 @@ extension Color {
             opacity: alpha
         )
     }
+
+    /// A light/dark token pair, resolved by the view's appearance. `lightHC`/`darkHC`
+    /// are the Increase Contrast values (§9). tvOS keeps the light value: the TV
+    /// draws its own dark `TVTheme` and uses the palette only on its light cards.
+    static func tidbits(light: UInt32, dark: UInt32, lightHC: UInt32? = nil, darkHC: UInt32? = nil) -> Color {
+        #if os(iOS)
+        // SwiftUI resolves colors on its async render thread too; a main-actor
+        // closure traps there (crashed on an iPhone 12 at a results screen).
+        return Color(uiColor: UIColor { @Sendable traits in
+            let isDark = traits.userInterfaceStyle == .dark
+            let high = traits.accessibilityContrast == .high
+            let hex = isDark ? (high ? darkHC ?? dark : dark) : (high ? lightHC ?? light : light)
+            return UIColor(tidbitsHex: hex)
+        })
+        #elseif os(macOS)
+        return Color(nsColor: NSColor(name: nil) { @Sendable appearance in
+            let match = appearance.bestMatch(from: [.aqua, .darkAqua,
+                                                    .accessibilityHighContrastAqua,
+                                                    .accessibilityHighContrastDarkAqua])
+            let hex: UInt32
+            switch match {
+            case .darkAqua?: hex = dark
+            case .accessibilityHighContrastDarkAqua?: hex = darkHC ?? dark
+            case .accessibilityHighContrastAqua?: hex = lightHC ?? light
+            default: hex = light
+            }
+            return NSColor(tidbitsHex: hex)
+        })
+        #else
+        return Color(hex: light)
+        #endif
+    }
 }
+
+#if os(iOS)
+extension UIColor {
+    nonisolated convenience init(tidbitsHex hex: UInt32) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+}
+#elseif os(macOS)
+extension NSColor {
+    nonisolated convenience init(tidbitsHex hex: UInt32) {
+        self.init(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+}
+#endif
 
 // MARK: - Chunky card (hard offset shadow + thick ink border)
 //
@@ -198,8 +358,10 @@ extension Color {
 struct ChunkyCard: ViewModifier {
     var fill: Color = Tidbits.Palette.surface
     var radius: CGFloat = Tidbits.Metric.radius
+    @Environment(\.self) private var environment
     func body(content: Content) -> some View {
         content
+            .lightIsland(fill.isLightOpaqueFill(in: environment), current: environment.colorScheme)
             .background(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(fill)
@@ -220,7 +382,7 @@ struct ChunkyCard: ViewModifier {
             )
             .background(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(Tidbits.Palette.border)
+                    .fill(Tidbits.Palette.shadow)
                     .offset(x: Tidbits.Metric.shadowOffset, y: Tidbits.Metric.shadowOffset)
             )
             // The hard offset shadow draws 5pt below the card's bounds. The
@@ -230,6 +392,45 @@ struct ChunkyCard: ViewModifier {
             .padding(.bottom, Tidbits.Metric.shadowOffset)
     }
 }
+
+// MARK: - Light islands (DARK-MODE-DESIGN §4, "a light pop is a light island")
+//
+// A card filled with one of the five LIGHT pops (coral, yellow, mint, pink, teal)
+// keeps ink content in dark mode, exactly as in light: cream text on yellow is
+// 1.2:1. Rather than hope every `Palette.ink` inside such a card was remembered,
+// the card resolves its content in LIGHT tokens. The test is the fill's measured
+// luminance, not an equality check against a palette entry, so it cannot fall
+// through on a dynamic colour; translucent tints (pop.opacity(0.18)) and every
+// themed surface measure dark in dark mode and are left alone.
+
+extension Color {
+    func isLightOpaqueFill(in environment: EnvironmentValues) -> Bool {
+        let r = resolve(in: environment)
+        guard r.opacity > 0.95 else { return false }
+        func lin(_ c: Float) -> Float { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        let l = 0.2126 * lin(r.red) + 0.7152 * lin(r.green) + 0.0722 * lin(r.blue)
+        return l > 0.2
+    }
+}
+
+extension View {
+    /// Resolve this subtree in light tokens when `on` (see "Light islands"). One
+    /// modifier either way, so an appearance flip never changes view identity (§9:
+    /// a flip mid-game must not rebuild the game).
+    func lightIsland(_ on: Bool, current: ColorScheme) -> some View {
+        environment(\.colorScheme, on ? .light : current)
+    }
+}
+
+#if os(iOS)
+extension View {
+    /// The grouped Form/List canvas (see `Palette.groupedBg`). Rows take
+    /// `.listRowBackground(Tidbits.Palette.groupedRow)`.
+    func tidbitsGroupedBackground() -> some View {
+        scrollContentBackground(.hidden).background(Tidbits.Palette.groupedBg)
+    }
+}
+#endif
 
 extension View {
     func chunkyCard(fill: Color = Tidbits.Palette.surface, radius: CGFloat = Tidbits.Metric.radius) -> some View {
@@ -256,7 +457,7 @@ extension View {
 
 struct ChunkyButtonStyle: ButtonStyle {
     var fill: Color = Tidbits.Palette.coral
-    var textColor: Color = .white
+    var textColor: Color = Pop.coral.on
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
         return configuration.label
@@ -275,7 +476,7 @@ struct ChunkyButtonStyle: ButtonStyle {
             )
             .background(
                 RoundedRectangle(cornerRadius: Tidbits.Metric.radius, style: .continuous)
-                    .fill(Tidbits.Palette.border)
+                    .fill(Tidbits.Palette.shadow)
                     .offset(x: pressed ? 0 : Tidbits.Metric.shadowOffset,
                             y: pressed ? 0 : Tidbits.Metric.shadowOffset)
             )
@@ -368,7 +569,7 @@ struct TransportButtonStyle: ButtonStyle {
                     .strokeBorder(Tidbits.Palette.border.opacity(isEnabled ? 1 : 0.3),
                                   lineWidth: Tidbits.Metric.borderWidth))
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Tidbits.Palette.border.opacity(isEnabled ? 1 : 0.25))
+                    .fill(Tidbits.Palette.shadow.opacity(isEnabled ? 1 : 0.25))
                     .offset(x: pressed ? 0 : 3, y: pressed ? 0 : 3))
                 .offset(x: pressed ? 3 : 0, y: pressed ? 3 : 0)
                 .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))

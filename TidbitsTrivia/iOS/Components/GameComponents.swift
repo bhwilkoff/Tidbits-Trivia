@@ -9,7 +9,7 @@ struct QuestionCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(TriviaCategory.named(question.categoryID).name.uppercased())
                 .font(Tidbits.TypeRamp.l5)
-                .foregroundStyle(TriviaCategory.named(question.categoryID).color.legibleAccent)
+                .foregroundStyle(TriviaCategory.named(question.categoryID).pop.text)
             Text(question.prompt)
                 .scaledFont(23, weight: .heavy, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
@@ -24,6 +24,12 @@ struct QuestionCard: View {
 }
 
 // MARK: - Answer button
+
+private struct AnswerPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
 
 struct AnswerButton: View {
     enum State { case idle, correct, wrong, dimmed }
@@ -46,7 +52,11 @@ struct AnswerButton: View {
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             .opacity(state == .dimmed ? 0.45 : 1)
         }
-        .buttonStyle(.plain)
+        // Not `.plain`: a disabled plain button is dimmed by the system, and every
+        // option is disabled once revealed, so the correct answer showed as a
+        // half-strength mint (ink on dark green in dark mode). The reveal must read
+        // at full strength; `.dimmed` is the only intended fade.
+        .buttonStyle(AnswerPressStyle())
         .animation(.snappy(duration: 0.15), value: state)
         .accessibilityValue(accessibilityState)
     }
@@ -70,7 +80,7 @@ struct AnswerButton: View {
     private var fg: Color {
         switch state {
         case .idle, .dimmed:   return Tidbits.Palette.ink
-        case .correct, .wrong: return fill.legibleForeground   // mint→ink, coral→white
+        case .correct, .wrong: return state == .correct ? Pop.mint.on : Pop.coral.on
         }
     }
     private var symbol: String? {
@@ -91,7 +101,7 @@ struct ScorePill: View {
             Image(systemName: "star.fill").scaledFont(12, weight: .black)
             Text("\(score)").font(Tidbits.TypeRamp.l6)
         }
-        .foregroundStyle(Tidbits.Palette.ink)
+        .foregroundStyle(Pop.yellow.on)
         .padding(.horizontal, 12).padding(.vertical, 7)
         .background(Capsule().fill(Tidbits.Palette.yellow))
         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -110,7 +120,7 @@ struct StreakPill: View {
             Image(systemName: "flame.fill").scaledFont(12, weight: .black)
             Text("\(streak)").font(Tidbits.TypeRamp.l6)
         }
-        .foregroundStyle(streak >= 2 ? .white : Tidbits.Palette.inkSoft)
+        .foregroundStyle(streak >= 2 ? Pop.coral.on : Tidbits.Palette.inkSoft)
         .padding(.horizontal, 12).padding(.vertical, 7)
         .background(Capsule().fill(streak >= 2 ? Tidbits.Palette.coral : Tidbits.Palette.surface))
         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))

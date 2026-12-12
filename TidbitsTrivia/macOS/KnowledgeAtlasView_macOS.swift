@@ -89,7 +89,7 @@ private struct DomainAtlasRow_macOS: View {
     var body: some View {
         let cat = TriviaCategory.named(entry.categoryID)
         HStack(spacing: 12) {
-            Image(systemName: cat.symbol).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).foregroundStyle(cat.pop.on)
                 .frame(width: 34, height: 34).background(Circle().fill(cat.color))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 5) {
@@ -126,7 +126,7 @@ private struct DomainAtlasRow_macOS: View {
                 Text("\(Int((abs(delta) * 100).rounded()))")
             }
             .font(.system(size: 12, weight: .black, design: .rounded))
-            .foregroundStyle(.white)
+            .foregroundStyle(Tidbits.Palette.inkFixed)   // ink on both mint and coral (D4)
             .padding(.horizontal, 7).padding(.vertical, 3)
             .background(Capsule().fill(up ? Tidbits.Palette.mint : Tidbits.Palette.coral))
         }
@@ -142,7 +142,7 @@ private struct DecayRow_macOS: View {
     var body: some View {
         let cat = TriviaCategory.named(entry.categoryID)
         HStack(spacing: 12) {
-            Image(systemName: cat.symbol).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).foregroundStyle(cat.pop.on)
                 .frame(width: 34, height: 34).background(Circle().fill(cat.color))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 3) {
@@ -152,7 +152,7 @@ private struct DecayRow_macOS: View {
             }
             Spacer(minLength: 8)
             Button("Shore it up", action: onPlay)
-                .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true))
+                .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on, prominent: true))
         }
         .padding(12).chunkyCard(fill: Tidbits.Palette.bgDeep)
     }

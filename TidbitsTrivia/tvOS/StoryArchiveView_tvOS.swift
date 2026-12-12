@@ -132,7 +132,7 @@ private struct StoryRow_tvOS: View {
     var body: some View {
         let cat = TriviaCategory.named(story.categoryID)
         HStack(spacing: 24) {
-            Image(systemName: cat.symbol).font(.system(size: 30, weight: .black)).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).font(.system(size: 30, weight: .black)).foregroundStyle(cat.pop.on)
                 .frame(width: 60, height: 60)
                 .background(Circle().fill(cat.color))
             VStack(alignment: .leading, spacing: 8) {

@@ -98,7 +98,7 @@ struct CreateView_macOS: View {
                 }
             } else {
                 Button("Generate Quiz", action: generate)
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.grape, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.grape, textColor: Pop.grape.on))
                     .disabled(topic.trimmingCharacters(in: .whitespaces).count < 2)
                     .keyboardShortcut(.defaultAction)
             }

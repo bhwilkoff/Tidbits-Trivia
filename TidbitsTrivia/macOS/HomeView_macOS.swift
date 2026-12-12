@@ -139,7 +139,7 @@ struct HomeView_macOS: View {
                 }
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(Tidbits.Palette.coral.legibleForeground)
+            .foregroundStyle(Pop.coral.on)
             .padding(22)
             .frame(maxWidth: .infinity, alignment: .leading)
             .chunkyCard(fill: Tidbits.Palette.coral)
@@ -214,7 +214,7 @@ struct HomeView_macOS: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right.circle.fill").font(.system(size: 24, weight: .bold))
             }
-            .foregroundStyle(Tidbits.Palette.grape.legibleForeground)
+            .foregroundStyle(Pop.grape.on)
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .chunkyCard(fill: Tidbits.Palette.grape)
         }
@@ -236,7 +236,7 @@ struct HomeView_macOS: View {
             // R-HOME-1: Home is ONE primary action. Quick Play is the coral hero, so a
             // second coral card gave the page two primaries and nothing to lead with
             // (ADVERSARIAL-DESIGN-LEDGER M5). Mint is the only unused card colour here.
-            .foregroundStyle(Tidbits.Palette.mint.legibleForeground)
+            .foregroundStyle(Pop.mint.on)
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .chunkyCard(fill: Tidbits.Palette.mint)
         }
@@ -258,7 +258,7 @@ struct HomeView_macOS: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right.circle.fill").font(.system(size: 22, weight: .bold))
             }
-            .foregroundStyle(Tidbits.Palette.teal.legibleForeground)
+            .foregroundStyle(Pop.teal.on)
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .chunkyCard(fill: Tidbits.Palette.teal)
         }
@@ -277,7 +277,7 @@ struct HomeView_macOS: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right.circle.fill").font(.system(size: 24, weight: .bold))
             }
-            .foregroundStyle(Tidbits.Palette.blue.legibleForeground)
+            .foregroundStyle(Pop.blue.on)
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
             .chunkyCard(fill: Tidbits.Palette.blue)
         }

@@ -59,7 +59,7 @@ struct QuickMatchContainer: View {
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                 .multilineTextAlignment(.center)
             Button("Done") { dismiss() }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
         }
         .padding(32)
         .readableColumn(ReadableWidth.control)          // §13.6
@@ -72,7 +72,7 @@ struct QuickMatchContainer: View {
             Text(message).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                 .multilineTextAlignment(.center)
             Button("Done") { dismiss() }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
         }
         .padding(32)
         .readableColumn(ReadableWidth.control)          // §13.6

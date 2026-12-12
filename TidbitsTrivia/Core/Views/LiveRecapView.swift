@@ -25,7 +25,7 @@ struct LiveRecapView: View {
                             #if !os(tvOS)
                             ShareLink(item: LiveRecapBook.howDidYouKnowText(e)) {
                                 Label("How did you know that? · Share", systemImage: "square.and.arrow.up")
-                                    .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+                                    .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
                             }
                             .buttonStyle(.plain)
                             #endif

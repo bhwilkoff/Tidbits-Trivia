@@ -636,7 +636,15 @@ phone lacks.
 ## §5 — Look (binding)
 
 5.1 **Shares `Tidbits.Palette` + `chunkyCard`** verbatim (§0.2) — the
-cream sticker-book identity, same as iOS/web (NOT dark-first like tvOS).
+sticker-book identity, same as iOS/web (NOT dark-first like tvOS), in BOTH
+appearances (Decision 064, docs/DARK-MODE-DESIGN.md Direction A). Settings >
+Appearance (System / Light / Dark) sets `NSApp.appearance`; the Settings scene
+needs nothing of its own. The old `.preferredColorScheme(.light)` pins are gone
+(the `macos-light-appearance-pin` memory is superseded). The projector window
+is the exception: it wears the HOST's Big Screen Theme (Light / Dark, default
+Dark, in the cockpit's Big Screen menu and the menu bar's Big Screen Shows),
+because the room decides, not the laptop. Deliberately dark projector slides
+(the category board, the round intro) use `Palette.inkFixed`, never `ink`.
 `chunkyCard` reserves its own shadow gutter (iOS-DESIGN §7.1) — the same
 rule holds; never hand-add shadow padding at a call site.
 

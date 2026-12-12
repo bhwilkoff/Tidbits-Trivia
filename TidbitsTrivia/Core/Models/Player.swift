@@ -8,7 +8,8 @@ nonisolated struct Player: Identifiable, Hashable, Sendable {
     var colorIndex: Int
     var score: Int = 0
 
-    @MainActor var color: Color { Tidbits.Palette.pops[colorIndex % Tidbits.Palette.pops.count] }
+    @MainActor var pop: Pop { Tidbits.Palette.pop(at: colorIndex) }
+    @MainActor var color: Color { pop.fill }
 
     static func defaults(_ count: Int) -> [Player] {
         (0..<count).map { Player(name: "Player \($0 + 1)", colorIndex: $0) }

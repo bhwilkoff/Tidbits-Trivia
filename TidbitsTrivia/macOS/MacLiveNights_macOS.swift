@@ -56,7 +56,7 @@ struct LiveNightsSheet_macOS: View {
                 ForEach(nights) { n in
                     VStack(alignment: .leading, spacing: 3) {
                         Text(n.endedAt.formatted(.dateTime.weekday(.abbreviated).month().day()))
-                            .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coral)
+                            .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coralText)
                         Text(n.name).font(.headline).foregroundStyle(Tidbits.Palette.ink).lineLimit(2)
                         Text(n.headline).font(.caption).foregroundStyle(Tidbits.Palette.inkSoft).lineLimit(2)
                         if !n.venue.isEmpty {

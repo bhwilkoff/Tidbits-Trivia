@@ -80,7 +80,7 @@ private struct DomainAtlasRow: View {
     var body: some View {
         let cat = TriviaCategory.named(entry.categoryID)
         HStack(spacing: 12) {
-            Image(systemName: cat.symbol).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).foregroundStyle(cat.pop.on)
                 .glyphGrowthCap()
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(cat.color))
@@ -123,7 +123,7 @@ private struct DomainAtlasRow: View {
                 Text("\(Int((abs(delta) * 100).rounded()))")
             }
             .scaledFont(12, weight: .black, design: .rounded)
-            .foregroundStyle(.white)
+            .foregroundStyle(Tidbits.Palette.inkFixed)   // ink on both mint and coral (D4)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(up ? "Up" : "Down") \(Int((abs(delta) * 100).rounded())) points")
             .padding(.horizontal, 7).padding(.vertical, 3)
@@ -141,7 +141,7 @@ private struct DecayRow: View {
     var body: some View {
         let cat = TriviaCategory.named(entry.categoryID)
         HStack(spacing: 12) {
-            Image(systemName: cat.symbol).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).foregroundStyle(cat.pop.on)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(cat.color))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -154,7 +154,7 @@ private struct DecayRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button("Shore it up", action: onPlay)
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                 .fixedSize()
             }
         }

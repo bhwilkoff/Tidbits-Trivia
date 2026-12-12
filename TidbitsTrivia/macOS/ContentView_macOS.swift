@@ -187,7 +187,7 @@ struct ContentView_macOS: View {
         } detail: {
             detail
         }
-        .tint(Tidbits.Palette.blue)
+        .tint(Tidbits.Palette.accent)
         // ⌘N (menu bar) → start Quick Play. focusedSceneValue is only live while
         // the shell is on screen, so ⌘N is naturally disabled mid-game.
         .focusedSceneValue(\.newGame, NewGameAction { start(store.quickPlay) })
@@ -235,7 +235,7 @@ struct ContentView_macOS: View {
             }
             }
         }
-        .tint(Tidbits.Palette.blue)
+        .tint(Tidbits.Palette.accent)
     }
 
     /// Launch a game and (unless it's the Daily) remember it as the Quick Play
@@ -637,6 +637,8 @@ struct TidbitsCommands: Commands {
                 Divider()
                 Button("Show Everything") { LiveProjectorElements.shared.showEverything() }
                     .disabled(show == nil || LiveProjectorElements.shared.hiddenCount == 0)
+                Divider()
+                ProjectorThemePicker()
             }
             .disabled(show == nil)
         }

@@ -71,7 +71,7 @@ struct PartyContainer_macOS: View {
             Spacer()
             Image(systemName: "person.2.fill")
                 .font(.system(size: 52, weight: .bold))
-                .foregroundStyle(players[turn].color.legibleAccent)
+                .foregroundStyle(players[turn].pop.text)
             Text("Pass the Mac to").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
             Text(players[turn].name)
                 .font(.system(size: 38, weight: .black, design: .rounded))
@@ -84,7 +84,7 @@ struct PartyContainer_macOS: View {
                     .buttonStyle(CompactButtonStyle()).keyboardShortcut(.cancelAction)
                 Button("I'm \(players[turn].name) — Start", action: beginTurn)
                     .buttonStyle(CompactButtonStyle(fill: players[turn].color,
-                                                    textColor: players[turn].color.legibleForeground,
+                                                    textColor: players[turn].pop.on,
                                                     prominent: true))
                     .keyboardShortcut(.defaultAction)
             }
@@ -99,11 +99,11 @@ struct PartyContainer_macOS: View {
                 .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
             Text("\(lastTurnScore)")
                 .font(.system(size: 60, weight: .black, design: .rounded))
-                .foregroundStyle(players[turn].color.legibleAccent)
+                .foregroundStyle(players[turn].pop.text)
             if turn + 1 < players.count { runningBoard }
             Spacer()
             Button(turn + 1 < players.count ? "Next Player" : "See Results", action: advanceTurn)
-                .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.ink, textColor: .white, prominent: true))
+                .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk, prominent: true))
                 .keyboardShortcut(.defaultAction)
                 .padding(.bottom, 24)
         }
@@ -201,7 +201,7 @@ private struct PartySetupView_macOS: View {
                     Button("Cancel", action: onCancel)
                         .buttonStyle(CompactButtonStyle()).keyboardShortcut(.cancelAction)
                     Button("Start Game", action: onStart)
-                        .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true))
+                        .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on, prominent: true))
                         .keyboardShortcut(.defaultAction)
                 }
                 .padding(.top, 4)
@@ -268,7 +268,7 @@ private struct PartyScoreboard_macOS: View {
                     ShareLink(item: shareText) { Text("Share Result") }
                         .buttonStyle(CompactButtonStyle())
                     Button("Rematch", action: onRematch)
-                        .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true))
+                        .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on, prominent: true))
                     Button("Done", action: onDone)
                         .buttonStyle(CompactButtonStyle()).keyboardShortcut(.cancelAction)
                 }

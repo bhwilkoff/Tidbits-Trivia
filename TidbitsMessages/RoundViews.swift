@@ -8,11 +8,29 @@ import SwiftUI
 /// where that weight is genuinely dangerous. Four hex values are the cheaper honesty.
 /// If the brand moves, `docs/DESIGN-TOKENS` is the source and these follow.
 enum MsgPalette {
-    static let bg = Color(red: 0.98, green: 0.96, blue: 0.92)      // cream paper
-    static let ink = Color(red: 0.14, green: 0.12, blue: 0.10)
-    static let inkSoft = Color(red: 0.42, green: 0.39, blue: 0.36)
-    static let coral = Color(red: 1.0, green: 0.36, blue: 0.21)    // #FF5C35
-    static let mint = Color(red: 0.12, green: 0.62, blue: 0.42)
+    // Light/dark pairs from docs/DARK-MODE-DESIGN.md §4. The extension follows the
+    // SYSTEM appearance (it cannot read the app's Appearance setting), so every
+    // colour here must flip with it: a fixed fill under a system-coloured label is
+    // the white-on-white field this extension once shipped.
+    static let bg = pair(0xFBF3E4, 0x2A2521)        // cream paper / warm charcoal
+    static let surface = pair(0xFFFFFF, 0x3A342E)   // fields, chips, cards
+    static let ink = pair(0x1A1714, 0xF7EFE2)
+    static let inkSoft = pair(0x6B6157, 0xC8BDAE)
+    static let edge = pair(0x1A1714, 0xE6DCCB)      // hairline strokes, used at low opacity
+    static let onInk = pair(0xFFFFFF, 0x1A1714)     // text on an ink fill (which turns cream in dark)
+    static let coral = Color(red: 1.0, green: 0x5C / 255, blue: 0x5C / 255)   // #FF5C5C, one coral everywhere (D5)
+    static let onCoral = Color(red: 0x1A / 255, green: 0x17 / 255, blue: 0x14 / 255) // ink on coral below title size (D4)
+    static let onCoralTitle = Color.white   // a hero title: white stays on coral (D4), as in the app
+    static let coralText = pair(0xC42B2B, 0xFF8A85)
+    static let mint = pair(0x187049, 0x5FDDA6)      // used only as "right" text
+
+    private static func pair(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(uiColor: UIColor { @Sendable in $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })
+    }
+    nonisolated private static func rgb(_ h: UInt32) -> UIColor {
+        UIColor(red: CGFloat((h >> 16) & 0xFF) / 255, green: CGFloat((h >> 8) & 0xFF) / 255,
+                blue: CGFloat(h & 0xFF) / 255, alpha: 1)
+    }
 }
 
 /// Constrain content to a readable measure and centre it.
@@ -145,9 +163,9 @@ struct StartRoundView: View {
                             .foregroundStyle(MsgPalette.ink)
                             .tint(MsgPalette.coral)
                             .padding(12)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(.white))
+                            .background(RoundedRectangle(cornerRadius: 12).fill(MsgPalette.surface))
                             .overlay(RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(MsgPalette.ink.opacity(0.15), lineWidth: 2))
+                                .strokeBorder(MsgPalette.edge.opacity(0.15), lineWidth: 2))
 
                         Text("CATEGORY")
                             .scaledFont(11, weight: .bold)
@@ -161,12 +179,12 @@ struct StartRoundView: View {
                                 } label: {
                                     Text(label)
                                         .scaledFont(14, weight: .semibold)
-                                        .foregroundStyle(selected ? .white : MsgPalette.ink)
+                                        .foregroundStyle(selected ? MsgPalette.onCoral : MsgPalette.ink)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 10)
-                                        .background(Capsule().fill(selected ? MsgPalette.coral : .white))
+                                        .background(Capsule().fill(selected ? MsgPalette.coral : MsgPalette.surface))
                                         .overlay(Capsule().strokeBorder(
-                                            MsgPalette.ink.opacity(selected ? 0 : 0.15), lineWidth: 2))
+                                            MsgPalette.edge.opacity(selected ? 0 : 0.15), lineWidth: 2))
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityAddTraits(selected ? .isSelected : [])
@@ -181,7 +199,7 @@ struct StartRoundView: View {
                         } label: {
                             Text("Send to the chat")
                                 .scaledFont(17, weight: .bold)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(MsgPalette.onCoral)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(RoundedRectangle(cornerRadius: 14).fill(MsgPalette.coral))
@@ -274,14 +292,14 @@ struct RoundView: View {
                 .foregroundStyle(MsgPalette.ink)
                 .tint(MsgPalette.coral)
                 .padding(10)
-                .background(RoundedRectangle(cornerRadius: 10).fill(.white))
+                .background(RoundedRectangle(cornerRadius: 10).fill(MsgPalette.surface))
                 .overlay(RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(MsgPalette.ink.opacity(0.15), lineWidth: 2))
+                    .strokeBorder(MsgPalette.edge.opacity(0.15), lineWidth: 2))
             if !state.hasRoomForAnotherPlayer {
                 // The 5,000-character wire budget is finite and a big group can reach
                 // it. Saying so is better than a send that silently fails.
                 Text("This round is full — start a new one to play.")
-                    .scaledFont(13).foregroundStyle(MsgPalette.coral)
+                    .scaledFont(13).foregroundStyle(MsgPalette.coralText)
             } else {
                 Button(action: joinTapped) {
                     // Broken out of a single long modifier chain: the type-checker
@@ -289,7 +307,7 @@ struct RoundView: View {
                     // reasonable time"), which is a compile failure, not a warning.
                     Text("Join")
                         .scaledFont(16, weight: .bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(MsgPalette.onCoral)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(RoundedRectangle(cornerRadius: 12)
@@ -330,7 +348,7 @@ struct RoundView: View {
                         Text("\(i + 1)")
                             .scaledFont(13, weight: .black)
                             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // a numeral in a fixed disc
-                            .foregroundStyle(.white)
+                            .foregroundStyle(MsgPalette.onInk)
                             .frame(width: 26, height: 26)
                             .background(Circle().fill(MsgPalette.ink))
                         Text(opt)
@@ -339,9 +357,9 @@ struct RoundView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(.white))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(MsgPalette.surface))
                     .overlay(RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(MsgPalette.ink.opacity(0.15), lineWidth: 2))
+                        .strokeBorder(MsgPalette.edge.opacity(0.15), lineWidth: 2))
                 }
                 .buttonStyle(.plain)
             }
@@ -357,7 +375,7 @@ struct RoundView: View {
             HStack(spacing: 8) {
                 Text(right ? "Correct" : "Not quite")
                     .scaledFont(15, weight: .black)
-                    .foregroundStyle(right ? MsgPalette.mint : MsgPalette.coral)
+                    .foregroundStyle(right ? MsgPalette.mint : MsgPalette.coralText)
                 Text("· \(q.options[q.correctIndex])")
                     .scaledFont(15, weight: .semibold)
                     .foregroundStyle(MsgPalette.ink)
@@ -373,7 +391,7 @@ struct RoundView: View {
                 .foregroundStyle(MsgPalette.inkSoft)
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+        .background(RoundedRectangle(cornerRadius: 14).fill(MsgPalette.surface))
     }
 
     private var scoreboard: some View {
@@ -443,17 +461,17 @@ struct FinishedRoundView: View {
         VStack(spacing: 6) {
             Text("ROUND COMPLETE")
                 .scaledFont(11, weight: .bold)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(MsgPalette.onCoral.opacity(0.85))
                 .tracking(1.2)
             Text(headline)
                 .scaledFont(30, weight: .black, design: .rounded)
-                .foregroundStyle(.white)
+                .foregroundStyle(MsgPalette.onCoralTitle)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if let mine = myLine {
                 Text(mine)
                     .scaledFont(14, weight: .semibold)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(MsgPalette.onCoral.opacity(0.9))
             }
         }
         .frame(maxWidth: .infinity)
@@ -487,11 +505,11 @@ struct FinishedRoundView: View {
                 ForEach(Array(ranked.enumerated()), id: \.element.player.id) { i, row in
                     scoreRow(row)
                     if i < ranked.count - 1 {
-                        Divider().overlay(MsgPalette.ink.opacity(0.08))
+                        Divider().overlay(MsgPalette.edge.opacity(0.08))
                     }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+            .background(RoundedRectangle(cornerRadius: 14).fill(MsgPalette.surface))
         }
     }
 
@@ -512,7 +530,7 @@ struct FinishedRoundView: View {
             // A leader is marked by weight and colour, not a trophy glyph.
             Text(row.top ? "WON" : "")
                 .scaledFont(9, weight: .black)
-                .foregroundStyle(MsgPalette.coral)
+                .foregroundStyle(MsgPalette.coralText)
                 .frame(minWidth: 30, alignment: .leading)
             Text(row.player.name)
                 .scaledFont(16, weight: row.top ? .black : .semibold)
@@ -521,7 +539,7 @@ struct FinishedRoundView: View {
             Spacer(minLength: 8)
             Text("\(row.score)")
                 .scaledFont(17, weight: .black, monospacedDigit: true)
-                .foregroundStyle(row.top ? MsgPalette.coral : MsgPalette.ink)
+                .foregroundStyle(row.top ? MsgPalette.coralText : MsgPalette.ink)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -562,7 +580,7 @@ struct FinishedRoundView: View {
                 if mine != nil {
                     Text(right ? "Correct" : "Missed")
                         .scaledFont(12, weight: .black)
-                        .foregroundStyle(right ? MsgPalette.mint : MsgPalette.coral)
+                        .foregroundStyle(right ? MsgPalette.mint : MsgPalette.coralText)
                 }
                 Text(q.options[q.correctIndex])
                     .scaledFont(14, weight: .semibold)
@@ -576,7 +594,7 @@ struct FinishedRoundView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+        .background(RoundedRectangle(cornerRadius: 14).fill(MsgPalette.surface))
     }
 
     // MARK: - Next
@@ -585,7 +603,7 @@ struct FinishedRoundView: View {
         Button(action: onPlayAgain) {
             Text("Send another round")
                 .scaledFont(17, weight: .bold)
-                .foregroundStyle(.white)
+                .foregroundStyle(MsgPalette.onInk)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
                 .background(RoundedRectangle(cornerRadius: 14).fill(MsgPalette.ink))

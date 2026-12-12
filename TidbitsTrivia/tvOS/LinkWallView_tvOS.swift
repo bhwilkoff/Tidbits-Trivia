@@ -189,10 +189,10 @@ struct LinkWallView_tvOS: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(g.label.uppercased())
                 .font(.system(size: 29, weight: .heavy, design: .rounded))
-                .foregroundStyle(LinkWallPalette_tvOS.color(for: g.difficulty).legibleForeground)
+                .foregroundStyle(LinkWallPalette_tvOS.pop(for: g.difficulty).on)
             Text(g.members.joined(separator: " · "))
                 .font(.system(size: 23, weight: .semibold, design: .rounded))
-                .foregroundStyle(LinkWallPalette_tvOS.color(for: g.difficulty).legibleForeground.opacity(0.85))
+                .foregroundStyle(LinkWallPalette_tvOS.pop(for: g.difficulty).on.opacity(0.85))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
@@ -345,10 +345,10 @@ struct LinkWallView_tvOS: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(g.label.uppercased())
                         .font(.system(size: 29, weight: .heavy, design: .rounded))
-                        .foregroundStyle(LinkWallPalette_tvOS.color(for: g.difficulty).legibleForeground)
+                        .foregroundStyle(LinkWallPalette_tvOS.pop(for: g.difficulty).on)
                     Text(g.why)
                         .font(.system(size: 23, weight: .semibold, design: .rounded))
-                        .foregroundStyle(LinkWallPalette_tvOS.color(for: g.difficulty).legibleForeground.opacity(0.9))
+                        .foregroundStyle(LinkWallPalette_tvOS.pop(for: g.difficulty).on.opacity(0.9))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
@@ -361,12 +361,14 @@ struct LinkWallView_tvOS: View {
 // MARK: - Shared difficulty → color (yellow → green → blue → purple, the Connections convention)
 
 private enum LinkWallPalette_tvOS {
-    static func color(for difficulty: Int) -> Color {
+    static func color(for difficulty: Int) -> Color { pop(for: difficulty).fill }
+
+    static func pop(for difficulty: Int) -> Pop {
         switch difficulty {
-        case 1: return Tidbits.Palette.yellow
-        case 2: return Tidbits.Palette.mint
-        case 3: return Tidbits.Palette.blue
-        default: return Tidbits.Palette.grape
+        case 1: return .yellow
+        case 2: return .mint
+        case 3: return .blue
+        default: return .grape
         }
     }
 }
@@ -385,7 +387,7 @@ private struct TVLinkWallTileStyle: ButtonStyle {
         @Environment(\.isFocused) private var focused
         var body: some View {
             configuration.label
-                .foregroundStyle(selected ? Tidbits.Palette.mint.legibleForeground : TVTheme.text)
+                .foregroundStyle(selected ? Pop.mint.on : TVTheme.text)
                 .padding(16)
                 .background(RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(selected ? Tidbits.Palette.mint : TVTheme.panel))
@@ -395,7 +397,7 @@ private struct TVLinkWallTileStyle: ButtonStyle {
                     if selected {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 26, weight: .black))
-                            .foregroundStyle(Tidbits.Palette.mint.legibleForeground)
+                            .foregroundStyle(Pop.mint.on)
                             .padding(12)
                     }
                 }

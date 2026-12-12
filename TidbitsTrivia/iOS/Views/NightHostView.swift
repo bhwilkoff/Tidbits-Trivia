@@ -57,7 +57,7 @@ struct NightHostView: View {
                         // Detaching from the view's lifetime lets the publish finish.
                         Task { await host.start() }
                     }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                     .disabled(!host.isOpen)
                 Text("Players scan the code or join at tidbitstrivia.com/live. You run the questions and reveal for everyone.")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).multilineTextAlignment(.center)
@@ -73,7 +73,7 @@ struct NightHostView: View {
             if host.isOpen, let img = Self.qrImage("https://tidbitstrivia.com/live/\(host.code)") {
                 Image(uiImage: img).interpolation(.none).resizable().frame(width: 180, height: 180)
                     .accessibilityLabel("QR code to join room \(host.code)")
-                    .padding(10).background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                    .padding(10).background(RoundedRectangle(cornerRadius: 14).fill(Tidbits.Palette.qrPlate))
                     .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             } else {
                 ProgressView().frame(width: 180, height: 180)
@@ -118,7 +118,7 @@ struct NightHostView: View {
             if host.hostPlays {
                 TextField("Your name", text: Binding(get: { host.hostName }, set: { host.hostName = $0 }))
                     .textInputAutocapitalization(.words)
-                    .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(.white))
+                    .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Tidbits.Palette.surface))
                     .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Tidbits.Palette.border, lineWidth: 2))
             }
         }
@@ -156,14 +156,14 @@ struct NightHostView: View {
                                         .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.surface, textColor: Tidbits.Palette.ink))
                                 }
                                 Button("Reveal") { Task { await host.reveal() } }
-                                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: .white))
+                                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: Pop.blue.on))
                             } else {
                                 Button("Next") { Task { await host.next() } }
-                                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                             }
                         }
                         if host.locked && !host.revealed {
-                            Text("Answers locked — pencils down!").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coral)
+                            Text("Answers locked — pencils down!").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coralText)
                         }
                         standingsCard
                     }
@@ -192,14 +192,14 @@ struct NightHostView: View {
                     let chosen = host.hostChoice == i
                     let correct = host.revealed && i == q.correctIndex
                     let wrong = host.revealed && chosen && i != q.correctIndex
-                    let fill: Color = correct ? Tidbits.Palette.mint : wrong ? Color(red: 0.95, green: 0.82, blue: 0.80) : chosen ? Tidbits.Palette.blue.opacity(0.18) : .white
+                    let fill: Color = correct ? Tidbits.Palette.mint : wrong ? Tidbits.Palette.wrongTint : chosen ? Tidbits.Palette.blue.opacity(0.18) : Tidbits.Palette.surface
                     Button {
                         if host.hostPlays { Task { await host.hostAnswer(i) } }
                     } label: {
                         HStack(spacing: 10) {
-                            Text("\(i + 1)").scaledFont(14, weight: .black).glyphGrowthCap().foregroundStyle(.white)
+                            Text("\(i + 1)").scaledFont(14, weight: .black).glyphGrowthCap().foregroundStyle(Tidbits.Palette.onInk)
                                 .frame(width: 24, height: 24).background(RoundedRectangle(cornerRadius: 7).fill(Tidbits.Palette.ink))
-                            Text(opt).font(Tidbits.TypeRamp.l3).foregroundStyle(correct ? .white : Tidbits.Palette.ink).multilineTextAlignment(.leading)
+                            Text(opt).font(Tidbits.TypeRamp.l3).foregroundStyle(correct ? Pop.mint.on : Tidbits.Palette.ink).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
                         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -248,7 +248,7 @@ struct NightHostView: View {
                     .font(Tidbits.TypeRamp.l1).foregroundStyle(Tidbits.Palette.ink).multilineTextAlignment(.center)
                 standingsCard
                 Button("Done") { Task { await host.close(); dismiss() } }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: .white))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk))
             }
             .padding(Tidbits.Metric.pad)
             .readableColumn()          // §13.4
@@ -269,7 +269,7 @@ struct NightHostView: View {
         }
     }
     private func errorLabel(_ e: String) -> some View {
-        Label(e, systemImage: "exclamationmark.triangle.fill").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coral)
+        Label(e, systemImage: "exclamationmark.triangle.fill").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coralText)
     }
 
     static func qrImage(_ string: String) -> UIImage? {

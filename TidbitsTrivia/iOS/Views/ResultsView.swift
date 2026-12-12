@@ -149,7 +149,7 @@ struct ResultsView: View {
     @ViewBuilder private var streakMoment: some View {
         if let st = identity.profile?.streak, st.current >= 1 {
             VStack(spacing: 4) {
-                Text("🔥 \(st.current)").scaledFont(44, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.coral)
+                Text("🔥 \(st.current)").scaledFont(44, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.coralText)
                 Text(st.current > 1 && st.current == st.longest ? "day streak · your best ever!" : "day streak")
                     .font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.ink)
                 if st.freezes > 0 {
@@ -187,7 +187,7 @@ struct ResultsView: View {
                     Text("You got it: \(a.question.correctAnswer)").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                     ShareLink(item: Self.howDidYouKnowText(a)) {
                         Label("How did you know that? · Share", systemImage: "square.and.arrow.up")
-                            .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blue)
+                            .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -231,7 +231,7 @@ struct ResultsView: View {
                 Label("Share Score", systemImage: "square.and.arrow.up")
                     .font(Tidbits.TypeRamp.l3)
                     .frame(maxWidth: .infinity)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Pop.blue.on)
                     .padding(.vertical, 16)
                     .background(RoundedRectangle(cornerRadius: Tidbits.Metric.radius).fill(Tidbits.Palette.blue))
                     .overlay(RoundedRectangle(cornerRadius: Tidbits.Metric.radius).strokeBorder(Tidbits.Palette.border, lineWidth: 3))

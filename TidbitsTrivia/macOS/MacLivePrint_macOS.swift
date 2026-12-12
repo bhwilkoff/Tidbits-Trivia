@@ -47,7 +47,8 @@ enum LivePrint {
     /// scaled the whole night down to fit one sheet. A host's printable fallback
     /// that cannot be printed is not a fallback.
     @MainActor static func makePDF<V: View>(_ page: V, to url: URL) throws -> Int {
-        let renderer = ImageRenderer(content: page.frame(width: pageSize.width).background(.white))
+        let renderer = ImageRenderer(content: page.frame(width: pageSize.width).background(.white)
+            .environment(\.colorScheme, .light))   // paper is always light (DARK-MODE-DESIGN §6)
         renderer.isOpaque = true
         var pages = 0
         var thrown: Error?

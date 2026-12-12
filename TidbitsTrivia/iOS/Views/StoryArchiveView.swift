@@ -86,7 +86,7 @@ struct StoryArchiveView: View {
                         .font(Tidbits.TypeRamp.l5)
                         .padding(.horizontal, 12).padding(.vertical, 7)
                         .background(Capsule().fill(filter == f ? Tidbits.Palette.teal : Tidbits.Palette.surface))
-                        .foregroundStyle(filter == f ? Tidbits.Palette.teal.legibleForeground : Tidbits.Palette.ink)
+                        .foregroundStyle(filter == f ? Pop.teal.on : Tidbits.Palette.ink)
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
                 }
                 .buttonStyle(.plain)
@@ -113,7 +113,7 @@ struct StoryArchiveView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 12).padding(.vertical, 7)
                 .background(Capsule().fill(on ? Tidbits.Palette.ink : Tidbits.Palette.surface))
-                .foregroundStyle(on ? Color.white : Tidbits.Palette.ink)
+                .foregroundStyle(on ? Tidbits.Palette.onInk : Tidbits.Palette.ink)
                 .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
         }
         .buttonStyle(.plain)
@@ -138,7 +138,7 @@ private struct StoryCard: View {
             HStack(spacing: 8) {
                 Text(cat.name.uppercased())
                     .font(Tidbits.TypeRamp.l6)
-                    .foregroundStyle(cat.color.legibleAccent)
+                    .foregroundStyle(cat.pop.text)
                     .lineLimit(1).minimumScaleFactor(0.5)   // a one-word label shrinks rather than breaking
                     .layoutPriority(1)
                 Spacer()
@@ -209,7 +209,7 @@ private struct StoryDetailSheet: View {
                         } label: {
                             Label("Re-ask this", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: .white))
+                        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.blue, textColor: Pop.blue.on))
                     }
                 }
                 .padding(Tidbits.Metric.pad)

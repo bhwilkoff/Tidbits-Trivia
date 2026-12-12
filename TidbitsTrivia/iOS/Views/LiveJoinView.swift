@@ -93,7 +93,7 @@ struct LiveJoinView: View {
         ScrollView {
         VStack(spacing: 16) {
             Text("TIDBITS LIVE")
-                .font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
+                .font(Tidbits.TypeRamp.l5).foregroundStyle(Pop.coral.on)
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Capsule().fill(Tidbits.Palette.coral))
                 .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -103,7 +103,7 @@ struct LiveJoinView: View {
                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
                 .multilineTextAlignment(.center).scaledFont(30, weight: .black, design: .monospaced)
                 .kerning(8).padding(16)
-                .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                .background(RoundedRectangle(cornerRadius: 14).fill(Tidbits.Palette.surface))
                 .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                 .onChange(of: code) { _, v in
                     let c = v.uppercased().filter { $0.isLetter || $0.isNumber }
@@ -111,7 +111,7 @@ struct LiveJoinView: View {
                 }
             TextField("Your team name", text: $team)
                 .padding(16)
-                .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                .background(RoundedRectangle(cornerRadius: 14).fill(Tidbits.Palette.surface))
                 .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                 .onChange(of: code) { _, v in
                     // Look the room up as soon as the code is complete, so the
@@ -153,13 +153,13 @@ struct LiveJoinView: View {
             } label: {
                 Text(probing || client.joining ? "Joining…" : "Join").frame(maxWidth: .infinity)
             }
-            .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+            .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
             .disabled(client.joining || probing)
             Button { dismiss() } label: { Text("Cancel").expandedHitTarget() }
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).padding(.top, 4)
             Button { showRemote = true } label: {   // G6: the host drives the night from this phone
                 Label("Hosting? Drive the night from this phone", systemImage: "iphone.radiowaves.left.and.right")
-                    .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.blue)
+                    .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.blueText)
                     .expandedHitTarget()
             }
             .accessibilityIdentifier("live.hostRemote")
@@ -219,7 +219,7 @@ struct LiveJoinView: View {
             }
             Button { Task { await client.leave(); dismiss() } } label: {
                 Image(systemName: "xmark").scaledFont(13, weight: .bold).foregroundStyle(Tidbits.Palette.ink)
-                    .frame(width: 34, height: 34).background(Circle().fill(.white)).overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
+                    .frame(width: 34, height: 34).background(Circle().fill(Tidbits.Palette.surface)).overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                     .padding(5).contentShape(Rectangle()).padding(-5)   // §14.6: a 44pt target
             }
             .accessibilityLabel("Leave game")
@@ -231,7 +231,7 @@ struct LiveJoinView: View {
 
     private var lobbyView: some View {
         VStack(spacing: 10) {
-            Text("YOU'RE IN").font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
+            Text("YOU'RE IN").font(Tidbits.TypeRamp.l5).foregroundStyle(Pop.mint.on)
                 .padding(.horizontal, 12).padding(.vertical, 5).background(Capsule().fill(Tidbits.Palette.mint))
             Text("Waiting for the host to start…").scaledFont(22, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink).multilineTextAlignment(.center)
             Text("Keep this open — questions appear here.").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -241,13 +241,13 @@ struct LiveJoinView: View {
 
     private var endedView: some View {
         VStack(spacing: 10) {
-            Text("THAT'S A WRAP").font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
+            Text("THAT'S A WRAP").font(Tidbits.TypeRamp.l5).foregroundStyle(Pop.coral.on)
                 .padding(.horizontal, 12).padding(.vertical, 5).background(Capsule().fill(Tidbits.Palette.coral))
             Text("Final score: \(client.score)").scaledFont(26, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             LiveRecapView(book: client.recap)   // the learning payoff, before the social one
             if !client.coplayers.isEmpty { coplayersView }
             Button("Done") { Task { await client.leave(); dismiss() } }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white)).padding(.top, 8)
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on)).padding(.top, 8)
         }
         .padding(.top, 40)
     }
@@ -265,7 +265,7 @@ struct LiveJoinView: View {
                         Text("Added").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
                     } else {
                         Button("Add") { Task { await store.addFriend(uid: c.uid, name: c.name) } }
-                            .buttonStyle(.borderless).foregroundStyle(Tidbits.Palette.blue)
+                            .buttonStyle(.borderless).foregroundStyle(Tidbits.Palette.blueText)
                     }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
@@ -295,7 +295,7 @@ struct LiveJoinView: View {
             if let l = p.letter, let ch = l.first {
                 Text(LiveLetterRound.banner(for: ch))
                     .font(Tidbits.TypeRamp.l6.weight(.heavy))
-                    .foregroundStyle(Tidbits.Palette.coral)
+                    .foregroundStyle(Tidbits.Palette.coralText)
             }
             if p.picture != nil || p.imageURL != nil {   // Decision 060: the full picture from the room node, the small fallback meanwhile
                 LivePictureView(picture: p.picture, fallback: p.imageURL, code: client.code, maxHeight: 240)
@@ -308,7 +308,7 @@ struct LiveJoinView: View {
             // 24pt is a phone size read at arm's length; a 12.9" iPad is held
             // further away and usually shared, so the clue carries at 34.
             if let pts = p.points, pts > 1 {   // A2.11: a double-points round
-                Text("WORTH \(pts) PTS").font(.caption.weight(.heavy)).foregroundStyle(.white)
+                Text("WORTH \(pts) PTS").font(.caption.weight(.heavy)).foregroundStyle(Pop.coral.on)
                     .padding(.horizontal, 10).padding(.vertical, 3).background(Capsule().fill(Tidbits.Palette.coral))
                     .accessibilityIdentifier("live.worth")
             }
@@ -351,7 +351,7 @@ struct LiveJoinView: View {
         let cur = client.jokerRound
         if let cur, !rounds.contains(where: { $0.index == cur }) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("YOUR JOKER").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coral)
+                Text("YOUR JOKER").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coralText)
                 Text("Played on Round \(cur + 1) — every point there counts double.")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
@@ -360,7 +360,7 @@ struct LiveJoinView: View {
             .accessibilityIdentifier("live.jokerPlayed")
         } else if !rounds.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text(cur.map { "YOUR JOKER · ROUND \($0 + 1)" } ?? "YOUR JOKER").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coral)
+                Text(cur.map { "YOUR JOKER · ROUND \($0 + 1)" } ?? "YOUR JOKER").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coralText)
                 Menu {
                     ForEach(rounds, id: \.index) { r in
                         Button(r.title) { Task { await client.playJoker(r.index) } }
@@ -373,7 +373,7 @@ struct LiveJoinView: View {
                         Image(systemName: "chevron.up.chevron.down").foregroundStyle(Tidbits.Palette.inkSoft)
                     }
                     .padding(10)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(.white))
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Tidbits.Palette.surface))
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Tidbits.Palette.ink, lineWidth: 2))
                 }
                 .accessibilityIdentifier("live.joker")
@@ -389,7 +389,7 @@ struct LiveJoinView: View {
     @ViewBuilder private func wagerStepper() -> some View {
         let maxBet = max(0, client.score)
         VStack(alignment: .leading, spacing: 6) {
-            Text("YOUR WAGER").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coral)
+            Text("YOUR WAGER").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coralText)
             Stepper(value: Binding(get: { min(client.wager, maxBet) }, set: { client.wager = $0 }),
                     in: 0...maxBet, step: max(1, maxBet / 10)) {
                 Text("\(min(client.wager, maxBet)) of \(maxBet) pts")
@@ -407,7 +407,7 @@ struct LiveJoinView: View {
     @ViewBuilder private func boardWait(_ b: LiveRoom.BoardPub) -> some View {
         VStack(spacing: 12) {
             Text(b.chooser.map { "\($0) picks" } ?? "Pick a category")
-                .font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.coral)
+                .font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.coralText)
             Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                 GridRow {
                     ForEach(b.categories, id: \.self) { c in
@@ -464,7 +464,7 @@ struct LiveJoinView: View {
         if p.buzz == true, !revealed {
             if locked {
                 Text("Buzzed — wait for the host")
-                    .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.mint)
+                    .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.mintText)
                     .frame(maxWidth: .infinity).padding(.vertical, 28)
             } else {
                 Button { Task { await client.submitBuzz() } } label: {
@@ -507,15 +507,15 @@ struct LiveJoinView: View {
         let chosen = client.chosen == i
         let correct = revealed && p.poll != true && p.answerIndex == i
         let wrong = revealed && p.poll != true && chosen && p.answerIndex != i
-        let fill: Color = correct ? Tidbits.Palette.mint : wrong ? Color(red: 0.95, green: 0.82, blue: 0.80) : chosen ? Tidbits.Palette.blue.opacity(0.18) : .white
+        let fill: Color = correct ? Tidbits.Palette.mint : wrong ? Tidbits.Palette.wrongTint : chosen ? Tidbits.Palette.blue.opacity(0.18) : Tidbits.Palette.surface
         return Button { Task { await client.submit(choice: i) } } label: {
             HStack(spacing: 12) {
-                Text("\(i + 1)").scaledFont(isWide ? 19 : 15, weight: .black, relativeTo: .subheadline).glyphGrowthCap().foregroundStyle(.white)
+                Text("\(i + 1)").scaledFont(isWide ? 19 : 15, weight: .black, relativeTo: .subheadline).glyphGrowthCap().foregroundStyle(Tidbits.Palette.onInk)
                     .frame(width: 26, height: 26).background(RoundedRectangle(cornerRadius: 8).fill(Tidbits.Palette.ink))
                 Text(opt)
                     .scaledFont(isWide ? 24 : 17, weight: isWide ? .semibold : .bold, design: .rounded,
                                 relativeTo: .headline)
-                    .foregroundStyle(correct ? .white : Tidbits.Palette.ink)
+                    .foregroundStyle(correct ? Pop.mint.on : Tidbits.Palette.ink)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }

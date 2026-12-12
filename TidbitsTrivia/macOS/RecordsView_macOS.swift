@@ -155,7 +155,7 @@ struct RecordsView_macOS: View {
         let cat = TriviaCategory.named(d.categoryID)
         let remaining = max(0, d.nextLevelCorrect - d.correct)
         return HStack(spacing: 12) {
-            Image(systemName: cat.symbol).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).foregroundStyle(cat.pop.on)
                 .frame(width: 34, height: 34).background(Circle().fill(cat.color))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 5) {
@@ -164,7 +164,7 @@ struct RecordsView_macOS: View {
                     if d.hasWedge { Image(systemName: "checkmark.seal.fill").foregroundStyle(Tidbits.Palette.mint) }
                     Spacer()
                     Text("Level \(d.level)").font(.system(size: 13, weight: .black, design: .rounded))
-                        .foregroundStyle(cat.color.legibleForeground)
+                        .foregroundStyle(cat.pop.on)
                         .padding(.horizontal, 9).padding(.vertical, 3)
                         .background(Capsule().fill(cat.color))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
@@ -203,7 +203,7 @@ struct RecordsView_macOS: View {
     private func badgeRow(_ b: LevelableBadge) -> some View {
         HStack(spacing: 12) {
             Text(b.tier > 0 ? "\(b.tier)" : "·").font(.system(size: 17, weight: .black, design: .rounded))
-                .foregroundStyle(.white).frame(width: 34, height: 34)
+                .foregroundStyle(b.tier > 0 ? Pop.coral.on : Tidbits.Palette.bg).frame(width: 34, height: 34)
                 .background(Circle().fill(b.tier > 0 ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 5) {
@@ -211,7 +211,7 @@ struct RecordsView_macOS: View {
                     Text(b.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                     Spacer()
                     Text("Tier \(b.tier)/\(b.maxTier)").font(.system(size: 13, weight: .black, design: .rounded))
-                        .foregroundStyle(.white).padding(.horizontal, 9).padding(.vertical, 3)
+                        .foregroundStyle(Pop.blue.on).padding(.horizontal, 9).padding(.vertical, 3)
                         .background(Capsule().fill(Tidbits.Palette.blue))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
                 }
@@ -252,7 +252,7 @@ struct RecordsView_macOS: View {
                 if let best = attempts.map(\.score).max() {
                     Button { bestsMode = mode } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: mode.symbol).foregroundStyle(mode.accent.legibleForeground)
+                            Image(systemName: mode.symbol).foregroundStyle(mode.pop.on)
                                 .frame(width: 34, height: 34).background(Circle().fill(mode.accent))
                                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                             VStack(alignment: .leading, spacing: 1) {
@@ -313,7 +313,7 @@ struct GameRow_macOS: View {
     let record: GameRecord
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: record.mode.symbol).foregroundStyle(record.mode.accent.legibleForeground)
+            Image(systemName: record.mode.symbol).foregroundStyle(record.mode.pop.on)
                 .frame(width: 34, height: 34).background(Circle().fill(record.mode.accent))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 4) {

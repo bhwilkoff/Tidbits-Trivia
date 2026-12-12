@@ -99,7 +99,7 @@ private struct DomainAtlasRow_tvOS: View {
     var body: some View {
         let cat = TriviaCategory.named(entry.categoryID)
         HStack(spacing: 24) {
-            Image(systemName: cat.symbol).font(.system(size: 30, weight: .black)).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).font(.system(size: 30, weight: .black)).foregroundStyle(cat.pop.on)
                 .frame(width: 60, height: 60)
                 .background(Circle().fill(cat.color))
             VStack(alignment: .leading, spacing: 10) {
@@ -149,7 +149,7 @@ private struct DecayRow_tvOS: View {
     var body: some View {
         let cat = TriviaCategory.named(entry.categoryID)
         HStack(spacing: 24) {
-            Image(systemName: cat.symbol).font(.system(size: 30, weight: .black)).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).font(.system(size: 30, weight: .black)).foregroundStyle(cat.pop.on)
                 .frame(width: 60, height: 60)
                 .background(Circle().fill(cat.color))
             VStack(alignment: .leading, spacing: 8) {

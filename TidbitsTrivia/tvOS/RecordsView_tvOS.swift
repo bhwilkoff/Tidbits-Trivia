@@ -122,17 +122,17 @@ struct RecordsView_tvOS: View {
         let totalQs = records.reduce(0) { $0 + $1.total }
         let pct = totalQs == 0 ? 0 : Int(Double(totalCorrect) / Double(totalQs) * 100)
         return HStack(spacing: 24) {
-            tvStatBox("\(records.count)", "Games", Tidbits.Palette.grape)
-            tvStatBox("\(pct)%", "Accuracy", Tidbits.Palette.blue)
-            tvStatBox("\(totalCorrect)", "Correct", Tidbits.Palette.mint)
+            tvStatBox("\(records.count)", "Games", .grape)
+            tvStatBox("\(pct)%", "Accuracy", .blue)
+            tvStatBox("\(totalCorrect)", "Correct", .mint)
         }
     }
 
-    private func tvStatBox(_ v: String, _ l: String, _ tint: Color) -> some View {
-        TVRecordsCard(fill: tint, dark: false) {
+    private func tvStatBox(_ v: String, _ l: String, _ tint: Pop) -> some View {
+        TVRecordsCard(fill: tint.fill, dark: false) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(v).font(.system(size: 52, weight: .black, design: .rounded)).foregroundStyle(tint.legibleForeground)
-                Text(l.uppercased()).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(tint.legibleForeground.opacity(0.8))
+                Text(v).font(.system(size: 52, weight: .black, design: .rounded)).foregroundStyle(tint.on)
+                Text(l.uppercased()).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(tint.on.opacity(0.8))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -195,7 +195,7 @@ struct RecordsView_tvOS: View {
         let remaining = max(0, d.nextLevelCorrect - d.correct)
         return TVRecordsCard(fill: TVTheme.panel) {
             HStack(spacing: 24) {
-                Image(systemName: cat.symbol).font(.system(size: 32, weight: .black)).foregroundStyle(cat.color.legibleForeground)
+                Image(systemName: cat.symbol).font(.system(size: 32, weight: .black)).foregroundStyle(cat.pop.on)
                     .frame(width: 64, height: 64)
                     .background(Circle().fill(cat.color))
                 VStack(alignment: .leading, spacing: 10) {
@@ -206,7 +206,7 @@ struct RecordsView_tvOS: View {
                         }
                         Spacer()
                         Text("Level \(d.level)").font(.system(size: 24, weight: .black, design: .rounded))
-                            .foregroundStyle(cat.color.legibleForeground)
+                            .foregroundStyle(cat.pop.on)
                             .padding(.horizontal, 18).padding(.vertical, 6)
                             .background(Capsule().fill(cat.color))
                     }
@@ -261,7 +261,7 @@ struct RecordsView_tvOS: View {
                         Spacer()
                         Text("Tier \(b.tier)/\(b.maxTier)")
                             .font(.system(size: 24, weight: .black, design: .rounded))
-                            .foregroundStyle(Tidbits.Palette.blue.legibleForeground)
+                            .foregroundStyle(Pop.blue.on)
                             .padding(.horizontal, 18).padding(.vertical, 6)
                             .background(Capsule().fill(Tidbits.Palette.blue))
                     }
@@ -289,7 +289,7 @@ struct RecordsView_tvOS: View {
                 if let best {
                     TVRecordsCard(fill: TVTheme.panel) {
                         HStack(spacing: 24) {
-                            Image(systemName: mode.symbol).font(.system(size: 30, weight: .black)).foregroundStyle(mode.accent.legibleForeground)
+                            Image(systemName: mode.symbol).font(.system(size: 30, weight: .black)).foregroundStyle(mode.pop.on)
                                 .frame(width: 64, height: 64)
                                 .background(Circle().fill(mode.accent))
                             Text(mode.title).font(.system(size: 31, weight: .bold, design: .rounded)).foregroundStyle(.white)

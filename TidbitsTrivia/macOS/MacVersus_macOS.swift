@@ -35,10 +35,10 @@ struct MultiplayerSheet_macOS: View {
                     .background(RoundedRectangle(cornerRadius: 14).strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [6]))
                         .foregroundStyle(Tidbits.Palette.border.opacity(0.5)))
                     Text("Play a CPU opponent now").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
-                    botRow(.house(playerAccuracy: recentAccuracy), "Adapts to how you've been playing — a fair fight", Tidbits.Palette.coral)
-                    botRow(.rookie, "Takes it easy. Strong on sports and film", Tidbits.Palette.mint)
-                    botRow(.regular, "A solid all-rounder. Loves history", Tidbits.Palette.blue)
-                    botRow(.ace, "Fast and sharp. Science is its home turf", Tidbits.Palette.grape)
+                    botRow(.house(playerAccuracy: recentAccuracy), "Adapts to how you've been playing — a fair fight", .coral)
+                    botRow(.rookie, "Takes it easy. Strong on sports and film", .mint)
+                    botRow(.regular, "A solid all-rounder. Loves history", .blue)
+                    botRow(.ace, "Fast and sharp. Science is its home turf", .grape)
                 }
                 .padding(20)
             }
@@ -47,7 +47,7 @@ struct MultiplayerSheet_macOS: View {
         .background(Tidbits.Palette.bg)
     }
 
-    private func botRow(_ bot: BotProfile, _ blurb: String, _ fill: Color) -> some View {
+    private func botRow(_ bot: BotProfile, _ blurb: String, _ fill: Pop) -> some View {
         Button { onPickBot(bot); dismiss() } label: {
             HStack(spacing: 14) {
                 Image(systemName: "cpu").font(.system(size: 22, weight: .black))
@@ -58,9 +58,9 @@ struct MultiplayerSheet_macOS: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold))
             }
-            .foregroundStyle(fill.legibleForeground)
+            .foregroundStyle(fill.on)
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .chunkyCard(fill: fill)
+            .chunkyCard(fill: fill.fill)
         }
         .buttonStyle(.plain)
     }
@@ -132,7 +132,7 @@ struct VersusResultsView_macOS: View {
                 Text("\(game.summary.correct)/\(game.summary.total) correct · rematches sharpen recall")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                 HStack(spacing: 14) {
-                    Button("Rematch", action: onRematch).buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true)).keyboardShortcut(.defaultAction)
+                    Button("Rematch", action: onRematch).buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on, prominent: true)).keyboardShortcut(.defaultAction)
                     Button("Done", action: onDone).buttonStyle(CompactButtonStyle()).keyboardShortcut(.cancelAction)
                 }
             }

@@ -230,7 +230,7 @@ struct RecordsView: View {
         HStack(spacing: 12) {
             Text(b.tier > 0 ? "\(b.tier)" : "·").scaledFont(17, weight: .black, design: .rounded)
                 .glyphGrowthCap()
-                .foregroundStyle(.white).frame(width: 36, height: 36)
+                .foregroundStyle(b.tier > 0 ? Pop.coral.on : Tidbits.Palette.bg).frame(width: 36, height: 36)
                 .background(Circle().fill(b.tier > 0 ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 5) {
@@ -238,7 +238,7 @@ struct RecordsView: View {
                     Text(b.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text("Tier \(b.tier)/\(b.maxTier)").scaledFont(13, weight: .black, design: .rounded)
-                        .foregroundStyle(.white).padding(.horizontal, 9).padding(.vertical, 3)
+                        .foregroundStyle(Pop.blue.on).padding(.horizontal, 9).padding(.vertical, 3)
                         .background(Capsule().fill(Tidbits.Palette.blue))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
                 }
@@ -262,7 +262,7 @@ struct RecordsView: View {
         let cat = TriviaCategory.named(d.categoryID)
         let remaining = max(0, d.nextLevelCorrect - d.correct)
         return HStack(spacing: 12) {
-            Image(systemName: cat.symbol).foregroundStyle(cat.color.legibleForeground)
+            Image(systemName: cat.symbol).foregroundStyle(cat.pop.on)
                 .glyphGrowthCap()
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(cat.color))
@@ -278,7 +278,7 @@ struct RecordsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Text("Level \(d.level)").scaledFont(13, weight: .black, design: .rounded)
-                        .foregroundStyle(cat.color.legibleForeground)
+                        .foregroundStyle(cat.pop.on)
                         .padding(.horizontal, 9).padding(.vertical, 3)
                         .background(Capsule().fill(cat.color))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
@@ -312,7 +312,7 @@ struct RecordsView: View {
                 if let best = attempts.map(\.score).max() {
                     Button { bestsMode = mode } label: {
                         HStack {
-                            Image(systemName: mode.symbol).foregroundStyle(mode.accent.legibleForeground)
+                            Image(systemName: mode.symbol).foregroundStyle(mode.pop.on)
                                 .glyphGrowthCap()
                                 .frame(width: 38, height: 38)
                                 .background(Circle().fill(mode.accent))
@@ -371,7 +371,7 @@ struct GameHistoryRow: View {
     let record: GameRecord
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: record.mode.symbol).foregroundStyle(record.mode.accent.legibleForeground)
+            Image(systemName: record.mode.symbol).foregroundStyle(record.mode.pop.on)
                 .glyphGrowthCap()
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(record.mode.accent))

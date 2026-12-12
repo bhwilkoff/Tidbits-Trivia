@@ -111,7 +111,7 @@ struct StoryArchiveView_macOS: View {
             ForEach(StoryFilter.allCases) { f in
                 Button(f.label) { filter = f }
                     .buttonStyle(CompactButtonStyle(fill: filter == f ? Tidbits.Palette.teal : Tidbits.Palette.surface,
-                                                     textColor: filter == f ? Tidbits.Palette.teal.legibleForeground : Tidbits.Palette.ink))
+                                                     textColor: filter == f ? Pop.teal.on : Tidbits.Palette.ink))
             }
         }
     }
@@ -129,7 +129,7 @@ struct StoryArchiveView_macOS: View {
         let on = domain == id
         return Button(name) { domain = id }
             .buttonStyle(CompactButtonStyle(fill: on ? Tidbits.Palette.ink : Tidbits.Palette.surface,
-                                             textColor: on ? .white : Tidbits.Palette.ink))
+                                             textColor: on ? Tidbits.Palette.onInk : Tidbits.Palette.ink))
     }
 
     private func toggleFavorite(_ story: SeenStory) {
@@ -149,7 +149,7 @@ private struct StoryCard_macOS: View {
             HStack(spacing: 8) {
                 Text(cat.name.uppercased())
                     .font(Tidbits.TypeRamp.l6)
-                    .foregroundStyle(cat.color.legibleAccent)
+                    .foregroundStyle(cat.pop.text)
                 Spacer()
                 Image(systemName: story.everCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .foregroundStyle(story.everCorrect ? Tidbits.Palette.mint : Tidbits.Palette.coral)
@@ -204,7 +204,7 @@ private struct StoryDetailSheet_macOS: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let q = story.question {
                         Button("Re-ask this") { onReask(q) }
-                            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.blue, textColor: .white, prominent: true))
+                            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.blue, textColor: Pop.blue.on, prominent: true))
                     }
                 }
                 .padding(20)

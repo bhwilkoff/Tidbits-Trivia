@@ -93,14 +93,14 @@ struct MacLiveJoinView_macOS: View {
                 .chunkyCard(fill: Tidbits.Palette.surface)
 
             if let formError {
-                Text(formError).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coral)
+                Text(formError).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coralText)
             }
 
             HStack(spacing: 12) {
                 Button("Cancel", action: onClose)
                 Button(client.joining ? "Joining…" : "Join") { Task { await resolve() } }
                     .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral,
-                                                    textColor: .white, prominent: true))
+                                                    textColor: Pop.coral.on, prominent: true))
                     .keyboardShortcut(.defaultAction)     // Return joins
                     .disabled(client.joining)
             }
@@ -149,12 +149,12 @@ struct MacLiveJoinView_macOS: View {
                 // with no words. Now the same wrap as every other joiner.
                 ScrollView {
                     VStack(spacing: 14) {
-                        Text("THAT'S A WRAP").font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
+                        Text("THAT'S A WRAP").font(Tidbits.TypeRamp.l5).foregroundStyle(Pop.coral.on)
                             .padding(.horizontal, 12).padding(.vertical, 5).background(Capsule().fill(Tidbits.Palette.coral))
                         Text("Final score: \(client.score)").font(.system(size: 26, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
                         LiveRecapView(book: client.recap).frame(maxWidth: 640)
                         Button("Done") { Task { await client.leave(); onClose() } }
-                            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true))
+                            .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on, prominent: true))
                     }
                     .padding(20)
                 }
@@ -183,7 +183,7 @@ struct MacLiveJoinView_macOS: View {
                 .accessibilityIdentifier("live.jokerPlayed")
         } else if !rounds.isEmpty {
             HStack(spacing: 10) {
-                Text(cur.map { "YOUR JOKER · ROUND \($0 + 1)" } ?? "YOUR JOKER").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coral)
+                Text(cur.map { "YOUR JOKER · ROUND \($0 + 1)" } ?? "YOUR JOKER").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.coralText)
                 Picker("", selection: Binding(get: { cur ?? -1 }, set: { v in if v >= 0 { Task { await client.playJoker(v) } } })) {
                     Text("Pick a round to double…").tag(-1)
                     ForEach(rounds, id: \.index) { r in Text(r.title).tag(r.index) }
@@ -214,7 +214,7 @@ struct MacLiveJoinView_macOS: View {
             }
             macJokerCard(pub)   // A2.14: the joker
             if pub.phase == LiveRoom.Phase.reveal, pub.poll == true {   // A2.10
-                Text("Thanks for voting — the room's pick is on the big screen.").font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.mint)
+                Text("Thanks for voting — the room's pick is on the big screen.").font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.mintText)
             }
             if pub.phase == LiveRoom.Phase.reveal, let story = pub.story, !story.isEmpty {
                 Text(story).font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -247,12 +247,12 @@ struct MacLiveJoinView_macOS: View {
             Text("The room is picking a category — watch the big screen.").font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.inkSoft)
         } else if pub.buzz == true, !revealed {
             if locked {
-                Text("Buzzed — wait for the host").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.mint)
+                Text("Buzzed — wait for the host").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.mintText)
             } else {
                 Button { Task { await client.submitBuzz() } } label: {
                     Text("BUZZ").font(.system(size: 40, weight: .black, design: .rounded)).frame(maxWidth: .infinity).padding(.vertical, 24)
                 }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
             }
         } else if let n = pub.numeric {
             LiveNumericAnswer(spec: n, locked: locked) { v in Task { await client.submit(number: v) } }.id(pub.qid)
@@ -277,7 +277,7 @@ struct MacLiveJoinView_macOS: View {
                     }
                     .buttonStyle(ChunkyButtonStyle(
                         fill: correct ? Tidbits.Palette.mint : chosen ? Tidbits.Palette.coral : Tidbits.Palette.surface,
-                        textColor: correct || chosen ? .white : Tidbits.Palette.ink))
+                        textColor: correct ? Pop.mint.on : chosen ? Pop.coral.on : Tidbits.Palette.ink))
                     .disabled(locked)
                 }
             }

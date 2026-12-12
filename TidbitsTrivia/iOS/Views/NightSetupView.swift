@@ -66,10 +66,10 @@ struct NightSetupView: View {
         return Button { startMode = mode } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Image(systemName: symbol).scaledFont(18, weight: .black)
-                    .foregroundStyle(on ? Tidbits.Palette.coral.legibleForeground : Tidbits.Palette.ink)
-                Text(title).font(Tidbits.TypeRamp.l3).foregroundStyle(on ? Tidbits.Palette.coral.legibleForeground : Tidbits.Palette.ink)
+                    .foregroundStyle(on ? Pop.coral.on : Tidbits.Palette.ink)
+                Text(title).font(Tidbits.TypeRamp.l3).foregroundStyle(on ? Pop.coral.on : Tidbits.Palette.ink)
                 Text(blurb).font(Tidbits.TypeRamp.l5)
-                    .foregroundStyle((on ? Tidbits.Palette.coral.legibleForeground : Tidbits.Palette.inkSoft).opacity(0.85))
+                    .foregroundStyle((on ? Pop.coral.on : Tidbits.Palette.inkSoft).opacity(0.85))
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
@@ -145,7 +145,7 @@ struct NightSetupView: View {
         return HStack(spacing: 12) {
             Image(systemName: kind.symbol)
                 .scaledFont(15, weight: .black)
-                .foregroundStyle(on ? kind.accent.legibleForeground : Tidbits.Palette.inkSoft)
+                .foregroundStyle(on ? kind.pop.on : Tidbits.Palette.inkSoft)
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(on ? kind.accent : Tidbits.Palette.surface))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -203,7 +203,7 @@ struct NightSetupView: View {
                     Button { category = cat } label: {
                         Text(cat.name).font(Tidbits.TypeRamp.l3)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
-                            .foregroundStyle(on ? cat.color.legibleForeground : Tidbits.Palette.ink)
+                            .foregroundStyle(on ? cat.pop.on : Tidbits.Palette.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.horizontal, 12).padding(.vertical, 11)
                             .background(Capsule().fill(on ? cat.color : Tidbits.Palette.surface))
@@ -227,7 +227,7 @@ struct NightSetupView: View {
                  : (startMode == .host ? "Open the Room · \(plan.totalQuestions) Qs"
                                        : "Start the Night · \(plan.totalQuestions) Qs"))
         }
-        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Tidbits.Palette.coral.legibleForeground))
+        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
         .disabled(plan.rounds.isEmpty)
         .padding(.horizontal, Tidbits.Metric.pad)
         .padding(.vertical, 12)

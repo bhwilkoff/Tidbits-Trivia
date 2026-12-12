@@ -9,7 +9,8 @@ struct TriviaCategory: Identifiable, Hashable, Sendable {
     let colorIndex: Int  // index into Tidbits.Palette.pops
     let blurb: String
 
-    var color: Color { Tidbits.Palette.pops[colorIndex % Tidbits.Palette.pops.count] }
+    var pop: Pop { Tidbits.Palette.pop(at: colorIndex) }
+    var color: Color { pop.fill }
 
     /// The v1 category set. Each maps to Wikipedia category trees /
     /// Vital-Article buckets in the corpus pipeline (see DATA-CONTRACT).

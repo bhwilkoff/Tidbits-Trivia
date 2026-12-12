@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(Haptics.defaultsKey) private var hapticsEnabled = true
     @AppStorage(GameSettings.reviewKey) private var reviewEnabled = true
     @AppStorage(GameSettings.remindersKey) private var remindersEnabled = true
+    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
     @State private var confirmReset = false
     @State private var appleNonce = ""
     @State private var confirmDelete = false
@@ -31,6 +32,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack(path: $path) {
             Form {
+                Group {
                 Section {
                     NavigationLink(value: "profile") {
                         HStack(spacing: 12) {
@@ -46,6 +48,18 @@ struct SettingsView: View {
                             }
                         }
                     }
+                }
+                // DARK-MODE-DESIGN §7 (D2): System / Light / Dark, default System.
+                Section {
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("settings.appearance")
+                } header: {
+                    Text("Appearance")
+                } footer: {
+                    Text("System follows your device. Pick Light or Dark to keep Tidbits one way.")
                 }
                 // Sign in with Apple belongs HERE, not only one tap deeper inside Profile.
                 // Settings is where every platform's player looks for their account, and macOS
@@ -76,7 +90,7 @@ struct SettingsView: View {
                                 identity.reportAuthError("Apple sign-in failed: \((err as NSError).localizedDescription)")
                             }
                         }
-                        .signInWithAppleButtonStyle(.black)
+                        .appearanceAppleButtonStyle()
                         .frame(height: 44)
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         Text("Keeps your records, rating, and streak if you change phones.")
@@ -165,12 +179,15 @@ struct SettingsView: View {
                     Text("Content from Wikipedia, available under CC BY-SA. Tidbits is a learning game — every question is a door to learn more.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
+                }
+                .listRowBackground(Tidbits.Palette.groupedRow)
             }
+            .tidbitsGroupedBackground()
             .navigationDestination(for: String.self) { _ in ProfileView() }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .tint(Tidbits.Palette.blue)
+            .tint(Tidbits.Palette.accent)
         }
     }
 

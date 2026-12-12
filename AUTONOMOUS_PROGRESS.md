@@ -42,3 +42,27 @@ approaches". One platform at a time; nothing to any store.
 - [ ] Android: dark mode, large-screen adaptive layouts, font scale (141 fixed heights)
 - [ ] Windows: dark mode, honor Text size, resize behavior
 - [ ] Verify each on real hardware / CI, then report owner decisions
+
+## Everything found (2026-12-12)
+
+Owner: "And yes to fixing everything you found". Each goes in with its
+platform's pass; the rest after the four passes.
+
+- [ ] Timed rounds at accessibility text sizes (and VoiceOver): longer clock or
+      pause, so answers below the fold are not a race. All platforms; write the
+      rule in the design docs and log the decision.
+- [ ] Link Wall tiles and Expedition titles truncating: check web, Android,
+      Windows, Mac
+- [ ] Ordering rows: per-row accessibility actions
+- [ ] Live join / remote / host / night lobby at large text and in dark
+- [ ] VoiceOver walkthrough; Bold Text, Increase Contrast, Large Content Viewer
+      on the capped HUD
+- [ ] iMessage extension seen on screen (dark, large text, the new send path)
+- [ ] Game Center: dashboard button on a device; replace the legacy GKChallenge
+      listener (the last compiler warning)
+- [ ] Harness: web host gets past the first-visit walkthrough; a run hosted on
+      the Mac (waits on the owner's LuLu answer)
+- [ ] Android: targetSdk 37 and toolchain, lint in CI (due August 2027)
+- [ ] Store assets: Duo screenshots and Play foldable screenshots (due April
+      2027; Duo ones can be captured on the owner's device)
+- [ ] CI: workflow health check; web JS tests

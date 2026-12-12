@@ -40,8 +40,8 @@ approaches". One platform at a time; nothing to any store.
 - [done] Dark mode, Apple (iOS, iPadOS, macOS, tvOS). Fixed on review: a crash
       from main-actor color closures, a truncated walkthrough title. Unseen: Mac,
       iMessage, any Duo.
-- [doing] Web: dark mode, rem type, wide layout
-- [ ] Android: dark mode, large-screen adaptive layouts, font scale (141 fixed heights)
+- [done] Web: dark mode, rem type, wide layout, Relaxed timer (live, c74f52cb)
+- [doing] Android: dark mode, large-screen adaptive layouts, font scale (141 fixed heights)
 - [ ] Windows: dark mode, honor Text size, resize behavior
 - [ ] Verify each on real hardware / CI, then report owner decisions
 
@@ -50,7 +50,7 @@ approaches". One platform at a time; nothing to any store.
 Owner: "And yes to fixing everything you found". Each goes in with its
 platform's pass; the rest after the four passes.
 
-- [ ] Timed rounds at accessibility text sizes (and VoiceOver): longer clock or
+- [web done; Apple, Android, Windows open] Timed rounds at accessibility text sizes (and VoiceOver): longer clock or
       pause, so answers below the fold are not a race. All platforms; write the
       rule in the design docs and log the decision.
 - [ ] Link Wall tiles and Expedition titles truncating: check web, Android,
@@ -68,3 +68,6 @@ platform's pass; the rest after the four passes.
 - [ ] Store assets: Duo screenshots and Play foldable screenshots (due April
       2027; Duo ones can be captured on the owner's device)
 - [ ] CI: workflow health check; web JS tests
+
+Owner questions open: does the Relaxed timer apply to the Daily? Mac checks now
+or later (LuLu allowed)?

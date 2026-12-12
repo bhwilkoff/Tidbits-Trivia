@@ -20,6 +20,13 @@ struct OnboardingView: View {
               title: "Solo or\ntogether", body: "Chase your own best score, keep a daily streak, or pass the phone for 2–4 player trivia night."),
     ]
 
+    // The system's page dots are white, which vanishes on the cream background.
+    init(onDone: @escaping () -> Void) {
+        self.onDone = onDone
+        UIPageControl.appearance().currentPageIndicatorTintColor = UIColor(Tidbits.Palette.ink)
+        UIPageControl.appearance().pageIndicatorTintColor = UIColor(Tidbits.Palette.ink).withAlphaComponent(0.25)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $page) {

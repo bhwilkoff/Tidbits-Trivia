@@ -18,6 +18,14 @@ synced from UniversalAppTemplate c9ccf4c.
 Duo pose, the Game Center dashboard button, an iMessage send. Loop state in
 `AUTONOMOUS_PROGRESS.md`. No store upload yet.
 
+**Second pass (same day):** nights hosted on the iPad and iPhone with the other
+joining, and every mode and sheet, on both. Fixed Link Wall tiles truncating on
+an iPhone 12 and invisible walkthrough page dots. **Open:** no Dynamic Type
+anywhere on iOS (`Tidbits.TypeRamp` and ~155 view fonts are fixed sizes);
+Android has no large-screen layouts; `multiplayer_run.py --host web` cannot
+press Start past the site's first-visit walkthrough; the Mac host was not run
+(a LuLu firewall prompt on the new local build is the owner's to answer).
+
 ## Current state (2026-09-10d) — the round scoreboard moves, and opens by itself (A2.15 / 3.83)
 
 **Did:** the between-rounds slide was doing half its job — a list of scores with

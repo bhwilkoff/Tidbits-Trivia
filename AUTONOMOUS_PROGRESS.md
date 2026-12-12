@@ -15,6 +15,8 @@ implemented, and tested the updates before we push to the stores."
    columns. iPhone 12: Home, join, question, reveal, picture unchanged, no crash.
    Not reached: fold/strip/closed Duo, typed answers, live room, night host.
 7. [ ] Cloud store build (needs the owner's yes: it uploads to App Store Connect)
+6b. [done] Live nights (iPad host, iPhone host) and every mode and sheet on iPad and
+    iPhone; Link Wall and walkthrough fixes. Large text: the app has no Dynamic Type.
 8. [ ] Duo test tonight: install with devicectl, walk the §13 script, plus the Game
    Center dashboard button and an iMessage send (both code paths changed)
 9. [ ] Submit to stores (after the owner's Duo test)

@@ -43,7 +43,7 @@ struct CreateQuizView: View {
                 suggestionsSection
                 savedSection
             }
-            .padding(.horizontal, Tidbits.Metric.pad)
+            .pagePadding()
             .readableColumn(alignment: .leading)   // §2.2a — aligns with the nav title
             .padding(.vertical, 18)
         }
@@ -462,7 +462,7 @@ struct AllQuizzesView: View {
                     }
                 }
             }
-            .padding(.horizontal, Tidbits.Metric.pad)
+            .pagePadding()
             .readableColumn(alignment: .leading)
             .padding(.vertical, 18)
         }

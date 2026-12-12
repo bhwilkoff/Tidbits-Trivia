@@ -147,6 +147,9 @@ struct VersusContainerView: View {
 struct VersusStrip: View {
     let match: BotMatch
     let game: GameEngine
+    /// The game's column cap, so the scores line up with the content while the band
+    /// itself still runs edge to edge.
+    var cap: CGFloat = ReadableWidth.column
 
     var body: some View {
         HStack(spacing: 10) {
@@ -163,8 +166,9 @@ struct VersusStrip: View {
                 }
             }
         }
-        .padding(.horizontal, Tidbits.Metric.pad)
+        .pagePadding()
         .padding(.vertical, 8)
+        .readableColumn(cap)
         .background(Tidbits.Palette.surface)
     }
 }
@@ -237,6 +241,7 @@ struct VersusResultsView: View {
                     .foregroundStyle(Tidbits.Palette.inkSoft)
             }
             .padding(Tidbits.Metric.pad)
+            .readableColumn()          // §13.4
         }
         .background(Tidbits.Palette.bg.ignoresSafeArea())
     }

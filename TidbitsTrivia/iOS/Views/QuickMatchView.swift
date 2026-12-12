@@ -62,6 +62,7 @@ struct QuickMatchContainer: View {
                 .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
         }
         .padding(32)
+        .readableColumn(ReadableWidth.control)          // §13.6
         .onAppear { GameCenterManager.shared.authenticate() }
     }
 
@@ -74,6 +75,7 @@ struct QuickMatchContainer: View {
                 .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
         }
         .padding(32)
+        .readableColumn(ReadableWidth.control)          // §13.6
     }
 }
 

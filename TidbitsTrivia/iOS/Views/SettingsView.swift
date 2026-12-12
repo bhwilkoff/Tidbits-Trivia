@@ -126,6 +126,14 @@ struct SettingsView: View {
                 Section("Data") {
                     Button("Reset Seen Questions") { QuestionProvider.shared.resetSeen() }
                     Button("Reset All Records", role: .destructive) { confirmReset = true }
+                        // §13.9: at regular width the dialog is a popover that points at
+                        // the control that asked, so it hangs on the button, not the Form.
+                        .confirmationDialog("Reset all records?", isPresented: $confirmReset, titleVisibility: .visible) {
+                            Button("Reset Everything", role: .destructive) { resetAll() }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("This permanently deletes your scores, streaks, and review list.")
+                        }
                 }
                 // App Store 5.1.1(v): account DELETION must be reachable in-app. It already
                 // lives in Profile; it belongs beside sign-in too, because that is where a
@@ -133,6 +141,12 @@ struct SettingsView: View {
                 Section("Delete account") {
                     Button(deleting ? "Deleting…" : "Delete Account…", role: .destructive) { confirmDelete = true }
                         .disabled(deleting)
+                        .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                            Button("Delete Account", role: .destructive) { Task { await deleteAccount() } }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("This cannot be undone. Your profile, rating, streak, Daily history, standings, and friends are permanently deleted.")
+                        }
                     Text("Permanently deletes your Tidbits account and all of its data — profile, rating, streak, Daily history, standings, and friends.")
                         .font(.footnote).foregroundStyle(.secondary)
                     if deleted {
@@ -157,18 +171,6 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .tint(Tidbits.Palette.blue)
-            .confirmationDialog("Reset all records?", isPresented: $confirmReset, titleVisibility: .visible) {
-                Button("Reset Everything", role: .destructive) { resetAll() }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This permanently deletes your scores, streaks, and review list.")
-            }
-            .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete Account", role: .destructive) { Task { await deleteAccount() } }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This cannot be undone. Your profile, rating, streak, Daily history, standings, and friends are permanently deleted.")
-            }
         }
     }
 

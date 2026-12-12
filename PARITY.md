@@ -404,6 +404,7 @@ need natively.
 | WidgetKit home-screen widgets | 🔮 | tvOS analog is Top Shelf; Android analog is Glance widgets |
 | Hardware-keyboard shortcuts | ✅ | Web n/a (browser conflicts); Android Ctrl+1..5 on tablets |
 | Picture-in-Picture + background audio | 🔮 | tvOS PiP exists but TV apps suspend in background |
+| iPhone Duo (closed + open, iOS 27.1 SDK) | 🚧 | **Built 2026-12-12, NOT yet verified on a Duo** (owner's device test pending; no Duo or 27.1 simulator was used). iOS-DESIGN §13. Two columns at regular width and ≥700pt measured (Home, Records, Results, the host's playing screen), the game and the Live joiner put the question beside its answers when the window is wider than tall, splitting on the fold when partly folded (`ColumnsLayout` + `reservedRegions(kind: .division)`); one layout in every window so a fold keeps the game, a typed answer, the scroll place and any open cover; titled toolbar items for the side strip; 24pt regular-width page margin; short-window fixes (picture height, centred-scroll forms). Plist declares portrait + both landscapes, runtime keeps ordinary iPhones portrait. Not adopted: `.sidebarAdaptable` (three tabs), a second window (app-global `AppStore`), hinge effects. Peers: the regular-width rules apply to iPad too; web/Android have their own wide layouts (WEB-DESIGN / ANDROID-DESIGN), no Duo-specific work exists or is needed there |
 
 ---
 

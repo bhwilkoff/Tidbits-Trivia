@@ -61,6 +61,7 @@ struct OnboardingView: View {
                 Button("Skip") { onDone() }.tint(Tidbits.Palette.inkSoft).padding(.bottom, 8)
             }
         }
+        .readableColumn(ReadableWidth.control)          // §13.6
         .background(Tidbits.Palette.bg.ignoresSafeArea())
     }
 }

@@ -15,24 +15,30 @@ struct ResultsView: View {
     @Environment(PlayerIdentityStore.self) private var identity
     @State private var showBoard = false
 
+    private var hasLearning: Bool { !summary.missed.isEmpty || !nailed.isEmpty }
+
     /// Today's Daily (not an archive replay) feeds the global board.
     private var isTodayDaily: Bool { summary.mode == .daily && summary.dailyDay == nil }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            // §13.4: at two columns the score and what to do next stay on the left and
+            // the facts to remember sit beside them, instead of a long scroll past the
+            // learning to reach Play Again. One column keeps the phone order.
+            AdaptiveColumns(spacing: 20, enabled: hasLearning) {
                 scoreCard
                 gapsClosedMoment
                 statsRow
                 gridCard
                 if isTodayDaily { dailyBoardCTA }
                 streakMoment
-                if !summary.missed.isEmpty { recap }
-                if !nailed.isEmpty { nailedRecap }   // L5 (charter): "how did you know that?"
+                if !summary.missed.isEmpty { recap.secondColumn() }
+                if !nailed.isEmpty { nailedRecap.secondColumn() }   // L5 (charter): "how did you know that?"
                 buttons
             }
-            .padding(.horizontal, Tidbits.Metric.pad)
+            .pagePadding()
             .padding(.vertical, 24)
+            .readableColumn(hasLearning ? ReadableWidth.twoColumns : ReadableWidth.column)
         }
         .background(Tidbits.Palette.bg.ignoresSafeArea())
         .task {

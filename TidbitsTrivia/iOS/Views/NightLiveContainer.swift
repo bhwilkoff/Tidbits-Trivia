@@ -105,6 +105,7 @@ struct NightLiveContainer: View {
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
             .padding(Tidbits.Metric.pad)
+            .readableColumn(ReadableWidth.control)          // §13.6
         }
     }
 
@@ -168,6 +169,7 @@ struct NightLiveContainer: View {
                 }
             }
             .padding(Tidbits.Metric.pad)
+            .readableColumn()          // §13.4
         }
     }
 
@@ -203,6 +205,7 @@ struct NightLiveContainer: View {
                     .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: .white))
             }
             .padding(Tidbits.Metric.pad)
+            .readableColumn()          // §13.4
         }
         .onAppear(perform: persistIfNeeded)
     }

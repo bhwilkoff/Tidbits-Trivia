@@ -25,6 +25,18 @@ struct LiveJoinView: View {
     @State private var formError: String?
     /// G6: the host's phone as a remote (native twin of the web's Host remote link).
     @State private var showRemote = false
+    /// iOS-DESIGN §13.5: the room the player has, the scroll view's height (to centre a
+    /// short round without clipping a tall one), and where the fold crosses the columns.
+    @State private var room: CGSize = .zero
+    @State private var scrollHeight: CGFloat = 0
+    @State private var formHeight: CGFloat = 0
+    @State private var fold: ClosedRange<CGFloat>?
+    /// The question beside its answers in a window that is regular width and wider than
+    /// tall (the open iPhone Duo in landscape is 951 x 669): stacked, the answers fell
+    /// below the first screen.
+    private var twoColumns: Bool {
+        isWide && room.width >= ReadableWidth.twoColumnFloor && room.width > room.height
+    }
 
     var body: some View {
         ZStack {
@@ -75,8 +87,10 @@ struct LiveJoinView: View {
     // MARK: Join
 
     private var joinForm: some View {
+        // A scroll view, centred: in a short window with the keyboard up (the open iPhone
+        // Duo on its side) a fixed column of Spacers squeezed the fields off screen.
+        ScrollView {
         VStack(spacing: 16) {
-            Spacer()
             Text("TIDBITS LIVE")
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
                 .padding(.horizontal, 12).padding(.vertical, 5)
@@ -146,9 +160,13 @@ struct LiveJoinView: View {
                     .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.blue)
             }
             .accessibilityIdentifier("live.hostRemote")
-            Spacer()
         }
         .padding(24)
+        .readableColumn(ReadableWidth.control)
+        .centredInScroll(formHeight)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .readsHeight($formHeight)
     }
 
     // MARK: Play
@@ -171,13 +189,18 @@ struct LiveJoinView: View {
                 .padding(isWide ? 32 : 20)
                 // A capped measure, centred. Reading a clue set across the full
                 // width of a 12.9" display is the classic stretched-phone tell.
-                .frame(maxWidth: isWide ? 900 : .infinity)
+                .frame(maxWidth: isWide ? (twoColumns ? ReadableWidth.twoColumns : 900) : .infinity)
                 .frame(maxWidth: .infinity)
                 // Centre the column in the window instead of pinning it to the
-                // top over an empty lower half.
-                .centeredInScroll(isWide)
+                // top over an empty lower half. A minimum height, never a fixed one:
+                // the fixed one clipped a round taller than a short window, and as a
+                // conditional modifier it rebuilt the answer field (and lost a typed
+                // answer) whenever the size class changed on a fold (§13.3).
+                .centredInScroll(isWide ? scrollHeight : 0)
             }
+            .readsHeight($scrollHeight)
         }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { room = $0 }
     }
 
     private var header: some View {
@@ -252,6 +275,9 @@ struct LiveJoinView: View {
         if p.onBreak == true {
             LiveBreakCard(until: p.breakUntil, offsetMS: client.hostOffsetMS)
         } else {
+        // ONE layout in every window (§13.3): the answer side keeps its identity, and a
+        // typed or half-ordered answer with it, when the Duo folds or unfolds.
+        ColumnsLayout(twoColumns: twoColumns, spacing: 14, alignment: .leading, fold: twoColumns ? fold : nil) {
         VStack(alignment: .leading, spacing: 14) {
             Text("ROUND \(p.round) · \(p.roundTitle.uppercased()) — Q\(p.qNum)/\(p.qTotal)")
                 .font(isWide ? .system(size: 16, weight: .heavy, design: .rounded)
@@ -280,10 +306,13 @@ struct LiveJoinView: View {
                     .accessibilityIdentifier("live.worth")
             }
             Text(p.prompt)
-                .font(.system(size: isWide ? 34 : 24, weight: .black, design: .rounded))
+                .font(.system(size: twoColumns ? 28 : (isWide ? 34 : 24), weight: .black, design: .rounded))
                 .foregroundStyle(Tidbits.Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let d = p.deadline, !revealed { countdownView(d) }   // Wave A: on-screen timer
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 14) {
             if p.wager == true, !revealed { wagerStepper() }        // Wave A: wager round
             jokerCard(p)                                             // A2.14: the joker
             answerSurface(p, revealed: revealed)
@@ -300,6 +329,10 @@ struct LiveJoinView: View {
                 LiveSourceLine(source: src)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .secondColumn()
+        }
+        .readsFold($fold)
         }
     }
 
@@ -443,7 +476,7 @@ struct LiveJoinView: View {
             // Two columns on iPad. Four full-width rows down a 12.9" screen is a
             // lot of travel for a tap and reads as a phone list that grew; a 2x2
             // grid is the shape a quiz answer set actually wants at this size.
-            if isWide {
+            if isWide && !twoColumns {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 14),
                                     GridItem(.flexible(), spacing: 14)], spacing: 14) {
                     ForEach(Array(options.enumerated()), id: \.offset) { i, opt in
@@ -502,22 +535,4 @@ struct LiveJoinView: View {
     }
 }
 
-private extension View {
-    /// Make the content at least as tall as the scroll container and centre it, so a
-    /// short round sits in the middle of an iPad rather than clinging to the top edge
-    /// with the lower half empty. A no-op on compact width, where the content already
-    /// fills the screen.
-    ///
-    /// INSIDE the `#if os(iOS)`: `import SwiftUI` is itself inside that guard, so this
-    /// sitting after the `#endif` compiled fine for iOS and broke every other Apple
-    /// platform with "cannot find type 'View' in scope" — a file whose whole body is
-    /// iOS-only has no imports at all once the guard is off.
-    @ViewBuilder func centeredInScroll(_ active: Bool) -> some View {
-        if active {
-            self.containerRelativeFrame(.vertical, alignment: .center)
-        } else {
-            self
-        }
-    }
-}
 #endif

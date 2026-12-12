@@ -2191,3 +2191,17 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - A new computer: create the token as above, copy it with Cloudflare's own Copy button, then `pbpaste | tools/cf.sh store && pbcopy < /dev/null`.
 - Revoking the token stops deploys in every repository at once. A brand-new token can be refused (code 10500) for about a minute.
 - Source: UniversalAppTemplate's `tools/cf.sh` and its `secrets-without-bookkeeping` skill (one-time steps).
+
+## 062 — On the iPhone Duo a fold moves views, never rebuilds them; two columns only where the second earns the first screen
+
+*Date: 2026-12-12*
+
+**Rule**: At regular width (the open iPhone Duo, an iPad) a screen that changes arrangement does it with ONE layout type in every window (`ColumnsLayout` in `iOS/Views/ReadableColumn.swift`, children tagged `.secondColumn()`), keyed on the size class plus the measured width (and, for question-and-answers screens, the window being wider than tall), splitting on the fold from `reservedRegions(kind: .division)` when partly folded. The shell stays the plain three-tab bar; no second window; the iPhone plist declares portrait + both landscapes while the app delegate keeps ordinary iPhones portrait. Binding detail: iOS-DESIGN §13.
+
+**Why**: The owner asked for Duo support "based upon my other Duo optimized apps." Their hard-won lessons all point the same way: Bsky Dreams lost an open cover and reloaded its feeds every fold because the shell or the column container switched type; Archive Watch had a menu close itself because a `ViewThatFits` flipped as the strip moved between 867 and 951pt; Ear Drama and CentMemo found that the margins, not the columns, were what looked broken. In Tidbits the stake is a game in progress and a typed answer: the Live joiner's conditional `centeredInScroll` would have rebuilt the answer field on a fold, and its fixed `containerRelativeFrame` height clipped a round taller than the 669pt landscape window. Two columns pay for themselves only where the first screen otherwise hides the decision (the answers under a picture, Play Again under the recap), so Home, Records, Results, the host screen, the game and the Live joiner get them and nothing else does.
+
+**How to apply**:
+- Never `if regular { A } else { B }` or a conditional modifier around state; reorder with `ColumnsLayout`, whose declaration order is the phone order.
+- Icon toolbar items are `Button(title, systemImage:)`; nothing custom in the strip.
+- A confirmation dialog hangs on its button; with no button left, it is an alert.
+- Built without a Duo or the 27.1 simulator: the owner's device test is the first verification (PARITY "iPhone Duo" row stays 🚧 until then). If the inner display shows the app boxed, re-check the orientation declaration first (§13.10).

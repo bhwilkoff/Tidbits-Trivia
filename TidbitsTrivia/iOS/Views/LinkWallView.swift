@@ -65,7 +65,8 @@ struct LinkWallView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { onDone() } label: { Image(systemName: "xmark") }
+                    // §13.8: titled, so it moves into the iPhone Duo's side strip.
+                    Button("Close", systemImage: "xmark") { onDone() }
                         .tint(Tidbits.Palette.ink)
                 }
             }
@@ -146,6 +147,7 @@ struct LinkWallView: View {
             }
             .padding(Tidbits.Metric.pad)
             .padding(.bottom, 24)
+            .readableColumn()          // §13.4
         }
         .task(id: oneAwayMessage) {
             guard oneAwayMessage != nil else { return }
@@ -293,6 +295,7 @@ private struct LinkWallResultView: View {
             }
             .padding(Tidbits.Metric.pad)
             .padding(.vertical, 20)
+            .readableColumn()          // §13.4
         }
         .background(Tidbits.Palette.bg.ignoresSafeArea())
     }

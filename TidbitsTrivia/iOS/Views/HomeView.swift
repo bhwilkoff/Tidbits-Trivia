@@ -47,33 +47,43 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                QuickPlayHero(request: store.quickPlay,
-                              isFirstRun: !store.hasQuickPlayHistory,
-                              onPlay: { start(store.quickPlay) })
-                quickActionsRow
-                // R-JOIN-1 (iOS-DESIGN §5.1b): JOIN is the second thing on Home. A player
-                // in a room with a code on the wall must find it at a glance — it used to
-                // be a text link at the very bottom, and a row inside the Trivia Night sheet.
-                JoinGameCard { liveJoinCode = ""; showLiveJoin = true }
-                DailyCard(playedScore: DailyLog.todayScore) {
-                    if DailyLog.playedToday { showDailyArchive = true }
-                    else { start(LaunchRequest(mode: .daily, category: .named("mixed")), remember: false) }
+                // §13.4: two columns when the window has the room (the open iPhone Duo, an
+                // iPad). The left column is the R-HOME-1 run down to Join; the right one the
+                // daily habit and the other ways in. One column keeps the exact phone order.
+                AdaptiveColumns(spacing: 18, alignment: .leading) {
+                    QuickPlayHero(request: store.quickPlay,
+                                  isFirstRun: !store.hasQuickPlayHistory,
+                                  onPlay: { start(store.quickPlay) })
+                    quickActionsRow
+                    // R-JOIN-1 (iOS-DESIGN §5.1b): JOIN is the second thing on Home. A player
+                    // in a room with a code on the wall must find it at a glance — it used to
+                    // be a text link at the very bottom, and a row inside the Trivia Night sheet.
+                    JoinGameCard { liveJoinCode = ""; showLiveJoin = true }
+                    DailyCard(playedScore: DailyLog.todayScore) {
+                        if DailyLog.playedToday { showDailyArchive = true }
+                        else { start(LaunchRequest(mode: .daily, category: .named("mixed")), remember: false) }
+                    }
+                    .secondColumn()
+                    TriviaNightCard { showNightSheet = true }
+                        .secondColumn()
+                    moreWaysSection
+                        .secondColumn()
+                    // R-CLUB-1 (iOS-DESIGN §5.2a): ONE Club door for the whole app. Members go
+                    // to the hub; everyone else to the paywall. No other surface may offer Club.
+                    ClubDoorCard(isClub: entitlement.isClub) { openClub() }
+                        .secondColumn()
                 }
-                TriviaNightCard { showNightSheet = true }
-                moreWaysSection
-                // R-CLUB-1 (iOS-DESIGN §5.2a): ONE Club door for the whole app. Members go
-                // to the hub; everyone else to the paywall. No other surface may offer Club.
-                ClubDoorCard(isClub: entitlement.isClub) { openClub() }
             }
-            .padding(.horizontal, Tidbits.Metric.pad)
-            .readableColumn()          // §2.2a
+            .pagePadding()
+            .readableColumn(ReadableWidth.twoColumns)          // §2.2a, §13.4
             .padding(.bottom, 32)
         }
         .background(Tidbits.Palette.bg.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showSettings = true } label: { Image(systemName: "gearshape.fill") }
+                // §13.8: a titled item, so it can move into the iPhone Duo's side strip.
+                Button("Settings", systemImage: "gearshape.fill") { showSettings = true }
                     .tint(Tidbits.Palette.ink)
             }
         }
@@ -159,7 +169,10 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showLinkWall) {
             LinkWallView(day: QuestionProvider.dayKey()) { showLinkWall = false }
         }
-        .confirmationDialog("Marathon in progress", isPresented: $showMarathonChoice, titleVisibility: .visible) {
+        // An alert, not a confirmation dialog: the button that asked lives in the Club hub,
+        // which has closed by now, and at regular width a dialog is a popover that must
+        // point at the control that asked (§13.9).
+        .alert("Marathon in progress", isPresented: $showMarathonChoice) {
             Button("Resume") { start(LaunchRequest(mode: .marathon, category: .named("mixed")), remember: false) }
             Button("Start Over", role: .destructive) {
                 Marathon.startNew(in: modelContext)

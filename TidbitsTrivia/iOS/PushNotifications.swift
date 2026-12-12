@@ -41,7 +41,20 @@ final class PushManager: NSObject, ObservableObject, UIApplicationDelegate {
         }
     }
 
-    // MARK: - UIApplicationDelegate (APNs token callbacks)
+    // MARK: - UIApplicationDelegate
+
+    /// iOS-DESIGN §13.10: the Info.plist declares portrait AND both landscapes for iPhone,
+    /// as every Duo-verified sibling app does, so the open iPhone Duo's inner display (which
+    /// follows the hinge, not this mask) gets the resizable, edge-to-edge layout. An ordinary
+    /// iPhone and the closed Duo stay portrait: the game was never designed for a phone on
+    /// its side. iPad keeps every orientation. Bsky Dreams ships exactly this pairing and
+    /// measured the open Duo at 951pt wide under it.
+    func application(_ application: UIApplication,
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        UIDevice.current.userInterfaceIdiom == .pad ? .all : .portrait
+    }
+
+    // MARK: APNs token callbacks
 
     func application(_ application: UIApplication,
                      didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

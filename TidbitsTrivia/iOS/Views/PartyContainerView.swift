@@ -75,6 +75,7 @@ struct PartyContainerView: View {
                 .padding(.trailing, Tidbits.Metric.shadowOffset)
             Button("Quit") { dismiss() }.tint(Tidbits.Palette.inkSoft).padding(.bottom, 12)
         }
+        .readableColumn(ReadableWidth.control)          // §13.6
     }
 
     private var turnDone: some View {
@@ -91,6 +92,7 @@ struct PartyContainerView: View {
                 .padding(.horizontal, Tidbits.Metric.pad).padding(.trailing, Tidbits.Metric.shadowOffset)
                 .padding(.bottom, 16)
         }
+        .readableColumn(ReadableWidth.control)          // §13.6
     }
 
     private var runningBoard: some View {
@@ -190,6 +192,7 @@ private struct PartySetupView: View {
                     .padding(.trailing, Tidbits.Metric.shadowOffset).padding(.top, 4)
             }
             .padding(Tidbits.Metric.pad)
+            .readableColumn()          // §13.4
         }
     }
 
@@ -244,6 +247,7 @@ private struct PartyScoreboardView: View {
                 Button("Done", action: onDone).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
             }
             .padding(Tidbits.Metric.pad)
+            .readableColumn()          // §13.4
         }
     }
 

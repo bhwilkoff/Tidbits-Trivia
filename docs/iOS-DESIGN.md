@@ -72,11 +72,16 @@ iOS-only reads or re-derived flags (`shared-data-plane-contract`).
 and presents as a `.sheet` (`HomeView.swift:53`, `:97`). Adding a tab
 requires amending this rule first.
 
-2.2 **One shell, both form factors.** Root is `TabView(selection:)` with
-three `Tab`s, one `NavigationStack` per tab. iPad regular-width adopts
-`.tabViewStyle(.sidebarAdaptable)` (adopt when iPad layout work begins —
-current build is the plain tab bar). Views adapt via
-`@Environment(\.horizontalSizeClass)`, **never `UIDevice` checks**.
+2.2 **One shell, every form factor.** Root is `TabView(selection:)` with
+three `Tab`s, one `NavigationStack` per tab, in the **plain tab-bar style at
+every width** — iPhone, iPad and both iPhone Duo displays. `.sidebarAdaptable`
+is deliberately NOT adopted (amended 2026-12-12, §13.11): with three verbs a
+sidebar lists the same three items the tab bar does while taking ~320pt from a
+951pt display, and switching shells on a fold is exactly what dismissed an
+open cover in Bsky Dreams. Views adapt via
+`@Environment(\.horizontalSizeClass)` and measured width, **never `UIDevice`
+checks** (the one exception is the orientation mask, §13.10, which is not
+layout).
 
 2.2a **Content gets a readable column on regular width.** iPhone-first
 padding (`Tidbits.Metric.pad`) is correct at 390pt and wrong at 1032pt:
@@ -86,7 +91,9 @@ the display empty. Every scrolling surface caps its content with
 `.readableColumn()` (760pt, centred) so a tap target stays a
 sensible size and a line of text stays a readable measure. This is the
 iPad twin of the macOS window-width rule — a stretched phone layout is
-the anti-pattern, not a free adaptation.
+the anti-pattern, not a free adaptation. A screen with two kinds of content
+may instead go to two columns (§13.4), capped at 1040pt; a screen that is one
+form or one decision caps at 520pt (§13.6).
 
 2.3 **One `NavigationPath` per tab, owned by `AppStore`**
 (`store.playPath` / `recordsPath` / `createPath`). Views never construct
@@ -405,7 +412,11 @@ doubles it (§7.1). 11.5 A row card padded below `Metric.rowPad` (§7.2).
 outside a display number (§8.1). 11.9 A brand color for content meaning
 or a category color as chrome (§9.2). 11.10 A `.buttonStyle(.plain)`
 rule ported from/into tvOS (§4.1). 11.11 A grid/list/sheet without all
-four states (§4.2).
+four states (§4.2). 11.12 A size-class branch (`if regular { A } else { B }`,
+or a conditional modifier) around anything that holds state — a fold rebuilds
+it (§13.3). 11.13 An untitled icon toolbar item (§13.8). 11.14 A custom bar or
+rail for the Duo's strip (§13.11). 11.15 A form held apart by Spacers, or a
+fixed `containerRelativeFrame` height on scrolling content (§13.6).
 
 ---
 
@@ -434,3 +445,173 @@ behind a "See all"? If yes, it violates §5.4.
 the proposal quotes this doc's rule numbers. A feature that lands
 differently from a sibling must be the native idiom of the same verb —
 name the sibling rule it mirrors or inverts.
+
+---
+
+## §13 — iPhone Duo and regular width (binding, 2026-12-12)
+
+Owner, 2026-12-12: *"make sure that we have updated it for ... especially for
+iPhone Duo Support ... do all of the updates based upon my other Duo optimized
+apps (Bsky Dreams, Archive Watch, Centmemo, and Ear Drama)."* These rules are
+the siblings' device-verified lessons (Bsky Dreams iOS-DESIGN §10, Archive
+Watch §2.8 and `docs/research/IPHONE-DUO.md`, Ear Drama §3.6, CentMemo §L)
+applied to a trivia game. **Apple's model: iPhone Duo is an iPhone with two
+size classes, not a third app.** The closed (outer) display is compact width,
+wider and shorter than any other iPhone (466 x 678pt), with the status bar,
+toolbar items and tab bar in a strip down the trailing edge. The open (inner)
+display is regular width in every pose: 951 x 669pt in landscape with an ~84pt
+strip on the trailing edge, 669 x 951 in portrait with ordinary horizontal
+bars. Every rule here applies at regular width ANYWHERE (an iPad, a Split View
+pane); nothing reads the device.
+
+13.1 **Layout keys on the size class and the measured width, never the device,
+idiom, pose or orientation.** Two columns need `horizontalSizeClass ==
+.regular` AND at least 700pt measured (`ReadableWidth.twoColumnFloor`); the
+open Duo in portrait (669pt) therefore stays one column, and in landscape
+(867pt beside the strip, up to 951pt as the strip collapses on a scroll) goes
+to two. Surfaces that pair a question with its answers also need the window to
+be wider than tall (§13.5): measured shape, not orientation (Bsky §10.13). No
+`UIScreen.main`; measure with `onGeometryChange`.
+
+13.2 **One page margin, from the safe area: 16pt on a phone, 24pt at regular
+width** (`pagePadding()`, Ear Drama §3.6a). The strip arrives as a trailing
+safe-area inset; content stays inside it and every interactive element with
+it. The margin is a value change, never a new view, when the Duo folds.
+
+13.3 **Folding and unfolding never loses anything.** A fold is a size-class
+change, so it must not rebuild a view that holds state: a game in progress
+(state in `store.game`; its cover is owned by Home, which survives because the
+shell never changes, §2.2), a typed answer (Type-it, Name-it, a Live text,
+number or ordering answer), the scroll place, and any open cover or sheet.
+How: a screen that changes arrangement uses ONE layout type in every window
+(`ColumnsLayout`, children tagged `.secondColumn()`), never
+`if regular { HStack } else { VStack }` and never a conditional modifier
+(`if wide { content.x() } else { content }` rebuilds the subtree — the Live
+joiner's old `centeredInScroll` would have dropped a typed Live answer on a
+fold). Never wrap a `Menu`, `Picker` or text field in `ViewThatFits` (Archive
+Watch: the strip moving between 867 and 951pt flipped it and closed an open
+menu).
+
+13.4 **Which screens go two columns, and why.** Only where a screen holds two
+kinds of content and the second column earns its place on the first screen:
+- **Home** — the R-HOME-1 run (hero, Surprise/Customize, Join) on the left; the
+  daily habit and the other ways in (Daily, Trivia Night, More ways, Club) on
+  the right. The wordmark spans both; Join stays directly under the pair
+  (R-JOIN-1).
+- **Records** — how you have played (streak, lifetime, recent games, bests) on
+  the left; what you know (Your knowledge, badges, calibration, facts to
+  review) on the right. Still a summary that drills into sheets (R-REC-1).
+- **Results** — the score, stats and Play Again / Done on the left; "Tidbits to
+  remember" and "Tough ones you nailed" beside them. On a phone the learning
+  sits between the score and the buttons; side by side, the facts are read
+  beside the score that made them and nobody scrolls past them to leave
+  (§1.3). With nothing to remember it stays one column.
+- **The host's playing screen** — the question on the left; Lock / Reveal /
+  Next and the standings beside it.
+- **The game and the Live joiner** — §13.5.
+
+Declaration order is always the one-column (phone) order, so a phone reads
+exactly as before. Every other full-screen surface (Versus, Party, Marathon,
+Expedition-stage and Night results; lobbies; the Link Wall) keeps one readable
+column (§2.2a), and a form or a single decision caps at 520pt (§13.6). Create
+stays one column: the topic field is the screen. Sheets need no rule: at
+regular width they are form sheets about a phone's width already.
+
+13.5 **The question beside its answers in a wide, short window.** At 951 x 669,
+stacked, a picture round put the answers below the first screen. When the
+window is regular width, ≥700pt and wider than tall, the game (`GamePlayView`)
+and the Live joiner (`LiveJoinView`) put the stimulus (round banner, picture or
+clip, the question) in the first column and the response (stake, the answers or
+answer panel, the reveal, the standings) in the second; the Next / host bar
+sits under the answer column at the same margins. **Partly folded, the split
+lands on the fold**: the layout reads Apple's
+`GeometryProxy.reservedRegions(kind: .division)` (iOS 27.1, behind
+`#available`) and, when a top-to-bottom fold crosses the middle 30–70% of the
+columns, ends the first column at the fold's leading edge and starts the second
+at its trailing edge (Bsky Dreams measured the band at 455.5–495.5pt on the
+device). Flat, the region is inactive and the columns split evenly around a
+20pt gutter. A tall window (the Duo in portrait, an iPad upright) reads top to
+bottom.
+
+13.6 **A short window keeps the decision on the first screen.** The closed Duo
+is shorter than any other iPhone, and the open Duo in landscape is 669pt tall.
+- The game's picture gives up height first (220pt on a full-height phone, down
+  to 120pt) so the answers stay on screen; beside the answers it grows to at
+  most 360pt.
+- A form (Live join, the host remote's pairing) scrolls and is centred with a
+  minimum height (`centredInScroll`), never a column held apart by Spacers
+  (the keyboard pushes the fields off screen) and never a fixed
+  `containerRelativeFrame` height (it clipped whatever did not fit).
+- A screen that is one form or one decision (a round intro, a Pass & Play
+  hand-off, onboarding, Quick Match's sign-in, the remote) caps at 520pt
+  (`ReadableWidth.control`): an 800pt button reads as a banner (Ear Drama
+  §3.6d).
+
+13.7 **A custom bar clears the display's corner.** The game HUD is content (the
+scoreboard and clock), not navigation, so it stays ours (§13.13). With no
+status bar above it (the open Duo in landscape puts it in the strip) its quit
+button would sit inside the rounded corner, so the HUD takes 14pt from the top
+when the top safe-area inset is under 12pt. A phone, with its status bar, is
+unchanged.
+
+13.8 **Toolbar items are titled.** Every icon toolbar item is
+`Button(title, systemImage:)`: the strip shows the symbol, the overflow menu
+needs the title, and an untitled image cannot move (Archive Watch §2.8).
+Text-only items (Done, Cancel, Save preset) are fine; they stay in a horizontal
+bar, which a sheet keeps anyway. Home's Settings gear and the Link Wall's
+Close are the icon items.
+
+13.9 **A confirmation hangs on the control that asked.** At regular width a
+`confirmationDialog` is a popover pointing at the view it is attached to, so it
+is attached to its button (Settings' Reset and Delete Account; a saved quiz's
+row), never to a Form or a screen (Ear Drama §3.6c). When the control that
+asked is gone (the Marathon resume choice, asked from the Club hub after it
+closes) it is an `alert`.
+
+13.10 **Orientations: declared for the Duo, kept portrait on a phone.** The
+Info.plist (via project.yml) declares portrait AND both landscapes for iPhone,
+as all four sibling apps do, so the open Duo's inner display, which follows the
+hinge rather than the app's mask, lays the app out edge to edge in every pose.
+At runtime `PushManager.application(_:supportedInterfaceOrientationsFor:)`
+returns portrait on iPhone and everything on iPad — the pairing Bsky Dreams
+ships and measured on the device. An ordinary iPhone and the closed Duo
+therefore never reach compact height, so no screen needs a phone-on-its-side
+layout. If the device shows the inner display boxed or letterboxed, this is the
+first rule to re-check.
+
+13.11 **The strip is the system's; no custom chrome.** With the iOS 27.1 SDK the
+Duo moves the status bar, the tab bar, toolbar items and the back button into
+the strip by itself, because they are the system `TabView` and system
+toolbars. Nothing of ours is drawn there and no Duo-only bar is ever built
+(Bsky Dreams' custom rail drew into the content and was removed at the owner's
+direction: *"No custom interfaces should be used instead of the elements that
+are specifically built for the DUO."*). Three tabs stay a tab bar (§2.2).
+
+13.12 **Art under the strip: nothing to extend.** The page is a flat paper
+colour already drawn under every safe area (`ignoresSafeArea`); no hero or
+backdrop art reaches the trailing edge, so `backgroundExtensionEffect()` has
+nothing to do. A future full-bleed image that touches that edge adopts it.
+
+13.13 **Deliberately not adopted** (revisit on the physical Duo):
+- `.sidebarAdaptable` (§2.2, §13.11).
+- A second window on the inner display: `AppStore` is app-global (one game
+  engine, one set of tab paths), so two windows would play one game twice.
+  `UIApplicationSupportsMultipleScenes` stays false until there is per-scene
+  state (Bsky Dreams declined for the same reason).
+- Making the game HUD a system navigation bar: it would add a bar row on every
+  phone and push the answers down in exactly the short windows this section
+  exists for. Its quit button clears the corner instead (§13.7).
+- Hinge-angle effects (`onHingeChange`): Apple says effects only, never layout;
+  none is worth adding to a quiz.
+- Tabletop- or pose-specific layouts: Apple says never.
+- `ArrangementView`: the two-column screens are one view, not a
+  primary/secondary pair, and `ColumnsLayout` keeps identity across a fold,
+  which switching containers did not (Bsky Dreams).
+- Duo App Store screenshots (1398 x 2034 outer, 2007 x 2853 inner): required
+  from April 2027 for 27.1-SDK builds; made on the device or in Device Hub.
+
+13.14 **Seeing it.** A change under §13 is looked at on the Duo closed, open in
+landscape, open in portrait, partly folded, and folded/unfolded mid-game, and
+on an iPad at regular width, before it is called done. The siblings' capture
+lessons apply: `devicectl` screenshots the OUTER display unless given the
+inner display's id, and XCUITest needs UI Automation enabled on the device.

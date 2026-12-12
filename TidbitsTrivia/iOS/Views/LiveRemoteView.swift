@@ -18,6 +18,7 @@ struct LiveRemoteView: View {
     @State private var note: String?
     @State private var error: String?
     @State private var streamTask: Task<Void, Never>?
+    @State private var formHeight: CGFloat = 0
     private let db = FirebaseRTDB.shared
 
     var body: some View {
@@ -40,8 +41,10 @@ struct LiveRemoteView: View {
     }
 
     private var pairForm: some View {
+        // Scrolls and centres (iOS-DESIGN §13.6): with the keyboard up in a short window
+        // a column held apart by Spacers pushed the fields off screen.
+        ScrollView {
         VStack(spacing: 16) {
-            Spacer()
             Text("HOST REMOTE").font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Capsule().fill(Tidbits.Palette.blue))
@@ -69,9 +72,13 @@ struct LiveRemoteView: View {
             Text("The PIN is on the host screen, not the projector — the room code alone cannot drive the show.")
                 .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft).multilineTextAlignment(.center)
             Button("Cancel") { dismiss() }.font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
-            Spacer()
         }
         .padding(24)
+        .readableColumn(ReadableWidth.control)
+        .centredInScroll(formHeight)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .readsHeight($formHeight)
     }
 
     private var remote: some View {
@@ -101,6 +108,7 @@ struct LiveRemoteView: View {
             if let note { Text(note).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft) }
         }
         .padding(24)
+        .readableColumn(ReadableWidth.control)
     }
 
     private func remoteButton(_ title: String, _ icon: String, verb: String, fill: Color, text: Color = .white) -> some View {

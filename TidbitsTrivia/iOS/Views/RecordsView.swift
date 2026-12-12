@@ -27,21 +27,26 @@ struct RecordsView: View {
                 if records.isEmpty {
                     emptyState
                 } else {
-                    streakCard
-                    lifetimeRow
-                    historySection
-                    // Story Archive / Marathon History / Knowledge Atlas moved into the
-                    // Club hub (R-CLUB-1, iOS-DESIGN §5.2c) — Records is free-tier only,
-                    // so nothing here leads to an offer.
-                    progressSection
-                    badgesSection
-                    if calibration.contains(where: { $0.total > 0 }) { calibrationSection }
-                    bestsSection
-                    if !toReview.isEmpty { reviewSection }
+                    // §13.4: at two columns, how you have played on the left and what you
+                    // know on the right. Declaration order is still the R-REC-1 order.
+                    AdaptiveColumns(spacing: 22, alignment: .leading) {
+                        streakCard
+                        lifetimeRow
+                        historySection
+                        // Story Archive / Marathon History / Knowledge Atlas moved into the
+                        // Club hub (R-CLUB-1, iOS-DESIGN §5.2c) — Records is free-tier only,
+                        // so nothing here leads to an offer.
+                        progressSection.secondColumn()
+                        badgesSection.secondColumn()
+                        if calibration.contains(where: { $0.total > 0 }) { calibrationSection.secondColumn() }
+                        bestsSection
+                        if !toReview.isEmpty { reviewSection.secondColumn() }
+                    }
                 }
             }
-            .padding(.horizontal, Tidbits.Metric.pad)
-            .readableColumn(alignment: .leading)   // §2.2a — aligns with the nav title
+            .pagePadding()
+            .readableColumn(records.isEmpty ? ReadableWidth.column : ReadableWidth.twoColumns,
+                            alignment: .leading)   // §2.2a — aligns with the nav title
             .padding(.vertical, 18)
         }
         .background(Tidbits.Palette.bg.ignoresSafeArea())

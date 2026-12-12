@@ -20,43 +20,67 @@ struct GamePlayView: View {
     var marathonOffset: Int? = nil
     let onQuit: () -> Void
     @FocusState private var enumFocused: Bool
+    @Environment(\.horizontalSizeClass) private var hSize
+    /// The room this screen has, and where the fold crosses the columns (iOS-DESIGN §13.5).
+    @State private var room: CGSize = .zero
+    @State private var topInset: CGFloat = 44
+    @State private var fold: ClosedRange<CGFloat>?
+    @State private var barFold: ClosedRange<CGFloat>?
+
+    /// §13.5: the question beside its answers when the window is regular width and wider
+    /// than tall (the open iPhone Duo in landscape, an iPad on its side). A tall window,
+    /// however wide, reads top to bottom.
+    private var twoColumns: Bool {
+        hSize == .regular && room.width >= ReadableWidth.twoColumnFloor && room.width > room.height
+    }
+    private var columnCap: CGFloat { twoColumns ? ReadableWidth.twoColumns : ReadableWidth.column }
+    private var hPad: CGFloat { hSize == .regular ? 24 : Tidbits.Metric.pad }
 
     var body: some View {
         VStack(spacing: 0) {
-            if let live { NightRoomStrip(live: live) }
-            if let versus { VersusStrip(match: versus, game: game) }
+            if let live { NightRoomStrip(live: live).readableColumn(columnCap) }
+            if let versus { VersusStrip(match: versus, game: game, cap: columnCap) }
             hud
             if let q = game.current {
                 ScrollViewReader { scroll in
                 ScrollView {
-                    VStack(spacing: 18) {
-                        if game.mode == .barTrivia, let round = game.currentRound { roundBanner(round) }
-                        if let img = q.imageURL { pictureHeader(img) }
-                        QuestionCard(question: q)
-                        if game.mode == .weakSpot, let reason = game.weakSpotReasons[q.id] { weakSpotReasonCaption(reason) }
-                        if game.mode == .sweep { sweepGrid }
-                        if game.mode == .stake && game.phase == .playing { stakeSelector }
-                        if let spec = q.enumerate { enumeratePanel(spec) }
-                        else if q.accepted != nil { typeAnswerPanel() }
-                        else if let m = q.matching { matchingPanel(m) }
-                        else if q.ordering != nil { orderingPanel() }
-                        else if let spec = q.closest { closestPanel(spec) }
-                        else { answers(for: q) }
-                        // Networked night: the answer is HELD behind a "waiting for
-                        // the host" beat until the host reveals (so no one sees the
-                        // answer early); then everyone reveals + sees the standings.
-                        if game.phase == .reveal {
-                            if game.awaitingReveal { lockedBeat }
-                            else {
-                                reveal(for: q).id("reveal")
-                                if let live { NightStandingsCard(live: live) }
-                                if let versus { VersusRevealCard(match: versus) }
+                    // ONE layout in every window (§13.3): the question side and the answer
+                    // side keep their identity across a fold, so a typed answer, a focused
+                    // field and the scroll offset survive it.
+                    ColumnsLayout(twoColumns: twoColumns, spacing: 18, fold: twoColumns ? fold : nil) {
+                        VStack(spacing: 18) {
+                            if game.mode == .barTrivia, let round = game.currentRound { roundBanner(round) }
+                            if let img = q.imageURL { pictureHeader(img) }
+                            QuestionCard(question: q)
+                            if game.mode == .weakSpot, let reason = game.weakSpotReasons[q.id] { weakSpotReasonCaption(reason) }
+                            if game.mode == .sweep { sweepGrid }
+                        }
+                        VStack(spacing: 18) {
+                            if game.mode == .stake && game.phase == .playing { stakeSelector }
+                            if let spec = q.enumerate { enumeratePanel(spec) }
+                            else if q.accepted != nil { typeAnswerPanel() }
+                            else if let m = q.matching { matchingPanel(m) }
+                            else if q.ordering != nil { orderingPanel() }
+                            else if let spec = q.closest { closestPanel(spec) }
+                            else { answers(for: q) }
+                            // Networked night: the answer is HELD behind a "waiting for
+                            // the host" beat until the host reveals (so no one sees the
+                            // answer early); then everyone reveals + sees the standings.
+                            if game.phase == .reveal {
+                                if game.awaitingReveal { lockedBeat }
+                                else {
+                                    reveal(for: q).id("reveal")
+                                    if let live { NightStandingsCard(live: live) }
+                                    if let versus { VersusRevealCard(match: versus) }
+                                }
                             }
                         }
+                        .secondColumn()
                     }
-                    .padding(.horizontal, Tidbits.Metric.pad)
+                    .readsFold($fold)
+                    .padding(.horizontal, hPad)
                     .padding(.bottom, 24)
-                    .readableColumn()          // §2.2a — not a stretched phone layout on iPad
+                    .readableColumn(columnCap)          // §2.2a — not a stretched phone layout on iPad
                     // Stable per-question identity so the prompt AND the four
                     // option buttons swap as ONE atomic subtree on advance —
                     // not an in-place diff that mutates the reused buttons a
@@ -80,12 +104,16 @@ struct GamePlayView: View {
             }
             Spacer(minLength: 0)
             if let live {
-                if live.role == .host { hostControlBar(live) }   // joiners just follow the host
+                if live.role == .host { bottomBar { hostControlBar(live) } }   // joiners just follow the host
             } else if game.phase == .reveal {
-                nextBar
+                bottomBar { nextBar }
             }
         }
-        .background(Tidbits.Palette.bg.ignoresSafeArea())
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { room = $0 }
+        .background(
+            Tidbits.Palette.bg.ignoresSafeArea()
+                .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
+        )
         .onAppear { GameCenterManager.shared.setAccessPointActive(false) }
         .onDisappear { GameCenterManager.shared.setAccessPointActive(true) }
         .task {
@@ -180,10 +208,25 @@ struct GamePlayView: View {
                      tint: game.mode.accent,
                      label: progressLabel)
         }
-        .padding(.horizontal, Tidbits.Metric.pad)
-        .padding(.top, 6)
+        .padding(.horizontal, hPad)
+        // §13.7: with no status bar above it (the open iPhone Duo in landscape puts it
+        // in the side strip) the quit button would sit in the display's rounded corner.
+        .padding(.top, topInset < 12 ? 14 : 6)
         .padding(.bottom, 12)
-        .readableColumn()          // §2.2a — the HUD tracks the content column
+        .readableColumn(columnCap)          // §2.2a — the HUD tracks the content column
+    }
+
+    /// The Next / host bar under the answer column (§13.5), at the same margins and cap
+    /// as the content so it lines up with the column above it.
+    private func bottomBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        ColumnsLayout(twoColumns: twoColumns, spacing: 0, fold: twoColumns ? barFold : nil) {
+            Color.clear.frame(height: 0)
+            bar().secondColumn()
+        }
+        .readsFold($barFold)
+        .padding(.horizontal, hPad)
+        .padding(.bottom, 16)
+        .readableColumn(columnCap)
     }
 
     private var progressLabel: String {
@@ -524,12 +567,21 @@ struct GamePlayView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .frame(height: 220)
+        .frame(height: pictureHeight)
         .frame(maxWidth: .infinity)
         .background(Tidbits.Palette.bgDeep)
         .clipShape(RoundedRectangle(cornerRadius: Tidbits.Metric.radius, style: .continuous))
         .chunkyCard(fill: Tidbits.Palette.bgDeep)
         .padding(.trailing, Tidbits.Metric.shadowOffset)
+    }
+
+    /// §13.6: the picture gives up height in a short window so the answers stay on the
+    /// first screen (the closed iPhone Duo is shorter than any other iPhone), and takes
+    /// more beside the answers at two columns. 220 on a full-height phone, as before.
+    private var pictureHeight: CGFloat {
+        guard room.height > 0 else { return 220 }
+        return twoColumns ? min(360, max(180, room.height - 330))
+                          : min(220, max(120, room.height - 520))
     }
 
     // MARK: Sweep fill-grid
@@ -674,8 +726,6 @@ struct GamePlayView: View {
                  : (game.nextRoundAfterCurrent.map { "Start \($0.title)" } ?? "Next"))
         }
         .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: .white))
-        .padding(.horizontal, Tidbits.Metric.pad)
-        .padding(.bottom, 16)
         .padding(.trailing, Tidbits.Metric.shadowOffset)
     }
 
@@ -720,8 +770,6 @@ struct GamePlayView: View {
             .buttonStyle(ChunkyButtonStyle(fill: revealed ? Tidbits.Palette.ink : game.mode.accent,
                                            textColor: revealed ? .white : game.mode.accent.legibleForeground))
         }
-        .padding(.horizontal, Tidbits.Metric.pad)
-        .padding(.bottom, 16)
         .padding(.trailing, Tidbits.Metric.shadowOffset)
     }
 }
@@ -747,7 +795,7 @@ struct NightRoomStrip: View {
             Label("\(live.playerCount)", systemImage: "person.2.fill")
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
         }
-        .padding(.horizontal, Tidbits.Metric.pad).padding(.top, 8).padding(.bottom, 2)
+        .pagePadding().padding(.top, 8).padding(.bottom, 2)
     }
 }
 

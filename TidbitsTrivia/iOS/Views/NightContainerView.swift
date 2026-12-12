@@ -109,6 +109,7 @@ struct RoundIntroView: View {
             .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Tidbits.Palette.coral.legibleForeground))
         }
         .padding(Tidbits.Metric.pad)
+        .readableColumn(ReadableWidth.control)          // §13.6
         .background(Tidbits.Palette.bg.ignoresSafeArea())
         .transition(.opacity)
     }

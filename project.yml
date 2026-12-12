@@ -158,7 +158,11 @@ targets:
         UILaunchStoryboardName: LaunchScreen
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # iPhone Duo (iOS-DESIGN §13.10): portrait AND both landscapes are DECLARED, as in
+        # every Duo-verified sibling app, so the open Duo's inner display lays the app out
+        # edge to edge in any pose. PushManager's supportedInterfaceOrientationsFor keeps an
+        # ordinary iPhone (and the closed Duo) portrait at runtime.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
       configs:
         # Debug stays unsigned so simulator / CI builds need no team or certs.

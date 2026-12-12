@@ -280,6 +280,7 @@ struct ExpeditionStageResultView: View {
             }
             .padding(.horizontal, Tidbits.Metric.pad)
             .padding(.vertical, 24)
+            .readableColumn()          // §13.4
         }
         .background(Tidbits.Palette.bg.ignoresSafeArea())
     }

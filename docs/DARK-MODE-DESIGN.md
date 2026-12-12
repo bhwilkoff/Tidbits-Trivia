@@ -1,10 +1,9 @@
-# Tidbits Trivia: Dark Mode Design (PROPOSED)
+# Tidbits Trivia: Dark Mode Design (APPROVED)
 
-**Status: PROPOSED, 2026-12-12. Not binding until the owner approves it.** Once
-approved it becomes binding the way the per-platform design docs are: proposals and
-commits cite it ("per DARK-MODE §4.2"), and the per-platform docs get a pointer
-section (iOS-DESIGN §9, WEB-DESIGN §6, ANDROID-DESIGN §6, macOS-DESIGN §5,
-WINDOWS-DESIGN §5, tvOS-DESIGN §5). No app code has changed.
+**Status: APPROVED, 2026-12-12, and binding.** Owner: "Die cut looks great.
+Let's do it!" Direction **A**, and the recommendations in §11: D2 to D8 as
+written (D4: white hero TITLES stay on coral and grape). D1 is moot, since
+Android and Windows are implemented in the same effort.
 
 Owner, 2026-12-12: *"We would actually have to design for dark mode. I'm fine if we do
 a full design pass with full research for how to implement it successfully given our

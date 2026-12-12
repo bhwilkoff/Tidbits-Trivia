@@ -25,3 +25,21 @@ implemented, and tested the updates before we push to the stores."
 - Play foldable screenshots and large-screen tier: April 2027
 - Duo App Store screenshots (Asset Library API): April 2027
 - Android targetSdk 37: August 2027
+
+## Modernization (started 2026-12-12)
+
+Owner: "we really need to support dynamic text and other more modern versions
+of the design across platforms ... solve for all of that and your recommended
+approaches". One platform at a time; nothing to any store.
+
+- [done] Session hook, stale CLAUDE.md lines
+- [doing] Apple: Dynamic Type, reflow, VoiceOver labels, hit targets (Opus)
+- [ ] Dark mode design pass (after Apple type, before the other platforms). Owner:
+      "We would actually have to design for dark mode. I'm fine if we do a full
+      design pass with full research for how to implement it successfully given
+      our aesthetic in the app." Research, tokens, rendered mockups on all six
+      platforms; the owner sees them before it is built.
+- [ ] Android: large-screen adaptive layouts, font scale (141 fixed heights)
+- [ ] Web: rem type so browser text size works, wide layout
+- [ ] Windows: honor Text size, resize behavior
+- [ ] Verify each on real hardware / CI, then report owner decisions

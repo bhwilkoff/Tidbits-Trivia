@@ -36,11 +36,9 @@ approaches". One platform at a time; nothing to any store.
 - [done] Apple: Dynamic Type, reflow, VoiceOver labels, hit targets (iOS-DESIGN
       §14, Decision 063). Unseen at large sizes: live join/remote/host, iMessage;
       no VoiceOver walkthrough.
-- [doing] Dark mode design pass (after Apple type, before the other platforms). Owner:
-      "We would actually have to design for dark mode. I'm fine if we do a full
-      design pass with full research for how to implement it successfully given
-      our aesthetic in the app." Research, tokens, rendered mockups on all six
-      platforms; the owner sees them before it is built.
+- [waiting on owner] Dark mode design pass: docs/DARK-MODE-DESIGN.md (PROPOSED,
+      decisions D1-D8 in §11). Pixel 8a check: Android already follows system dark,
+      mostly readable, sticker edges gone, Next button and link faint.
 - [ ] Android: large-screen adaptive layouts, font scale (141 fixed heights)
 - [ ] Web: rem type so browser text size works, wide layout
 - [ ] Windows: honor Text size, resize behavior

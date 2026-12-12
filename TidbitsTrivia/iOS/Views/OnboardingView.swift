@@ -7,6 +7,7 @@ import SwiftUI
 struct OnboardingView: View {
     let onDone: () -> Void
     @State private var page = 0
+    @State private var pageHeight: CGFloat = 0
 
     private struct Slide: Identifiable {
         let id = UUID(); let symbol: String; let color: Color; let title: String; let body: String
@@ -31,16 +32,20 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
             TabView(selection: $page) {
                 ForEach(Array(slides.enumerated()), id: \.offset) { i, slide in
+                    // §14.5: a slide scrolls when large text makes it taller than the page,
+                    // and centres when it does not (the old Spacers clipped it instead).
+                    ScrollView {
                     VStack(spacing: 22) {
-                        Spacer()
                         Image(systemName: slide.symbol)
-                            .font(.system(size: 72, weight: .black))
+                            .scaledFont(72, weight: .black)
+                            .glyphGrowthCap()
+                            .accessibilityHidden(true)
                             .foregroundStyle(slide.color.legibleForeground)
                             .frame(width: 132, height: 132)
                             .background(Circle().fill(slide.color))
                             .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 4))
                         Text(slide.title)
-                            .font(.system(size: 32, weight: .black, design: .rounded))
+                            .scaledFont(32, weight: .black, design: .rounded)
                             .multilineTextAlignment(.center)
                             .foregroundStyle(Tidbits.Palette.ink)
                         Text(slide.body)
@@ -48,11 +53,16 @@ struct OnboardingView: View {
                             .multilineTextAlignment(.center)
                             .foregroundStyle(Tidbits.Palette.inkSoft)
                             .padding(.horizontal, 28)
-                        Spacer()
                     }
+                    .padding(.bottom, 44)   // clear of the page dots
+                    .frame(maxWidth: .infinity)
+                    .centredInScroll(pageHeight)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
                     .tag(i)
                 }
             }
+            .readsHeight($pageHeight)
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
 
@@ -65,7 +75,8 @@ struct OnboardingView: View {
             .padding(.bottom, 24)
 
             if page < slides.count - 1 {
-                Button("Skip") { onDone() }.tint(Tidbits.Palette.inkSoft).padding(.bottom, 8)
+                Button { onDone() } label: { Text("Skip").expandedHitTarget() }
+                    .tint(Tidbits.Palette.inkSoft).padding(.bottom, 8)
             }
         }
         .readableColumn(ReadableWidth.control)          // §13.6

@@ -43,6 +43,10 @@ struct ClubPaywallView: View {
                     VStack(spacing: 0) {
                         Divider().overlay(Tidbits.Palette.border)
                         plans
+                            // iOS-DESIGN §14.3: the prices are pinned, so they stop growing
+                            // at XXXL; past it the three plans filled the whole screen and
+                            // squeezed their own names to one truncated line.
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             .padding(.horizontal, Tidbits.Metric.pad)
                             .padding(.top, 14)
                             .padding(.bottom, 8)
@@ -60,7 +64,7 @@ struct ClubPaywallView: View {
 
     private var hero: some View {
         VStack(spacing: 8) {
-            Image(systemName: "star.circle.fill").font(.system(size: 52)).foregroundStyle(Tidbits.Palette.blue)
+            Image(systemName: "star.circle.fill").scaledFont(52).foregroundStyle(Tidbits.Palette.blue)
             Text("Get better, not just play more").font(Tidbits.TypeRamp.l1).multilineTextAlignment(.center).foregroundStyle(Tidbits.Palette.ink)
             Text("Ranked seasons, a map of everything you know, and a library of every fact you've learned.")
                 .font(Tidbits.TypeRamp.l4).multilineTextAlignment(.center).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -72,7 +76,7 @@ struct ClubPaywallView: View {
 
     private var memberBanner: some View {
         VStack(spacing: 6) {
-            Image(systemName: "checkmark.seal.fill").font(.system(size: 40)).foregroundStyle(Tidbits.Palette.mint)
+            Image(systemName: "checkmark.seal.fill").scaledFont(40).foregroundStyle(Tidbits.Palette.mint)
             Text("You're a Club member").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
             Text("Thanks for backing Tidbits.").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
         }
@@ -83,7 +87,7 @@ struct ClubPaywallView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(pillars, id: \.1) { icon, title, blurb in
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: icon).font(.system(size: 20)).foregroundStyle(Tidbits.Palette.blue).frame(width: 26)
+                    Image(systemName: icon).scaledFont(20).glyphGrowthCap().foregroundStyle(Tidbits.Palette.blue).frame(width: 26)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         Text(blurb).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -120,15 +124,17 @@ struct ClubPaywallView: View {
         return Button {
             Task { await buy(product) }
         } label: {
-            HStack {
+            // §14.4: the price drops under the plan's name at the accessibility sizes.
+            ReflowStack(spacing: 6, columnAt: .accessibility1) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(product.displayName).font(Tidbits.TypeRamp.l3).foregroundStyle(.white)
                     if let tag { Text(tag).font(Tidbits.TypeRamp.l5).foregroundStyle(.white.opacity(0.85)) }
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if busy == product.id { ProgressView().tint(.white) }
                 else { Text(Self.priceLabel(product)).font(Tidbits.TypeRamp.l2).foregroundStyle(.white) }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16).frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: Tidbits.Metric.radius).fill(isLifetime ? Tidbits.Palette.coral : Tidbits.Palette.blue))
             .overlay(RoundedRectangle(cornerRadius: Tidbits.Metric.radius).strokeBorder(Tidbits.Palette.border, lineWidth: 3))
@@ -155,7 +161,7 @@ struct ClubPaywallView: View {
         VStack(spacing: 10) {
             Text(store.legalDisclosure)
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).multilineTextAlignment(.center)
-            HStack(spacing: 18) {
+            ReflowStack(spacing: 18, columnAt: .accessibility1, columnAlignment: .center) {
                 Link("Terms of Use", destination: URL(string: "https://tidbitstrivia.com/terms.html")!)
                 Link("Privacy Policy", destination: URL(string: "https://tidbitstrivia.com/privacy.html")!)
             }

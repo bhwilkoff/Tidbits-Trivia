@@ -81,32 +81,39 @@ struct RoundIntroView: View {
     var body: some View {
         VStack(spacing: 20) {
             HStack {
-                Button(action: onQuit) { Image(systemName: "xmark").font(.system(size: 16, weight: .black)) }
-                    .tint(Tidbits.Palette.ink)
+                Button(action: onQuit) {
+                    Image(systemName: "xmark").scaledFont(16, weight: .black)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                }
+                .tint(Tidbits.Palette.ink)
+                .accessibilityLabel("Quit game")
                 Spacer()
             }
-            Spacer()
-            if let round = game.introRound {
-                Text("ROUND \(game.currentRoundNumber) OF \(game.roundCount)")
-                    .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).kerning(1.5)
-                Image(systemName: round.kind.symbol)
-                    .font(.system(size: 54, weight: .black))
-                    .foregroundStyle(round.kind.accent)
-                Text(round.kind.nightRoundTitle)
-                    .font(.system(size: 34, weight: .black, design: .rounded))
-                    .foregroundStyle(Tidbits.Palette.ink)
-                    .multilineTextAlignment(.center)
-                Text("\(round.count) questions · \(round.kind.blurb)")
-                    .font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.inkSoft)
-                    .multilineTextAlignment(.center)
+            // §14.5: the round's card scrolls at the largest text sizes; Start stays put.
+            PinnedActionPage(spacing: 20) {
+                if let round = game.introRound {
+                    Text("ROUND \(game.currentRoundNumber) OF \(game.roundCount)")
+                        .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).kerning(1.5)
+                    Image(systemName: round.kind.symbol)
+                        .scaledFont(54, weight: .black)
+                        .foregroundStyle(round.kind.accent)
+                        .accessibilityHidden(true)
+                    Text(round.kind.nightRoundTitle)
+                        .scaledFont(34, weight: .black, design: .rounded)
+                        .foregroundStyle(Tidbits.Palette.ink)
+                        .multilineTextAlignment(.center)
+                    Text("\(round.count) questions · \(round.kind.blurb)")
+                        .font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.inkSoft)
+                        .multilineTextAlignment(.center)
+                }
+            } actions: {
+                Button {
+                    withAnimation { game.startRound() }
+                } label: {
+                    Text("Start Round \(game.currentRoundNumber)").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Tidbits.Palette.coral.legibleForeground))
             }
-            Spacer()
-            Button {
-                withAnimation { game.startRound() }
-            } label: {
-                Text("Start Round \(game.currentRoundNumber)").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Tidbits.Palette.coral.legibleForeground))
         }
         .padding(Tidbits.Metric.pad)
         .readableColumn(ReadableWidth.control)          // §13.6

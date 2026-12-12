@@ -2205,3 +2205,20 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - Icon toolbar items are `Button(title, systemImage:)`; nothing custom in the strip.
 - A confirmation dialog hangs on its button; with no button left, it is an alert.
 - Built without a Duo or the 27.1 simulator: the owner's device test is the first verification (PARITY "iPhone Duo" row stays 🚧 until then). If the inner display shows the app boxed, re-check the orientation declaration first (§13.10).
+
+---
+
+## 063 — On iOS the text follows the reader: the ramp is system text styles, display sizes scale, and a layout reflows rather than clips
+
+*Date: 2026-12-12*
+
+**Rule**: Every piece of iOS text (app, sheets, covers, the shared `Core/Views` the iPhone uses, the iMessage extension) scales with Dynamic Type. `Tidbits.TypeRamp` is system text styles on iOS (largeTitle / title2 / headline / body / footnote / subheadline, SF Rounded); a deliberate display size is `.scaledFont(size, …)`, a `@ScaledMetric` modifier; macOS and tvOS keep their fixed sizes behind `#if os`. Layouts survive through AX5: rows of peers and title-plus-value rows become columns at AX1 through ONE `AnyLayout` (`ReflowStack`), grids widen their floor or drop a column, two-column screens go to one at accessibility sizes, Spacer-centred screens become a scrolling message with pinned actions (`PinnedActionPage`). Only named dense elements are capped. Binding detail: iOS-DESIGN §14.
+
+**Why**: The owner asked for "dynamic text and other more modern versions of the design." The gap was total, not partial: ~210 fixed `.system(size:)` calls and a fixed ramp meant a reader with a larger text size got larger system rows and an unchanged game. Text styles were chosen over a scale factor because at the default size they land within a point of the designed ramp (only L3 moves, 18 to 17), so the look does not change for anyone who has not asked for it, and because they scale on Apple's own curve (a 34pt title grows less, proportionally, than 13pt body). The Mac was kept fixed deliberately: its text styles are about 30% smaller, so one shared text-style ramp would have shrunk every Mac screen to fix the phone. The layout rules reuse the iPhone Duo lesson (Decision 062): a text-size change, like a fold, must change a parameter, not swap containers, or a typed answer and a scroll place are lost.
+
+**How to apply**:
+- No raw `font(.system(size:))` in iOS UI; no fixed `frame(width:)` around text. Use the ramp, `.scaledFont`, `@ScaledMetric`, `minWidth`.
+- A row that cannot hold its text at AX sizes is a `ReflowStack`, never an `if large` branch.
+- Cap only an element that stops being itself when it reflows (the HUD, a board grid, the remote's verbs, the pinned paywall plans, the iMessage drawer) and say where in iOS-DESIGN §14.3; decorative glyphs beside text use `glyphGrowthCap()`.
+- Icon-only controls get labels; small visuals get `expandedHitTarget()`; movement checks `accessibilityReduceMotion`.
+- Verify on a real device at the default size and AccessibilityL/XXXL via `-UIPreferredContentSizeCategoryName` (iOS-DESIGN §14.8).

@@ -299,10 +299,14 @@ struct HomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
+            // The wordmark is one word: at the largest sizes it shrinks to the line
+            // rather than truncating (it is a logo, not prose).
             Text("TIDBITS")
-                .font(.system(size: 44, weight: .black, design: .rounded))
+                .scaledFont(44, weight: .black, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
                 .kerning(1)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
             Text("Trivia from the whole of Wikipedia.")
                 .font(Tidbits.TypeRamp.l5)
                 .foregroundStyle(Tidbits.Palette.inkSoft)
@@ -321,7 +325,7 @@ struct HomeView: View {
     }
 
     private var quickActionsRow: some View {
-        HStack(spacing: 14) {
+        ReflowStack(spacing: 14, columnAt: .xxxLarge) {
             QuickActionButton(symbol: "die.face.5.fill", title: "Surprise me") { start(store.surpriseMe()) }
             QuickActionButton(symbol: "slider.horizontal.3", title: "Customize") { showCustomize = true }
         }
@@ -332,7 +336,8 @@ struct HomeView: View {
             Text("More ways to play")
                 .font(Tidbits.TypeRamp.l2)
                 .foregroundStyle(Tidbits.Palette.ink)
-            HStack(spacing: 14) {
+                .accessibilityAddTraits(.isHeader)
+            ReflowStack(spacing: 14) {
                 SmallTile(symbol: "person.2.fill", title: "Pass & Play", fill: Tidbits.Palette.grape) { showParty = true }
                 // Live surface now (Decision 038): v0 Play-vs-CPU inside;
                 // the Quick Match row is the honest v1 slot.
@@ -356,9 +361,9 @@ private struct QuickPlayHero: View {
         Button(action: onPlay) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center, spacing: 10) {
-                    Image(systemName: "play.fill").font(.system(size: 28, weight: .black))
+                    Image(systemName: "play.fill").scaledFont(28, weight: .black).glyphGrowthCap()
                     Text("QUICK PLAY")
-                        .font(.system(size: 30, weight: .black, design: .rounded)).kerning(0.5)
+                        .scaledFont(30, weight: .black, design: .rounded).kerning(0.5)
                     Spacer(minLength: 0)
                 }
                 .foregroundStyle(fg)
@@ -386,11 +391,12 @@ private struct QuickActionButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: symbol).font(.system(size: 17, weight: .bold))
+                Image(systemName: symbol).scaledFont(17, weight: .bold)
                 Text(title).font(Tidbits.TypeRamp.l3)
             }
             .foregroundStyle(Tidbits.Palette.ink)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.vertical, 12)
             .background(RoundedRectangle(cornerRadius: 14).fill(Tidbits.Palette.surface))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -409,7 +415,7 @@ private struct SmallTile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: symbol).font(.system(size: 24, weight: .black))
+                Image(systemName: symbol).scaledFont(24, weight: .black).glyphGrowthCap()
                 Text(title).font(Tidbits.TypeRamp.l3)
             }
             .foregroundStyle(fill.legibleForeground)
@@ -430,7 +436,7 @@ private struct NightEntrySheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Trivia Night")
-                .font(.system(size: 30, weight: .black, design: .rounded))
+                .scaledFont(30, weight: .black, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
             Text("A night of mixed rounds — every kind of question. Host for the room, or join someone's code. Apple or Android, same code.")
                 .font(Tidbits.TypeRamp.l5)
@@ -455,13 +461,13 @@ private struct NightEntrySheet: View {
 
     private func nightRow(symbol: String, title: String, sub: String) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol).font(.system(size: 24, weight: .black))
+            Image(systemName: symbol).scaledFont(24, weight: .black).glyphGrowthCap()
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Tidbits.TypeRamp.l3)
                 Text(sub).font(Tidbits.TypeRamp.l5).opacity(0.9)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold))
+            Image(systemName: "chevron.right").scaledFont(15, weight: .bold).glyphGrowthCap()
         }
         .foregroundStyle(Color.white)
         .padding(16)
@@ -493,7 +499,12 @@ private struct CustomizeSheet: View {
     }
     // 150pt floor: every mode/category name fits ONE line — narrower cells
     // mid-word-wrapped "Survival"/"Geography" (the owner's "text is bad" bug).
-    private let grid = [GridItem(.adaptive(minimum: 150), spacing: 10)]
+    // §14.4: the floor grows with the text so a name still fits its chip; at the
+    // accessibility sizes the grid is one column and a long name may wrap.
+    @ScaledMetric(relativeTo: .headline) private var chipFloor: CGFloat = 150
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var grid: [GridItem] { [GridItem(.adaptive(minimum: min(chipFloor, 300)), spacing: 10)] }
+    private var chipLines: Int? { typeSize.isAccessibilitySize ? nil : 1 }
 
     init(initial: LaunchRequest, presets: [GamePreset],
          onStart: @escaping (LaunchRequest) -> Void,
@@ -623,7 +634,7 @@ private struct CustomizeSheet: View {
                     Button { category = c } label: {
                         Text(c.name)
                             .font(Tidbits.TypeRamp.l3)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .lineLimit(chipLines).minimumScaleFactor(0.8)
                             .foregroundStyle(on ? c.color.legibleForeground : Tidbits.Palette.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.horizontal, 12).padding(.vertical, 11)
@@ -635,6 +646,7 @@ private struct CustomizeSheet: View {
                             .opacity(thin && !on ? 0.45 : 1)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
             if !canFill(category) {
@@ -662,7 +674,7 @@ private struct CustomizeSheet: View {
                     } label: {
                         Text(p.name)
                             .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .lineLimit(chipLines).minimumScaleFactor(0.8)
                             .frame(maxWidth: .infinity)
                             .padding(.horizontal, 12).padding(.vertical, 11)
                             .background(Capsule().fill(Tidbits.Palette.surface))
@@ -692,7 +704,7 @@ private struct DailyCard: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: playedScore == nil ? "sun.max.fill" : "checkmark.seal.fill")
-                    .font(.system(size: 34, weight: .black))
+                    .scaledFont(34, weight: .black).glyphGrowthCap()
                     .foregroundStyle(Tidbits.Palette.ink)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("DAILY TIDBIT")
@@ -716,7 +728,7 @@ private struct DailyCard: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right.circle.fill")
-                    .font(.system(size: 26, weight: .bold))
+                    .scaledFont(26, weight: .bold).glyphGrowthCap()
                     .foregroundStyle(Tidbits.Palette.ink)
             }
             .padding(18)
@@ -788,7 +800,7 @@ private struct TriviaNightCard: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: "party.popper.fill")
-                    .font(.system(size: 30, weight: .black))
+                    .scaledFont(30, weight: .black).glyphGrowthCap()
                     .foregroundStyle(Tidbits.Palette.coral.legibleForeground)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("TRIVIA NIGHT")
@@ -801,7 +813,7 @@ private struct TriviaNightCard: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right.circle.fill")
-                    .font(.system(size: 26, weight: .bold))
+                    .scaledFont(26, weight: .bold).glyphGrowthCap()
                     .foregroundStyle(Tidbits.Palette.coral.legibleForeground)
             }
             .padding(18)
@@ -822,7 +834,7 @@ private struct JoinGameCard: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: "qrcode.viewfinder")
-                    .font(.system(size: 30, weight: .black))
+                    .scaledFont(30, weight: .black).glyphGrowthCap()
                 VStack(alignment: .leading, spacing: 3) {
                     Text("JOIN A GAME")
                         .font(Tidbits.TypeRamp.l2)
@@ -832,7 +844,7 @@ private struct JoinGameCard: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right.circle.fill")
-                    .font(.system(size: 26, weight: .bold))
+                    .scaledFont(26, weight: .bold).glyphGrowthCap()
             }
             .foregroundStyle(Tidbits.Palette.teal.legibleForeground)
             .padding(18)
@@ -857,7 +869,7 @@ private struct ClubDoorCard: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: isClub ? "star.circle.fill" : "star.circle")
-                    .font(.system(size: 24, weight: .bold))
+                    .scaledFont(24, weight: .bold).glyphGrowthCap()
                     .foregroundStyle(Tidbits.Palette.blue).frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Tidbits Club").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
@@ -867,7 +879,7 @@ private struct ClubDoorCard: View {
                         .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
+                Image(systemName: "chevron.right").scaledFont(14, weight: .bold).glyphGrowthCap()
                     .foregroundStyle(Tidbits.Palette.inkSoft)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -881,12 +893,13 @@ private struct ModeChip: View {
     let mode: GameMode
     let selected: Bool
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: mode.symbol).font(.system(size: 15, weight: .bold))
+                Image(systemName: mode.symbol).scaledFont(15, weight: .bold)
                 Text(mode.title).font(Tidbits.TypeRamp.l3)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
             }
             .foregroundStyle(selected ? mode.accent.legibleForeground : Tidbits.Palette.ink)
             .frame(maxWidth: .infinity)
@@ -895,6 +908,7 @@ private struct ModeChip: View {
             .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 #endif

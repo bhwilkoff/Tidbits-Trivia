@@ -32,6 +32,43 @@ private struct ReadableColumn: ViewModifier {
 
 private extension View {
     func readableColumn() -> some View { modifier(ReadableColumn()) }
+
+    /// A size that follows Dynamic Type (iOS-DESIGN §14.2). The extension's own copy
+    /// of Core's `scaledFont`, for the same reason the palette is a copy.
+    func scaledFont(_ size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default,
+                    monospacedDigit: Bool = false) -> some View {
+        modifier(MsgScaledFont(size: size, weight: weight, design: design, monospacedDigit: monospacedDigit))
+    }
+}
+
+private struct MsgScaledFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    let weight: Font.Weight
+    let design: Font.Design
+    let monospacedDigit: Bool
+
+    init(size: CGFloat, weight: Font.Weight, design: Font.Design, monospacedDigit: Bool) {
+        let style: Font.TextStyle = switch size {
+        case 30...: .largeTitle
+        case 21..<30: .title2
+        case 19..<21: .title3
+        case 17..<19: .body
+        case 16..<17: .callout
+        case 15..<16: .subheadline
+        case 13..<15: .footnote
+        case 12..<13: .caption
+        default: .caption2
+        }
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.weight = weight
+        self.design = design
+        self.monospacedDigit = monospacedDigit
+    }
+
+    func body(content: Content) -> some View {
+        let font = Font.system(size: size, weight: weight, design: design)
+        content.font(monospacedDigit ? font.monospacedDigit() : font)
+    }
 }
 
 /// The drawer. A few hundred points tall — one line and one button, nothing more.
@@ -45,16 +82,23 @@ struct CompactPromptView: View {
             MsgPalette.bg.ignoresSafeArea()
             VStack(spacing: 6) {
                 Text(headline)
-                    .font(.system(size: 19, weight: .black, design: .rounded))
+                    .scaledFont(19, weight: .black, design: .rounded)
                     .foregroundStyle(MsgPalette.ink)
                 Text(subhead)
-                    .font(.system(size: 13, weight: .medium))
+                    .scaledFont(13, weight: .medium)
                     .foregroundStyle(MsgPalette.inkSoft)
             }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture(perform: action)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
         }
+        // iOS-DESIGN §14.3: the compact drawer is a fixed height Messages chooses, so
+        // its two lines stop growing at AX1. Expanded, everything scales.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -66,6 +110,7 @@ struct StartRoundView: View {
 
     @State private var name = UserDefaults.standard.string(forKey: "tidbits.msg.name") ?? ""
     @State private var category: String? = nil
+    @ScaledMetric(relativeTo: .footnote) private var chipFloor: CGFloat = 104
 
     private let categories: [(String, String)] = [
         ("Surprise me", ""), ("Screen", "screen"), ("Geography", "geography"),
@@ -84,15 +129,15 @@ struct StartRoundView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("SEND A ROUND")
-                            .font(.system(size: 24, weight: .black, design: .rounded))
+                            .scaledFont(24, weight: .black, design: .rounded)
                             .foregroundStyle(MsgPalette.ink)
                         Text("Five questions. Everyone in the chat answers, and you all see the story behind each one.")
-                            .font(.system(size: 14))
+                            .scaledFont(14)
                             .foregroundStyle(MsgPalette.inkSoft)
 
                         TextField("Your name", text: $name)
                             .textFieldStyle(.plain)
-                            .font(.system(size: 17, weight: .semibold))
+                            .scaledFont(17, weight: .semibold)
                             // Explicit, never inherited. This palette is fixed cream
                             // and ink; a control that takes its colour from the
                             // environment is one appearance change away from being
@@ -105,9 +150,9 @@ struct StartRoundView: View {
                                 .strokeBorder(MsgPalette.ink.opacity(0.15), lineWidth: 2))
 
                         Text("CATEGORY")
-                            .font(.system(size: 11, weight: .bold))
+                            .scaledFont(11, weight: .bold)
                             .foregroundStyle(MsgPalette.inkSoft)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)],
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: min(chipFloor, 280)), spacing: 8)],
                                   spacing: 8) {
                             ForEach(categories, id: \.1) { label, id in
                                 let selected = (category ?? "") == id
@@ -115,7 +160,7 @@ struct StartRoundView: View {
                                     category = id.isEmpty ? nil : id
                                 } label: {
                                     Text(label)
-                                        .font(.system(size: 14, weight: .semibold))
+                                        .scaledFont(14, weight: .semibold)
                                         .foregroundStyle(selected ? .white : MsgPalette.ink)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 10)
@@ -124,6 +169,7 @@ struct StartRoundView: View {
                                             MsgPalette.ink.opacity(selected ? 0 : 0.15), lineWidth: 2))
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityAddTraits(selected ? .isSelected : [])
                             }
                         }
 
@@ -134,7 +180,7 @@ struct StartRoundView: View {
                             onStart(category, final)
                         } label: {
                             Text("Send to the chat")
-                                .font(.system(size: 17, weight: .bold))
+                                .scaledFont(17, weight: .bold)
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
@@ -196,7 +242,7 @@ struct RoundView: View {
                     .readableColumn()
                 } else {
                     Text("This round needs a newer version of Tidbits.")
-                        .font(.system(size: 15))
+                        .scaledFont(15)
                         .foregroundStyle(MsgPalette.inkSoft)
                         .padding(28)
                 }
@@ -207,10 +253,10 @@ struct RoundView: View {
     private func header(_ q: PackQuestion) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("QUESTION \(state.index + 1) OF \(state.questionIDs.count) · \(q.categoryID.uppercased())")
-                .font(.system(size: 11, weight: .bold))
+                .scaledFont(11, weight: .bold)
                 .foregroundStyle(MsgPalette.inkSoft)
             Text(q.prompt)
-                .font(.system(size: 20, weight: .black, design: .rounded))
+                .scaledFont(20, weight: .black, design: .rounded)
                 .foregroundStyle(MsgPalette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -221,7 +267,7 @@ struct RoundView: View {
     private var joinCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Join this round")
-                .font(.system(size: 15, weight: .bold))
+                .scaledFont(15, weight: .bold)
                 .foregroundStyle(MsgPalette.ink)
             TextField("Your name", text: $name)
                 .textFieldStyle(.plain)
@@ -235,14 +281,14 @@ struct RoundView: View {
                 // The 5,000-character wire budget is finite and a big group can reach
                 // it. Saying so is better than a send that silently fails.
                 Text("This round is full — start a new one to play.")
-                    .font(.system(size: 13)).foregroundStyle(MsgPalette.coral)
+                    .scaledFont(13).foregroundStyle(MsgPalette.coral)
             } else {
                 Button(action: joinTapped) {
                     // Broken out of a single long modifier chain: the type-checker
                     // timed out on it ("unable to type-check this expression in
                     // reasonable time"), which is a compile failure, not a warning.
                     Text("Join")
-                        .font(.system(size: 16, weight: .bold))
+                        .scaledFont(16, weight: .bold)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
@@ -282,12 +328,13 @@ struct RoundView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Text("\(i + 1)")
-                            .font(.system(size: 13, weight: .black))
+                            .scaledFont(13, weight: .black)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // a numeral in a fixed disc
                             .foregroundStyle(.white)
                             .frame(width: 26, height: 26)
                             .background(Circle().fill(MsgPalette.ink))
                         Text(opt)
-                            .font(.system(size: 16, weight: .semibold))
+                            .scaledFont(16, weight: .semibold)
                             .foregroundStyle(MsgPalette.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -309,20 +356,20 @@ struct RoundView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text(right ? "Correct" : "Not quite")
-                    .font(.system(size: 15, weight: .black))
+                    .scaledFont(15, weight: .black)
                     .foregroundStyle(right ? MsgPalette.mint : MsgPalette.coral)
                 Text("· \(q.options[q.correctIndex])")
-                    .font(.system(size: 15, weight: .semibold))
+                    .scaledFont(15, weight: .semibold)
                     .foregroundStyle(MsgPalette.ink)
             }
             Text(q.explanation)
-                .font(.system(size: 15))
+                .scaledFont(15)
                 .foregroundStyle(MsgPalette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(state.currentQuestionComplete
                  ? "Everyone has answered."
                  : "Waiting for the others to answer.")
-                .font(.system(size: 13))
+                .scaledFont(13)
                 .foregroundStyle(MsgPalette.inkSoft)
         }
         .padding(14)
@@ -332,15 +379,15 @@ struct RoundView: View {
     private var scoreboard: some View {
         let key: (String) -> Int? = { QuestionPack.shared.correctIndex(id: $0) }
         return VStack(alignment: .leading, spacing: 6) {
-            Text("SCORES").font(.system(size: 11, weight: .bold))
+            Text("SCORES").scaledFont(11, weight: .bold)
                 .foregroundStyle(MsgPalette.inkSoft)
             ForEach(state.players, id: \.id) { p in
                 HStack {
-                    Text(p.name).font(.system(size: 15, weight: .semibold))
+                    Text(p.name).scaledFont(15, weight: .semibold)
                         .foregroundStyle(MsgPalette.ink)
                     Spacer()
                     Text("\(state.score(p, correctIndexFor: key))")
-                        .font(.system(size: 15, weight: .black).monospacedDigit())
+                        .scaledFont(15, weight: .black, monospacedDigit: true)
                         .foregroundStyle(MsgPalette.ink)
                 }
             }
@@ -395,17 +442,17 @@ struct FinishedRoundView: View {
     private var banner: some View {
         VStack(spacing: 6) {
             Text("ROUND COMPLETE")
-                .font(.system(size: 11, weight: .bold))
+                .scaledFont(11, weight: .bold)
                 .foregroundStyle(.white.opacity(0.85))
                 .tracking(1.2)
             Text(headline)
-                .font(.system(size: 30, weight: .black, design: .rounded))
+                .scaledFont(30, weight: .black, design: .rounded)
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             if let mine = myLine {
                 Text(mine)
-                    .font(.system(size: 14, weight: .semibold))
+                    .scaledFont(14, weight: .semibold)
                     .foregroundStyle(.white.opacity(0.9))
             }
         }
@@ -434,7 +481,7 @@ struct FinishedRoundView: View {
     private var scores: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("FINAL SCORES")
-                .font(.system(size: 11, weight: .bold))
+                .scaledFont(11, weight: .bold)
                 .foregroundStyle(MsgPalette.inkSoft)
             VStack(spacing: 0) {
                 ForEach(Array(ranked.enumerated()), id: \.element.player.id) { i, row in
@@ -464,16 +511,16 @@ struct FinishedRoundView: View {
         HStack(spacing: 10) {
             // A leader is marked by weight and colour, not a trophy glyph.
             Text(row.top ? "WON" : "")
-                .font(.system(size: 9, weight: .black))
+                .scaledFont(9, weight: .black)
                 .foregroundStyle(MsgPalette.coral)
-                .frame(width: 30, alignment: .leading)
+                .frame(minWidth: 30, alignment: .leading)
             Text(row.player.name)
-                .font(.system(size: 16, weight: row.top ? .black : .semibold))
+                .scaledFont(16, weight: row.top ? .black : .semibold)
                 .foregroundStyle(MsgPalette.ink)
-                .lineLimit(1)
+                .lineLimit(2)
             Spacer(minLength: 8)
             Text("\(row.score)")
-                .font(.system(size: 17, weight: .black).monospacedDigit())
+                .scaledFont(17, weight: .black, monospacedDigit: true)
                 .foregroundStyle(row.top ? MsgPalette.coral : MsgPalette.ink)
         }
         .padding(.horizontal, 14)
@@ -485,7 +532,7 @@ struct FinishedRoundView: View {
     private var answers: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("THE ANSWERS")
-                .font(.system(size: 11, weight: .bold))
+                .scaledFont(11, weight: .bold)
                 .foregroundStyle(MsgPalette.inkSoft)
             ForEach(Array(state.questionIDs.enumerated()), id: \.offset) { i, qid in
                 if let q = QuestionPack.shared.question(id: qid) {
@@ -501,10 +548,10 @@ struct FinishedRoundView: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("\(index + 1)")
-                    .font(.system(size: 11, weight: .black))
+                    .scaledFont(11, weight: .black)
                     .foregroundStyle(MsgPalette.inkSoft)
                 Text(q.prompt)
-                    .font(.system(size: 15, weight: .bold))
+                    .scaledFont(15, weight: .bold)
                     .foregroundStyle(MsgPalette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -514,16 +561,16 @@ struct FinishedRoundView: View {
                 // answer without a verdict they never earned.
                 if mine != nil {
                     Text(right ? "Correct" : "Missed")
-                        .font(.system(size: 12, weight: .black))
+                        .scaledFont(12, weight: .black)
                         .foregroundStyle(right ? MsgPalette.mint : MsgPalette.coral)
                 }
                 Text(q.options[q.correctIndex])
-                    .font(.system(size: 14, weight: .semibold))
+                    .scaledFont(14, weight: .semibold)
                     .foregroundStyle(MsgPalette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(q.explanation)
-                .font(.system(size: 14))
+                .scaledFont(14)
                 .foregroundStyle(MsgPalette.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -537,7 +584,7 @@ struct FinishedRoundView: View {
     private var playAgain: some View {
         Button(action: onPlayAgain) {
             Text("Send another round")
-                .font(.system(size: 17, weight: .bold))
+                .scaledFont(17, weight: .bold)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)

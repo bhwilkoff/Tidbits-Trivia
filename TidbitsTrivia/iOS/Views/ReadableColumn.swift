@@ -57,6 +57,14 @@ enum ReadableWidth {
     static let twoColumnFloor: CGFloat = 700
     /// A screen that is one centred form or one decision.
     static let control: CGFloat = 520
+
+    /// §13.1 + §14.5: two columns need regular width, the measured room, AND a text size
+    /// that leaves each column a usable measure. At the accessibility sizes a half-width
+    /// column holds three words a line, so the screen reads as one column instead.
+    static func allowsTwoColumns(hSize: UserInterfaceSizeClass?, width: CGFloat,
+                                 typeSize: DynamicTypeSize) -> Bool {
+        hSize == .regular && width >= twoColumnFloor && !typeSize.isAccessibilitySize
+    }
 }
 
 // MARK: - Two columns at regular width (iOS-DESIGN §13.4)
@@ -188,16 +196,71 @@ struct AdaptiveColumns<Content: View>: View {
     @ViewBuilder var content: Content
 
     @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var width: CGFloat = 0
     @State private var fold: ClosedRange<CGFloat>?
 
     var body: some View {
-        let two = enabled && hSize == .regular && width >= ReadableWidth.twoColumnFloor
+        let two = enabled && ReadableWidth.allowsTwoColumns(hSize: hSize, width: width, typeSize: typeSize)
         ColumnsLayout(twoColumns: two, spacing: spacing, alignment: alignment, fold: two ? fold : nil) {
             content
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .readsFold($fold)
+    }
+}
+
+// MARK: - A message with its actions pinned below (iOS-DESIGN §14.5)
+
+/// The "Spacer, message, Spacer, buttons" screen (a hand-off, a turn's score, a shared
+/// quiz) rebuilt so it survives large text: the message centres in a scroll view that
+/// scrolls once it is taller than the window, and the actions stay pinned beneath it.
+/// The Spacer version clipped the message (and could push the buttons off screen) at
+/// the accessibility sizes.
+struct PinnedActionPage<Content: View, Actions: View>: View {
+    var spacing: CGFloat = 20
+    @ViewBuilder var content: Content
+    @ViewBuilder var actions: Actions
+    @State private var height: CGFloat = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: spacing) { content }
+                .frame(maxWidth: .infinity)
+                .centredInScroll(height)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .readsHeight($height)
+        .safeAreaInset(edge: .bottom, spacing: spacing) {
+            VStack(spacing: 12) { actions }
+        }
+    }
+}
+
+// MARK: - Rows that reflow at large text sizes (iOS-DESIGN §14.4)
+
+/// A row of peers (two buttons, a pair of tiles, a strip of stats) that becomes a
+/// column once the reader's text size is too large for them to share a line. ONE
+/// `AnyLayout` whose kind changes, never `if large { VStack } else { HStack }`, so the
+/// children keep their identity and state when the text size changes (§13.3).
+/// To push a trailing child to the edge in the row, give the leading child
+/// `.frame(maxWidth: .infinity, alignment: .leading)`; never a `Spacer`, which in the
+/// column squeezed the text above it to one truncated line.
+struct ReflowStack<Content: View>: View {
+    var spacing: CGFloat = 14
+    /// The text size at which the row becomes a column.
+    var columnAt: DynamicTypeSize = .accessibility1
+    var rowAlignment: VerticalAlignment = .center
+    var columnAlignment: HorizontalAlignment = .leading
+    @ViewBuilder var content: Content
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize >= columnAt
+            ? AnyLayout(VStackLayout(alignment: columnAlignment, spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: rowAlignment, spacing: spacing))
+        layout { content }
     }
 }
 

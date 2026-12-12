@@ -80,7 +80,7 @@ struct ExpeditionsView: View {
             Text("Completed").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
             ForEach(certificates) { cert in
                 HStack(spacing: 12) {
-                    Image(systemName: "rosette").font(.system(size: 22, weight: .black)).foregroundStyle(Tidbits.Palette.pink)
+                    Image(systemName: "rosette").scaledFont(22, weight: .black).foregroundStyle(Tidbits.Palette.pink)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(cert.title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         Text("\(cert.stagesCompleted) stages · \(cert.totalScore) correct · \(cert.completedAt.formatted(date: .abbreviated, time: .omitted))")
@@ -121,10 +121,13 @@ private struct ExpeditionRow: View {
         return expedition.subtitle
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: expedition.symbol)
-                .font(.system(size: 28, weight: .black))
+                .scaledFont(28, weight: .black)
+                .glyphGrowthCap()
                 .foregroundStyle(domainColor.legibleForeground)
             VStack(alignment: .leading, spacing: 3) {
                 Text(expedition.title.uppercased())
@@ -136,11 +139,12 @@ private struct ExpeditionRow: View {
                     .font(Tidbits.TypeRamp.l5)
                     .foregroundStyle(domainColor.legibleForeground.opacity(0.85))
                     .multilineTextAlignment(.leading)
-                    .lineLimit(3)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right.circle.fill")
-                .font(.system(size: 24, weight: .bold))
+                .scaledFont(24, weight: .bold)
+                .glyphGrowthCap()
                 .foregroundStyle(domainColor.legibleForeground)
         }
         .padding(16)
@@ -152,6 +156,7 @@ private struct ExpeditionRow: View {
 // MARK: - Expedition map (the stage path — a real preview even for non-members)
 
 private struct ExpeditionMapView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let expedition: Expedition
     let isClub: Bool
     let progress: ExpeditionProgress?
@@ -220,13 +225,15 @@ private struct ExpeditionMapView: View {
                     .frame(width: 34, height: 34)
                     .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                 if done {
-                    Image(systemName: "checkmark").font(.system(size: 14, weight: .black)).foregroundStyle(.white)
+                    Image(systemName: "checkmark").scaledFont(14, weight: .black).foregroundStyle(.white)
                 } else if locked {
-                    Image(systemName: "lock.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Tidbits.Palette.inkSoft)
+                    Image(systemName: "lock.fill").scaledFont(12, weight: .bold).foregroundStyle(Tidbits.Palette.inkSoft)
                 } else {
                     Text("\(stage.index + 1)").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.pink.legibleForeground)
                 }
             }
+            .glyphGrowthCap()
+            .accessibilityLabel(done ? "Completed" : (locked ? "Locked" : "Stage \(stage.index + 1)"))
             VStack(alignment: .leading, spacing: 3) {
                 Text(stage.title)
                     .font(Tidbits.TypeRamp.l3)
@@ -234,7 +241,7 @@ private struct ExpeditionMapView: View {
                 Text(stage.blurb)
                     .font(Tidbits.TypeRamp.l5)
                     .foregroundStyle(Tidbits.Palette.inkSoft)
-                    .lineLimit(2)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 if isCurrent {
                     Button("Play") { onPlayStage(stage.index) }
                         .buttonStyle(.borderedProminent)
@@ -290,7 +297,7 @@ struct ExpeditionStageResultView: View {
     private var headline: some View {
         VStack(spacing: 8) {
             Image(systemName: certificate != nil ? "rosette" : (passed ? "checkmark.seal.fill" : "arrow.counterclockwise.circle.fill"))
-                .font(.system(size: 48))
+                .scaledFont(48)
                 .foregroundStyle(passed ? Tidbits.Palette.mint : Tidbits.Palette.coral)
             Text(certificate != nil ? "EXPEDITION COMPLETE" : (passed ? "STAGE \(stage.index + 1) PASSED" : "NOT QUITE"))
                 .font(Tidbits.TypeRamp.l1)
@@ -313,7 +320,7 @@ struct ExpeditionStageResultView: View {
     }
 
     private var statsRow: some View {
-        HStack(spacing: 12) {
+        ReflowStack(spacing: 12) {
             StatBox(value: "\(summary.correct)/\(summary.total)", label: "Correct", tint: Tidbits.Palette.blue)
             StatBox(value: "\(stage.passBar)", label: "Pass bar", tint: Tidbits.Palette.pink)
             StatBox(value: "\(min(stage.index + (passed ? 2 : 1), expedition.stageCount))/\(expedition.stageCount)",
@@ -324,7 +331,7 @@ struct ExpeditionStageResultView: View {
     private func certificateCard(_ cert: ExpeditionCertificate) -> some View {
         VStack(spacing: 6) {
             Text("CERTIFICATE EARNED").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
-            Text(cert.title).font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+            Text(cert.title).scaledFont(22, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             Text("\(cert.stagesCompleted) stages · \(cert.totalScore) correct total")
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
         }

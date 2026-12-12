@@ -52,7 +52,7 @@ struct LiveRecapView: View {
                                 #if os(tvOS)
                                 // A TV opens no browser: name the article, do not offer a focusable
                                 // button (it drew as a capsule floating over the card).
-                                Label("From Wikipedia · \(t)", systemImage: "book").font(.system(size: 21)).foregroundStyle(tenFoot ? Color.white.opacity(0.78) : Tidbits.Palette.inkSoft)
+                                Label("From Wikipedia · \(t)", systemImage: "book").scaledFont(21).foregroundStyle(tenFoot ? Color.white.opacity(0.78) : Tidbits.Palette.inkSoft)
                                 #else
                                 LiveSourceLine(source: LiveRoom.Source(title: t, url: e.sourceURL))
                                 #endif

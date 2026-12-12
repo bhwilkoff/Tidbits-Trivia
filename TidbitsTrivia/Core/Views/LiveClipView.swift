@@ -111,6 +111,7 @@ struct LiveClipView: View {
                     .foregroundStyle(Tidbits.Palette.blue)
                     .frame(width: glyphSize * 1.5, height: glyphSize * 1.5)
             }
+            .accessibilityLabel(playing ? "Pause clip" : "Play clip")
             #if os(tvOS)
             .buttonStyle(.borderless)   // never .plain on tvOS — it kills focus; borderless keeps the glyph, not a platter
             #else

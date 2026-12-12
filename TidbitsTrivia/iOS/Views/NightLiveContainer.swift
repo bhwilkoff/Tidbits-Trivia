@@ -85,7 +85,7 @@ struct NightLiveContainer: View {
                 }
                 Text("Enter the code the host is showing").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
                 TextField("CODE", text: $code)
-                    .font(.system(size: 40, weight: .black, design: .rounded))
+                    .scaledFont(40, weight: .black, design: .rounded)
                     .multilineTextAlignment(.center)
                     .textInputAutocapitalization(.characters).autocorrectionDisabled()
                     .onChange(of: code) { _, v in code = String(v.uppercased().prefix(4)) }
@@ -124,8 +124,11 @@ struct NightLiveContainer: View {
         ScrollView {
             VStack(spacing: 22) {
                 HStack {
-                    Button(action: close) { Image(systemName: "xmark").font(.system(size: 16, weight: .black)) }
-                        .tint(Tidbits.Palette.ink)
+                    Button(action: close) {
+                        Image(systemName: "xmark").scaledFont(16, weight: .black).expandedHitTarget(horizontal: 14, vertical: 14)
+                    }
+                    .tint(Tidbits.Palette.ink)
+                    .accessibilityLabel("Leave")
                     Spacer()
                     Text("TRIVIA NIGHT").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft).kerning(1)
                     Spacer()
@@ -134,8 +137,9 @@ struct NightLiveContainer: View {
                 if live.role == .host && !live.autoPace {
                     VStack(spacing: 6) {
                         Text("SCAN-FREE JOIN CODE").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
-                        Text(live.roomCode).font(.system(size: 64, weight: .black, design: .rounded))
+                        Text(live.roomCode).scaledFont(64, weight: .black, design: .rounded)
                             .foregroundStyle(Tidbits.Palette.ink).kerning(4)
+                            .lineLimit(1).minimumScaleFactor(0.5)   // a code shrinks; it never truncates
                         Text("Others open Tidbits → Join a Night and enter this code.")
                             .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                             .multilineTextAlignment(.center)
@@ -179,9 +183,9 @@ struct NightLiveContainer: View {
             ForEach(live.players) { p in
                 HStack(spacing: 8) {
                     Image(systemName: p.isHost ? "star.fill" : "person.fill")
-                        .font(.system(size: 13)).foregroundStyle(p.isHost ? Tidbits.Palette.yellow : Tidbits.Palette.inkSoft)
+                        .scaledFont(13).foregroundStyle(p.isHost ? Tidbits.Palette.yellow : Tidbits.Palette.inkSoft)
                     Text(p.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                    if p.seat == live.mySeat { Text("YOU").font(.system(size: 10, weight: .black)).foregroundStyle(Tidbits.Palette.coral) }
+                    if p.seat == live.mySeat { Text("YOU").scaledFont(10, weight: .black).foregroundStyle(Tidbits.Palette.coral) }
                     Spacer()
                 }
                 .padding(.horizontal, 12).padding(.vertical, 10)

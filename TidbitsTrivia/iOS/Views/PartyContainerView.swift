@@ -59,34 +59,35 @@ struct PartyContainerView: View {
     }
 
     private var handoff: some View {
-        VStack(spacing: 22) {
-            Spacer()
+        PinnedActionPage(spacing: 22) {
             Image(systemName: "iphone.gen3.radiowaves.left.and.right")
-                .font(.system(size: 54, weight: .bold)).foregroundStyle(players[turn].color.legibleAccent)
+                .scaledFont(54, weight: .bold).foregroundStyle(players[turn].color.legibleAccent)
+                .accessibilityHidden(true)
             Text("Pass the phone to").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
             Text(players[turn].name)
-                .font(.system(size: 38, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                .scaledFont(38, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             Text("Turn \(turn + 1) of \(players.count) · \(questionCount) questions")
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
-            Spacer()
+                .multilineTextAlignment(.center)
+        } actions: {
             Button("I'm \(players[turn].name) — Start") { beginTurn() }
                 .buttonStyle(ChunkyButtonStyle(fill: players[turn].color, textColor: players[turn].color.legibleForeground))
                 .padding(.horizontal, Tidbits.Metric.pad)
                 .padding(.trailing, Tidbits.Metric.shadowOffset)
-            Button("Quit") { dismiss() }.tint(Tidbits.Palette.inkSoft).padding(.bottom, 12)
+            Button { dismiss() } label: { Text("Quit").expandedHitTarget() }
+                .tint(Tidbits.Palette.inkSoft).padding(.bottom, 12)
         }
         .readableColumn(ReadableWidth.control)          // §13.6
     }
 
     private var turnDone: some View {
-        VStack(spacing: 20) {
-            Spacer()
+        PinnedActionPage(spacing: 20) {
             Text("\(players[turn].name) scored").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
-            Text("\(lastTurnScore)").font(.system(size: 60, weight: .black, design: .rounded)).foregroundStyle(players[turn].color.legibleAccent)
+            Text("\(lastTurnScore)").scaledFont(60, weight: .black, design: .rounded).foregroundStyle(players[turn].color.legibleAccent)
             if turn + 1 < players.count {
                 runningBoard
             }
-            Spacer()
+        } actions: {
             Button(turn + 1 < players.count ? "Next Player" : "See Results") { advanceTurn() }
                 .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: .white))
                 .padding(.horizontal, Tidbits.Metric.pad).padding(.trailing, Tidbits.Metric.shadowOffset)
@@ -155,7 +156,11 @@ private struct PartySetupView: View {
                 HStack {
                     Text("Pass & Play").font(Tidbits.TypeRamp.l1).foregroundStyle(Tidbits.Palette.ink)
                     Spacer()
-                    Button { onCancel() } label: { Image(systemName: "xmark").font(.system(size: 16, weight: .black)).foregroundStyle(Tidbits.Palette.ink) }
+                    Button { onCancel() } label: {
+                        Image(systemName: "xmark").scaledFont(16, weight: .black).foregroundStyle(Tidbits.Palette.ink)
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Close")
                 }
                 Text("Everyone shares one phone. Same questions, fair and square.")
                     .font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -197,15 +202,21 @@ private struct PartySetupView: View {
     }
 
     private var stepperCard: some View {
-        HStack {
+        ReflowStack(spacing: 8, columnAt: .accessibility1) {
             Text("Players").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-            Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
             Button { if players.count > 2 { players.removeLast() } } label: {
-                Image(systemName: "minus.circle.fill").font(.system(size: 28)).foregroundStyle(players.count > 2 ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft.opacity(0.4))
+                Image(systemName: "minus.circle.fill").scaledFont(28).foregroundStyle(players.count > 2 ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft.opacity(0.4))
+                    .expandedHitTarget(horizontal: 8, vertical: 8)
             }
+            .accessibilityLabel("Remove a player")
             Text("\(players.count)").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink).frame(minWidth: 32)
             Button { if players.count < 4 { players.append(Player(name: "Player \(players.count + 1)", colorIndex: players.count)) } } label: {
-                Image(systemName: "plus.circle.fill").font(.system(size: 28)).foregroundStyle(players.count < 4 ? Tidbits.Palette.mint : Tidbits.Palette.inkSoft.opacity(0.4))
+                Image(systemName: "plus.circle.fill").scaledFont(28).foregroundStyle(players.count < 4 ? Tidbits.Palette.mint : Tidbits.Palette.inkSoft.opacity(0.4))
+                    .expandedHitTarget(horizontal: 8, vertical: 8)
+            }
+            .accessibilityLabel("Add a player")
             }
         }
         .padding(14).chunkyCard(fill: Tidbits.Palette.bgDeep).padding(.trailing, Tidbits.Metric.shadowOffset)
@@ -222,16 +233,16 @@ private struct PartyScoreboardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                Text("🏆").font(.system(size: 56))
+                Text("🏆").scaledFont(56).accessibilityHidden(true)
                 Text(headline)
-                    .font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                    .scaledFont(30, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
                 ForEach(Array(players.enumerated()), id: \.element.id) { rank, p in
                     HStack(spacing: 14) {
-                        Text("\(rank + 1)").font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.inkSoft).frame(width: 28)
+                        Text("\(rank + 1)").scaledFont(22, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.inkSoft).frame(minWidth: 28)
                         Circle().fill(p.color).frame(width: 26, height: 26).overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                         Text(p.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         Spacer()
-                        Text("\(p.score)").font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                        Text("\(p.score)").scaledFont(22, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
                     }
                     .padding(16)
                     .chunkyCard(fill: isTop(p) ? Tidbits.Palette.yellow : Tidbits.Palette.surface)

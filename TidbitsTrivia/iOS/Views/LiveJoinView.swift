@@ -15,6 +15,7 @@ struct LiveJoinView: View {
     /// against the top with the bottom half of the display empty.
     @Environment(\.horizontalSizeClass) private var hSize
     private var isWide: Bool { hSize == .regular }
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
     @State private var client = LivePlayerClient()
     @State private var code = ""
@@ -35,7 +36,7 @@ struct LiveJoinView: View {
     /// tall (the open iPhone Duo in landscape is 951 x 669): stacked, the answers fell
     /// below the first screen.
     private var twoColumns: Bool {
-        isWide && room.width >= ReadableWidth.twoColumnFloor && room.width > room.height
+        ReadableWidth.allowsTwoColumns(hSize: hSize, width: room.width, typeSize: typeSize) && room.width > room.height
     }
 
     var body: some View {
@@ -96,11 +97,11 @@ struct LiveJoinView: View {
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Capsule().fill(Tidbits.Palette.coral))
                 .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
-            Text("Join the game").font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+            Text("Join the game").scaledFont(30, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             Text("Enter a host's code — a Tidbits Live event or a nearby Trivia Night.").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).multilineTextAlignment(.center)
             TextField("CODE", text: $code)
                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
-                .multilineTextAlignment(.center).font(.system(size: 30, weight: .black, design: .monospaced))
+                .multilineTextAlignment(.center).scaledFont(30, weight: .black, design: .monospaced)
                 .kerning(8).padding(16)
                 .background(RoundedRectangle(cornerRadius: 14).fill(.white))
                 .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
@@ -154,10 +155,12 @@ struct LiveJoinView: View {
             }
             .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
             .disabled(client.joining || probing)
-            Button("Cancel") { dismiss() }.font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).padding(.top, 4)
+            Button { dismiss() } label: { Text("Cancel").expandedHitTarget() }
+                .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).padding(.top, 4)
             Button { showRemote = true } label: {   // G6: the host drives the night from this phone
                 Label("Hosting? Drive the night from this phone", systemImage: "iphone.radiowaves.left.and.right")
                     .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.blue)
+                    .expandedHitTarget()
             }
             .accessibilityIdentifier("live.hostRemote")
         }
@@ -206,27 +209,31 @@ struct LiveJoinView: View {
     private var header: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(team.isEmpty ? "Your team" : team).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink).lineLimit(1)
-                Text("CODE \(client.code)").font(.system(size: 12, weight: .heavy, design: .monospaced)).foregroundStyle(Tidbits.Palette.inkSoft)
+                Text(team.isEmpty ? "Your team" : team).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink).lineLimit(2)
+                Text("CODE \(client.code)").scaledFont(12, weight: .heavy, design: .monospaced).foregroundStyle(Tidbits.Palette.inkSoft)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {
-                Text("\(client.score)").font(.system(size: 26, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                Text("\(client.score)").scaledFont(26, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
                 Text("points").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
             }
             Button { Task { await client.leave(); dismiss() } } label: {
-                Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Tidbits.Palette.ink)
+                Image(systemName: "xmark").scaledFont(13, weight: .bold).foregroundStyle(Tidbits.Palette.ink)
                     .frame(width: 34, height: 34).background(Circle().fill(.white)).overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
+                    .padding(5).contentShape(Rectangle()).padding(-5)   // §14.6: a 44pt target
             }
+            .accessibilityLabel("Leave game")
         }
         .padding(16)
+        // §14.3: a dense strip over the question; it stops growing at AX2.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private var lobbyView: some View {
         VStack(spacing: 10) {
             Text("YOU'RE IN").font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
                 .padding(.horizontal, 12).padding(.vertical, 5).background(Capsule().fill(Tidbits.Palette.mint))
-            Text("Waiting for the host to start…").font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink).multilineTextAlignment(.center)
+            Text("Waiting for the host to start…").scaledFont(22, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink).multilineTextAlignment(.center)
             Text("Keep this open — questions appear here.").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
         }
         .padding(.top, 40)
@@ -236,7 +243,7 @@ struct LiveJoinView: View {
         VStack(spacing: 10) {
             Text("THAT'S A WRAP").font(Tidbits.TypeRamp.l5).foregroundStyle(.white)
                 .padding(.horizontal, 12).padding(.vertical, 5).background(Capsule().fill(Tidbits.Palette.coral))
-            Text("Final score: \(client.score)").font(.system(size: 26, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+            Text("Final score: \(client.score)").scaledFont(26, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             LiveRecapView(book: client.recap)   // the learning payoff, before the social one
             if !client.coplayers.isEmpty { coplayersView }
             Button("Done") { Task { await client.leave(); dismiss() } }
@@ -280,8 +287,8 @@ struct LiveJoinView: View {
         ColumnsLayout(twoColumns: twoColumns, spacing: 14, alignment: .leading, fold: twoColumns ? fold : nil) {
         VStack(alignment: .leading, spacing: 14) {
             Text("ROUND \(p.round) · \(p.roundTitle.uppercased()) — Q\(p.qNum)/\(p.qTotal)")
-                .font(isWide ? .system(size: 16, weight: .heavy, design: .rounded)
-                             : Tidbits.TypeRamp.l6)
+                .scaledFont(isWide ? 16 : 15, weight: isWide ? .heavy : .bold, design: .rounded,
+                            relativeTo: .subheadline, monospacedDigit: !isWide)
                 .foregroundStyle(Tidbits.Palette.inkSoft)
             // G4: a player who joined mid-round never heard the host announce the
             // letter, so the rule rides the wire rather than the room's memory.
@@ -306,7 +313,7 @@ struct LiveJoinView: View {
                     .accessibilityIdentifier("live.worth")
             }
             Text(p.prompt)
-                .font(.system(size: twoColumns ? 28 : (isWide ? 34 : 24), weight: .black, design: .rounded))
+                .scaledFont(twoColumns ? 28 : (isWide ? 34 : 24), weight: .black, design: .rounded, relativeTo: .title)
                 .foregroundStyle(Tidbits.Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let d = p.deadline, !revealed { countdownView(d) }   // Wave A: on-screen timer
@@ -361,7 +368,7 @@ struct LiveJoinView: View {
                 } label: {
                     HStack {
                         Text(cur.flatMap { c in rounds.first { $0.index == c } }?.title ?? "Pick a round to double…")
-                            .font(.system(size: 17, weight: .bold, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                            .scaledFont(17, weight: .bold, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
                         Spacer()
                         Image(systemName: "chevron.up.chevron.down").foregroundStyle(Tidbits.Palette.inkSoft)
                     }
@@ -386,7 +393,7 @@ struct LiveJoinView: View {
             Stepper(value: Binding(get: { min(client.wager, maxBet) }, set: { client.wager = $0 }),
                     in: 0...maxBet, step: max(1, maxBet / 10)) {
                 Text("\(min(client.wager, maxBet)) of \(maxBet) pts")
-                    .font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                    .scaledFont(22, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             }
             .disabled(maxBet == 0)
             if maxBet == 0 { Text("No points to wager yet.").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft) }
@@ -424,6 +431,9 @@ struct LiveJoinView: View {
             Text("\(b.remaining) left · \(b.points) points on the board")
                 .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
         }
+        // §14.3: a categories x tiers board cannot reflow without stopping being a
+        // board; it stops growing at AX1 (the big screen carries the same grid).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Wave A: the shared countdown, ticking to the host's deadline (coral at ≤5s).
@@ -432,7 +442,7 @@ struct LiveJoinView: View {
             let remaining = (LiveClock.secondsRemaining(deadlineMS: deadlineMs, offsetMS: client.hostOffsetMS) ?? 0) * 1000
             let secs = Int((Double(remaining) / 1000).rounded(.up))
             Text(secs >= 60 ? String(format: "%d:%02d", secs / 60, secs % 60) : "\(secs)s")
-                .font(.system(size: 32, weight: .black, design: .rounded)).monospacedDigit()
+                .scaledFont(32, weight: .black, design: .rounded).monospacedDigit()
                 .foregroundStyle(secs <= 5 ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft)
         }
     }
@@ -459,7 +469,7 @@ struct LiveJoinView: View {
             } else {
                 Button { Task { await client.submitBuzz() } } label: {
                     Text("BUZZ")
-                        .font(.system(size: 46, weight: .black, design: .rounded))
+                        .scaledFont(46, weight: .black, design: .rounded)
                         .frame(maxWidth: .infinity).padding(.vertical, 34)
                 }
                 .buttonStyle(.borderedProminent).tint(Tidbits.Palette.coral)
@@ -500,11 +510,11 @@ struct LiveJoinView: View {
         let fill: Color = correct ? Tidbits.Palette.mint : wrong ? Color(red: 0.95, green: 0.82, blue: 0.80) : chosen ? Tidbits.Palette.blue.opacity(0.18) : .white
         return Button { Task { await client.submit(choice: i) } } label: {
             HStack(spacing: 12) {
-                Text("\(i + 1)").font(.system(size: isWide ? 19 : 15, weight: .black)).foregroundStyle(.white)
+                Text("\(i + 1)").scaledFont(isWide ? 19 : 15, weight: .black, relativeTo: .subheadline).glyphGrowthCap().foregroundStyle(.white)
                     .frame(width: 26, height: 26).background(RoundedRectangle(cornerRadius: 8).fill(Tidbits.Palette.ink))
                 Text(opt)
-                    .font(isWide ? .system(size: 24, weight: .semibold, design: .rounded)
-                                 : Tidbits.TypeRamp.l3)
+                    .scaledFont(isWide ? 24 : 17, weight: isWide ? .semibold : .bold, design: .rounded,
+                                relativeTo: .headline)
                     .foregroundStyle(correct ? .white : Tidbits.Palette.ink)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)

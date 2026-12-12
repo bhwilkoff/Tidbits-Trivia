@@ -21,7 +21,7 @@ struct LiveNumericAnswer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(value == value.rounded() ? "\(Int(value))\(unit)" : String(format: "%.1f%@", value, unit))
-                .font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                .scaledFont(30, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             Slider(value: $value, in: spec.min...spec.max, step: spec.step > 0 ? spec.step : 1)
                 .tint(Tidbits.Palette.blue).disabled(locked || sent)
             if !sent { liveSubmitButton(disabled: locked) { sent = true; onSubmit(value) } }
@@ -94,12 +94,14 @@ struct LiveOrderingAnswer: View {
             Text("Put them in order (top = first).").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             ForEach(Array(order.enumerated()), id: \.element) { pos, idx in
                 HStack(spacing: 10) {
-                    Text("\(pos + 1).").font(.system(size: 15, weight: .black)).foregroundStyle(Tidbits.Palette.inkSoft)
+                    Text("\(pos + 1).").scaledFont(15, weight: .black).foregroundStyle(Tidbits.Palette.inkSoft)
                     Text(items[idx]).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                     Spacer(minLength: 0)
                     if !locked && !sent {
-                        Button { move(pos, -1) } label: { Image(systemName: "chevron.up") }.disabled(pos == 0).buttonStyle(.plain)
-                        Button { move(pos, 1) } label: { Image(systemName: "chevron.down") }.disabled(pos == order.count - 1).buttonStyle(.plain)
+                        Button { move(pos, -1) } label: { Image(systemName: "chevron.up").expandedHitTarget(horizontal: 10, vertical: 12) }
+                            .disabled(pos == 0).buttonStyle(.plain).accessibilityLabel("Move \(items[idx]) up")
+                        Button { move(pos, 1) } label: { Image(systemName: "chevron.down").expandedHitTarget(horizontal: 10, vertical: 12) }
+                            .disabled(pos == order.count - 1).buttonStyle(.plain).accessibilityLabel("Move \(items[idx]) down")
                     }
                 }
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading).chunkyCard(fill: .white)

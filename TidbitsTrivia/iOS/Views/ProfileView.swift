@@ -18,6 +18,7 @@ struct ProfileView: View {
     @State private var confirmDelete = false
     @State private var deleting = false
     @State private var deleted = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
@@ -131,44 +132,49 @@ struct ProfileView: View {
 
     private func header(_ p: PlayerIdentity.Profile) -> some View {
         VStack(spacing: 12) {
-            Avatar(seed: p.avatarSeed, initials: Self.initials(p.name)).frame(width: 96, height: 96)
-                .onTapGesture { Task { await identity.rerollAvatar() } }   // L4 cosmetics
+            // A Button, not a tap gesture, so VoiceOver and Switch Control can reach it.
+            Button { Task { await identity.rerollAvatar() } } label: {   // L4 cosmetics
+                Avatar(seed: p.avatarSeed, initials: Self.initials(p.name)).frame(width: 96, height: 96)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Shuffle avatar colour")
             Text("Tap your avatar to shuffle its color").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
             Button { draftName = p.name; editingName = true } label: {
                 HStack(spacing: 6) {
                     Text(p.name).font(Tidbits.TypeRamp.l1).foregroundStyle(Tidbits.Palette.ink)
-                    Image(systemName: "pencil").font(.system(size: 15, weight: .bold)).foregroundStyle(Tidbits.Palette.inkSoft)
+                    Image(systemName: "pencil").scaledFont(15, weight: .bold).foregroundStyle(Tidbits.Palette.inkSoft)
                 }
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Edit name, \(p.name)")
         }
         .frame(maxWidth: .infinity).padding(.vertical, 8)
     }
 
     private func ratingCard(_ r: PlayerIdentity.Rating) -> some View {
-        HStack {
+        ReflowStack(spacing: 4, columnAt: .accessibility1) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("TIDBITS RATING").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                 Text(r.provisional ? "Provisional · \(r.games)/\(PlayerIdentity.Rating.establishedAt) games" : "\(r.games) games rated")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
-            Spacer()
-            Text("\(Int(r.value))").font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(Tidbits.Palette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text("\(Int(r.value))").scaledFont(40, weight: .black, design: .rounded, monospacedDigit: true).foregroundStyle(Tidbits.Palette.ink)
         }
         .padding(16).frame(maxWidth: .infinity).chunkyCard(fill: Tidbits.Palette.surface)
     }
 
     private func streakCard(_ s: PlayerIdentity.Streak) -> some View {
-        HStack {
+        ReflowStack(spacing: 4, columnAt: .accessibility1) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("STREAK").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                 Text("Longest \(s.longest) · \(s.freezes) freeze\(s.freezes == 1 ? "" : "s")")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 4) {
-                Image(systemName: "flame.fill").font(.system(size: 26)).foregroundStyle(Tidbits.Palette.coral)
-                Text("\(s.current)").font(.system(size: 40, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(Tidbits.Palette.ink)
+                Image(systemName: "flame.fill").scaledFont(26).foregroundStyle(Tidbits.Palette.coral)
+                Text("\(s.current)").scaledFont(40, weight: .black, design: .rounded, monospacedDigit: true).foregroundStyle(Tidbits.Palette.ink)
             }
         }
         .padding(16).frame(maxWidth: .infinity).chunkyCard(fill: Tidbits.Palette.surface)
@@ -176,7 +182,8 @@ struct ProfileView: View {
 
     private func statsGrid(_ st: PlayerIdentity.Stats) -> some View {
         let accuracy = st.questionsAnswered > 0 ? Int(Double(st.correct) / Double(st.questionsAnswered) * 100) : 0
-        return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: typeSize.isAccessibilitySize ? 1 : 2),
+                         spacing: 12) {
             statTile("Games", "\(st.gamesPlayed)")
             statTile("Accuracy", "\(accuracy)%")
             statTile("Live nights", "\(st.liveNights)")
@@ -186,7 +193,7 @@ struct ProfileView: View {
 
     private func statTile(_ label: String, _ value: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.system(size: 26, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(Tidbits.Palette.ink)
+            Text(value).scaledFont(26, weight: .black, design: .rounded, monospacedDigit: true).foregroundStyle(Tidbits.Palette.ink)
             Text(label.uppercased()).font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 16).chunkyCard(fill: Tidbits.Palette.surface)
@@ -257,7 +264,7 @@ struct Avatar: View {
         Circle()
             .fill(Color(hue: hue, saturation: 0.55, brightness: 0.85))
             .overlay(Circle().strokeBorder(Tidbits.Palette.ink, lineWidth: 3))
-            .overlay(Text(initials).font(.system(size: 34, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink))
+            .overlay(Text(initials).scaledFont(34, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink))
     }
 }
 
@@ -312,7 +319,7 @@ struct LeaderboardView: View {
     }
     private func friendRow(_ i: Int, _ f: FriendRank) -> some View {
         HStack(spacing: 10) {
-            Text("\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(Tidbits.Palette.inkSoft).frame(width: 30, alignment: .leading)
+            Text("\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(Tidbits.Palette.inkSoft).frame(minWidth: 30, alignment: .leading)
             Text(f.name).fontWeight(.semibold)
             if !f.isMe {   // L5: challenge to a duel
                 if challenged.contains(f.id) {
@@ -337,7 +344,7 @@ struct LeaderboardView: View {
     private func row(_ i: Int, _ r: LeaderboardRow) -> some View {
         let mine = !myUid.isEmpty && r.uid == myUid   // Wave E: defendable titles
         return HStack(spacing: 10) {
-            Text("\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(i == 0 ? Tidbits.Palette.ink : Tidbits.Palette.inkSoft).frame(width: 30, alignment: .leading)
+            Text("\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(i == 0 ? Tidbits.Palette.ink : Tidbits.Palette.inkSoft).frame(minWidth: 30, alignment: .leading)
             if i == 0 { Image(systemName: "crown.fill").foregroundStyle(Tidbits.Palette.yellow) }
             Text(r.name).fontWeight(.semibold)
             if mine { Text("YOU").font(.caption2.weight(.black)).foregroundStyle(Tidbits.Palette.blue) }

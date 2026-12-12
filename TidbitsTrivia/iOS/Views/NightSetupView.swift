@@ -14,6 +14,8 @@ struct NightSetupView: View {
     @State private var category: TriviaCategory = .named("mixed")
     @State private var presetName: String = "Pub Night"
     @State private var startMode: NightStartMode = .solo
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .headline) private var chipFloor: CGFloat = 150
 
     private var plan: NightPlan { NightPlan(rounds: rounds.filter { $0.count > 0 }) }
 
@@ -52,7 +54,7 @@ struct NightSetupView: View {
     private var modeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Who's playing").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
-            HStack(spacing: 10) {
+            ReflowStack(spacing: 10) {
                 modeChip(.solo, "Just this device", "person.fill", "Solo or pass-and-play")
                 modeChip(.host, "Host for others", "dot.radiowaves.left.and.right", "Everyone joins on their own device")
             }
@@ -63,7 +65,7 @@ struct NightSetupView: View {
         let on = startMode == mode
         return Button { startMode = mode } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 18, weight: .black))
+                Image(systemName: symbol).scaledFont(18, weight: .black)
                     .foregroundStyle(on ? Tidbits.Palette.coral.legibleForeground : Tidbits.Palette.ink)
                 Text(title).font(Tidbits.TypeRamp.l3).foregroundStyle(on ? Tidbits.Palette.coral.legibleForeground : Tidbits.Palette.ink)
                 Text(blurb).font(Tidbits.TypeRamp.l5)
@@ -76,6 +78,7 @@ struct NightSetupView: View {
             .padding(.trailing, Tidbits.Metric.shadowOffset)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     // MARK: Presets
@@ -101,8 +104,8 @@ struct NightSetupView: View {
                             ForEach(Array(preset.plan.rounds.enumerated()), id: \.offset) { i, round in
                                 HStack(spacing: 6) {
                                     Text("\(i + 1).").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
-                                        .frame(width: 18, alignment: .trailing)
-                                    Image(systemName: round.kind.symbol).font(.system(size: 11, weight: .bold))
+                                        .frame(minWidth: 18, alignment: .trailing)
+                                    Image(systemName: round.kind.symbol).scaledFont(11, weight: .bold)
                                         .foregroundStyle(round.kind.accent)
                                     Text(round.kind.nightRoundTitle).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.ink)
                                     Text("· \(round.count) questions").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -116,6 +119,7 @@ struct NightSetupView: View {
                     .padding(.trailing, Tidbits.Metric.shadowOffset)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(presetName == preset.name ? .isSelected : [])
             }
         }
     }
@@ -140,26 +144,33 @@ struct NightSetupView: View {
         let on = count > 0
         return HStack(spacing: 12) {
             Image(systemName: kind.symbol)
-                .font(.system(size: 15, weight: .black))
+                .scaledFont(15, weight: .black)
                 .foregroundStyle(on ? kind.accent.legibleForeground : Tidbits.Palette.inkSoft)
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(on ? kind.accent : Tidbits.Palette.surface))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
+                .glyphGrowthCap()
+            // §14.4: the stepper drops under the round's name at the accessibility sizes.
+            ReflowStack(spacing: 8, columnAt: .accessibility1) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(kind.nightRoundTitle).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                Text(kind.blurb).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).lineLimit(1)
+                Text(kind.blurb).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
             Stepper(value: Binding(
                 get: { count },
                 set: { setCount($0, for: kind) }), in: 0...10) {
                 Text(on ? "\(count)" : "—")
-                    .font(.system(size: 17, weight: .black, design: .rounded).monospacedDigit())
+                    .scaledFont(17, weight: .black, design: .rounded, monospacedDigit: true)
                     .foregroundStyle(on ? Tidbits.Palette.ink : Tidbits.Palette.inkSoft)
                     .frame(width: 28)
             }
             .labelsHidden()
             .fixedSize()
+            .accessibilityLabel("\(kind.nightRoundTitle) questions")
+            .accessibilityValue(on ? "\(count)" : "None")
+            }
         }
         .padding(12)
         .chunkyCard(fill: Tidbits.Palette.surface)
@@ -186,12 +197,12 @@ struct NightSetupView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Category").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
             // Wrapped grid, never a horizontal rail (Decision 036 native-first).
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: min(chipFloor, 300)), spacing: 10)], alignment: .leading, spacing: 10) {
                 ForEach(TriviaCategory.all) { cat in
                     let on = category.id == cat.id
                     Button { category = cat } label: {
                         Text(cat.name).font(Tidbits.TypeRamp.l3)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
                             .foregroundStyle(on ? cat.color.legibleForeground : Tidbits.Palette.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.horizontal, 12).padding(.vertical, 11)
@@ -199,6 +210,7 @@ struct NightSetupView: View {
                             .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
         }

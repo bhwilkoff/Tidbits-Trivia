@@ -53,7 +53,7 @@ struct MarathonResultsView: View {
                 .font(Tidbits.TypeRamp.l2)
                 .foregroundStyle(Tidbits.Palette.ink)
             Text("\(score.score)")
-                .font(.system(size: 64, weight: .black, design: .rounded))
+                .scaledFont(64, weight: .black, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
             Text("\(score.correct)/\(score.total) correct · \(Self.durationLabel(score.durationSeconds))")
                 .font(Tidbits.TypeRamp.l5)
@@ -72,7 +72,7 @@ struct MarathonResultsView: View {
             let delta = Int((score.accuracy - previous.accuracy) * 100)
             VStack(spacing: 4) {
                 Text(delta == 0 ? "Same as your last run" : "\(delta > 0 ? "+" : "")\(delta)% vs your last run")
-                    .font(.system(size: 20, weight: .black, design: .rounded))
+                    .scaledFont(20, weight: .black, design: .rounded)
                     .foregroundStyle(delta >= 0 ? Tidbits.Palette.mint : Tidbits.Palette.coral)
                 Text("Last run: \(Int(previous.accuracy * 100))% · this run: \(Int(score.accuracy * 100))%")
                     .font(Tidbits.TypeRamp.l5)
@@ -85,7 +85,7 @@ struct MarathonResultsView: View {
         } else {
             VStack(spacing: 4) {
                 Text("Your first Marathon")
-                    .font(.system(size: 20, weight: .black, design: .rounded))
+                    .scaledFont(20, weight: .black, design: .rounded)
                     .foregroundStyle(Tidbits.Palette.ink)
                 Text("Play another to see how you're improving")
                     .font(Tidbits.TypeRamp.l5)
@@ -99,7 +99,7 @@ struct MarathonResultsView: View {
     }
 
     private var statsRow: some View {
-        HStack(spacing: 12) {
+        ReflowStack(spacing: 12) {
             StatBox(value: "\(Int(score.accuracy * 100))%", label: "Accuracy", tint: Tidbits.Palette.blue)
             StatBox(value: "\(score.score)", label: "Score", tint: Tidbits.Palette.teal)
             StatBox(value: "\(allScores.count)", label: "Marathons", tint: Tidbits.Palette.coral)
@@ -124,10 +124,12 @@ struct MarathonResultsView: View {
     private func domainRow(_ stat: MarathonDomainStat) -> some View {
         let cat = TriviaCategory.named(stat.categoryID)
         return VStack(alignment: .leading, spacing: 5) {
-            HStack {
-                Image(systemName: cat.symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(cat.color.legibleAccent)
-                Text(cat.name).font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.ink)
-                Spacer()
+            ReflowStack(spacing: 8, columnAt: .accessibility1) {
+                HStack {
+                    Image(systemName: cat.symbol).scaledFont(13, weight: .bold).foregroundStyle(cat.color.legibleAccent)
+                    Text(cat.name).font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.ink)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Text("\(stat.correct)/\(stat.total) · \(Int(stat.accuracy * 100))%")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
@@ -213,7 +215,7 @@ struct MarathonHistoryView: View {
             }
             Spacer()
             Text("\(s.score)")
-                .font(.system(size: 20, weight: .black, design: .rounded))
+                .scaledFont(20, weight: .black, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.teal)
         }
         .padding(.vertical, 4)

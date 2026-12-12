@@ -81,18 +81,21 @@ private struct DomainAtlasRow: View {
         let cat = TriviaCategory.named(entry.categoryID)
         HStack(spacing: 12) {
             Image(systemName: cat.symbol).foregroundStyle(cat.color.legibleForeground)
+                .glyphGrowthCap()
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(cat.color))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 8) {
+                ReflowStack(spacing: 8, columnAt: .accessibility1) {
                     Text(cat.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                    Spacer()
-                    trajectoryBadge
-                    Text("\(Int((entry.accuracy * 100).rounded()))%")
-                        .font(.system(size: 17, weight: .black, design: .rounded))
-                        .foregroundStyle(Tidbits.Palette.ink)
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Tidbits.Palette.inkSoft)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 8) {
+                        trajectoryBadge
+                        Text("\(Int((entry.accuracy * 100).rounded()))%")
+                            .scaledFont(17, weight: .black, design: .rounded)
+                            .foregroundStyle(Tidbits.Palette.ink)
+                        Image(systemName: "chevron.right").scaledFont(12, weight: .bold).glyphGrowthCap().foregroundStyle(Tidbits.Palette.inkSoft)
+                    }
                 }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
@@ -119,8 +122,10 @@ private struct DomainAtlasRow: View {
                 Image(systemName: up ? "arrow.up" : "arrow.down")
                 Text("\(Int((abs(delta) * 100).rounded()))")
             }
-            .font(.system(size: 12, weight: .black, design: .rounded))
+            .scaledFont(12, weight: .black, design: .rounded)
             .foregroundStyle(.white)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(up ? "Up" : "Down") \(Int((abs(delta) * 100).rounded())) points")
             .padding(.horizontal, 7).padding(.vertical, 3)
             .background(Capsule().fill(up ? Tidbits.Palette.mint : Tidbits.Palette.coral))
         }
@@ -140,15 +145,18 @@ private struct DecayRow: View {
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(cat.color))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
+            // §14.4: the button drops under the domain at the accessibility sizes.
+            ReflowStack(spacing: 8, columnAt: .accessibility1) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(cat.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                 Text("\(Int((entry.pastAccuracy * 100).rounded()))% then → \(Int((entry.recentAccuracy * 100).rounded()))% now")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button("Shore it up", action: onPlay)
                 .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: .white))
                 .fixedSize()
+            }
         }
         .padding(12)
         .chunkyCard(fill: Tidbits.Palette.bgDeep)

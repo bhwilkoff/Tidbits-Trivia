@@ -13,7 +13,7 @@ struct MultiplayerSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Online Multiplayer")
-                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .scaledFont(30, weight: .black, design: .rounded)
                     .foregroundStyle(Tidbits.Palette.ink)
                 Text("Face an opponent on the same questions — fastest correct answers win.")
                     .font(Tidbits.TypeRamp.l5)
@@ -22,14 +22,14 @@ struct MultiplayerSheet: View {
                 // LIVE (Decision 039): Game Center matchmaking, Apple-to-Apple.
                 Button(action: onQuickMatch) {
                     HStack(spacing: 14) {
-                        Image(systemName: "globe.americas.fill").font(.system(size: 24, weight: .black))
+                        Image(systemName: "globe.americas.fill").scaledFont(24, weight: .black).glyphGrowthCap()
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Quick Match").font(Tidbits.TypeRamp.l3)
                             Text("Match with real players over Game Center")
                                 .font(Tidbits.TypeRamp.l5).opacity(0.9)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold))
+                        Image(systemName: "chevron.right").scaledFont(15, weight: .bold).glyphGrowthCap()
                     }
                     .foregroundStyle(Tidbits.Palette.blue.legibleForeground)
                     .padding(16)
@@ -59,7 +59,7 @@ struct MultiplayerSheet: View {
     private func botRow(_ bot: BotProfile, blurb: String, fill: Color) -> some View {
         Button { onPickBot(bot) } label: {
             HStack(spacing: 14) {
-                Image(systemName: "cpu").font(.system(size: 24, weight: .black))
+                Image(systemName: "cpu").scaledFont(24, weight: .black).glyphGrowthCap()
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(bot.name).font(Tidbits.TypeRamp.l3)
@@ -68,7 +68,7 @@ struct MultiplayerSheet: View {
                     Text(blurb).font(Tidbits.TypeRamp.l5).opacity(0.9)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold))
+                Image(systemName: "chevron.right").scaledFont(15, weight: .bold).glyphGrowthCap()
             }
             .foregroundStyle(fill.legibleForeground)
             .padding(16)
@@ -84,7 +84,7 @@ struct MultiplayerSheet: View {
 struct CPUTag: View {
     var body: some View {
         Text("CPU")
-            .font(.system(size: 11, weight: .black, design: .rounded))
+            .scaledFont(11, weight: .black, design: .rounded)
             .padding(.horizontal, 6).padding(.vertical, 2)
             .background(Capsule().fill(.black.opacity(0.25)))
     }
@@ -170,6 +170,8 @@ struct VersusStrip: View {
         .padding(.vertical, 8)
         .readableColumn(cap)
         .background(Tidbits.Palette.surface)
+        // §14.3: a one-line scoreboard over the game, capped with the HUD at AX2.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
@@ -220,7 +222,7 @@ struct VersusResultsView: View {
         ScrollView {
             VStack(spacing: 18) {
                 Text(won ? "You won! 🎉" : "\(match.standings.first?.bot.name ?? "The CPU") takes it")
-                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .scaledFont(30, weight: .black, design: .rounded)
                     .foregroundStyle(Tidbits.Palette.ink)
                     .padding(.top, 30)
                 VStack(spacing: 10) {
@@ -251,7 +253,7 @@ struct VersusResultsView: View {
             Text(name).font(Tidbits.TypeRamp.l3)
             if isCPU { CPUTag().foregroundStyle(Tidbits.Palette.ink) }
             Spacer(minLength: 0)
-            Text("\(score)").font(.system(size: 22, weight: .black, design: .rounded).monospacedDigit())
+            Text("\(score)").scaledFont(22, weight: .black, design: .rounded, monospacedDigit: true)
         }
         .foregroundStyle(Tidbits.Palette.ink)
         .padding(16)

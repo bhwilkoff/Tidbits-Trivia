@@ -80,7 +80,7 @@ struct ClubHubView: View {
 
     private var memberBanner: some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark.seal.fill").font(.system(size: 22)).foregroundStyle(Tidbits.Palette.mint)
+            Image(systemName: "checkmark.seal.fill").scaledFont(22).glyphGrowthCap().foregroundStyle(Tidbits.Palette.mint)
             VStack(alignment: .leading, spacing: 1) {
                 Text("You're a member").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                 Text("Everything below is yours. The rest of Tidbits stays free for everyone.")
@@ -104,7 +104,7 @@ struct ClubHubView: View {
                      _ tint: Color, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.system(size: 22, weight: .bold))
+                Image(systemName: icon).scaledFont(22, weight: .bold).glyphGrowthCap()
                     .foregroundStyle(tint).frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
@@ -112,7 +112,7 @@ struct ClubHubView: View {
                         .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
+                Image(systemName: "chevron.right").scaledFont(14, weight: .bold).glyphGrowthCap()
                     .foregroundStyle(Tidbits.Palette.inkSoft)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)

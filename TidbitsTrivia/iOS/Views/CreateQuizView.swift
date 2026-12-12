@@ -323,8 +323,9 @@ struct CreateQuizView: View {
 private struct FlowChips: View {
     let items: [String]
     let onTap: (String) -> Void
+    @ScaledMetric(relativeTo: .footnote) private var chipFloor: CGFloat = 120
     var body: some View {
-        let columns = [GridItem(.adaptive(minimum: 120), spacing: 10)]
+        let columns = [GridItem(.adaptive(minimum: min(chipFloor, 300)), spacing: 10)]
         LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
             ForEach(items, id: \.self) { item in
                 Button { onTap(item) } label: {
@@ -395,6 +396,7 @@ private struct SavedQuizRow: View {
     let onDelete: () -> Void
     var onShare: () -> Void = {}
     @State private var confirmingDelete = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: onPlay) {
@@ -402,15 +404,17 @@ private struct SavedQuizRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(record.title)
                         .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                        .lineLimit(1)
+                        .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                     Text(subtitle)
                         .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
-                        .lineLimit(1)
+                        .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "play.circle.fill")
-                    .font(.system(size: 26))
+                    .scaledFont(26)
+                    .glyphGrowthCap()
                     .foregroundStyle(Tidbits.Palette.grape)
+                    .accessibilityHidden(true)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -424,6 +428,9 @@ private struct SavedQuizRow: View {
                 Label("Delete", systemImage: "trash")
             }
         }
+        // The context menu's verbs, reachable without a long press (VoiceOver actions).
+        .accessibilityAction(named: "Share") { onShare() }
+        .accessibilityAction(named: "Delete") { confirmingDelete = true }
         .confirmationDialog("Delete \u{201C}\(record.title)\u{201D}?", isPresented: $confirmingDelete,
                             titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: onDelete)
@@ -497,15 +504,18 @@ private struct SharedQuizSheet: View {
     let quiz: SavedQuiz
     let onPlay: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var height: CGFloat = 0
 
+    // §14.5: the message scrolls and centres; the two buttons stay pinned below it,
+    // so at the largest text sizes nothing is pushed off the sheet.
     var body: some View {
+        ScrollView {
         VStack(spacing: 18) {
-            Spacer()
             Image(systemName: "sparkles.rectangle.stack.fill")
-                .font(.system(size: 46, weight: .bold))
+                .scaledFont(46, weight: .bold)
                 .foregroundStyle(Tidbits.Palette.grape)
             Text(quiz.title)
-                .font(.system(size: 30, weight: .black, design: .rounded))
+                .scaledFont(30, weight: .black, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
                 .multilineTextAlignment(.center)
             Text(subtitle)
@@ -514,13 +524,22 @@ private struct SharedQuizSheet: View {
             Text("Saved to your quizzes.")
                 .font(Tidbits.TypeRamp.l5)
                 .foregroundStyle(Tidbits.Palette.inkSoft)
-            Spacer()
-            Button(action: onPlay) { Text("Play this quiz") }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.grape, textColor: .white))
-            Button("Later") { dismiss() }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.surface, textColor: Tidbits.Palette.ink))
         }
         .padding(24)
+        .frame(maxWidth: .infinity)
+        .centredInScroll(height)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .readsHeight($height)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 18) {
+                Button(action: onPlay) { Text("Play this quiz") }
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.grape, textColor: .white))
+                Button("Later") { dismiss() }
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.surface, textColor: Tidbits.Palette.ink))
+            }
+            .padding([.horizontal, .bottom], 24)
+        }
         .background(Tidbits.Palette.bg.ignoresSafeArea())
     }
 

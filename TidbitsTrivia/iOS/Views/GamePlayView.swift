@@ -21,6 +21,11 @@ struct GamePlayView: View {
     let onQuit: () -> Void
     @FocusState private var enumFocused: Bool
     @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// §14.4: widths that hold text grow with it.
+    @ScaledMetric(relativeTo: .body) private var rankWidth: CGFloat = 22
+    @ScaledMetric(relativeTo: .footnote) private var nameChipFloor: CGFloat = 110
     /// The room this screen has, and where the fold crosses the columns (iOS-DESIGN §13.5).
     @State private var room: CGSize = .zero
     @State private var topInset: CGFloat = 44
@@ -31,7 +36,7 @@ struct GamePlayView: View {
     /// than tall (the open iPhone Duo in landscape, an iPad on its side). A tall window,
     /// however wide, reads top to bottom.
     private var twoColumns: Bool {
-        hSize == .regular && room.width >= ReadableWidth.twoColumnFloor && room.width > room.height
+        ReadableWidth.allowsTwoColumns(hSize: hSize, width: room.width, typeSize: typeSize) && room.width > room.height
     }
     private var columnCap: CGFloat { twoColumns ? ReadableWidth.twoColumns : ReadableWidth.column }
     private var hPad: CGFloat { hSize == .regular ? 24 : Tidbits.Metric.pad }
@@ -96,7 +101,7 @@ struct GamePlayView: View {
                 // the point of the mode; it should not have to be hunted for.
                 .onChange(of: game.phase) { _, phase in
                     guard phase == .reveal, !game.awaitingReveal else { return }
-                    withAnimation(.easeOut(duration: 0.25)) {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) {
                         scroll.scrollTo("reveal", anchor: .bottom)
                     }
                 }
@@ -192,12 +197,15 @@ struct GamePlayView: View {
             HStack {
                 Button(action: onQuit) {
                     Image(systemName: "xmark")
-                        .font(.system(size: 16, weight: .black))
+                        .scaledFont(16, weight: .black)
                         .foregroundStyle(Tidbits.Palette.ink)
                         .frame(width: 38, height: 38)
                         .background(Circle().fill(Tidbits.Palette.surface))
                         .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
+                        // §14.6: a 44pt target around the 38pt sticker, without moving it.
+                        .padding(3).contentShape(Rectangle()).padding(-3)
                 }
+                .accessibilityLabel("Quit game")
                 Spacer()
                 StreakPill(streak: game.streak)
                 Spacer()
@@ -214,6 +222,9 @@ struct GamePlayView: View {
         .padding(.top, topInset < 12 ? 14 : 6)
         .padding(.bottom, 12)
         .readableColumn(columnCap)          // §2.2a — the HUD tracks the content column
+        // §14.3: the HUD is a dense strip above the question; past AX2 it would take
+        // the screen the question needs. VoiceOver reads it in full regardless.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// The Next / host bar under the answer column (§13.5), at the same margins and cap
@@ -255,7 +266,7 @@ struct GamePlayView: View {
     private func roundBanner(_ round: NightRound) -> some View {
         HStack(spacing: 10) {
             Image(systemName: round.symbol)
-                .font(.system(size: 16, weight: .black))
+                .scaledFont(16, weight: .black)
                 .foregroundStyle(game.mode.accent.legibleForeground)
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(game.mode.accent))
@@ -305,7 +316,7 @@ struct GamePlayView: View {
             Text(game.currentStake == 0 ? "How sure are you?" : "Staked: \(game.stakeLabel)")
                 .font(Tidbits.TypeRamp.l5)
                 .foregroundStyle(Tidbits.Palette.inkSoft)
-            HStack(spacing: 10) {
+            ReflowStack(spacing: 10) {
                 ForEach(game.stakeTiers) { tier in
                     StakeChip(tier: tier,
                               selected: game.currentStake == tier.value,
@@ -344,7 +355,7 @@ struct GamePlayView: View {
 
     private func enumeratePanel(_ spec: EnumSpec) -> some View {
         let live = game.phase == .playing
-        let cols = [GridItem(.adaptive(minimum: 110), spacing: 8)]
+        let cols = [GridItem(.adaptive(minimum: min(nameChipFloor, 300)), spacing: 8)]
         return VStack(spacing: 12) {
             HStack {
                 Text("\(game.enumFilled.count) / \(spec.total)")
@@ -372,7 +383,7 @@ struct GamePlayView: View {
                 LazyVGrid(columns: cols, alignment: .leading, spacing: 8) {
                     ForEach(game.enumNamed, id: \.self) { name in
                         Text(name)
-                            .font(Tidbits.TypeRamp.l5).lineLimit(1).minimumScaleFactor(0.7)
+                            .font(Tidbits.TypeRamp.l5).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8).padding(.horizontal, 6)
                             .background(RoundedRectangle(cornerRadius: 10).fill(game.mode.accent.opacity(0.18)))
@@ -388,7 +399,8 @@ struct GamePlayView: View {
 
     private func matchingPanel(_ m: MatchSpec) -> some View {
         let live = game.phase == .playing
-        let cols = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+        let cols = Array(repeating: GridItem(.flexible(), spacing: 8),
+                         count: typeSize.isAccessibilitySize ? 1 : 2)
         return VStack(spacing: 12) {
             VStack(spacing: 8) {
                 ForEach(Array(m.keys.enumerated()), id: \.offset) { i, key in
@@ -400,6 +412,9 @@ struct GamePlayView: View {
                     let truth = i < m.values.count ? m.values[i] : nil
                     let right = graded && matched != nil && matched == truth
                     let row = HStack {
+                        // The key and its value share a line until the text is too large
+                        // for both; then the value sits under its key (§14.4).
+                        ReflowStack(spacing: 8, columnAt: .accessibility1, columnAlignment: .leading) {
                         Text(key).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if graded && !right, let truth {
@@ -409,9 +424,10 @@ struct GamePlayView: View {
                             Text(matched ?? "tap a value →").font(Tidbits.TypeRamp.l5)
                                 .foregroundStyle(matched != nil ? Tidbits.Palette.ink : Tidbits.Palette.inkSoft)
                         }
+                        }
                         if graded {
                             Text(right ? "✓" : "✕")
-                                .font(.system(size: 15, weight: .black, design: .rounded))
+                                .scaledFont(15, weight: .black, design: .rounded)
                                 .foregroundStyle(right ? Tidbits.Palette.mint : Tidbits.Palette.coral)
                         }
                     }
@@ -441,7 +457,7 @@ struct GamePlayView: View {
                         // both sides while "Charles XIV John of Sweden" wrapped cleanly.
                         // The key rows above always had .horizontal 14; only the value
                         // chips were missing it.
-                        Text(val).font(.system(size: 15, weight: .bold))
+                        Text(val).scaledFont(15, weight: .bold)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                             .padding(.horizontal, 10).padding(.vertical, 12)
@@ -475,25 +491,44 @@ struct GamePlayView: View {
                 let correctIdx = rank[item]
                 let placed = !live && correctIdx != nil
                 let right = placed && correctIdx == idx
+                // §14.4: at the accessibility sizes the mark and the move buttons drop
+                // under the item, so the item keeps the row's width instead of breaking
+                // mid-word beside them.
+                ReflowStack(spacing: 10, columnAt: .accessibility1, columnAlignment: .trailing) {
                 HStack(spacing: 10) {
-                    Text("\(idx + 1)").font(.system(size: 16, weight: .black, design: .rounded))
-                        .foregroundStyle(Tidbits.Palette.inkSoft).frame(width: 22)
+                    Text("\(idx + 1)").scaledFont(16, weight: .black, design: .rounded)
+                        .foregroundStyle(Tidbits.Palette.inkSoft).frame(width: rankWidth)
                     Text(item).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                HStack(spacing: 10) {
                     if placed {
                         // Right where it belongs, or the position it should have taken.
                         Text(right ? "✓" : "→ \(correctIdx! + 1)")
-                            .font(.system(size: 15, weight: .black, design: .rounded))
+                            .scaledFont(15, weight: .black, design: .rounded)
                             .foregroundStyle(right ? Tidbits.Palette.mint : Tidbits.Palette.coral)
                     }
                     if live {
-                        Button { game.moveOrderItem(idx, up: true) } label: { Image(systemName: "chevron.up") }
-                            .disabled(idx == 0)
-                        Button { game.moveOrderItem(idx, up: false) } label: { Image(systemName: "chevron.down") }
-                            .disabled(idx == game.currentOrder.count - 1)
+                        // §14.6: 44pt targets, named for VoiceOver.
+                        Button { game.moveOrderItem(idx, up: true) } label: {
+                            Image(systemName: "chevron.up").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .padding(.vertical, -10)   // the target, not the row, grows
+                        .padding(.horizontal, -6)
+                        .disabled(idx == 0)
+                        .accessibilityLabel("Move \(item) up")
+                        Button { game.moveOrderItem(idx, up: false) } label: {
+                            Image(systemName: "chevron.down").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .padding(.vertical, -10)
+                        .padding(.horizontal, -6)
+                        .disabled(idx == game.currentOrder.count - 1)
+                        .accessibilityLabel("Move \(item) down")
                     }
                 }
-                .font(.system(size: 17, weight: .bold))
+                .scaledFont(17, weight: .bold)
+                .glyphGrowthCap()
+                }
                 .foregroundStyle(Tidbits.Palette.ink)
                 .padding(.horizontal, 14).padding(.vertical, 12)
                 .chunkyCard(fill: placed ? (right ? Tidbits.Palette.mint.opacity(0.22)
@@ -523,7 +558,7 @@ struct GamePlayView: View {
         let live = game.phase == .playing
         return VStack(spacing: 14) {
             Text(closestFmt(game.currentGuess, spec))
-                .font(.system(size: 42, weight: .black, design: .rounded))
+                .scaledFont(42, weight: .black, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
                 .contentTransition(.numericText())
             Slider(value: Binding(get: { game.currentGuess }, set: { game.setGuess($0) }),
@@ -560,7 +595,7 @@ struct GamePlayView: View {
                 image.resizable().aspectRatio(contentMode: .fit)
             case .failure:
                 VStack(spacing: 6) {
-                    Image(systemName: "photo").font(.system(size: 34, weight: .bold))
+                    Image(systemName: "photo").scaledFont(34, weight: .bold)
                     Text("Couldn't load the image").font(Tidbits.TypeRamp.l5)
                 }.foregroundStyle(Tidbits.Palette.inkSoft).frame(maxWidth: .infinity)
             default:
@@ -639,7 +674,7 @@ struct GamePlayView: View {
                 Spacer()
                 if game.mode == .stake {
                     Text(correct ? "+\(game.currentStake)" : "+0")
-                        .font(.system(size: 15, weight: .black, design: .rounded))
+                        .scaledFont(15, weight: .black, design: .rounded)
                         .foregroundStyle(correct ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(correct ? Tidbits.Palette.mint : Tidbits.Palette.surface))
@@ -647,7 +682,7 @@ struct GamePlayView: View {
                 }
                 if game.mode == .closestCall {
                     Text("+\(game.lastGuessPoints)")
-                        .font(.system(size: 15, weight: .black, design: .rounded))
+                        .scaledFont(15, weight: .black, design: .rounded)
                         .foregroundStyle(game.lastGuessPoints > 0 ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(game.lastGuessPoints > 0 ? Tidbits.Palette.mint : Tidbits.Palette.surface))
@@ -655,7 +690,7 @@ struct GamePlayView: View {
                 }
                 if game.mode == .ordering {
                     Text("+\(game.lastOrderPoints)")
-                        .font(.system(size: 15, weight: .black, design: .rounded))
+                        .scaledFont(15, weight: .black, design: .rounded)
                         .foregroundStyle(game.lastOrderPoints > 0 ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(game.lastOrderPoints > 0 ? Tidbits.Palette.mint : Tidbits.Palette.surface))
@@ -663,7 +698,7 @@ struct GamePlayView: View {
                 }
                 if game.mode == .matching {
                     Text("+\(game.lastMatchPoints)")
-                        .font(.system(size: 15, weight: .black, design: .rounded))
+                        .scaledFont(15, weight: .black, design: .rounded)
                         .foregroundStyle(game.lastMatchPoints > 0 ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(Capsule().fill(game.lastMatchPoints > 0 ? Tidbits.Palette.mint : Tidbits.Palette.surface))
@@ -683,11 +718,11 @@ struct GamePlayView: View {
                 let named = Set(game.enumNamed)
                 Text("You named \(game.enumFilled.count) of \(spec.total)")
                     .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 6)], alignment: .leading, spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: min(nameChipFloor, 300)), spacing: 6)], alignment: .leading, spacing: 6) {
                     ForEach(spec.displayNames, id: \.self) { name in
                         let got = named.contains(name)
                         Text(name)
-                            .font(Tidbits.TypeRamp.l5).lineLimit(1).minimumScaleFactor(0.7)
+                            .font(Tidbits.TypeRamp.l5).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6).padding(.horizontal, 5)
                             .background(RoundedRectangle(cornerRadius: 8).fill(got ? Tidbits.Palette.mint.opacity(0.22) : Tidbits.Palette.surface))
@@ -717,7 +752,7 @@ struct GamePlayView: View {
         .padding(16)
         .chunkyCard(fill: Tidbits.Palette.bgDeep)
         .padding(.trailing, Tidbits.Metric.shadowOffset)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
     }
 
     private var nextBar: some View {
@@ -783,9 +818,9 @@ struct NightRoomStrip: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: live.role == .host ? "dot.radiowaves.left.and.right" : "iphone.radiowaves.left.and.right")
-                .font(.system(size: 15, weight: .bold)).foregroundStyle(Tidbits.Palette.coral)
+                .scaledFont(15, weight: .bold).foregroundStyle(Tidbits.Palette.coral)
             if live.role == .host {
-                Text("ROOM \(live.roomCode)").font(.system(size: 16, weight: .black, design: .rounded))
+                Text("ROOM \(live.roomCode)").scaledFont(16, weight: .black, design: .rounded)
                     .foregroundStyle(Tidbits.Palette.ink).kerning(1)
             } else {
                 Text(live.roomName.isEmpty ? "Connected" : live.roomName)
@@ -809,12 +844,12 @@ struct NightStandingsCard: View {
             ForEach(sorted) { p in
                 HStack(spacing: 8) {
                     if live.leaderSeat == p.seat {
-                        Image(systemName: "crown.fill").font(.system(size: 13)).foregroundStyle(Tidbits.Palette.yellow)
+                        Image(systemName: "crown.fill").scaledFont(13).foregroundStyle(Tidbits.Palette.yellow)
                     }
                     Text(p.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                    if p.isHost { Text("HOST").font(.system(size: 10, weight: .black)).foregroundStyle(Tidbits.Palette.inkSoft) }
+                    if p.isHost { Text("HOST").scaledFont(10, weight: .black).foregroundStyle(Tidbits.Palette.inkSoft) }
                     Spacer()
-                    Text("\(p.score)").font(.system(size: 17, weight: .black, design: .rounded).monospacedDigit())
+                    Text("\(p.score)").scaledFont(17, weight: .black, design: .rounded, monospacedDigit: true)
                         .foregroundStyle(Tidbits.Palette.ink)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 10)
@@ -838,8 +873,8 @@ private struct StakeChip: View {
         let usable = tier.remaining > 0 || selected
         Button(action: action) {
             VStack(spacing: 2) {
-                Text(tier.label).font(.system(size: 15, weight: .black, design: .rounded))
-                Text("+\(tier.value) · \(tier.remaining) left").font(.system(size: 11, weight: .bold, design: .rounded))
+                Text(tier.label).scaledFont(15, weight: .black, design: .rounded)
+                Text("+\(tier.value) · \(tier.remaining) left").scaledFont(11, weight: .bold, design: .rounded)
             }
             .foregroundStyle(selected ? Tidbits.Palette.mint.legibleForeground : Tidbits.Palette.ink)
             .frame(maxWidth: .infinity)

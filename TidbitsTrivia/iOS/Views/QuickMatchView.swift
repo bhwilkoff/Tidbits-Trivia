@@ -52,7 +52,7 @@ struct QuickMatchContainer: View {
 
     private var authNeeded: some View {
         VStack(spacing: 16) {
-            Image(systemName: "globe.americas.fill").font(.system(size: 44, weight: .black))
+            Image(systemName: "globe.americas.fill").scaledFont(44, weight: .black)
                 .foregroundStyle(Tidbits.Palette.blue)
             Text("Sign in to Game Center").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
             Text("Quick Match uses Game Center to find opponents. Sign in from Settings → Game Center, then come back.")

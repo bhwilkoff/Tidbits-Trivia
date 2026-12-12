@@ -33,8 +33,10 @@ of the design across platforms ... solve for all of that and your recommended
 approaches". One platform at a time; nothing to any store.
 
 - [done] Session hook, stale CLAUDE.md lines
-- [doing] Apple: Dynamic Type, reflow, VoiceOver labels, hit targets (Opus)
-- [ ] Dark mode design pass (after Apple type, before the other platforms). Owner:
+- [done] Apple: Dynamic Type, reflow, VoiceOver labels, hit targets (iOS-DESIGN
+      §14, Decision 063). Unseen at large sizes: live join/remote/host, iMessage;
+      no VoiceOver walkthrough.
+- [doing] Dark mode design pass (after Apple type, before the other platforms). Owner:
       "We would actually have to design for dark mode. I'm fine if we do a full
       design pass with full research for how to implement it successfully given
       our aesthetic in the app." Research, tokens, rendered mockups on all six

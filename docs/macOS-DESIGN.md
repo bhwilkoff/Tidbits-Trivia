@@ -652,7 +652,12 @@ non-RGB → sRGB once (`Image(nsImage:)`'s Metal path renders grayscale as
 a white box). Only relevant once picture-round art shows on Mac.
 
 5.4 **Six type levels from `Tidbits.TypeRamp`; brand vs semantic split
-absolute** — same as iOS-DESIGN §8–§9.
+absolute** — same as iOS-DESIGN §8–§9. **The Mac ramp stays at its fixed
+sizes** (2026-12-12): iOS-DESIGN §14 moved the iOS ramp onto system text
+styles for Dynamic Type, but the Mac's text styles are far smaller (body is
+13pt), so the shared ramp keeps 34/22/18/17/13/15 behind `#if os(iOS)`, and
+`.scaledFont(...)` returns its fixed size here. The Mac's answer to "make the
+text bigger" is the window and the projector's own controls, not a ramp change.
 
 5.5 **Replace any Combine `Timer.publish` with `.task(id:)` loops** in
 views (a Combine timer into a `@MainActor` closure can fault into a

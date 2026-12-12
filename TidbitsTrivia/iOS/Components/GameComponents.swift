@@ -11,7 +11,7 @@ struct QuestionCard: View {
                 .font(Tidbits.TypeRamp.l5)
                 .foregroundStyle(TriviaCategory.named(question.categoryID).color.legibleAccent)
             Text(question.prompt)
-                .font(.system(size: 23, weight: .heavy, design: .rounded))
+                .scaledFont(23, weight: .heavy, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -39,7 +39,7 @@ struct AnswerButton: View {
                     .foregroundStyle(fg)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if let symbol { Image(systemName: symbol).font(.system(size: 18, weight: .black)).foregroundStyle(fg) }
+                if let symbol { Image(systemName: symbol).scaledFont(18, weight: .black).foregroundStyle(fg) }
             }
             .padding(.horizontal, 16).padding(.vertical, 16)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(fill))
@@ -48,6 +48,16 @@ struct AnswerButton: View {
         }
         .buttonStyle(.plain)
         .animation(.snappy(duration: 0.15), value: state)
+        .accessibilityValue(accessibilityState)
+    }
+
+    /// The reveal is colour plus a glyph; VoiceOver hears it in words.
+    private var accessibilityState: String {
+        switch state {
+        case .correct: return "Correct answer"
+        case .wrong:   return "Your answer, wrong"
+        default:       return ""
+        }
     }
 
     private var fill: Color {
@@ -78,7 +88,7 @@ struct ScorePill: View {
     let score: Int
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "star.fill").font(.system(size: 12, weight: .black))
+            Image(systemName: "star.fill").scaledFont(12, weight: .black)
             Text("\(score)").font(Tidbits.TypeRamp.l6)
         }
         .foregroundStyle(Tidbits.Palette.ink)
@@ -87,6 +97,9 @@ struct ScorePill: View {
         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
         .contentTransition(.numericText())
         .animation(.snappy, value: score)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Score")
+        .accessibilityValue("\(score)")
     }
 }
 
@@ -94,7 +107,7 @@ struct StreakPill: View {
     let streak: Int
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "flame.fill").font(.system(size: 12, weight: .black))
+            Image(systemName: "flame.fill").scaledFont(12, weight: .black)
             Text("\(streak)").font(Tidbits.TypeRamp.l6)
         }
         .foregroundStyle(streak >= 2 ? .white : Tidbits.Palette.inkSoft)
@@ -103,6 +116,9 @@ struct StreakPill: View {
         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
         .opacity(streak >= 1 ? 1 : 0.5)
         .animation(.snappy, value: streak)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Streak")
+        .accessibilityValue("\(streak)")
     }
 }
 
@@ -137,6 +153,9 @@ struct ClockBar: View {
                 .foregroundStyle(urgent ? Tidbits.Palette.coral : Tidbits.Palette.ink)
                 .frame(minWidth: 34, alignment: .trailing)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Question \(label)")
+        .accessibilityValue("\(Int(ceil(remaining))) seconds left")
     }
 }
 #endif

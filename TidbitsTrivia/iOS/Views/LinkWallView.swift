@@ -23,6 +23,8 @@ struct LinkWallView: View {
     @State private var selected: [String] = []
     @State private var oneAwayMessage: String?
     @State private var shakeAmount: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var loaded = false
 
     init(day: String, onDone: @escaping () -> Void) {
@@ -171,6 +173,9 @@ struct LinkWallView: View {
             }
             Spacer(minLength: 0)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Mistakes left")
+        .accessibilityValue("\(4 - result.mistakes) of 4")
     }
 
     private func solvedRow(_ g: LinkWall.LinkWallGroup) -> some View {
@@ -186,10 +191,17 @@ struct LinkWallView: View {
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(LinkWallPalette.color(for: g.difficulty)))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
-        .transition(.asymmetric(insertion: .scale.combined(with: .opacity), removal: .opacity))
+        .transition(reduceMotion ? .opacity : .asymmetric(insertion: .scale.combined(with: .opacity), removal: .opacity))
     }
 
-    private var gridColumns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 8), count: 4) }
+    /// §14.4: four across until the words cannot fit a quarter of the width (at XXL a
+    /// quarter-width tile broke "Griffey" and "London"), two from XXL, one from AX2 (a
+    /// half-width tile broke "Independence"). The same grid
+    /// throughout, so a half-made selection survives the change.
+    private var gridColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 8),
+              count: typeSize >= .accessibility2 ? 1 : (typeSize >= .xxLarge ? 2 : 4))
+    }
 
     private var tileGrid: some View {
         LazyVGrid(columns: gridColumns, spacing: 8) {
@@ -201,13 +213,13 @@ struct LinkWallView: View {
     }
 
     private var actionButtons: some View {
-        HStack(spacing: 10) {
+        ReflowStack(spacing: 10, columnAt: .xxxLarge) {
             Button("Deselect All") { withAnimation { selected = [] } }
                 .buttonStyle(CompactButtonStyle())
                 .disabled(selected.isEmpty)
             Button("Shuffle") { withAnimation { remainingTiles.shuffle() } }
                 .buttonStyle(CompactButtonStyle())
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button("Submit") { submit() }
                 .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: .white, prominent: true))
                 .disabled(selected.count != 4)
@@ -245,7 +257,7 @@ struct LinkWallView: View {
                 selected.filter({ g.members.contains($0) }).count == 3
             }
             withAnimation { oneAwayMessage = closest != nil ? "One away…" : nil }
-            withAnimation(.linear(duration: 0.4)) { shakeAmount += 1 }
+            if !reduceMotion { withAnimation(.linear(duration: 0.4)) { shakeAmount += 1 } }
             if result.mistakes >= 4 { finish(won: false) }
         }
         try? modelContext.save()
@@ -303,7 +315,7 @@ private struct LinkWallResultView: View {
     private var header: some View {
         VStack(spacing: 8) {
             Image(systemName: result.won ? "checkmark.seal.fill" : "xmark.seal.fill")
-                .font(.system(size: 48, weight: .black))
+                .scaledFont(48, weight: .black)
                 .foregroundStyle(result.won ? Tidbits.Palette.mint : Tidbits.Palette.coral)
             Text(result.won ? "SOLVED" : "NEXT TIME")
                 .font(Tidbits.TypeRamp.l1)
@@ -332,6 +344,8 @@ private struct LinkWallResultView: View {
                 }
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(pluralized(result.guessHistory.count, "guess", "guesses"))
     }
 
     private var groupsReveal: some View {
@@ -397,13 +411,14 @@ private struct LinkWallTileButton: View {
     let text: String
     let isSelected: Bool
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: action) {
             Text(text)
-                .font(Tidbits.TypeRamp.l4.weight(.bold))
+                .scaledFont(17, weight: .bold, design: .rounded, relativeTo: .body)
                 .multilineTextAlignment(.center)
-                .lineLimit(4)
+                .lineLimit(typeSize >= .xxLarge ? nil : 4)   // §14.4: never truncated
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(isSelected ? Color.white : Tidbits.Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 76)
@@ -415,6 +430,7 @@ private struct LinkWallTileButton: View {
         }
         .buttonStyle(.plain)
         .animation(.snappy(duration: 0.12), value: isSelected)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

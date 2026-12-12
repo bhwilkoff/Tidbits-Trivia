@@ -41,7 +41,7 @@ struct DailyBoardContent: View {
     private var scoreCard: some View {
         VStack(spacing: 8) {
             Text("DAILY · \(day)").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
-            Text("\(myScore)").font(.system(size: 56, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+            Text("\(myScore)").scaledFont(56, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             Text("everyone played the same set today")
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
         }
@@ -52,7 +52,7 @@ struct DailyBoardContent: View {
     @ViewBuilder private func standing(_ board: DailyBoard.Board) -> some View {
         if let pct = DailyBoard.percentile(hist: board.hist, myScore: myScore) {
             VStack(spacing: 2) {
-                Text("\(pct)%").font(.system(size: 44, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                Text("\(pct)%").scaledFont(44, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
                 Text("you beat \(pct)% of \(board.n.formatted()) players today")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
@@ -67,6 +67,7 @@ struct DailyBoardContent: View {
                 HStack(spacing: 10) {
                     Circle().fill(mark(i) == "1" ? Tidbits.Palette.mint : mark(i) == "0" ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft)
                         .frame(width: 14, height: 14)
+                        .accessibilityLabel(mark(i) == "1" ? "You got it" : mark(i) == "0" ? "You missed it" : "")
                     Text("Question \(i + 1)").font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.ink)
                     Spacer()
                     Text("\(Int((rate * 100).rounded()))% got it")
@@ -86,8 +87,8 @@ struct DailyBoardContent: View {
                 HStack(spacing: 10) {
                     Text("\(i + 1)").font(Tidbits.TypeRamp.l6)
                         .foregroundStyle(i == 0 ? Tidbits.Palette.ink : Tidbits.Palette.inkSoft)
-                        .frame(width: 26, alignment: .leading)
-                    Text(r.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink).lineLimit(1)
+                        .frame(minWidth: 26, alignment: .leading)
+                    Text(r.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink).lineLimit(2)
                     if i == 0 {
                         Text("TOP").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.coral)
                     }

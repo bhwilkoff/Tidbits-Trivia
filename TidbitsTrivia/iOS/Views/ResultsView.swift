@@ -75,6 +75,7 @@ struct ResultsView: View {
                 }
                 Spacer()
                 Image(systemName: "globe").foregroundStyle(Tidbits.Palette.blue)
+                    .accessibilityHidden(true)
             }
             .padding(16)
             .frame(maxWidth: .infinity)
@@ -89,7 +90,7 @@ struct ResultsView: View {
                 .font(Tidbits.TypeRamp.l2)
                 .foregroundStyle(Tidbits.Palette.ink)
             Text("\(summary.score)")
-                .font(.system(size: 64, weight: .black, design: .rounded))
+                .scaledFont(64, weight: .black, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
                 .contentTransition(.numericText())
             Text("\(summary.mode.title) · \(summary.category.name)")
@@ -107,7 +108,7 @@ struct ResultsView: View {
         if let n = weakSpotGapsClosed {
             VStack(spacing: 4) {
                 Text("You closed \(n) gap\(n == 1 ? "" : "s")")
-                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .scaledFont(22, weight: .black, design: .rounded)
                     .foregroundStyle(Tidbits.Palette.ink)
                 Text(n > 0 ? "Turned a miss into a win" : "Nothing to close yet this round")
                     .font(Tidbits.TypeRamp.l5)
@@ -121,7 +122,7 @@ struct ResultsView: View {
     }
 
     private var statsRow: some View {
-        HStack(spacing: 12) {
+        ReflowStack(spacing: 12) {
             StatBox(value: "\(summary.correct)/\(summary.total)", label: "Correct", tint: Tidbits.Palette.mint)
             StatBox(value: "\(Int(summary.accuracy * 100))%", label: "Accuracy", tint: Tidbits.Palette.blue)
             StatBox(value: "\(summary.maxStreak)", label: "Best Streak", tint: Tidbits.Palette.coral)
@@ -148,7 +149,7 @@ struct ResultsView: View {
     @ViewBuilder private var streakMoment: some View {
         if let st = identity.profile?.streak, st.current >= 1 {
             VStack(spacing: 4) {
-                Text("🔥 \(st.current)").font(.system(size: 44, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.coral)
+                Text("🔥 \(st.current)").scaledFont(44, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.coral)
                 Text(st.current > 1 && st.current == st.longest ? "day streak · your best ever!" : "day streak")
                     .font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.ink)
                 if st.freezes > 0 {
@@ -164,7 +165,9 @@ struct ResultsView: View {
 
     private var gridCard: some View {
         VStack(spacing: 8) {
-            Text(emojiGrid).font(.system(size: 26))
+            Text(emojiGrid).scaledFont(26)
+                .multilineTextAlignment(.center)
+                .accessibilityLabel("\(summary.correct) of \(summary.total) answered correctly")
             Text("Spoiler-free — safe to share").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 16)
@@ -280,16 +283,19 @@ struct StatBox: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(value)
-                .font(.system(size: 24, weight: .black, design: .rounded))
+                .scaledFont(24, weight: .black, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.ink)
             Text(label.uppercased())
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .scaledFont(11, weight: .bold, design: .rounded)
                 .foregroundStyle(Tidbits.Palette.inkSoft)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
         .chunkyCard(fill: tint.opacity(0.18))
         .padding(.trailing, Tidbits.Metric.shadowOffset)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
     }
 }
 #endif

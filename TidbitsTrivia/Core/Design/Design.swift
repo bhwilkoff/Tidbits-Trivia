@@ -41,14 +41,46 @@ enum Tidbits {
     // Six levels, SF Rounded (native, playful, ten-foot legible on tvOS).
     // Refuse a seventh — refactor instead (mobile-first-density-design).
 
+    //
+    // iOS-DESIGN §14.1: on iOS every level is a system TEXT STYLE, so it follows
+    // Dynamic Type; at the default size each is within a point of the old fixed
+    // value (L3 is headline, 17 for 18). macOS and tvOS keep the fixed sizes they
+    // were designed at: the Mac's text styles are smaller (body is 13) and tvOS
+    // has no Dynamic Type.
     enum TypeRamp {
-        static func title(_ size: CGFloat = 34) -> Font { .system(size: size, weight: .black, design: .rounded) }
+        #if os(iOS)
+        static let l1 = Font.system(.largeTitle,  design: .rounded, weight: .black)    // page title
+        static let l2 = Font.system(.title2,      design: .rounded, weight: .heavy)    // section
+        static let l3 = Font.system(.headline,    design: .rounded, weight: .bold)     // emphasized body
+        static let l4 = Font.system(.body,        design: .rounded, weight: .medium)   // body
+        static let l5 = Font.system(.footnote,    design: .rounded, weight: .semibold) // caption
+        static let l6 = Font.system(.subheadline, design: .rounded, weight: .bold).monospacedDigit() // tabular
+        #else
         static let l1 = Font.system(size: 34, weight: .black,    design: .rounded) // page title
         static let l2 = Font.system(size: 22, weight: .heavy,    design: .rounded) // section
         static let l3 = Font.system(size: 18, weight: .bold,     design: .rounded) // emphasized body
         static let l4 = Font.system(size: 17, weight: .medium,   design: .rounded) // body
         static let l5 = Font.system(size: 13, weight: .semibold, design: .rounded) // caption
         static let l6 = Font.system(size: 15, weight: .bold,      design: .rounded).monospacedDigit() // tabular
+        #endif
+
+        /// The text style a fixed display size grows with (§14.2): the nearest one at
+        /// the default size, so a 30pt score grows like a large title and an 11pt
+        /// eyebrow like a caption.
+        static func textStyle(near size: CGFloat) -> Font.TextStyle {
+            switch size {
+            case 30...: return .largeTitle
+            case 25..<30: return .title
+            case 21..<25: return .title2
+            case 19..<21: return .title3
+            case 17..<19: return .body
+            case 16..<17: return .callout
+            case 15..<16: return .subheadline
+            case 13..<15: return .footnote
+            case 12..<13: return .caption
+            default: return .caption2
+            }
+        }
     }
 
     // MARK: - Metrics
@@ -57,6 +89,71 @@ enum Tidbits {
         static let borderWidth: CGFloat = 3
         static let shadowOffset: CGFloat = 5   // hard "sticker" offset
         static let pad: CGFloat = 16
+    }
+}
+
+// MARK: - Display sizes that follow Dynamic Type (iOS-DESIGN §14.2)
+//
+// A deliberate display size (a hero score, a room code, an icon sized to its
+// card) is not a ramp level, but on iOS it still has to grow with the reader's
+// text size. A `Font` cannot read the environment, so the scaling lives in one
+// modifier: `@ScaledMetric` honours Dynamic Type AND any `.dynamicTypeSize(...)`
+// cap above it. macOS and tvOS get the fixed size, unchanged.
+
+struct ScaledSystemFont: ViewModifier {
+    #if os(iOS)
+    @ScaledMetric private var size: CGFloat
+    #else
+    private let size: CGFloat
+    #endif
+    let weight: Font.Weight
+    let design: Font.Design
+    let monospacedDigit: Bool
+
+    init(size: CGFloat, weight: Font.Weight, design: Font.Design, relativeTo: Font.TextStyle?,
+         monospacedDigit: Bool = false) {
+        #if os(iOS)
+        _size = ScaledMetric(wrappedValue: size, relativeTo: relativeTo ?? Tidbits.TypeRamp.textStyle(near: size))
+        #else
+        self.size = size
+        #endif
+        self.weight = weight
+        self.design = design
+        self.monospacedDigit = monospacedDigit
+    }
+
+    func body(content: Content) -> some View {
+        let font = Font.system(size: size, weight: weight, design: design)
+        content.font(monospacedDigit ? font.monospacedDigit() : font)
+    }
+}
+
+extension View {
+    /// A fixed display size that scales with Dynamic Type on iOS (§14.2). Use the
+    /// ramp (`Tidbits.TypeRamp`) for everything that is not a display size.
+    func scaledFont(_ size: CGFloat, weight: Font.Weight = .regular,
+                    design: Font.Design = .default, relativeTo: Font.TextStyle? = nil,
+                    monospacedDigit: Bool = false) -> some View {
+        modifier(ScaledSystemFont(size: size, weight: weight, design: design, relativeTo: relativeTo,
+                                  monospacedDigit: monospacedDigit))
+    }
+}
+
+extension View {
+    /// A decorative glyph beside text (a card's leading icon, a disclosure chevron)
+    /// grows with the text up to XXXL and then stops (§14.3): past that, every point it
+    /// takes is a point the words beside it need. Text is never capped this way.
+    func glyphGrowthCap() -> some View {
+        dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    /// Grows the TAPPABLE area of a small button label without moving anything
+    /// (§14.6): the hit shape is padded out, then the layout padding is taken back.
+    /// Apply it inside a `Button`'s label, never to the `Button` itself.
+    func expandedHitTarget(horizontal: CGFloat = 8, vertical: CGFloat = 12) -> some View {
+        padding(.horizontal, horizontal).padding(.vertical, vertical)
+            .contentShape(Rectangle())
+            .padding(.horizontal, -horizontal).padding(.vertical, -vertical)
     }
 }
 
@@ -165,6 +262,8 @@ struct ChunkyButtonStyle: ButtonStyle {
         return configuration.label
             .font(Tidbits.TypeRamp.l3)
             .foregroundStyle(textColor)
+            .multilineTextAlignment(.center)   // a label that wraps at a large text size stays centred
+            .padding(.horizontal, 14)          // ...and clear of the border
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .background(

@@ -93,6 +93,9 @@ titles 56–76, section 40, body 27–31, caption 20–25). **That repetition
 is a violation of "tokens, never hardcode."** Define a `TVType` ramp
 (76 / 57 / 40 / 29 / 25 / tabular) and route every `Text` through it.
 Body floor is **29pt**; never below 23pt. Refuse a seventh level.
+tvOS has no Dynamic Type, so iOS-DESIGN §14 changes nothing here: the shared
+`Core/Views` that take a `tenFoot` size keep it, and `.scaledFont(...)`
+returns its fixed size on tvOS (2026-12-12).
 
 4.2 **No long body text on transient surfaces** (hero, chip, HUD).
 Synopsis/recap detail lives on the Records drill-in and the results

@@ -351,9 +351,11 @@ correctness fix, not a cosmetic one.
 
 8.1 **Six levels, from `Tidbits.TypeRamp` only** (`Design.swift:44`):
 L1 largeTitle · L2 section · L3 emphasized body · L4 body · L5 caption ·
-L6 tabular. A raw `font(.system(size:))` outside the ramp is a violation
-unless it is a deliberate display number (a hero score, the "TIDBITS"
-wordmark) — refactor anything else to a ramp level. **Refuse a seventh
+L6 tabular. On iOS each level IS a system text style (§14.1), so it follows
+Dynamic Type. A size outside the ramp is a violation unless it is a
+deliberate display number (a hero score, the "TIDBITS" wordmark), and even
+then it is `.scaledFont(size, …)`, never a raw `font(.system(size:))`
+(§14.2) — refactor anything else to a ramp level. **Refuse a seventh
 level** (CLAUDE.md density rule).
 
 8.2 **Section headers are L2; captions/blurbs are L5.** One header
@@ -417,6 +419,11 @@ or a conditional modifier) around anything that holds state — a fold rebuilds
 it (§13.3). 11.13 An untitled icon toolbar item (§13.8). 11.14 A custom bar or
 rail for the Duo's strip (§13.11). 11.15 A form held apart by Spacers, or a
 fixed `containerRelativeFrame` height on scrolling content (§13.6).
+11.16 A raw `font(.system(size:))` in iOS UI, or a fixed `frame(width:/height:)`
+around text (§14.2, §14.4). 11.17 `lineLimit(1)` on content text at the
+accessibility sizes (§14.4). 11.18 An icon-only control without an
+accessibility label, or a tap target under 44pt (§14.6). 11.19 A movement
+animation that ignores Reduce Motion (§14.7).
 
 ---
 
@@ -615,3 +622,107 @@ landscape, open in portrait, partly folded, and folded/unfolded mid-game, and
 on an iPad at regular width, before it is called done. The siblings' capture
 lessons apply: `devicectl` screenshots the OUTER display unless given the
 inner display's id, and XCUITest needs UI Automation enabled on the device.
+
+---
+
+## §14 — Dynamic Type and accessibility (binding, 2026-12-12)
+
+Owner, 2026-12-12: *"It seems like we really need to support dynamic text and
+other more modern versions of the design across platforms. Let's try to solve
+for all of that."* Before this, every piece of the app's own text was a fixed
+point size: a reader who set a larger text size got larger Settings rows and
+an unchanged game. These rules make the text follow the reader, keep the
+default-size look exactly as designed, and keep every screen usable through
+the largest accessibility size (AX5). They apply to the app, its sheets and
+covers, the shared `Core/Views` the iPhone uses, and the iMessage extension.
+
+14.1 **The ramp is system text styles on iOS.** `Tidbits.TypeRamp` maps L1–L6
+to `largeTitle` / `title2` / `headline` / `body` / `footnote` /
+`subheadline` in SF Rounded at the ramp's weights. At the default size these
+are 34 / 22 / 17 / 17 / 13 / 15 pt — the old fixed values, except L3, which
+is 17 for 18. **macOS and tvOS keep their fixed sizes** behind `#if os`:
+the Mac's text styles are much smaller (body is 13pt) and tvOS has no Dynamic
+Type, so a shared text-style ramp would shrink the Mac and change nothing on
+the TV.
+
+14.2 **A display size is `.scaledFont(size, weight:, design:)`.** A hero score,
+a room code, an icon sized to its card: these are not ramp levels, but they
+still grow. `scaledFont` (`Design.swift`) is a `@ScaledMetric` modifier that
+grows the size with the nearest text style (30pt+ with largeTitle, 13pt with
+footnote …) and honours any `dynamicTypeSize` cap above it. On macOS and tvOS
+it returns the fixed size. The iMessage extension has its own copy (it does
+not link Core). A `Font` value cannot read the environment, so a fixed
+`Font.system(size:)` in iOS UI is now always a bug.
+
+14.3 **Capping is the exception, and each cap is named.** A dense element
+that cannot reflow without stopping being itself stops growing at a stated
+size, and nothing else does:
+- The game HUD (quit, streak, score, clock) and the Versus strip — AX2: they
+  sit above the question and past AX2 would take the screen the question needs.
+- The Live joiner's header strip — AX2; its pick-a-category board — AX1 (a
+  categories x tiers grid; the big screen carries the same board).
+- The host remote's four verbs — AX2 (the prompt above them still grows).
+- The Club paywall's pinned plans — XXXL: they ride a bottom inset, and past
+  XXXL three plans filled the screen and truncated their own names.
+- The iMessage compact drawer — AX1 (Messages fixes its height; expanded, all
+  of it scales).
+- Decorative glyphs beside text — a card's leading icon, a disclosure chevron,
+  a numeral in a fixed disc — stop at XXXL (`glyphGrowthCap()`): past that every
+  point they take is a point the words beside them need. **Text is never
+  capped this way.**
+- The "TIDBITS" wordmark, room codes and one-word category labels shrink to their line
+  (`minimumScaleFactor`) rather than truncate: they are one word.
+VoiceOver reads every capped element in full.
+
+14.4 **Layouts reflow; they never clip.** At large sizes:
+- A row of peers (Surprise/Customize, the More-ways tiles, stat boxes, stake
+  chips, the Night setup's who's-playing pair, plan/price, legal links)
+  becomes a column at AX1 through `ReflowStack` — ONE `AnyLayout` whose kind
+  changes, never `if large { VStack } else { HStack }`, so state survives a
+  text-size change exactly as it survives a fold (§13.3).
+- A row whose title and trailing value compete (Records' history, bests,
+  domains, badges, calibration; Atlas rows; Night setup's round steppers;
+  the decay row's button) puts the value under the title at AX1, also with
+  `ReflowStack`.
+- Grids widen their floor with the text (`@ScaledMetric` on the adaptive
+  minimum, capped so a phone reaches one column) and fixed-count grids drop a
+  column (Match Up values 2→1, Profile stats 2→1, the Link Wall 4→2 from XXL, 1 from AX2). A row may reflow earlier than AX1 when its words need it (Surprise/Customize at XXXL).
+- `lineLimit(1)` on content is lifted at the accessibility sizes; fixed
+  widths that hold text (`frame(width: 22)` rank columns) become
+  `@ScaledMetric` or `minWidth`.
+- A "Spacer, message, Spacer, buttons" screen (round intro, Pass & Play
+  hand-off and turn score, onboarding slides, a shared quiz) becomes
+  `PinnedActionPage`: the message centres in a scroll view that scrolls once
+  it is too tall, and the actions stay pinned below it.
+
+14.5 **Two columns fall back to one at the accessibility sizes.** §13.4's two
+columns need regular width AND ≥700pt AND a non-accessibility text size
+(`ReadableWidth.allowsTwoColumns`): at AX1+ a half-width column holds three
+words a line. It is the same `ColumnsLayout` with `twoColumns` false — a
+parameter change, so nothing is rebuilt.
+
+14.6 **Every control is labelled and reachable.** Icon-only buttons carry an
+accessibility label (quit, leave, close, favourite, add/remove player,
+move up/down, play/pause clip). Selected chips carry `.isSelected`. Custom
+composites (score/streak pills, the clock bar, stat boxes, calibration rows,
+the answer grid) read as one element with a label and value; a revealed
+answer says "Correct answer" / "Your answer, wrong" rather than only turning
+green or coral. A tap target is at least 44pt: where the visual is smaller
+(the 38pt quit sticker, a text "Cancel"), `expandedHitTarget()` grows the hit
+shape without moving the layout. A tap gesture that does something is a
+`Button` (the profile avatar). A context menu's verbs are also
+`accessibilityAction`s.
+
+14.7 **Reduce Motion is honoured.** Movement gives way to a cross-fade when
+`accessibilityReduceMotion` is on: the reveal card slides in only without it,
+the auto-scroll to the reveal jumps, the Link Wall's wrong-guess shake is
+skipped and its solved row fades instead of scaling, and the iMessage
+celebration already appears without its spring.
+
+14.8 **Seeing it.** A change under §14 is looked at on a real device at the
+default size (the look must not move) and at least at AccessibilityL and
+AccessibilityXXXL, launching with
+`-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL`.
+Look for: truncation (an ellipsis), clipping (a cut-off last line), a word
+broken mid-letter, a control below the fold that cannot be scrolled to, and
+two columns at an accessibility size.

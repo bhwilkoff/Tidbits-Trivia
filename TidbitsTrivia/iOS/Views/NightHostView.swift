@@ -72,13 +72,15 @@ struct NightHostView: View {
             Text("SCAN TO JOIN").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             if host.isOpen, let img = Self.qrImage("https://tidbitstrivia.com/live/\(host.code)") {
                 Image(uiImage: img).interpolation(.none).resizable().frame(width: 180, height: 180)
+                    .accessibilityLabel("QR code to join room \(host.code)")
                     .padding(10).background(RoundedRectangle(cornerRadius: 14).fill(.white))
                     .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             } else {
                 ProgressView().frame(width: 180, height: 180)
             }
             Text(host.code.isEmpty ? "----" : host.code)
-                .font(.system(size: 40, weight: .black, design: .monospaced)).kerning(6).foregroundStyle(Tidbits.Palette.ink)
+                .scaledFont(40, weight: .black, design: .monospaced).kerning(6).foregroundStyle(Tidbits.Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.5)   // a code shrinks; it never truncates
             Text("tidbitstrivia.com/live").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
         }
         .frame(maxWidth: .infinity).padding(20)
@@ -93,7 +95,7 @@ struct NightHostView: View {
             } else {
                 ForEach(host.standings) { t in
                     HStack {
-                        Image(systemName: "person.fill").font(.system(size: 13)).foregroundStyle(Tidbits.Palette.inkSoft)
+                        Image(systemName: "person.fill").scaledFont(13).foregroundStyle(Tidbits.Palette.inkSoft)
                         Text(t.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         Spacer()
                     }
@@ -183,7 +185,7 @@ struct NightHostView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: 220).clipShape(RoundedRectangle(cornerRadius: 12))
             }
-            Text(q.prompt).font(.system(size: 24, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+            Text(q.prompt).scaledFont(24, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if LiveNightHost.isMCQ(q) {
                 ForEach(Array(q.options.enumerated()), id: \.offset) { i, opt in
@@ -195,7 +197,7 @@ struct NightHostView: View {
                         if host.hostPlays { Task { await host.hostAnswer(i) } }
                     } label: {
                         HStack(spacing: 10) {
-                            Text("\(i + 1)").font(.system(size: 14, weight: .black)).foregroundStyle(.white)
+                            Text("\(i + 1)").scaledFont(14, weight: .black).glyphGrowthCap().foregroundStyle(.white)
                                 .frame(width: 24, height: 24).background(RoundedRectangle(cornerRadius: 7).fill(Tidbits.Palette.ink))
                             Text(opt).font(Tidbits.TypeRamp.l3).foregroundStyle(correct ? .white : Tidbits.Palette.ink).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
@@ -229,7 +231,7 @@ struct NightHostView: View {
                     if i == 0 { Image(systemName: "crown.fill").foregroundStyle(Tidbits.Palette.yellow) }
                     Text(t.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                     Spacer()
-                    Text("\(t.score)").font(.system(size: 18, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(Tidbits.Palette.ink)
+                    Text("\(t.score)").scaledFont(18, weight: .black, design: .rounded, monospacedDigit: true).foregroundStyle(Tidbits.Palette.ink)
                 }
             }
         }
@@ -260,8 +262,10 @@ struct NightHostView: View {
             Text(title).font(Tidbits.TypeRamp.l1).foregroundStyle(Tidbits.Palette.ink)
             Spacer()
             Button(action: { Task { await host.close(); dismiss() } }) {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .black))
-            }.tint(Tidbits.Palette.ink)
+                Image(systemName: "xmark").scaledFont(16, weight: .black).expandedHitTarget(horizontal: 14, vertical: 14)
+            }
+            .tint(Tidbits.Palette.ink)
+            .accessibilityLabel("Close the room")
         }
     }
     private func errorLabel(_ e: String) -> some View {

@@ -20,6 +20,9 @@ struct RecordsView: View {
     @State private var drillDomain: String?
     @State private var bestsMode: GameMode?
     @State private var showAllGames = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .headline) private var tierWidth: CGFloat = 70
+    @ScaledMetric(relativeTo: .footnote) private var tallyWidth: CGFloat = 92
 
     var body: some View {
         ScrollView {
@@ -76,18 +79,22 @@ struct RecordsView: View {
 
     private var streakCard: some View {
         HStack(spacing: 16) {
+            ReflowStack(spacing: 16, columnAt: .accessibility1) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("DAY STREAK").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.ink.opacity(0.7))
                 Text(identity.displayStreak.currentLabel)
-                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .scaledFont(30, weight: .black, design: .rounded)
                     .foregroundStyle(Tidbits.Palette.ink)
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                 Text("BEST").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.ink.opacity(0.7))
                 Text("\(identity.displayStreak.longest)").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
             }
-            Image(systemName: "flame.fill").font(.system(size: 32, weight: .black)).foregroundStyle(Tidbits.Palette.coral)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "flame.fill").scaledFont(32, weight: .black).glyphGrowthCap().foregroundStyle(Tidbits.Palette.coral)
+                .accessibilityHidden(true)
         }
         .padding(18)
         .chunkyCard(fill: Tidbits.Palette.yellow)
@@ -98,7 +105,7 @@ struct RecordsView: View {
         let totalCorrect = records.reduce(0) { $0 + $1.correct }
         let totalQs = records.reduce(0) { $0 + $1.total }
         let pct = totalQs == 0 ? 0 : Int(Double(totalCorrect) / Double(totalQs) * 100)
-        return HStack(spacing: 12) {
+        return ReflowStack(spacing: 12) {
             StatBox(value: "\(records.count)", label: "Games", tint: Tidbits.Palette.grape)
             StatBox(value: "\(pct)%", label: "Accuracy", tint: Tidbits.Palette.blue)
             StatBox(value: "\(totalCorrect)", label: "Correct", tint: Tidbits.Palette.mint)
@@ -129,7 +136,7 @@ struct RecordsView: View {
         HStack {
             Text(title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
             Spacer()
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
+            Image(systemName: "chevron.right").scaledFont(13, weight: .bold).glyphGrowthCap()
                 .foregroundStyle(Tidbits.Palette.inkSoft)
         }
         .padding(14)
@@ -147,9 +154,9 @@ struct RecordsView: View {
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(calibration.filter { $0.total > 0 }, id: \.tierValue) { tally in
                 let pct = Int((Double(tally.hits) / Double(tally.total) * 100).rounded())
-                HStack(spacing: 12) {
+                ReflowStack(spacing: 12, columnAt: .accessibility1) {
                     Text(tierLabel(tally.tierValue)).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                        .frame(width: 70, alignment: .leading)
+                        .frame(width: typeSize.isAccessibilitySize ? nil : tierWidth, alignment: .leading)
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Tidbits.Palette.surface)
@@ -159,10 +166,13 @@ struct RecordsView: View {
                     }
                     .frame(height: 16)
                     Text("\(tally.hits)/\(tally.total) · \(pct)%")
-                        .font(.system(size: 13, weight: .black, design: .rounded).monospacedDigit())
+                        .scaledFont(13, weight: .black, design: .rounded, monospacedDigit: true)
                         .foregroundStyle(Tidbits.Palette.ink)
-                        .frame(width: 92, alignment: .trailing)
+                        .frame(width: typeSize.isAccessibilitySize ? nil : tallyWidth, alignment: .trailing)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(tierLabel(tally.tierValue))
+                .accessibilityValue("\(tally.hits) of \(tally.total) right, \(pct) percent")
                 .padding(12)
                 .chunkyCard()
                 .padding(.trailing, Tidbits.Metric.shadowOffset)
@@ -218,15 +228,16 @@ struct RecordsView: View {
 
     private func badgeRow(_ b: LevelableBadge) -> some View {
         HStack(spacing: 12) {
-            Text(b.tier > 0 ? "\(b.tier)" : "·").font(.system(size: 17, weight: .black, design: .rounded))
+            Text(b.tier > 0 ? "\(b.tier)" : "·").scaledFont(17, weight: .black, design: .rounded)
+                .glyphGrowthCap()
                 .foregroundStyle(.white).frame(width: 36, height: 36)
                 .background(Circle().fill(b.tier > 0 ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 5) {
-                HStack {
+                ReflowStack(spacing: 6, columnAt: .accessibility1) {
                     Text(b.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                    Spacer()
-                    Text("Tier \(b.tier)/\(b.maxTier)").font(.system(size: 13, weight: .black, design: .rounded))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Tier \(b.tier)/\(b.maxTier)").scaledFont(13, weight: .black, design: .rounded)
                         .foregroundStyle(.white).padding(.horizontal, 9).padding(.vertical, 3)
                         .background(Capsule().fill(Tidbits.Palette.blue))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
@@ -252,22 +263,25 @@ struct RecordsView: View {
         let remaining = max(0, d.nextLevelCorrect - d.correct)
         return HStack(spacing: 12) {
             Image(systemName: cat.symbol).foregroundStyle(cat.color.legibleForeground)
+                .glyphGrowthCap()
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(cat.color))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 5) {
-                HStack {
-                    Text(cat.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                    if d.hasWedge {
-                        Image(systemName: "checkmark.seal.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Tidbits.Palette.mint)
+                ReflowStack(spacing: 6, columnAt: .accessibility1) {
+                    HStack {
+                        Text(cat.name).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
+                        if d.hasWedge {
+                            Image(systemName: "checkmark.seal.fill").scaledFont(13, weight: .bold).foregroundStyle(Tidbits.Palette.mint)
+                                .accessibilityLabel("Mastered")
+                        }
                     }
-                    Spacer()
-                    Text("Level \(d.level)").font(.system(size: 13, weight: .black, design: .rounded))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Level \(d.level)").scaledFont(13, weight: .black, design: .rounded)
                         .foregroundStyle(cat.color.legibleForeground)
                         .padding(.horizontal, 9).padding(.vertical, 3)
                         .background(Capsule().fill(cat.color))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Tidbits.Palette.inkSoft)
                 }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
@@ -280,6 +294,8 @@ struct RecordsView: View {
                 Text("\(d.correct) correct · \(remaining) more to Level \(d.level + 1)")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
+            Image(systemName: "chevron.right").scaledFont(12, weight: .bold).glyphGrowthCap()
+                .foregroundStyle(Tidbits.Palette.inkSoft)
         }
         .padding(12)
         .chunkyCard()
@@ -297,16 +313,20 @@ struct RecordsView: View {
                     Button { bestsMode = mode } label: {
                         HStack {
                             Image(systemName: mode.symbol).foregroundStyle(mode.accent.legibleForeground)
+                                .glyphGrowthCap()
                                 .frame(width: 38, height: 38)
                                 .background(Circle().fill(mode.accent))
                                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(mode.title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                                Text("\(attempts.count) played").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
+                            ReflowStack(spacing: 4, columnAt: .accessibility1) {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(mode.title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
+                                    Text("\(attempts.count) played").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                Text("\(best)").scaledFont(22, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
+                                    .accessibilityLabel("Best \(best)")
                             }
-                            Spacer()
-                            Text("\(best)").font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Tidbits.Palette.inkSoft)
+                            Image(systemName: "chevron.right").scaledFont(12, weight: .bold).glyphGrowthCap().foregroundStyle(Tidbits.Palette.inkSoft)
                         }
                         .padding(14)
                         .chunkyCard()
@@ -352,15 +372,16 @@ struct GameHistoryRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: record.mode.symbol).foregroundStyle(record.mode.accent.legibleForeground)
+                .glyphGrowthCap()
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(record.mode.accent))
                 .overlay(Circle().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))
             VStack(alignment: .leading, spacing: 4) {
-                HStack {
+                ReflowStack(spacing: 6, columnAt: .accessibility1) {
                     Text(record.mode.title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                     Text("· \(TriviaCategory.named(record.categoryID).name)").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
-                    Spacer()
-                    Text("\(record.score)").font(.system(size: 20, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("\(record.score)").scaledFont(20, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
                 }
                 AnswerStrip(answers: record.answers, fallback: (record.correct, record.total))
                 Text("\(record.correct)/\(record.total) correct · \(record.date.formatted(.relative(presentation: .named)))")
@@ -412,7 +433,7 @@ struct GameRecapSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 14) {
+                    ReflowStack(spacing: 14) {
                         StatBox(value: "\(record.score)", label: "Score", tint: record.mode.accent)
                         StatBox(value: "\(record.correct)/\(record.total)", label: "Correct", tint: Tidbits.Palette.mint)
                         StatBox(value: "\(Int(record.accuracy * 100))%", label: "Accuracy", tint: Tidbits.Palette.blue)
@@ -440,7 +461,7 @@ struct AnswerRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: answer.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .font(.system(size: 20, weight: .bold))
+                .scaledFont(20, weight: .bold)
                 .foregroundStyle(answer.correct ? Tidbits.Palette.mint : Tidbits.Palette.coral)
             VStack(alignment: .leading, spacing: 3) {
                 Text(answer.prompt).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
@@ -554,14 +575,16 @@ struct BestAttemptsSheet: View {
                                 if rec.score == best {
                                     Image(systemName: "crown.fill").foregroundStyle(Tidbits.Palette.yellow)
                                 }
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(rec.date.formatted(date: .abbreviated, time: .shortened))
-                                        .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                                    AnswerStrip(answers: rec.answers, fallback: (rec.correct, rec.total))
+                                ReflowStack(spacing: 4, columnAt: .accessibility1) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(rec.date.formatted(date: .abbreviated, time: .shortened))
+                                            .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
+                                        AnswerStrip(answers: rec.answers, fallback: (rec.correct, rec.total))
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    Text("\(rec.score)").scaledFont(20, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
                                 }
-                                Spacer()
-                                Text("\(rec.score)").font(.system(size: 20, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink)
-                                Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Tidbits.Palette.inkSoft)
+                                Image(systemName: "chevron.right").scaledFont(12, weight: .bold).glyphGrowthCap().foregroundStyle(Tidbits.Palette.inkSoft)
                             }
                             .padding(14)
                             .chunkyCard()

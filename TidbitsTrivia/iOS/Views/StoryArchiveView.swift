@@ -75,7 +75,10 @@ struct StoryArchiveView: View {
         .padding(.top, 60)
     }
 
+    // §14.4: a scrolling row, like the domain row under it, so a chip keeps its word
+    // whole at the largest text sizes instead of breaking it across three lines.
     private var filterRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
             ForEach(StoryFilter.allCases) { f in
                 Button { filter = f } label: {
@@ -87,7 +90,9 @@ struct StoryArchiveView: View {
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(filter == f ? .isSelected : [])
             }
+        }
         }
     }
 
@@ -112,6 +117,7 @@ struct StoryArchiveView: View {
                 .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func toggleFavorite(_ story: SeenStory) {
@@ -124,6 +130,7 @@ struct StoryArchiveView: View {
 private struct StoryCard: View {
     let story: SeenStory
     let onFavorite: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let cat = TriviaCategory.named(story.categoryID)
@@ -132,21 +139,26 @@ private struct StoryCard: View {
                 Text(cat.name.uppercased())
                     .font(Tidbits.TypeRamp.l6)
                     .foregroundStyle(cat.color.legibleAccent)
+                    .lineLimit(1).minimumScaleFactor(0.5)   // a one-word label shrinks rather than breaking
+                    .layoutPriority(1)
                 Spacer()
                 Image(systemName: story.everCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .font(.system(size: 15, weight: .bold))
+                    .scaledFont(15, weight: .bold)
                     .foregroundStyle(story.everCorrect ? Tidbits.Palette.mint : Tidbits.Palette.coral)
+                    .accessibilityLabel(story.everCorrect ? "Answered correctly" : "Missed")
                 Button(action: onFavorite) {
                     Image(systemName: story.favorite ? "star.fill" : "star")
-                        .font(.system(size: 16, weight: .bold))
+                        .scaledFont(16, weight: .bold)
                         .foregroundStyle(story.favorite ? Tidbits.Palette.yellow : Tidbits.Palette.inkSoft)
+                        .expandedHitTarget(horizontal: 14, vertical: 14)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(story.favorite ? "Remove from favourites" : "Add to favourites")
             }
             Text(story.prompt)
                 .font(Tidbits.TypeRamp.l3)
                 .foregroundStyle(Tidbits.Palette.ink)
-                .lineLimit(2)
+                .lineLimit(typeSize.isAccessibilitySize ? 5 : 2)
             Text("Answer: \(story.correctAnswer)")
                 .font(Tidbits.TypeRamp.l5)
                 .foregroundStyle(Tidbits.Palette.inkSoft)
@@ -180,10 +192,12 @@ private struct StoryDetailSheet: View {
                         Spacer()
                         Button(action: onFavorite) {
                             Image(systemName: story.favorite ? "star.fill" : "star")
-                                .font(.system(size: 20, weight: .bold))
+                                .scaledFont(20, weight: .bold)
                                 .foregroundStyle(story.favorite ? Tidbits.Palette.yellow : Tidbits.Palette.inkSoft)
+                                .expandedHitTarget(horizontal: 12, vertical: 12)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(story.favorite ? "Remove from favourites" : "Add to favourites")
                     }
                     Text(story.prompt).font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
                     Text("Answer: \(story.correctAnswer)").font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)

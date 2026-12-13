@@ -55,12 +55,13 @@ platform's pass; the rest after the four passes.
       rule in the design docs and log the decision.
 - [ ] Link Wall tiles and Expedition titles truncating: check web, Android,
       Windows, Mac
-- [ ] Ordering rows: per-row accessibility actions
-- [ ] Live join / remote / host / night lobby at large text and in dark
+- [doing] Ordering rows: per-row accessibility actions
+- [done] Live join, night host and lobby in dark and large text on iPad and iPhone
+      (the phone remote screen is still unseen)
 - [ ] VoiceOver walkthrough; Bold Text, Increase Contrast, Large Content Viewer
       on the capped HUD
 - [ ] iMessage extension seen on screen (dark, large text, the new send path)
-- [ ] Game Center: dashboard button on a device; replace the legacy GKChallenge
+- [doing] Game Center: dashboard button on a device; replace the legacy GKChallenge
       listener (the last compiler warning)
 - [ ] Harness: web host gets past the first-visit walkthrough; a run hosted on
       the Mac (waits on the owner's LuLu answer)
@@ -75,3 +76,6 @@ or later (LuLu allowed)?
 Found in the Android pass: picture rounds were blank on Android (and Windows)
 because Wikimedia 403s an unnamed request. Fixed. Android left: Live joiner
 two columns, foldable hinge split.
+
+Also done: Android live joiner two columns; Android night host served multiple
+choice for shaped rounds in a fresh process (fixed, with tests).

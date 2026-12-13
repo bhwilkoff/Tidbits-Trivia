@@ -73,9 +73,9 @@
                                         </Flyout>
                                     </Button.Flyout>
                                     <Border x:Name="BrandSwatch" Width="22" Height="22" CornerRadius="5"
-                                            BorderThickness="1" BorderBrush="#33000000"/>
+                                            BorderThickness="1" BorderBrush="{DynamicResource TidbitsHairline}"/>
                                 </Button>
-                                <TextBox x:Name="BrandHexBox" PlaceholderText="#FF5C35" MinWidth="110" MaxLength="7"/>
+                                <TextBox x:Name="BrandHexBox" PlaceholderText="#FF5C5C" MinWidth="110" MaxLength="7"/>
                             </StackPanel>
                         </ui:FASettingsExpanderItem.Footer>
                     </ui:FASettingsExpanderItem>
@@ -159,13 +159,13 @@
                 <!-- A2.12: the nights this machine has actually run. Below the saved events,
                      because an event is a plan and a night is a thing that happened. -->
                 <!-- A2.13: a night the app died in the middle of. -->
-                <Border x:Name="ResumeCard" IsVisible="False" Background="#33FFC93C" CornerRadius="10"
+                <Border x:Name="ResumeCard" IsVisible="False" Background="{DynamicResource TidbitsYellowTint}" CornerRadius="10"
                         Padding="14,10" Margin="0,10,0,0">
                     <StackPanel Spacing="6">
-                        <TextBlock Text="A night is still going" FontWeight="Bold" Foreground="#FF5C35"/>
+                        <TextBlock Text="A night is still going" FontWeight="Bold" Foreground="{DynamicResource TidbitsCoralText}"/>
                         <TextBlock x:Name="ResumeWhat" TextWrapping="Wrap"/>
                         <TextBlock Text="Picking it back up keeps the room&apos;s scores and your paper teams."
-                                   FontSize="12" Opacity="0.7" TextWrapping="Wrap"/>
+                                   FontSize="{DynamicResource Fs12}" Opacity="0.7" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button x:Name="ResumeButton" Content="Pick it back up" Classes="accent" Click="OnResumeNight" Padding="14,7"/>
                             <Button Content="Discard" Click="OnDiscardResume" Padding="12,7"/>
@@ -175,7 +175,7 @@
                 <TextBlock x:Name="NightsHeader" Text="Nights you&apos;ve run" Classes="section-header"
                            Margin="0,10,0,0" IsVisible="False"/>
                 <StackPanel x:Name="NightsRun" Spacing="6"/>
-                <TextBlock x:Name="StatusText" IsVisible="False" Opacity="0.75" FontSize="13" TextWrapping="Wrap"/>
+                <TextBlock x:Name="StatusText" IsVisible="False" Opacity="0.75" FontSize="{DynamicResource Fs13}" TextWrapping="Wrap"/>
 
             </StackPanel>
         </ScrollViewer>

@@ -12,13 +12,12 @@ using Avalonia.Input.Platform;   // SetTextAsync is an extension method on IClip
 using Tidbits.App.ViewModels;
 using Tidbits.Core.Networking;
 
+using Tidbits.App.Services;
+
 namespace Tidbits.App.Views;
 
 public partial class JoinPlayerView : UserControl
 {
-    private static readonly IBrush Correct = new SolidColorBrush(Color.Parse("#1E9E6A"));
-    private static readonly IBrush Wrong = new SolidColorBrush(Color.Parse("#D64545"));
-    private static readonly IBrush Picked = new SolidColorBrush(Color.Parse("#FF5C35"));
 
     private LivePlayerViewModel? _vm;
     private readonly Avalonia.Threading.DispatcherTimer _tick;
@@ -55,7 +54,7 @@ public partial class JoinPlayerView : UserControl
     {
         var s = _vm?.SecondsRemaining;
         CountdownText.Text = s is { } n and > 0 ? $"{n}s" : "";
-        CountdownText.Foreground = s is { } m && m <= 5 ? Wrong : Picked;
+        CountdownText.Fg(s is { } m && m <= 5 ? Tok.CoralText : Tok.Ink);
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -183,10 +182,10 @@ public partial class JoinPlayerView : UserControl
         {
             var body = new StackPanel { Spacing = 3 };
             body.Children.Add(new TextBlock { Text = e.Prompt, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap });
-            body.Children.Add(new TextBlock { Text = (nailed ? "You got it: " : "Answer: ") + (e.Answer ?? ""), Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
+            body.Children.Add(new TextBlock { Text = (nailed ? "You got it: " : "Answer: ") + (e.Answer ?? ""), Classes = { "soft" }, TextWrapping = TextWrapping.Wrap });
             if (nailed)
             {
-                var share = new Button { Content = "How did you know that? · Copy", Padding = new Thickness(0), Background = null, BorderThickness = new Thickness(0), Foreground = new SolidColorBrush(Color.Parse("#0047FF")), FontWeight = FontWeight.Bold };
+                var share = new Button { Content = "How did you know that? · Copy", Padding = new Thickness(6, 4), Classes = { "link" }, FontWeight = FontWeight.Bold };
                 share.Click += async (_, _) =>
                 {
                     var clip = TopLevel.GetTopLevel(this)?.Clipboard;
@@ -205,16 +204,16 @@ public partial class JoinPlayerView : UserControl
                         body.Children.Add(new TextBlock { Text = "From Wikipedia · " + e.SourceTitle, Opacity = 0.7, FontWeight = FontWeight.Bold });
                 }
             }
-            return new Border { Child = body, Padding = new Thickness(12, 10), CornerRadius = new CornerRadius(10), Background = new SolidColorBrush(Color.Parse("#0F808080")) };
+            return new Border { Child = body, Classes = { "row" } };
         }
         if (tough.Count > 0)
         {
-            RecapPanel.Children.Add(new TextBlock { Text = "Tough ones you nailed", FontWeight = FontWeight.Bold, FontSize = 16, Margin = new Thickness(0, 6, 0, 0) });
+            RecapPanel.Children.Add(new TextBlock { Text = "Tough ones you nailed", FontWeight = FontWeight.Bold, [Services.TextScale.BaseSizeProperty] = 16d, Margin = new Thickness(0, 6, 0, 0) });
             foreach (var e in tough) RecapPanel.Children.Add(Card(e, true));
         }
         if (remember.Count > 0)
         {
-            RecapPanel.Children.Add(new TextBlock { Text = "Tidbits to remember", FontWeight = FontWeight.Bold, FontSize = 16, Margin = new Thickness(0, 6, 0, 0) });
+            RecapPanel.Children.Add(new TextBlock { Text = "Tidbits to remember", FontWeight = FontWeight.Bold, [Services.TextScale.BaseSizeProperty] = 16d, Margin = new Thickness(0, 6, 0, 0) });
             foreach (var e in remember) RecapPanel.Children.Add(Card(e, false));
         }
     }
@@ -233,7 +232,7 @@ public partial class JoinPlayerView : UserControl
             var btn = new Button
             {
                 Content = added ? "Added ✓" : "Add", IsEnabled = !added,
-                Padding = new Thickness(14, 6), FontSize = 13,
+                Padding = new Thickness(14, 6), [Services.TextScale.BaseSizeProperty] = 13d,
             };
             btn.Click += (_, _) => { vm.AddFriend(friend); btn.Content = "Added ✓"; btn.IsEnabled = false; };
             Grid.SetColumn(btn, 1);
@@ -312,7 +311,7 @@ public partial class JoinPlayerView : UserControl
         }
         if (rounds.Count == 0) return;
         var box = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 10) };
-        box.Children.Add(new TextBlock { Text = cur is int r0 ? $"YOUR JOKER \u00b7 ROUND {r0 + 1}" : "YOUR JOKER", FontWeight = FontWeight.Black, FontSize = 11, Foreground = Avalonia.Media.Brush.Parse("#FF5C35") });
+        box.Children.Add(new TextBlock { Text = cur is int r0 ? $"YOUR JOKER \u00b7 ROUND {r0 + 1}" : "YOUR JOKER", FontWeight = FontWeight.Black, [Services.TextScale.BaseSizeProperty] = 11d }.Fg(Tok.CoralText));
         var pick = new ComboBox
         {
             ItemsSource = new[] { "Pick a round to double\u2026" }.Concat(rounds.Select(r => r.Title)).ToList(),
@@ -325,7 +324,7 @@ public partial class JoinPlayerView : UserControl
             if (i >= 0 && i < rounds.Count && rounds[i].Index != c.JokerRound) await c.PlayJoker(rounds[i].Index);
         };
         box.Children.Add(pick);
-        box.Children.Add(new TextBlock { Text = "Every point your table scores in that round counts double. Pick before it starts.", FontSize = 12, Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
+        box.Children.Add(new TextBlock { Text = "Every point your table scores in that round counts double. Pick before it starts.", [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
         OptionsPanel.Children.Add(box);
     }
 
@@ -380,7 +379,7 @@ public partial class JoinPlayerView : UserControl
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(16, 14),
-                FontSize = 16,
+                [Services.TextScale.BaseSizeProperty] = 16d,
                 Margin = new Thickness(0, 4),
             };
 
@@ -392,8 +391,12 @@ public partial class JoinPlayerView : UserControl
             {
                 btn.IsHitTestVisible = false;
                 bool poll = c.Pub.Poll == true;   // A2.10: no right or wrong on a poll
-                if (reveal && !poll && i == c.Pub.AnswerIndex) { btn.Background = Correct; btn.Foreground = Brushes.White; }
-                else if (i == c.Chosen) { btn.Background = reveal && !poll ? Wrong : Picked; btn.Foreground = Brushes.White; }
+                btn.Focusable = false;
+                // Mint / coral with a check or cross on the reveal (never hue alone); a
+                // locked-in pick before the reveal is the selection tint, not a CTA coral.
+                if (reveal && !poll && i == c.Pub.AnswerIndex) { btn.Classes.Add("correct"); btn.Content = "✓  " + btn.Content; }
+                else if (i == c.Chosen && reveal && !poll) { btn.Classes.Add("wrong"); btn.Content = "×  " + btn.Content; }
+                else if (i == c.Chosen) { btn.Back(Tok.SelectionTint); btn.Edge(Tok.Border); btn.BorderThickness = new Thickness(2.5); }
                 else btn.Opacity = 0.45;
             }
             OptionsPanel.Children.Add(btn);
@@ -404,7 +407,7 @@ public partial class JoinPlayerView : UserControl
 
     private Button SubmitButton(string text, System.Action onClick)
     {
-        var b = new Button { Content = text, Classes = { "accent" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Padding = new Thickness(16, 12), FontSize = 16, Margin = new Thickness(0, 8, 0, 0) };
+        var b = new Button { Content = text, Classes = { "accent" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, Padding = new Thickness(16, 12), [Services.TextScale.BaseSizeProperty] = 16d, Margin = new Thickness(0, 8, 0, 0) };
         Avalonia.Automation.AutomationProperties.SetName(b, text);
         b.Click += (_, _) => onClick();
         return b;
@@ -412,7 +415,7 @@ public partial class JoinPlayerView : UserControl
 
     private void BuildText(bool locked)
     {
-        var box = new TextBox { Text = _typed, Watermark = "Type your answer", FontSize = 16, Padding = new Thickness(12), IsEnabled = !locked, Name = "AnswerText" };
+        var box = new TextBox { Text = _typed, Watermark = "Type your answer", [Services.TextScale.BaseSizeProperty] = 16d, Padding = new Thickness(12), IsEnabled = !locked, Name = "AnswerText" };
         Avalonia.Automation.AutomationProperties.SetName(box, "Your answer");
         box.TextChanged += (_, _) => _typed = box.Text ?? "";
         void Submit() { var t = (box.Text ?? "").Trim(); if (t.Length == 0 || _vm is null) return; _ = _vm.Client.SubmitText(t); }
@@ -427,7 +430,7 @@ public partial class JoinPlayerView : UserControl
         double step = n.Step > 0 ? n.Step : 1;
         double value = _number ?? System.Math.Round((n.Min + n.Max) / 2 / step) * step;
         string Fmt(double v) => (v == System.Math.Round(v) ? ((long)v).ToString() : v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)) + (n.Unit.Length > 0 ? " " + n.Unit : "");
-        var label = new TextBlock { Text = Fmt(value), FontSize = 30, FontWeight = FontWeight.Black, HorizontalAlignment = HorizontalAlignment.Center, Name = "AnswerNumber" };
+        var label = new TextBlock { Text = Fmt(value), [Services.TextScale.BaseSizeProperty] = 30d, FontWeight = FontWeight.Black, HorizontalAlignment = HorizontalAlignment.Center, Name = "AnswerNumber" };
         var slider = new Slider { Minimum = n.Min, Maximum = n.Max, Value = value, IsSnapToTickEnabled = true, TickFrequency = step, IsEnabled = !locked };
         Avalonia.Automation.AutomationProperties.SetName(slider, "Your number");
         slider.PropertyChanged += (_, ev) => { if (ev.Property == Slider.ValueProperty) { _number = slider.Value; label.Text = Fmt(slider.Value); } };
@@ -504,7 +507,7 @@ public partial class JoinPlayerView : UserControl
         Draw();
         OptionsPanel.Children.Add(head); OptionsPanel.Children.Add(chips);
         if (locked) return;
-        var box = new TextBox { Watermark = "Add one…", FontSize = 16, Padding = new Thickness(12), Name = "AnswerEnumBox" };
+        var box = new TextBox { Watermark = "Add one…", [Services.TextScale.BaseSizeProperty] = 16d, Padding = new Thickness(12), Name = "AnswerEnumBox" };
         Avalonia.Automation.AutomationProperties.SetName(box, "Add an answer");
         void Add() { var t = (box.Text ?? "").Trim(); if (t.Length == 0) return; _named.Add(t); box.Text = ""; Draw(); }
         box.KeyDown += (_, ev) => { if (ev.Key == Avalonia.Input.Key.Enter) { Add(); ev.Handled = true; } };

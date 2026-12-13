@@ -8,6 +8,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Tidbits.App.Services;
 using Tidbits.App.ViewModels;
 using Tidbits.Core.Models;
 using Tidbits.Core.Store;
@@ -16,14 +17,40 @@ namespace Tidbits.App.Views;
 
 public partial class GameView : UserControl
 {
-    private static readonly IBrush Correct = new SolidColorBrush(Color.Parse("#1E9E6A"));
-    private static readonly IBrush Wrong = new SolidColorBrush(Color.Parse("#D64545"));
-
     private GameViewModel? _vm;
 
     public GameView()
     {
         InitializeComponent();
+        // WINDOWS-DESIGN §3.2 keyboard-first: number keys pick an answer, Enter moves on.
+        // Tunnel, so a focused option button cannot swallow the digit first.
+        AddHandler(KeyDownEvent, OnGameKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+    }
+
+    private void OnGameKey(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        var engine = _vm?.Engine;
+        if (engine is null || e.KeyModifiers != Avalonia.Input.KeyModifiers.None) return;
+        if (e.Source is TextBox) return; // typing an answer, not choosing one
+        if (e.Key == Avalonia.Input.Key.Enter)
+        {
+            if (engine.CurrentPhase == GameEngine.Phase.Reveal) { _vm!.Advance(); e.Handled = true; }
+            else if (engine.CurrentPhase == GameEngine.Phase.RoundIntro) { _vm!.StartRound(); e.Handled = true; }
+            return;
+        }
+        if (engine.CurrentPhase != GameEngine.Phase.Playing || engine.Current is not { } q) return;
+        if (q.Closest is not null || q.Accepted is not null || q.Ordering is not null
+            || q.Matching is not null || q.Enumerate is not null) return;
+        if (engine.Mode == GameMode.Stake && engine.CurrentStake == 0) return;
+        int digit = e.Key switch
+        {
+            >= Avalonia.Input.Key.D1 and <= Avalonia.Input.Key.D9 => e.Key - Avalonia.Input.Key.D1,
+            >= Avalonia.Input.Key.NumPad1 and <= Avalonia.Input.Key.NumPad9 => e.Key - Avalonia.Input.Key.NumPad1,
+            _ => -1,
+        };
+        if (digit < 0 || digit >= q.Options.Count) return;
+        _vm!.Submit(digit);
+        e.Handled = true;
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -122,22 +149,39 @@ public partial class GameView : UserControl
         for (int i = 0; i < q.Options.Count; i++)
         {
             int idx = i;
+            bool isCorrect = reveal && i == q.CorrectIndex;
+            bool isWrong = reveal && !isCorrect && i == engine.ChosenIndex;
+            // Never hue alone (coral vs mint is a red/green pair): a revealed answer
+            // carries a check or a cross, and says so to a screen reader (DARK-MODE §6).
+            var label = new TextBlock
+            {
+                Text = (isCorrect ? "✓  " : isWrong ? "×  " : "") + q.Options[i],
+                TextWrapping = TextWrapping.Wrap,
+                FontWeight = isCorrect || isWrong ? FontWeight.SemiBold : FontWeight.Normal,
+            };
             var btn = new Button
             {
-                Content = q.Options[i],
+                Content = label,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(16, 13),
-                FontSize = 15,
-                Margin = new Thickness(0, 4),
+                [Services.TextScale.BaseSizeProperty] = 15d,
+                Margin = new Thickness(0, 4, 4, 6),
+                Classes = { "option" },
             };
+            AutomationProperties.SetName(btn,
+                isCorrect ? $"Correct answer: {q.Options[i]}"
+                : isWrong ? $"Your answer, wrong: {q.Options[i]}"
+                : reveal ? q.Options[i]
+                : $"Answer {i + 1}: {q.Options[i]}");
             if (reveal)
             {
                 // Non-interactive via hit-test only — NOT IsEnabled=false, whose disabled-state
-                // styling would override the green/red backgrounds we set here.
+                // styling would dim the revealed answer to half strength (DARK-MODE §12.6).
                 btn.IsHitTestVisible = false;
-                if (i == q.CorrectIndex) { btn.Background = Correct; btn.Foreground = Brushes.White; }
-                else if (i == engine.ChosenIndex) { btn.Background = Wrong; btn.Foreground = Brushes.White; }
+                btn.Focusable = false;
+                if (isCorrect) btn.Classes.Add("correct");
+                else if (isWrong) btn.Classes.Add("wrong");
                 else btn.Opacity = 0.45;
             }
             else if (interactive)
@@ -178,7 +222,7 @@ public partial class GameView : UserControl
             OptionsPanel.Children.Add(new TextBlock
             {
                 Text = engine.CurrentStake == 0 ? "Commit a chip, then answer." : $"Staked {engine.StakeLabel} (+{engine.CurrentStake})",
-                FontSize = 13, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 8),
+                [Services.TextScale.BaseSizeProperty] = 13d, Opacity = 0.7, Margin = new Thickness(0, 0, 0, 8),
             });
         }
         BuildMcq(engine, q, reveal, interactive: reveal || engine.CurrentStake != 0);
@@ -192,13 +236,14 @@ public partial class GameView : UserControl
         {
             OptionsPanel.Children.Add(new TextBlock
             {
-                Text = "Correct order", FontWeight = FontWeight.Bold, FontSize = 14, Margin = new Thickness(0, 0, 0, 6),
+                Text = "Correct order", FontWeight = FontWeight.Bold, [Services.TextScale.BaseSizeProperty] = 14d, Margin = new Thickness(0, 0, 0, 6),
             });
             for (int i = 0; i < correct.Count; i++)
                 OptionsPanel.Children.Add(new TextBlock
                 {
-                    Text = $"{i + 1}.  {correct[i]}", FontSize = 15, Foreground = Correct, Margin = new Thickness(0, 3),
-                });
+                    Text = $"{i + 1}.  {correct[i]}", [Services.TextScale.BaseSizeProperty] = 15d, Margin = new Thickness(0, 3),
+                    TextWrapping = TextWrapping.Wrap,
+                }.Fg(Services.Tok.MintText));
             return;
         }
 
@@ -209,8 +254,8 @@ public partial class GameView : UserControl
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Margin = new Thickness(0, 4) };
             var label = new Border
             {
-                Background = new SolidColorBrush(Color.Parse("#20808080")), CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(14, 11), Child = new TextBlock { Text = order[i], FontSize = 15 },
+                Classes = { "row" },
+                Padding = new Thickness(14, 11), Child = new TextBlock { Text = order[i], [Services.TextScale.BaseSizeProperty] = 15d, TextWrapping = TextWrapping.Wrap },
             };
             var up = new Button { Content = "▲", Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(12, 8), IsEnabled = idx > 0 };
             var down = new Button { Content = "▼", Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(12, 8), IsEnabled = idx < order.Count - 1 };
@@ -243,9 +288,9 @@ public partial class GameView : UserControl
                 bool got = engine.MatchedValue(k) == m.Values[k];
                 OptionsPanel.Children.Add(new TextBlock
                 {
-                    Text = $"{m.Keys[k]}  →  {m.Values[k]}", FontSize = 15, Margin = new Thickness(0, 3),
-                    Foreground = got ? Correct : Wrong,
-                });
+                    Text = $"{(got ? "✓" : "×")}  {m.Keys[k]}  →  {m.Values[k]}", [Services.TextScale.BaseSizeProperty] = 15d, Margin = new Thickness(0, 3),
+                    TextWrapping = TextWrapping.Wrap,
+                }.Fg(got ? Services.Tok.MintText : Services.Tok.CoralText));
             }
             return;
         }
@@ -270,7 +315,7 @@ public partial class GameView : UserControl
         OptionsPanel.Children.Add(new TextBlock
         {
             Text = engine.MatchSelectedKey is null ? "Tap a row, then tap its match below." : "Now tap the matching value.",
-            FontSize = 13, Opacity = 0.7, Margin = new Thickness(0, 8, 0, 4),
+            [Services.TextScale.BaseSizeProperty] = 13d, Opacity = 0.7, Margin = new Thickness(0, 8, 0, 4),
         });
         var chips = new WrapPanel();
         for (int v = 0; v < engine.MatchValues.Count; v++)
@@ -306,18 +351,19 @@ public partial class GameView : UserControl
             OptionsPanel.Children.Add(new TextBlock
             {
                 Text = $"You named {engine.EnumNamed.Count} of {spec.Total}", FontWeight = FontWeight.Bold,
-                FontSize = 15, Margin = new Thickness(0, 0, 0, 6),
+                [Services.TextScale.BaseSizeProperty] = 15d, Margin = new Thickness(0, 0, 0, 6),
             });
             var all = new WrapPanel();
             foreach (var name in spec.DisplayNames)
             {
                 bool hit = named.Contains(name);
+                var chipText = new TextBlock { Text = (hit ? "✓ " : "") + name, [Services.TextScale.BaseSizeProperty] = 14d };
+                chipText.Fg(hit ? Services.Tok.MintText : Services.Tok.InkSoft);
                 all.Children.Add(new Border
                 {
-                    Background = new SolidColorBrush(hit ? Color.Parse("#2620A060") : Color.Parse("#18808080")),
                     CornerRadius = new CornerRadius(8), Padding = new Thickness(11, 7), Margin = new Thickness(0, 0, 8, 8),
-                    Child = new TextBlock { Text = name, FontSize = 14, Foreground = hit ? Correct : null, Opacity = hit ? 1 : 0.6 },
-                });
+                    Child = chipText,
+                }.Back(hit ? Services.Tok.CorrectTint : Services.Tok.BgDeep));
             }
             OptionsPanel.Children.Add(all);
             return;
@@ -325,11 +371,11 @@ public partial class GameView : UserControl
 
         OptionsPanel.Children.Add(new TextBlock
         {
-            Text = $"{engine.EnumFilled.Count} of {spec.Total}", FontSize = 22, FontWeight = FontWeight.Bold,
+            Text = $"{engine.EnumFilled.Count} of {spec.Total}", [Services.TextScale.BaseSizeProperty] = 22d, FontWeight = FontWeight.Bold,
             Margin = new Thickness(0, 0, 0, 6),
         });
 
-        var box = new TextBox { Text = "", Watermark = "Name one…", FontSize = 16, Margin = new Thickness(0, 4) };
+        var box = new TextBox { Text = "", Watermark = "Name one…", [Services.TextScale.BaseSizeProperty] = 16d, Margin = new Thickness(0, 4) };
         void Go()
         {
             var text = box.Text ?? "";
@@ -345,10 +391,10 @@ public partial class GameView : UserControl
             foreach (var name in engine.EnumNamed)
                 chips.Children.Add(new Border
                 {
-                    Background = new SolidColorBrush(Color.Parse("#2620A060")), CornerRadius = new CornerRadius(8),
+                    CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(11, 7), Margin = new Thickness(0, 0, 8, 8),
-                    Child = new TextBlock { Text = name, FontSize = 14, Foreground = Correct },
-                });
+                    Child = new TextBlock { Text = "✓ " + name, [Services.TextScale.BaseSizeProperty] = 14d }.Fg(Services.Tok.MintText),
+                }.Back(Services.Tok.CorrectTint));
             OptionsPanel.Children.Add(chips);
         }
 
@@ -367,9 +413,13 @@ public partial class GameView : UserControl
     private void BuildPicture(GameEngine engine, Tidbits.Core.Models.Question q, string imageUrl, bool reveal)
     {
         var img = new Image { Stretch = Stretch.Uniform };
+        AutomationProperties.SetName(img, "The picture for this question");
+        // DARK-MODE §6: never re-tint a picture, but soften a white field so it does not
+        // glow on the charcoal board (the HIG's "soften white backgrounds"), dark only.
+        if (ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark) img.Opacity = 0.9;
         var hint = new TextBlock
         {
-            Text = "Loading image…", FontSize = 13, Opacity = 0.6,
+            Text = "Loading image…", [Services.TextScale.BaseSizeProperty] = 13d, Opacity = 0.6,
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
         };
         var stack = new Panel();
@@ -378,7 +428,7 @@ public partial class GameView : UserControl
         var frame = new Border
         {
             Height = 220, HorizontalAlignment = HorizontalAlignment.Stretch,
-            Background = new SolidColorBrush(Color.Parse("#14808080")), CornerRadius = new CornerRadius(10),
+            Classes = { "plate" }, Padding = new Thickness(0),
             ClipToBounds = true, Margin = new Thickness(0, 0, 0, 12), Child = stack,
         };
         OptionsPanel.Children.Add(frame);
@@ -420,14 +470,14 @@ public partial class GameView : UserControl
             OptionsPanel.Children.Add(new TextBlock
             {
                 Text = $"Your guess: {Fmt(engine.CurrentGuess)}",
-                FontSize = 15, Opacity = 0.8, Margin = new Thickness(0, 4),
+                [Services.TextScale.BaseSizeProperty] = 15d, Opacity = 0.8, Margin = new Thickness(0, 4),
             });
             return;
         }
 
         var readout = new TextBlock
         {
-            Text = Fmt(engine.CurrentGuess), FontSize = 30, FontWeight = FontWeight.Bold,
+            Text = Fmt(engine.CurrentGuess), [Services.TextScale.BaseSizeProperty] = 30d, FontWeight = FontWeight.Bold,
             HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8),
         };
         var slider = new Slider
@@ -445,8 +495,8 @@ public partial class GameView : UserControl
             }
         };
         var ends = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*") };
-        var lo = new TextBlock { Text = Fmt(spec.Min), FontSize = 12, Opacity = 0.55 };
-        var hi = new TextBlock { Text = Fmt(spec.Max), FontSize = 12, Opacity = 0.55,
+        var lo = new TextBlock { Text = Fmt(spec.Min), [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.55 };
+        var hi = new TextBlock { Text = Fmt(spec.Max), [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.55,
             HorizontalAlignment = HorizontalAlignment.Right };
         Grid.SetColumn(hi, 1);
         ends.Children.Add(lo); ends.Children.Add(hi);
@@ -473,14 +523,14 @@ public partial class GameView : UserControl
             OptionsPanel.Children.Add(new TextBlock
             {
                 Text = string.IsNullOrWhiteSpace(engine.TypedText) ? "You didn't answer" : $"You typed: {engine.TypedText}",
-                FontSize = 15, Opacity = 0.8, Margin = new Thickness(0, 4),
+                [Services.TextScale.BaseSizeProperty] = 15d, Opacity = 0.8, Margin = new Thickness(0, 4),
             });
             return;
         }
 
         var box = new TextBox
         {
-            Text = engine.TypedText, Watermark = "Type your answer…", FontSize = 16,
+            Text = engine.TypedText, Watermark = "Type your answer…", [Services.TextScale.BaseSizeProperty] = 16d,
             Margin = new Thickness(0, 4),
         };
         var submit = new Button

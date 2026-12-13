@@ -66,8 +66,8 @@ public static class ExpeditionsDialog
         {
             var back = new Button
             {
-                Content = "‹ Back", Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0),
-                Padding = new Avalonia.Thickness(0),
+                Content = "‹ Back", Classes = { "link" },
+                Padding = new Avalonia.Thickness(6, 4),
             };
             back.Click += (_, _) => onBack();
             var panel = new StackPanel

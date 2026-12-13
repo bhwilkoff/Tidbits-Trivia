@@ -7,6 +7,8 @@ using Avalonia.Media;
 using Tidbits.Core.Models;
 using Tidbits.Core.Store;
 
+using Tidbits.App.Services;
+
 namespace Tidbits.App.Views;
 
 /// The Club Story Archive's pure rendering (docs/CLUB-FEATURES-BUILD.md "Feature 2").
@@ -15,9 +17,7 @@ namespace Tidbits.App.Views;
 /// wires these to a live `RecordsStore` + the FAContentDialog shell.
 public static class StoryArchiveUi
 {
-    private static readonly IBrush Green = new SolidColorBrush(Color.Parse("#2FCB8A"));
-    private static readonly IBrush Red = new SolidColorBrush(Color.Parse("#FF5C5C"));
-    private static readonly IBrush Gold = new SolidColorBrush(Color.Parse("#FFC531"));
+
 
     public static Control BuildChips(
         IReadOnlyList<TriviaCategory> domains, StoryFilter filter, string? domain,
@@ -110,11 +110,10 @@ public static class StoryArchiveUi
             {
                 Symbol = s.Favorite ? FluentAvalonia.UI.Controls.FASymbol.StarFilled
                                     : FluentAvalonia.UI.Controls.FASymbol.Star,
-                FontSize = 14,
+                [Services.TextScale.BaseSizeProperty] = 14d,
             },
-            FontSize = 16,
-            Foreground = s.Favorite ? Gold : Brushes.Gray,
-            Background = Brushes.Transparent,
+            [Services.TextScale.BaseSizeProperty] = 16d,
+            Background = Avalonia.Media.Brushes.Transparent,
             BorderThickness = new Avalonia.Thickness(0),
             [Avalonia.Automation.AutomationProperties.NameProperty] =
                 s.Favorite ? "Remove from favorites" : "Add to favorites",
@@ -122,6 +121,7 @@ public static class StoryArchiveUi
             HorizontalAlignment = HorizontalAlignment.Right,
             Padding = new Avalonia.Thickness(10),
         };
+        favBtn.Fg(s.Favorite ? Tok.YellowText : Tok.InkSoft);
         favBtn.Click += (_, _) => onFavorite();
         Grid.SetColumn(favBtn, 1);
         grid.Children.Add(favBtn);
@@ -135,11 +135,12 @@ public static class StoryArchiveUi
 
         var top = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         top.Children.Add(new TextBlock { Text = TriviaCategory.Named(s.CategoryId).Name.ToUpperInvariant(), Classes = { "caption" }, FontWeight = FontWeight.SemiBold });
-        top.Children.Add(new Border
+        var dot = new Border
         {
-            Width = 10, Height = 10, CornerRadius = new Avalonia.CornerRadius(5),
-            Background = s.EverCorrect ? Green : Red, VerticalAlignment = VerticalAlignment.Center,
-        });
+            Width = 10, Height = 10, CornerRadius = new Avalonia.CornerRadius(5), VerticalAlignment = VerticalAlignment.Center,
+        }.Back(s.EverCorrect ? Tok.Mint : Tok.Coral);
+        Avalonia.Automation.AutomationProperties.SetName(dot, s.EverCorrect ? "You got this right" : "Not yet right");
+        top.Children.Add(dot);
         body.Children.Add(top);
 
         body.Children.Add(new TextBlock { Text = s.Prompt, TextWrapping = TextWrapping.Wrap, Classes = { "body-strong" } });
@@ -153,9 +154,9 @@ public static class StoryArchiveUi
     /// omitted (no button) when the story can't rebuild a plain 4-option MCQ.
     public static Control BuildDetailPanel(SeenStory story, Action onBack, Action onFavorite, Action? onReask)
     {
-        var root = new StackPanel { Spacing = 14, MinWidth = 380, MaxWidth = 460 };
+        var root = new StackPanel { Spacing = 14, MinWidth = 300, MaxWidth = 520 };
 
-        var back = new Button { Content = "‹ All stories", Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0), Padding = new Avalonia.Thickness(0) };
+        var back = new Button { Content = "‹ All stories", Classes = { "link" }, Padding = new Avalonia.Thickness(6, 4) };
         back.Click += (_, _) => onBack();
         root.Children.Add(back);
 

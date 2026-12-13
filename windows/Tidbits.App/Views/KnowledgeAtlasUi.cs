@@ -6,6 +6,8 @@ using Avalonia.Media;
 using Tidbits.Core.Models;
 using Tidbits.Core.Store;
 
+using Tidbits.App.Services;
+
 namespace Tidbits.App.Views;
 
 /// The Club Knowledge Atlas's pure rendering (docs/CLUB-FEATURES-BUILD.md "Feature 4").
@@ -17,13 +19,7 @@ namespace Tidbits.App.Views;
 /// interprets AND acts, never a passive stats wall.
 public static class KnowledgeAtlasUi
 {
-    private static readonly IBrush Green = new SolidColorBrush(Color.Parse("#2FCB8A"));
-    private static readonly IBrush Red = new SolidColorBrush(Color.Parse("#FF5C5C"));
 
-    private static string Hex(int i) => i switch
-    {
-        0 => "#FF5C35", 1 => "#2D5BFF", 2 => "#8B5CF6", 3 => "#2FCB8A", 4 => "#13B6C9", 5 => "#FF7A00", _ => "#888888"
-    };
 
     /// The full atlas: an intro line, every mapped domain (a tap-to-play door),
     /// then the Decay radar when any domain qualifies. `domains` empty renders
@@ -93,7 +89,7 @@ public static class KnowledgeAtlasUi
 
         var pct = new TextBlock
         {
-            Text = $"{(int)Math.Round(entry.Accuracy * 100)}%", FontWeight = FontWeight.Black, FontSize = 17,
+            Text = $"{(int)Math.Round(entry.Accuracy * 100)}%", FontWeight = FontWeight.Black, [Services.TextScale.BaseSizeProperty] = 17d,
             VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(8, 0, 6, 0),
         };
         Grid.SetColumn(pct, 2);
@@ -104,11 +100,9 @@ public static class KnowledgeAtlasUi
         top.Children.Add(chevron);
         body.Children.Add(top);
 
-        body.Children.Add(new ProgressBar
-        {
-            Minimum = 0, Maximum = 1, Value = entry.Accuracy, Height = 10,
-            Foreground = new SolidColorBrush(Color.Parse(Hex(cat.ColorIndex))),
-        });
+        var bar = new ProgressBar { Minimum = 0, Maximum = 1, Value = entry.Accuracy, Height = 10 };
+        bar.Fg(Tok.CategoryFill(cat.ColorIndex));
+        body.Children.Add(bar);
 
         body.Children.Add(new TextBlock
         {
@@ -154,15 +148,18 @@ public static class KnowledgeAtlasUi
         if (delta is not { } d) return null;
         var up = d >= 0;
         var pts = (int)Math.Round(Math.Abs(d) * 100);
-        return new Border
+        // Mint / coral pill, ink label in both themes (white on mint was 2.09:1); the
+        // arrow carries the direction so it never rests on hue alone.
+        var badge = new Border
         {
-            Background = up ? Green : Red, CornerRadius = new Avalonia.CornerRadius(6),
+            CornerRadius = new Avalonia.CornerRadius(6),
             Padding = new Avalonia.Thickness(6, 2), VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock
             {
-                Text = $"{(up ? "▲" : "▼")}{pts}", FontSize = 12, FontWeight = FontWeight.Black,
-                Foreground = Brushes.White,
-            },
-        };
+                Text = $"{(up ? "▲" : "▼")}{pts}", [Services.TextScale.BaseSizeProperty] = 12d, FontWeight = FontWeight.Black,
+            }.Fg(Tok.InkFixed),
+        }.Back(up ? Tok.Mint : Tok.Coral);
+        Avalonia.Automation.AutomationProperties.SetName(badge, $"{(up ? "Up" : "Down")} {pts} points");
+        return badge;
     }
 }

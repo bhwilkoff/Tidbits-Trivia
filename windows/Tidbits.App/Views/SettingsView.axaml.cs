@@ -12,7 +12,12 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
-        ReviewToggle.IsChecked = GameData.Shared.Value.Settings.ReviewEnabled;
+        var settings = GameData.Shared.Value.Settings;
+        ReviewToggle.IsChecked = settings.ReviewEnabled;
+        RelaxedToggle.IsChecked = settings.RelaxedTimer;
+        _loadingAppearance = true;
+        AppearancePicker.SelectedIndex = settings.Appearance switch { "light" => 1, "dark" => 2, _ => 0 };
+        _loadingAppearance = false;
         var v = Assembly.GetExecutingAssembly().GetName().Version;
         VersionText.Text = $"Tidbits Trivia for Windows — version {v?.ToString(3) ?? "1.0.0"}";
         RefreshProfile();
@@ -160,6 +165,24 @@ public partial class SettingsView : UserControl
     {
         _ = GameData.Shared.Value.Account.RerollAvatar();
         RefreshProfile();
+    }
+
+    private bool _loadingAppearance;
+
+    /// Settings > Appearance applies at once (Application.RequestedThemeVariant): every
+    /// surface is token-driven, so nothing needs a restart, and a game in progress keeps
+    /// its state (DARK-MODE-DESIGN §9 "switching while running").
+    private void OnAppearanceChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingAppearance || AppearancePicker.SelectedItem is not ComboBoxItem { Tag: string mode }) return;
+        Appearance.Save(GameData.Shared.Value.Settings, mode);
+    }
+
+    private void OnRelaxedToggled(object? sender, RoutedEventArgs e)
+    {
+        var s = GameData.Shared.Value.Settings;
+        s.RelaxedTimer = RelaxedToggle.IsChecked ?? false;
+        s.Save();
     }
 
     private void OnReviewToggled(object? sender, RoutedEventArgs e)

@@ -135,5 +135,8 @@ public sealed class GameData
     public static readonly Lazy<GameData> Shared =
         new(() => FromDirectory(Path.Combine(AppContext.BaseDirectory, "Data")));
 
-    public GameEngine NewEngine() => new(Provider, Sources.Difficulty);
+    /// `soloClock`: false wherever another player shares the clock (a CPU, online or duel
+    /// opponent, a live room), so Settings > Relaxed timer never applies there (Decision 065).
+    public GameEngine NewEngine(bool soloClock = true) =>
+        new(Provider, Sources.Difficulty) { RelaxedTimer = soloClock && Settings.RelaxedTimer };
 }

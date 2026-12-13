@@ -1,6 +1,9 @@
 # Windows 10/11 — Tidbits Trivia Design Doc (BINDING)
 
-**Status:** BINDING spec for the sixth platform (research complete
+**Status:** BINDING spec for the sixth platform. **Amended 2026-12-12**
+(modernization, Decision 068): §2.1, §2.4, §3.2, §3.5, §5.1, §5.2, §5.2a, §5.5 and
+the new §5.9–§5.12 (dark mode, Text size, window sizes and columns, no
+truncation) — the original line below about the app not being built is history (research complete
 2026-07-05, see `WINDOWS-RESEARCH.md`; verdict: GO at ~$0). The app
 is **not built yet** — this doc governs the build. Cite rule numbers
 in proposals/commits ("per WINDOWS-DESIGN §6.2"), and **fix the doc
@@ -71,7 +74,8 @@ the reason the platform exists; the consumer game is parity.
 
 1.2 **Design principles (identical to the sibling platforms; idioms
 diverge):** density from removing chrome; six-level type ramp; brand
-`#FF5C35` for CTAs; learning-first (every question a door). The
+coral `#FF5C5C` for CTAs (the template's `#FF5C35` retired 2026-12-12, D5);
+learning-first (every question a door). The
 **inversions** vs the Mac: pointer + **keyboard-first** (Windows users
 run the show from the keyboard), Alt-mnemonic menu bar, taskbar/tray
 presence, system light/dark + accent, Mica materials.
@@ -88,9 +92,15 @@ remembered per-monitor geometry.
 ## §2 — The shell (window model)
 
 2.1 **Consumer shell = FluentAvalonia `NavigationView`** (the WinUI
-idiom): a left nav pane (Play · Records · Create · Tidbits Live) that
-auto-collapses to a hamburger at narrow widths. NOT the macOS
-`NavigationSplitView` reused, NOT a tab bar. One content frame.
+idiom): a left nav pane (Play · Records · Leaderboard · Create · Tidbits Live)
+that collapses as the window narrows. NOT the macOS `NavigationSplitView`
+reused, NOT a tab bar. One content frame. **`PaneDisplayMode="Auto"`**, with
+`CompactModeThresholdWidth="560"`: expanded from 1008 px, an icon rail below
+it (every item carries an `IconSource`, or the rail is a column of blanks).
+The default threshold (641) put a 640 px window — the minimum — into Minimal
+mode, where FluentAvalonia 3 drew the closed pane OVER the content's left edge
+(measured 2026-12-12: "Play" rendered as "lay"). Until 2026-12-12 the pane was
+pinned `Left`, so it never collapsed at all.
 
 2.2 **Settings is a NavigationView footer item** (gear), opening a
 Settings page — the Windows idiom (there is no macOS `⌘,` Settings
@@ -103,11 +113,15 @@ replaces window root"): starting/joining a Live night swaps the shell
 for the cockpit — never an overlay over the nav (its chrome bleeds).
 The projector is a SEPARATE top-level window (§6.3).
 
-2.4 **Window chrome:** extend into the title bar
-(`ExtendClientAreaToDecorationsHint`), Mica backdrop
-(`TransparencyLevelHint="Mica"` + transparent background + translucent
-panels), follow `ActualThemeVariant`. **Verify on the pinned build**
-(§0.5, §8.5) — some Avalonia 12 previews black-window on Mica.
+2.4 **Window chrome:** the frame follows the APP's resolved theme, not just
+Windows': Avalonia hands `Application.RequestedThemeVariant` to the Win32 frame,
+so Settings > Appearance = Dark gives a dark caption on a light-mode PC (§5.9).
+`TransparencyLevelHint="Mica,AcrylicBlur,None"` stays a hint only: the content
+canvas, menu bar and nav pane are the opaque warm token surfaces (`TidbitsBg`,
+`TidbitsBgDeep`), because the die-cut sticker needs its paper and Mica's grey
+tint is not it. (It never actually showed: the window background was always
+opaque, see WINDOWS-PARITY 0.3.) Extending into the title bar is not done.
+**Verify on the pinned build** (§0.5, §8.5).
 
 ---
 
@@ -117,15 +131,29 @@ panels), follow `ActualThemeVariant`. **Verify on the pinned build**
 affordance returns). ONE game engine (the C# Core port) — never a
 second engine (§7.5).
 
-3.2 **Keyboard-first:** number keys pick MCQ options, Enter continues,
-Esc quits, arrows where a slider/stepper applies — mirrors the tvOS/
-macOS keyboard maps. Every interactive control is Tab-reachable with a
-visible system-accent focus ring.
+3.2 **Keyboard-first:** number keys (top row or keypad) pick MCQ options,
+Enter continues (Next on a reveal, Start on a round intro), arrows where a
+slider/stepper applies — mirrors the tvOS/macOS keyboard maps. A digit typed
+into an answer box stays text. Esc does NOT quit a game in progress (one stray
+key would throw a round away); Done and the menu do. Every interactive control
+is Tab-reachable with a visible focus ring: FluentAvalonia's, recoloured to the
+`blueText` token (`#2049E8` light, `#93AAFF` dark) so it reads on cream,
+charcoal and every pop. Revealed answers leave the tab order. (Number keys were
+specified here from the start and only built 2026-12-12.)
 
 3.3 **Picture rounds** route through ONE image helper (decoded cache +
 capped `HttpClient`), never bare per-frame network image controls —
 the Windows analog of the macOS `ImagePipeline` rule. Decode to a
 consistent color space (avoid the grayscale-as-white-box class).
+
+3.5 **Relaxed timer** (Decision 065, the WEB-DESIGN §9.5 rule): Settings >
+Relaxed timer, off by default (`RelaxedTimer` in `settings.json`, the
+`tidbits.relaxedTimer` twin). On, `GameEngine.ClockScale` doubles each
+per-question clock, and only where nobody else shares it: `GameData.NewEngine
+(soloClock: false)` for CPU, online and duel matches and the Live rehearsal; the
+engine itself refuses the Daily, a global clock (Time Attack) and a host-paced
+night. Scoring never changes: every `Scoring.Points` call measures speed against
+the mode's standard `PerQuestionSeconds`, so the extra time earns no points.
 
 3.4 **Results = a scrollable recap** (score, accuracy, streak, "tidbits
 to remember"), Fluent cards; the primary action (Play again) is a
@@ -149,17 +177,49 @@ inline-dump. (Same rule as iOS §5.3–5.6 / macOS §4.1.)
 
 ## §5 — Design system (Fluent, brand-forward)
 
-5.1 **Shared tokens, Windows expression.** Reuse the palette values
-(`--color-primary #FF5C35`, accent `#0047FF`, surface, ink, border)
-as Avalonia `ThemeVariant` resource dictionaries (light + dark). Brand
-drives CTAs/active states; the **system accent** drives OS chrome only
-(focus rings, selection) so the app belongs on the machine without
-diluting the brand.
+5.1 **Shared tokens, Windows expression.** `App.axaml` is THE token file: a
+`ResourceDictionary.ThemeDictionaries` with a `Light` and a `Dark` dictionary
+holding the DARK-MODE-DESIGN §4 neutrals (`TidbitsBg`, `TidbitsBgDeep`,
+`TidbitsSurface`, `TidbitsSurfaceRaised`, `TidbitsInk`, `TidbitsInkSoft`,
+`TidbitsBorder`, `TidbitsShadow`, `TidbitsHairline`, `TidbitsOnInk`, the tints,
+the `Tidbits*Text` pop-as-text set, the `TidbitsSlab` `BoxShadows`), plus
+theme-independent pop fills (`BrandCoral #FF5C5C`, `BrandBlue #2D5BFF`,
+`BrandGrape #7C4DEF`, `BrandYellow`, `BrandMint`, `BrandPink`, `BrandTeal`,
+`BrandOrange`), `InkFixed`, `OnDeepPop` and `QrPlate`/`QrModule`. XAML reaches
+them with `{DynamicResource}`; C# with `Services/Tok.cs` (`.Fg(key)`,
+`.Back(key)`, `.Edge(key)`, `.Fill(key)`), which BINDS the resource so a theme
+switch recolours code-built views live. **No hex, `Colors.White` or
+`Brushes.White` anywhere else** — `ModernizationTests.No_colour_literal_outside_
+the_token_file` fails the build on one, with a negative control, and names the
+few allowed survivors (a JPEG matte, the host's brand-hex field). The token file
+also re-points FluentAvalonia's own brushes (`TextFillColorPrimaryBrush`,
+`NavigationViewContentBackground`, `CardBackgroundFillColorDefaultBrush`,
+`ContentDialogBackground`, the focus-stroke brushes) at the same tokens, so
+Fluent chrome sits on the same paper as our cards. Brand drives CTAs/active
+states; the system accent is not used for chrome either (it washes out, §5.5).
 
-5.2 **The `chunkyCard` analog** is a reusable Avalonia `ControlTheme`
-(rounded rect, 2.5px border, own shadow — never hand-add shadow
-padding at call sites, per macOS §7.9). Reuse it for game options,
-records cards, cockpit panels.
+5.2 **The `chunkyCard` analog is the die-cut sticker** (DARK-MODE-DESIGN
+§3.1), four `Border` classes in `App.axaml`: `card` (surface fill, 2.5px
+`TidbitsBorder` edge, a hard 4px `TidbitsSlab` offset — ink edge on paper, cream
+edge on charcoal, the slab dark in both), `row` (a ledger row: no slab, a 1.5px
+hairline — the "light list" rule), `plate` (the recessed `bgDeep` plate: reveal
+card, picture frame, tally track) and `pop` (a pop-filled hero with the edge and
+slab). The card owns its slab and its 4px slab margin — never hand-add shadow
+padding at a call site (macOS §7.9). Answer options are `Button.option` (the
+same edge, no slab); revealed answers `Button.correct` / `Button.wrong` (mint /
+coral, ink text, full strength, a ✓ or × glyph). Until 2026-12-12 `Border.card`
+was a soft Fluent card (1px stroke, blur shadow): this rule was never met.
+
+5.2a **A pop card is a light island.** Content on a yellow, mint, coral, pink
+or teal fill resolves the LIGHT tokens: wrap it in `Tok.Light(content)` (C#) or
+`<ThemeVariantScope RequestedThemeVariant="Light" TextElement.Foreground=
+"{DynamicResource TidbitsInk}">` (XAML). The `Foreground` binding is not
+optional: a variant scope changes which resources resolve below it, but
+`Foreground` is an INHERITED value already resolved above it (cream, in dark),
+so the first build drew the Daily card's text cream on yellow (1.2:1). Text ON a
+pop is `Tok.OnPop(fill)` (ink on coral/yellow/mint/pink/teal, white on
+blue/grape); a hero TITLE is `Tok.OnPopTitle` (white also stays on coral, D4); a
+pop AS text is its `Tidbits*Text` token.
 
 5.3 **Typography = the same six levels** (L1 page title → L6 tabular),
 mapped to Fluent type ramp / explicit sizes. Big-screen/projector text
@@ -204,13 +264,79 @@ text scales by viewport fraction (§5.3).
 5.5 **The brand CTA is PINNED; an accent button never sits on an accent
 surface.** FluentAvalonia derives a lighter accent for the dark theme, so a
 `Classes="accent"` button washes out to salmon-with-black-text while any
-hard-coded `#FF5C35` beside it stays saturated — two adjacent CTAs disagreeing.
-`Button.accent` pins the brand token (+ white) in both themes; Fluent's derived
-accent still drives focus rings and selection, which IS correct there. And on a
+hard-coded coral beside it stays saturated — two adjacent CTAs disagreeing.
+`Button.accent` pins `BrandCoral` with an **ink** label (`InkFixed`) and the
+die-cut edge in both themes: white on coral is 3.03:1 (D4), ink is 5.9:1, so
+hover goes LIGHTER (`#FF7A7A`), not darker. `Button.grape` is `#7C4DEF` + white,
+`Button.teal` (JOIN A GAME) teal + ink, `Button.ink` the neutral primary (Next:
+ink in light, cream in dark), `Button.link` a text command in `blueText` (never
+coral as text: 2.74:1 on cream). And on a
 coral surface the accent button is invisible — use the inverse treatment (white
 chip, coral label), as the Daily hero row does. This applies to EVERY accent
 surface, not just buttons — a switched-on `ToggleSwitch` washed out the same
 way until it was pinned too.
+
+5.9 **Dark mode, the Appearance setting and the Big Screen theme**
+(DARK-MODE-DESIGN, Direction A, Decision 064). Settings > Appearance is the
+FIRST row: a `ComboBox` System / Light / Dark (`Appearance` in `settings.json`,
+default System), applied at once through `Application.RequestedThemeVariant`
+before the first window and on every change, no restart; a game in progress
+survives the switch. `TIDBITS_APPEARANCE=light|dark` forces one launch without
+writing the setting. The projector (§6.3) takes the HOST's Big Screen theme,
+not the laptop's: `ProjectorTheme` (default Dark), switched from the cockpit's
+**Screen** command ("Dark big screen" / "Light big screen"), applied to a
+`ThemeVariantScope` inside `ProjectorView` and to the projector window's frame;
+`TIDBITS_PROJECTOR_THEME` overrides it for one launch. The join and lead QR codes
+stay black on a white plate in every theme, framed by the die-cut edge. Windows
+shares text only (clipboard), so §6's "share images always light" has nothing to
+apply to. A high-contrast Windows theme overrides all of this, by design.
+
+5.10 **Text follows Windows' Text size** (Settings > Accessibility > Text size,
+100%–225%). The ramp is a set of `Fs11`…`Fs60` resources; `Services/TextScale.cs`
+rewrites them from one factor at startup and whenever Windows raises
+`TextScaleFactorChanged`, so every size bound to the ramp grows live. XAML uses
+`FontSize="{DynamicResource Fs13}"`; C# uses `[TextScale.BaseSizeProperty] = 13d`
+in an initializer (or `.Size(13)`), which binds the same resource — a bare
+`FontSize = 13` is fixed text and does not scale. FluentAvalonia's own sizes
+(`ControlContentThemeFontSize`, the InfoBar and caption sizes, a Settings row's
+description) are rewritten with it. Body text (≤18) scales by the full factor;
+display text grows by the same ABSOLUTE amount an 18 pt line does, so a 34 pt
+title still outranks body text at 225% without swallowing a narrow window.
+`UISettings.TextScaleFactor` needs the WinRT TFM, so it lives in
+`Tidbits.Windows.WindowsTextScale` behind `ITextScaleSource`, loaded with
+`Assembly.LoadFrom` (Decision 056); absent (the Mac head, the tests, the
+direct-download .exe, which does not carry Tidbits.Windows.dll) it is 100%.
+`TIDBITS_TEXT_SCALE=1.5` (or `150%`) renders any factor headlessly or on the box.
+**Containers grow with their text:** a text-holding box takes `MinWidth` /
+`MinHeight`, never a fixed size; a row of peers is a `WrapPanel`; a label beside
+a value is a `Grid` with `*` and `Auto`, never a horizontal `StackPanel` (which
+hands its children infinite width, so nothing in it can wrap); a label column is
+never a fixed pixel width (Records' 140 px domain column, the 28 px rank column).
+The projector is exempt: it sizes by viewport fraction (§5.3).
+
+5.11 **Window sizes and columns.** Minimum window 640 × 560 (a third of a
+1920-wide display, so Windows Snap thirds work); nothing is clipped there, at
+100% or 200% text. Screens with two natural halves use `Controls/ColumnsPanel`:
+children in reading order, `ColumnsPanel.Column="1"` for the right-hand column,
+and the split is decided at MEASURE time against `SplitWidth × Text size` (the
+web's `45rem` idea), so a resize or a snap moves the same controls and never
+rebuilds them — a half-typed answer and the clock survive. Home (play now |
+everything else), the question (prompt | answers, reveal, Next), Records (streak
+and games | knowledge, badges, bests, review) and Results (scorecard, stats,
+actions | what to remember). Single column below the split; content is centred
+under a max width either way (§5.7).
+
+5.12 **Nothing truncates; everything is reachable.** Link Wall tiles wrap
+between whole words and the board drops from four columns to three, two or one
+when its longest word will not fit (`Controls/WordFitGrid`, measured against the
+tile's real font); expedition and stage titles wrap. Answer options wrap. A
+`TextTrimming` ellipsis is allowed only on a deliberately one-line cockpit cue,
+never on a title, a tile, an answer or anything on the projector.
+`ModernizationSnapshots` asserts no clipped text on every core surface in both
+themes at 100% and 200%, wide and narrow. Every icon-only control carries an
+`AutomationProperties.Name` (and a tooltip where a pointer user needs it); state
+shown by colour also says it in words to a screen reader (a revealed answer is
+"Correct answer: Mars" / "Your answer, wrong: Venus").
 
 5.6 **Settings is `FASettingsExpander` rows**, not bold `TextBlock` headers over
 `StackPanel`s — Header + Description + a Footer control per row is the Windows 11

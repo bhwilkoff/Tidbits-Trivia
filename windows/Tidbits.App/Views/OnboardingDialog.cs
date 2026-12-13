@@ -47,20 +47,19 @@ public static class OnboardingDialog
             // agree, so a glyph that looks right here can render as tofu on the other.
             row.Children.Add(new Border
             {
-                Width = 28, Height = 28, CornerRadius = new Avalonia.CornerRadius(14),
-                Background = new SolidColorBrush(Color.Parse("#FF5C35")),
-                Margin = new Avalonia.Thickness(0, 2, 14, 0),
+                MinWidth = 28, MinHeight = 28, CornerRadius = new Avalonia.CornerRadius(14),
+                Margin = new Avalonia.Thickness(0, 2, 14, 0), Padding = new Avalonia.Thickness(6, 0),
                 VerticalAlignment = VerticalAlignment.Top,
                 Child = new TextBlock
                 {
-                    Text = (i + 1).ToString(), Foreground = Brushes.White, FontWeight = FontWeight.Bold,
-                    FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center,
+                    Text = (i + 1).ToString(), FontWeight = FontWeight.Bold,
+                    [Services.TextScale.BaseSizeProperty] = 14d, HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                },
-            });
+                }.Fg(Tok.InkFixed),
+            }.Back(Tok.Coral));
             var text = new StackPanel { Spacing = 3 };
-            text.Children.Add(new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, FontSize = 15 });
-            text.Children.Add(new TextBlock { Text = body, TextWrapping = TextWrapping.Wrap, Opacity = 0.75, FontSize = 13 });
+            text.Children.Add(new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, [Services.TextScale.BaseSizeProperty] = 15d });
+            text.Children.Add(new TextBlock { Text = body, TextWrapping = TextWrapping.Wrap, Opacity = 0.75, [Services.TextScale.BaseSizeProperty] = 13d });
             Grid.SetColumn(text, 1);
             row.Children.Add(text);
             stack.Children.Add(row);

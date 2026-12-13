@@ -9,6 +9,8 @@ using Tidbits.App.ViewModels;
 using Tidbits.Core.Models;
 using Tidbits.Core.Store;
 
+using Tidbits.App.Services;
+
 namespace Tidbits.App.Views;
 
 /// The Club Expedition's pure rendering (docs/CLUB-FEATURES-BUILD.md "Feature 5").
@@ -19,13 +21,13 @@ namespace Tidbits.App.Views;
 /// this layer) — only the Play action itself is Club-gated by the caller.
 public static class ExpeditionsUi
 {
-    private static readonly IBrush Teal = new SolidColorBrush(Color.Parse("#13B6C9"));
-    private static readonly IBrush Green = new SolidColorBrush(Color.Parse("#2FCB8A"));
-    private static readonly IBrush Gold = new SolidColorBrush(Color.Parse("#FFC531"));
-    private static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#22808080"));
-    // A solid (opaque) gray for the locked-stage icon — `Muted` above is a very
-    // low-alpha overlay tint meant for background fills, not a legible icon stroke.
-    private static readonly IBrush LockedIcon = new SolidColorBrush(Color.Parse("#808080"));
+    // Token keys (App.axaml): teal/mint/yellow AS TEXT or icon on the page use the *Text
+    // variants — teal as text was 2.22:1 on cream, mint 1.9:1.
+    private const string Teal = Tok.TealText;
+    private const string Green = Tok.MintText;
+    private const string Gold = Tok.YellowText;
+    // The locked-stage icon: the soft-ink token, measured legible on every surface.
+    private const string LockedIcon = Tok.InkSoft;
 
     public enum StageState { Locked, Current, Done }
 
@@ -39,7 +41,7 @@ public static class ExpeditionsUi
         IReadOnlyList<ExpeditionCertificate> certificates,
         Action<Expedition> onSelect)
     {
-        var root = new StackPanel { Spacing = 14, MinWidth = 420, MaxWidth = 460 };
+        var root = new StackPanel { Spacing = 14, MinWidth = 300, MaxWidth = 520 };
         root.Children.Add(new TextBlock
         {
             Text = Expeditions.PreviewLine(), Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
@@ -68,9 +70,11 @@ public static class ExpeditionsUi
         var certLine = progress is null ? "Not started" : ProgressLine(expedition, progress);
 
         var body = new StackPanel { Spacing = 4 };
-        body.Children.Add(new TextBlock { Text = expedition.Title, Classes = { "body-strong" } });
+        // Titles WRAP, never truncate (WINDOWS-DESIGN §5.11): "The Age of Exploration: …"
+        // at 200% text is two lines, not "The Age of Expl…".
+        body.Children.Add(new TextBlock { Text = expedition.Title, Classes = { "body-strong" }, TextWrapping = TextWrapping.Wrap });
         body.Children.Add(new TextBlock { Text = expedition.Subtitle, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
-        body.Children.Add(new TextBlock { Text = certLine, Classes = { "caption" }, FontWeight = FontWeight.SemiBold, Foreground = Teal });
+        body.Children.Add(new TextBlock { Text = certLine, Classes = { "caption" }, FontWeight = FontWeight.SemiBold }.Fg(Teal));
 
         var btn = new Button
         {
@@ -94,7 +98,7 @@ public static class ExpeditionsUi
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
             Children =
             {
-                new FASymbolIcon { Symbol = FASymbol.StarFilled, FontSize = 20, Foreground = Gold, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(0, 0, 10, 0) },
+                new FASymbolIcon { Symbol = FASymbol.StarFilled, [Services.TextScale.BaseSizeProperty] = 20d, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(0, 0, 10, 0) }.Fg(Gold),
                 CertBody(cert),
                 CertScore(cert),
             },
@@ -104,11 +108,11 @@ public static class ExpeditionsUi
     private static Control CertBody(ExpeditionCertificate cert)
     {
         var stack = new StackPanel { Spacing = 2 };
-        stack.Children.Add(new TextBlock { Text = cert.Title, Classes = { "body-strong" } });
+        stack.Children.Add(new TextBlock { Text = cert.Title, Classes = { "body-strong" }, TextWrapping = TextWrapping.Wrap });
         stack.Children.Add(new TextBlock
         {
             Text = $"{cert.StagesCompleted} stages · {cert.CompletedAt.ToLocalTime():MMM d, yyyy}",
-            Classes = { "caption" },
+            Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
         });
         Grid.SetColumn(stack, 1);
         return stack;
@@ -118,9 +122,9 @@ public static class ExpeditionsUi
     {
         var t = new TextBlock
         {
-            Text = cert.TotalScore.ToString(), FontSize = 18, FontWeight = FontWeight.Black,
-            Foreground = Gold, VerticalAlignment = VerticalAlignment.Center,
-        };
+            Text = cert.TotalScore.ToString(), [Services.TextScale.BaseSizeProperty] = 18d, FontWeight = FontWeight.Black,
+            VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(10, 0, 0, 0),
+        }.Fg(Gold);
         Grid.SetColumn(t, 2);
         return t;
     }
@@ -133,13 +137,13 @@ public static class ExpeditionsUi
     public static Control BuildMap(Expedition expedition, ExpeditionProgress? progress, bool isClub, Action onPlayCurrent, Action onBack)
     {
         var currentIndex = progress?.CurrentStageIndex ?? 0;
-        var root = new StackPanel { Spacing = 12, MinWidth = 420, MaxWidth = 460 };
+        var root = new StackPanel { Spacing = 12, MinWidth = 300, MaxWidth = 520 };
 
-        var back = new Button { Content = "‹ All expeditions", Background = Brushes.Transparent, Padding = new Avalonia.Thickness(0) };
+        var back = new Button { Content = "‹ All expeditions", Classes = { "link" }, Padding = new Avalonia.Thickness(6, 4) };
         back.Click += (_, _) => onBack();
         root.Children.Add(back);
 
-        root.Children.Add(new TextBlock { Text = expedition.Title, Classes = { "view-heading" } });
+        root.Children.Add(new TextBlock { Text = expedition.Title, Classes = { "view-heading" }, TextWrapping = TextWrapping.Wrap });
         root.Children.Add(new TextBlock { Text = expedition.Subtitle, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });
 
         if (currentIndex >= expedition.Stages.Count)
@@ -176,24 +180,27 @@ public static class ExpeditionsUi
         bool isClub, Action? onPlay)
     {
         var body = new StackPanel { Spacing = 4 };
-        var top = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        // A Grid, not a horizontal StackPanel: a StackPanel hands its children infinite
+        // width, so a long stage title could never wrap and ran off the card.
+        var top = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         top.Children.Add(new FASymbolIcon
         {
             Symbol = state switch { StageState.Done => FASymbol.Checkmark, StageState.Current => FASymbol.Play, _ => FASymbol.ProtectedDocument },
-            FontSize = 16, VerticalAlignment = VerticalAlignment.Center,
-            Foreground = state switch { StageState.Done => Green, StageState.Current => Teal, _ => LockedIcon },
-            Opacity = state == StageState.Locked ? 0.5 : 1,
-        });
-        top.Children.Add(new TextBlock
+            [Services.TextScale.BaseSizeProperty] = 16d, VerticalAlignment = VerticalAlignment.Top, Margin = new Avalonia.Thickness(0, 2, 8, 0),
+        }.Fg(state switch { StageState.Done => Green, StageState.Current => Teal, _ => LockedIcon }));
+        var title = new TextBlock
         {
-            Text = $"Stage {stage.Index + 1}: {stage.Title}", Classes = { "body-strong" },
-            Opacity = state == StageState.Locked ? 0.5 : 1,
-        });
+            Text = $"Stage {stage.Index + 1}: {stage.Title}", Classes = { "body-strong" }, TextWrapping = TextWrapping.Wrap,
+        };
+        if (state == StageState.Locked) title.Classes.Add("soft");
+        Grid.SetColumn(title, 1);
+        top.Children.Add(title);
+        Avalonia.Automation.AutomationProperties.SetName(top,
+            $"Stage {stage.Index + 1}: {stage.Title}, " + state switch { StageState.Done => "done", StageState.Current => "current", _ => "locked" });
         body.Children.Add(top);
         body.Children.Add(new TextBlock
         {
             Text = stage.Blurb, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
-            Opacity = state == StageState.Locked ? 0.5 : 0.85,
         });
 
         if (state == StageState.Current && lastAttempt is { Passed: false })
@@ -201,8 +208,8 @@ public static class ExpeditionsUi
             body.Children.Add(new TextBlock
             {
                 Text = $"Last try: needed {stage.PassBar} of {stage.QuestionCount}, got {lastAttempt.Correct}",
-                Classes = { "caption" }, Foreground = new SolidColorBrush(Color.Parse("#FF5C5C")),
-            });
+                Classes = { "caption" }, TextWrapping = TextWrapping.Wrap,
+            }.Fg(Tok.CoralText));
         }
 
         if (state == StageState.Current && onPlay is not null)
@@ -218,7 +225,7 @@ public static class ExpeditionsUi
 
         return new Border
         {
-            Classes = { "card" }, Opacity = state == StageState.Locked ? 0.7 : 1,
+            Classes = { "card" },
             Child = body,
         };
     }
@@ -243,7 +250,7 @@ public static class ExpeditionsUi
                     Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center,
                     Children =
                     {
-                        new FASymbolIcon { Symbol = FASymbol.StarFilled, FontSize = 40, Foreground = Gold, HorizontalAlignment = HorizontalAlignment.Center },
+                        new FASymbolIcon { Symbol = FASymbol.StarFilled, FontSize = 40, HorizontalAlignment = HorizontalAlignment.Center }.Fg(Gold),
                         new TextBlock { Text = "EXPEDITION COMPLETE", Classes = { "section-header" }, HorizontalAlignment = HorizontalAlignment.Center },
                         new TextBlock { Text = cert.Title, Classes = { "body-strong" }, HorizontalAlignment = HorizontalAlignment.Center },
                         new TextBlock
@@ -275,7 +282,7 @@ public static class ExpeditionsUi
                     Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center,
                     Children =
                     {
-                        new TextBlock { Text = "STAGE PASSED", Classes = { "section-header" }, Foreground = Green, HorizontalAlignment = HorizontalAlignment.Center },
+                        new TextBlock { Text = "STAGE PASSED", Classes = { "section-header" }, HorizontalAlignment = HorizontalAlignment.Center }.Fg(Green),
                         new TextBlock { Text = result.Stage.Title, Classes = { "body-strong" }, HorizontalAlignment = HorizontalAlignment.Center },
                         new TextBlock
                         {
@@ -305,7 +312,7 @@ public static class ExpeditionsUi
                 Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center,
                 Children =
                 {
-                    new TextBlock { Text = "NOT QUITE", Classes = { "section-header" }, Foreground = new SolidColorBrush(Color.Parse("#FF5C5C")), HorizontalAlignment = HorizontalAlignment.Center },
+                    new TextBlock { Text = "NOT QUITE", Classes = { "section-header" }, HorizontalAlignment = HorizontalAlignment.Center }.Fg(Tok.CoralText),
                     new TextBlock { Text = result.Stage.Title, Classes = { "body-strong" }, HorizontalAlignment = HorizontalAlignment.Center },
                     new TextBlock
                     {
@@ -323,7 +330,7 @@ public static class ExpeditionsUi
         };
         retry.Click += (_, _) => onRetry();
         stack.Children.Add(retry);
-        var backToMap = new Button { Content = "Back to map", HorizontalAlignment = HorizontalAlignment.Center, Background = Brushes.Transparent, Padding = new Avalonia.Thickness(26, 10) };
+        var backToMap = new Button { Content = "Back to map", HorizontalAlignment = HorizontalAlignment.Center, Classes = { "link" }, Padding = new Avalonia.Thickness(26, 10) };
         backToMap.Click += (_, _) => onDone();
         stack.Children.Add(backToMap);
         return stack;

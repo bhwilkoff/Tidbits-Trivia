@@ -154,9 +154,21 @@ public sealed class GameEngine : ObservableObject
     }
 
     public double DisplayClockBudget =>
-        Mode is GameMode.BarTrivia or GameMode.Mix
-            ? ShapeBudget(Current)
-            : Mode.PerQuestionSeconds() ?? Mode.GlobalClockSeconds() ?? 30;
+        Mode.GlobalClockSeconds() is { } global ? global
+            : (Mode is GameMode.BarTrivia or GameMode.Mix
+                ? ShapeBudget(Current)
+                : Mode.PerQuestionSeconds() ?? 30) * ClockScale;
+
+    /// Settings > Relaxed timer (Decision 065), set by the app ONLY where nobody else
+    /// shares the clock — never for a CPU, online or duel opponent, or a live room.
+    public bool RelaxedTimer { get; set; }
+
+    /// Doubles a per-question clock when relaxed. Never the Daily (it feeds a shared
+    /// board), never a global clock (Time Attack's clock IS the score), never a
+    /// host-paced night. Scoring is untouched: every Scoring.Points call measures speed
+    /// against the mode's standard PerQuestionSeconds, so the extra time earns nothing.
+    public double ClockScale =>
+        RelaxedTimer && !HostPaced && Mode != GameMode.Daily && Mode.GlobalClockSeconds() is null ? 2 : 1;
 
     // MARK: Lifecycle
     public async Task StartMix(IReadOnlyList<GameMode> modes, TriviaCategory category)
@@ -279,9 +291,9 @@ public sealed class GameEngine : ObservableObject
         AwaitingReveal = false;
         CurrentPhase = Phase.Playing;
         _questionStart = DateTime.UtcNow;
-        _clockBudget = Mode is GameMode.BarTrivia or GameMode.Mix
+        _clockBudget = (Mode is GameMode.BarTrivia or GameMode.Mix
             ? ShapeBudget(Current)
-            : (Mode.PerQuestionSeconds() ?? (GlobalRemaining() ?? 30));
+            : (Mode.PerQuestionSeconds() ?? (GlobalRemaining() ?? 30))) * ClockScale;
         Remaining = GlobalRemaining() ?? _clockBudget;
         Changed();
     }

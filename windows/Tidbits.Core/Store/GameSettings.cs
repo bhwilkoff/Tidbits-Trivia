@@ -19,8 +19,21 @@ public sealed class GameSettings
     /// install with no key set sees the walkthrough once, same as the Mac.
     public bool HasOnboarded { get; set; }
 
+    /// Settings > Appearance (`tidbits.appearance`, DARK-MODE-DESIGN §7): "system", "light"
+    /// or "dark". Default System: the app follows Windows until the player picks one.
+    public string Appearance { get; set; } = "system";
+
+    /// The Big Screen theme (`tidbits.projector.theme`, §6): the ROOM decides, not the
+    /// laptop's appearance, so it is its own host setting. Default Dark.
+    public string ProjectorTheme { get; set; } = "dark";
+
+    /// Settings > Relaxed timer (`tidbits.relaxedTimer`, Decision 065). Off by default.
+    public bool RelaxedTimer { get; set; }
+
     private sealed record Data(bool ReviewEnabled = true, string? LastMode = null,
-                               string? LastCategoryId = null, bool HasOnboarded = false);
+                               string? LastCategoryId = null, bool HasOnboarded = false,
+                               string? Appearance = null, string? ProjectorTheme = null,
+                               bool RelaxedTimer = false);
 
     public GameSettings(string path)
     {
@@ -36,6 +49,9 @@ public sealed class GameSettings
                     LastMode = d.LastMode;
                     LastCategoryId = d.LastCategoryId;
                     HasOnboarded = d.HasOnboarded;
+                    Appearance = d.Appearance is "light" or "dark" ? d.Appearance : "system";
+                    ProjectorTheme = d.ProjectorTheme == "light" ? "light" : "dark";
+                    RelaxedTimer = d.RelaxedTimer;
                 }
             }
         }
@@ -48,7 +64,8 @@ public sealed class GameSettings
         {
             var dir = Path.GetDirectoryName(_path);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllText(_path, JsonSerializer.Serialize(new Data(ReviewEnabled, LastMode, LastCategoryId, HasOnboarded)));
+            File.WriteAllText(_path, JsonSerializer.Serialize(new Data(ReviewEnabled, LastMode, LastCategoryId, HasOnboarded,
+                Appearance, ProjectorTheme, RelaxedTimer)));
         }
         catch { /* best-effort */ }
     }

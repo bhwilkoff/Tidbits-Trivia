@@ -11,15 +11,15 @@
                 Padding="28,12">
             <Grid ColumnDefinitions="*,Auto,*">
                 <StackPanel Spacing="1">
-                    <TextBlock Text="YOU" FontSize="12" Opacity="0.6" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding PlayerScore}" FontSize="24" FontWeight="Black" Foreground="#FF5C35"/>
+                    <TextBlock Text="YOU" FontSize="{DynamicResource Fs12}" Opacity="0.6" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding PlayerScore}" FontSize="{DynamicResource Fs24}" FontWeight="Black" Foreground="{DynamicResource TidbitsCoralText}"/>
                 </StackPanel>
                 <TextBlock Grid.Column="1" Text="{Binding ResultLine}" VerticalAlignment="Center"
-                           FontWeight="Bold" FontSize="15" Margin="16,0"/>
+                           FontWeight="Bold" FontSize="{DynamicResource Fs15}" Margin="16,0"/>
                 <StackPanel Grid.Column="2" Spacing="1" HorizontalAlignment="Right">
-                    <TextBlock Text="{Binding BotLabel}" FontSize="12" Opacity="0.6" FontWeight="Bold"
+                    <TextBlock Text="{Binding BotLabel}" FontSize="{DynamicResource Fs12}" Opacity="0.6" FontWeight="Bold"
                                HorizontalAlignment="Right"/>
-                    <TextBlock Text="{Binding BotScore}" FontSize="24" FontWeight="Black" HorizontalAlignment="Right"/>
+                    <TextBlock Text="{Binding BotScore}" FontSize="{DynamicResource Fs24}" FontWeight="Black" HorizontalAlignment="Right"/>
                 </StackPanel>
             </Grid>
         </Border>

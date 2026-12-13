@@ -3,70 +3,79 @@
              xmlns:vm="using:Tidbits.App.ViewModels"
              xmlns:models="using:Tidbits.Core.Models"
              xmlns:conv="using:Tidbits.App.Converters"
+             xmlns:c="using:Tidbits.App.Controls"
              x:Class="Tidbits.App.Views.GameView"
              x:DataType="vm:GameViewModel">
     <Grid RowDefinitions="Auto,*">
         <!-- Header: score · streak · timer -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="28,18,28,4">
             <StackPanel Orientation="Horizontal" Spacing="18">
-                <TextBlock Text="{Binding Engine.Score, StringFormat='Score {0}'}" FontWeight="Bold" FontSize="15"/>
-                <TextBlock Text="{Binding Engine.Streak, StringFormat='Streak {0}'}" Opacity="0.7" FontSize="15"/>
+                <TextBlock Text="{Binding Engine.Score, StringFormat='Score {0}'}" FontWeight="Bold" FontSize="{DynamicResource Fs15}"/>
+                <TextBlock Text="{Binding Engine.Streak, StringFormat='Streak {0}'}" Opacity="0.7" FontSize="{DynamicResource Fs15}"/>
             </StackPanel>
             <!-- Marathon only: the true position across the whole run (e.g. "84 / 200"). -->
             <TextBlock Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontWeight="Bold" FontSize="14" Opacity="0.7"
+                       FontWeight="Bold" FontSize="{DynamicResource Fs14}" Opacity="0.7"
                        Text="{Binding Engine.MarathonProgressLabel}"
                        IsVisible="{Binding Engine.MarathonProgressLabel, Converter={x:Static conv:Conv.NonEmpty}}"/>
-            <TextBlock Grid.Column="2" FontWeight="Bold" FontSize="15" Foreground="#FF5C35"
-                       Text="{Binding Engine.Remaining, Converter={x:Static conv:Conv.Seconds}}"/>
+            <TextBlock Grid.Column="2" FontWeight="Bold" FontSize="{DynamicResource Fs15}" Foreground="{DynamicResource TidbitsCoralText}"
+                       Text="{Binding Engine.Remaining, Converter={x:Static conv:Conv.Seconds}}"
+                       AutomationProperties.Name="Time remaining"/>
         </Grid>
 
         <Panel Grid.Row="1">
             <!-- Round interstitial (Trivia Night): ROUND n OF m · title · k questions -->
-            <Border IsVisible="{Binding Engine.CurrentPhase, Converter={x:Static conv:Conv.IsRoundIntro}}"
-                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
-                    CornerRadius="14" Padding="40,32" MaxWidth="520">
+            <ScrollViewer IsVisible="{Binding Engine.CurrentPhase, Converter={x:Static conv:Conv.IsRoundIntro}}">
+            <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Padding="40,32" Margin="24" MaxWidth="520">
                 <StackPanel Spacing="8" HorizontalAlignment="Center">
-                    <TextBlock FontSize="14" FontWeight="Bold" Foreground="#FF5C35" HorizontalAlignment="Center"
-                               Text="{Binding Engine.RoundBanner}"/>
-                    <TextBlock FontSize="30" FontWeight="Black" HorizontalAlignment="Center" TextAlignment="Center"
-                               Text="{Binding Engine.IntroRound.Title}"/>
-                    <TextBlock FontSize="15" Opacity="0.7" HorizontalAlignment="Center"
+                    <TextBlock FontSize="{DynamicResource Fs14}" FontWeight="Bold" Foreground="{DynamicResource TidbitsCoralText}" HorizontalAlignment="Center"
+                               Text="{Binding Engine.RoundBanner}" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <TextBlock FontSize="{DynamicResource Fs30}" FontWeight="Black" HorizontalAlignment="Center" TextAlignment="Center"
+                               Text="{Binding Engine.IntroRound.Title}" TextWrapping="Wrap"/>
+                    <TextBlock FontSize="{DynamicResource Fs15}" Classes="soft" HorizontalAlignment="Center"
                                Text="{Binding Engine.IntroRound.Count, StringFormat='{}{0} questions'}"/>
                     <Button Content="Start round" Click="OnStartRound" Classes="accent"
                             HorizontalAlignment="Center" Padding="28,13" FontWeight="Bold" Margin="0,10,0,0"/>
                 </StackPanel>
             </Border>
+            </ScrollViewer>
 
             <!-- Question (playing + reveal share the prompt + options; options colored on reveal) -->
+            <!-- WINDOWS-DESIGN §5.10: in a wide window the question sits LEFT of its answers
+                 (and the reveal), so a long prompt never pushes the options below the fold;
+                 narrow, they stack. Same controls either way: a resize mid-question keeps
+                 the text box, the slider and the clock. -->
             <ScrollViewer IsVisible="{Binding Engine.CurrentPhase, Converter={x:Static conv:Conv.IsQuestion}}">
-                <StackPanel Margin="36,12" Spacing="18" MaxWidth="760" HorizontalAlignment="Center">
-                    <!-- Weak-Spot Arena: the plain "why you're seeing this" caption. -->
-                    <TextBlock Text="{Binding Engine.CurrentReason}" Classes="caption" FontWeight="SemiBold"
-                               IsVisible="{Binding Engine.CurrentReason, Converter={x:Static conv:Conv.NonEmpty}}"/>
-                    <TextBlock Text="{Binding Engine.Current.Prompt}" FontSize="24" FontWeight="Bold" TextWrapping="Wrap"/>
+                <c:ColumnsPanel x:Name="QuestionColumns" Margin="32,12,32,28" Spacing="18" SplitWidth="900"
+                                LeftShare="0.46" ColumnGap="36" MaxWidth="1180" HorizontalAlignment="Stretch">
+                    <StackPanel Spacing="10">
+                        <!-- Weak-Spot Arena: the plain "why you're seeing this" caption. -->
+                        <TextBlock Text="{Binding Engine.CurrentReason}" Classes="caption" FontWeight="SemiBold"
+                                   IsVisible="{Binding Engine.CurrentReason, Converter={x:Static conv:Conv.NonEmpty}}"/>
+                        <TextBlock Text="{Binding Engine.Current.Prompt}" FontSize="{DynamicResource Fs24}" FontWeight="Bold" TextWrapping="Wrap"/>
+                    </StackPanel>
 
-                    <!-- Options are built in code-behind so they can be recolored on reveal. -->
-                    <StackPanel x:Name="OptionsPanel" Spacing="0"/>
+                    <StackPanel c:ColumnsPanel.Column="1" Spacing="18">
+                        <!-- Options are built in code-behind so they can be recolored on reveal. -->
+                        <StackPanel x:Name="OptionsPanel" Spacing="0"/>
 
-                    <!-- Reveal: learn the fact -->
-                    <Border IsVisible="{Binding Engine.CurrentPhase, Converter={x:Static conv:Conv.IsReveal}}"
-                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,6,0,0">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="{Binding Engine.Current.CorrectAnswer, StringFormat='Answer: {0}'}"
-                                       IsVisible="{Binding Engine.Current.CorrectAnswer, Converter={x:Static conv:Conv.NonEmpty}}"
-                                       FontWeight="Bold" FontSize="16" Foreground="#1E9E6A" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding Engine.Current.Explanation}" TextWrapping="Wrap" Opacity="0.85"/>
-                        </StackPanel>
-                    </Border>
-                    <Button Content="Next" Click="OnNext" HorizontalAlignment="Left" Padding="22,12" FontWeight="Bold"
-                            Classes="accent" Margin="0,4,0,0"
-                            IsVisible="{Binding Engine.CurrentPhase, Converter={x:Static conv:Conv.IsReveal}}"/>
-                </StackPanel>
+                        <!-- Reveal: learn the fact, on the recessed plate (bgDeep). -->
+                        <Border IsVisible="{Binding Engine.CurrentPhase, Converter={x:Static conv:Conv.IsReveal}}"
+                                Classes="plate" Padding="18" Margin="0,6,0,0">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{Binding Engine.Current.CorrectAnswer, StringFormat='Answer: {0}'}"
+                                           IsVisible="{Binding Engine.Current.CorrectAnswer, Converter={x:Static conv:Conv.NonEmpty}}"
+                                           FontWeight="Bold" FontSize="{DynamicResource Fs16}" Foreground="{DynamicResource TidbitsMintText}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Engine.Current.Explanation}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <!-- The neutral primary: ink in light, cream in dark (DARK-MODE §3.1). -->
+                        <Button x:Name="NextButton" Content="Next" Click="OnNext" HorizontalAlignment="Left" Padding="22,12" FontWeight="Bold"
+                                Classes="ink" Margin="0,4,0,0"
+                                IsVisible="{Binding Engine.CurrentPhase, Converter={x:Static conv:Conv.IsReveal}}"/>
+                    </StackPanel>
+                </c:ColumnsPanel>
             </ScrollViewer>
 
             <!-- Finished: results recap + spoiler-free share -->
@@ -86,91 +95,90 @@
             <ScrollViewer IsVisible="{Binding IsExpeditionStage}">
                 <ContentControl x:Name="ExpeditionResultHost" Margin="36,28,36,40" HorizontalAlignment="Center"/>
             </ScrollViewer>
+            <!-- §5.10: wide = the scorecard and actions LEFT, what to remember RIGHT. -->
             <ScrollViewer IsVisible="{Binding ShowGenericRecap}">
-                <StackPanel Margin="36,28,36,40" Spacing="16" MaxWidth="560" HorizontalAlignment="Center">
-                    <!-- Scorecard -->
-                    <Border Background="#FF5C35" CornerRadius="14" Padding="24,20">
-                        <StackPanel Spacing="2" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding Headline}" FontSize="14" FontWeight="Bold"
-                                       Foreground="White" Opacity="0.85" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{Binding Engine.Score}" FontSize="60" FontWeight="Black"
-                                       Foreground="White" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{Binding ModeCategoryLine}" FontSize="13" Foreground="White"
-                                       Opacity="0.85" HorizontalAlignment="Center"/>
-                        </StackPanel>
+                <c:ColumnsPanel x:Name="ResultsColumns" Margin="32,28,32,40" Spacing="16" SplitWidth="900"
+                                MaxWidth="1120" HorizontalAlignment="Stretch" ColumnGap="32">
+                    <!-- Scorecard: a coral die-cut card. The big score is a hero TITLE (white
+                         stays on coral, D4); the lines around it are ink (a light island). -->
+                    <Border Classes="pop" Background="{DynamicResource BrandCoral}">
+                        <ThemeVariantScope RequestedThemeVariant="Light" TextElement.Foreground="{DynamicResource TidbitsInk}">
+                            <StackPanel Spacing="2" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding Headline}" FontSize="{DynamicResource Fs14}" FontWeight="Bold"
+                                           HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                                <TextBlock Text="{Binding Engine.Score}" FontSize="{DynamicResource Fs60}" FontWeight="Black"
+                                           Foreground="{DynamicResource OnDeepPop}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding ModeCategoryLine}" FontSize="{DynamicResource Fs13}"
+                                           HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                            </StackPanel>
+                        </ThemeVariantScope>
                     </Border>
 
                     <!-- Weak-Spot Arena payoff — "you didn't just play, you got better." -->
                     <Border IsVisible="{Binding HasWeakSpotGapsClosed}" Classes="card" HorizontalAlignment="Stretch">
                         <StackPanel Spacing="2" HorizontalAlignment="Center">
                             <TextBlock Text="{Binding WeakSpotGapsClosedHeadline}" Classes="section-header"
-                                       HorizontalAlignment="Center"/>
+                                       HorizontalAlignment="Center" TextAlignment="Center"/>
                             <TextBlock Text="{Binding WeakSpotGapsClosedSubtitle}" Classes="caption"
-                                       HorizontalAlignment="Center"/>
+                                       HorizontalAlignment="Center" TextAlignment="Center"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- Stat row -->
+                    <!-- Stat row: each number in its pop's TEXT variant (legible on the page). -->
                     <UniformGrid Columns="3">
                         <StackPanel Spacing="2" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding CorrectLine}" FontSize="22" FontWeight="Bold"
-                                       Foreground="#2FCB8A" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Correct" FontSize="12" Opacity="0.7" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding CorrectLine}" FontSize="{DynamicResource Fs22}" FontWeight="Bold"
+                                       Foreground="{DynamicResource TidbitsMintText}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Correct" FontSize="{DynamicResource Fs12}" Classes="soft" HorizontalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Spacing="2" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding AccuracyLine}" FontSize="22" FontWeight="Bold"
-                                       Foreground="#2D5BFF" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Accuracy" FontSize="12" Opacity="0.7" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding AccuracyLine}" FontSize="{DynamicResource Fs22}" FontWeight="Bold"
+                                       Foreground="{DynamicResource TidbitsBlueText}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Accuracy" FontSize="{DynamicResource Fs12}" Classes="soft" HorizontalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Spacing="2" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding Engine.MaxStreak}" FontSize="22" FontWeight="Bold"
-                                       Foreground="#FF5C5C" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Best streak" FontSize="12" Opacity="0.7" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding Engine.MaxStreak}" FontSize="{DynamicResource Fs22}" FontWeight="Bold"
+                                       Foreground="{DynamicResource TidbitsCoralText}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Best streak" FontSize="{DynamicResource Fs12}" Classes="soft" HorizontalAlignment="Center"
+                                       TextWrapping="Wrap" TextAlignment="Center"/>
                         </StackPanel>
                     </UniformGrid>
 
                     <!-- Emoji grid (spoiler-free) -->
-                    <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1" CornerRadius="10" Padding="16">
+                    <Border Classes="card" Padding="16">
                         <StackPanel Spacing="4" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding Grid}" FontSize="20" HorizontalAlignment="Center"
+                            <TextBlock Text="{Binding Grid}" FontSize="{DynamicResource Fs20}" HorizontalAlignment="Center"
                                        TextWrapping="Wrap" TextAlignment="Center"/>
-                            <TextBlock Text="Spoiler-free — safe to share" FontSize="12" Opacity="0.6"
-                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Spoiler-free — safe to share" FontSize="{DynamicResource Fs12}" Classes="soft"
+                                       HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Day-streak moment -->
-                    <Border IsVisible="{Binding HasDayStreak}"
-                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
-                            CornerRadius="10" Padding="16">
+                    <Border IsVisible="{Binding HasDayStreak}" Classes="card" Padding="16">
                         <StackPanel Spacing="2" HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding DayStreak}" FontSize="34" FontWeight="Black"
-                                       Foreground="#FF7A00" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{Binding DayStreakLine}" Opacity="0.7" FontWeight="SemiBold"
-                                       HorizontalAlignment="Center"/>
-                            <TextBlock Text="your best ever!" FontSize="12" Foreground="#FF7A00"
+                            <TextBlock Text="{Binding DayStreak}" FontSize="{DynamicResource Fs34}" FontWeight="Black"
+                                       Foreground="{DynamicResource TidbitsOrangeText}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding DayStreakLine}" Classes="soft" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                            <TextBlock Text="your best ever!" FontSize="{DynamicResource Fs12}" Foreground="{DynamicResource TidbitsOrangeText}"
                                        IsVisible="{Binding IsBestStreak}" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Tidbits to remember (missed facts) -->
-                    <StackPanel Spacing="10" IsVisible="{Binding HasMissed}">
-                        <TextBlock Text="Tidbits to remember" FontSize="18" FontWeight="Bold" Margin="0,4,0,0"/>
+                    <StackPanel Spacing="10" IsVisible="{Binding HasMissed}" c:ColumnsPanel.Column="1">
+                        <TextBlock Text="Tidbits to remember" Classes="section-header" Margin="0,4,0,0"/>
                         <ItemsControl ItemsSource="{Binding Missed}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:AnsweredQuestion">
-                                    <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+                                    <Border Classes="card" Padding="16" Margin="0,0,4,14">
                                         <StackPanel Spacing="5">
                                             <TextBlock Text="{Binding Question.Prompt}" FontWeight="Bold"
                                                        TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Question.CorrectAnswer, StringFormat='Answer: {0}'}"
-                                                       Foreground="#1E9E6A" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                            <TextBlock Text="{Binding Question.Explanation}" Opacity="0.8"
+                                                       Foreground="{DynamicResource TidbitsMintText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Question.Explanation}" Classes="soft"
                                                        TextWrapping="Wrap"/>
                                         </StackPanel>
                                     </Border>
@@ -180,39 +188,38 @@
                     </StackPanel>
 
                     <!-- Tough ones you nailed — L5 "how did you know that?" reflection -->
-                    <StackPanel Spacing="10" IsVisible="{Binding HasNailed}">
-                        <TextBlock Text="Tough ones you nailed" FontSize="18" FontWeight="Bold" Margin="0,4,0,0"/>
+                    <StackPanel Spacing="10" IsVisible="{Binding HasNailed}" c:ColumnsPanel.Column="1">
+                        <TextBlock Text="Tough ones you nailed" Classes="section-header" Margin="0,4,0,0"/>
                         <ItemsControl ItemsSource="{Binding Nailed}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:AnsweredQuestion">
-                                    <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+                                    <Border Classes="card" Padding="16" Margin="0,0,4,14">
                                         <StackPanel Spacing="5">
                                             <TextBlock Text="{Binding Question.Prompt}" FontWeight="Bold" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Question.CorrectAnswer, StringFormat='You got it: {0}'}"
-                                                       Foreground="#1E9E6A" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                       Foreground="{DynamicResource TidbitsMintText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                             <Button Content="How did you know that?" Click="OnHowDidYouKnow"
-                                                    Classes="compact" HorizontalAlignment="Left" Background="Transparent"
-                                                    Foreground="{DynamicResource SystemAccentColor}"/>
+                                                    Classes="compact link" HorizontalAlignment="Left"/>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
+                    <!-- Actions (§3.4: the primary is a single accent button) -->
+                    <StackPanel Spacing="10">
+                        <Button x:Name="ShareButton" Content="Share Score" Click="OnShare"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Padding="0,13" FontWeight="Bold"/>
+                        <Button Content="Play Again" Click="OnPlayAgain" Classes="accent"
+                                IsVisible="{Binding CanPlayAgain}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Padding="0,13" FontWeight="Bold"/>
+                        <Button Content="Done" Click="OnDone" HorizontalAlignment="Center"
+                                Classes="link" Padding="26,10"/>
+                    </StackPanel>
 
-                    <!-- Actions -->
-                    <Button x:Name="ShareButton" Content="Share Score" Click="OnShare"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            Padding="0,13" FontWeight="Bold"/>
-                    <Button Content="Play Again" Click="OnPlayAgain" Classes="accent"
-                            IsVisible="{Binding CanPlayAgain}"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            Padding="0,13" FontWeight="Bold"/>
-                    <Button Content="Done" Click="OnDone" HorizontalAlignment="Center"
-                            Background="Transparent" Padding="26,10"/>
-                </StackPanel>
+                </c:ColumnsPanel>
             </ScrollViewer>
             </Panel>
         </Panel>

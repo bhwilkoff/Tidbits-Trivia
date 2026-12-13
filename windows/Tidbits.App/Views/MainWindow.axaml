@@ -10,7 +10,8 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="Tidbits Trivia"
         TransparencyLevelHint="Mica,AcrylicBlur,None"
-        Width="1180" Height="760" MinWidth="900" MinHeight="680"
+        Width="1180" Height="760" MinWidth="640" MinHeight="560"
+        Background="{DynamicResource TidbitsBg}"
         WindowStartupLocation="CenterScreen">
 
     <Design.DataContext>
@@ -23,7 +24,8 @@
          this was the parity gap. Windows convention is an IN-WINDOW menu bar (what
          Notepad, Paint and File Explorer's legacy surfaces use), not the Mac's
          system bar — the commands are the same, the idiom is not. -->
-    <Menu DockPanel.Dock="Top" x:Name="AppMenu">
+    <!-- Height unset: the theme fixes it, which cut the items off at a large Text size. -->
+    <Menu DockPanel.Dock="Top" x:Name="AppMenu" Height="NaN" MinHeight="32" Background="{DynamicResource TidbitsBgDeep}">
         <MenuItem Header="_File">
             <MenuItem Header="New _Quick Play" Click="OnMenuQuickPlay" InputGesture="Ctrl+N"/>
             <MenuItem Header="New Live _Event" Click="OnMenuNewEvent" InputGesture="Ctrl+Shift+N"/>
@@ -91,16 +93,18 @@
          as a footer item (§2.2). Content swaps in code-behind on selection. -->
     <ui:FANavigationView x:Name="Nav"
                          PaneTitle="Tidbits"
-                         PaneDisplayMode="Left"
+                         PaneDisplayMode="Auto"
+                         OpenPaneLength="220"
+                         CompactModeThresholdWidth="560"
                          IsSettingsVisible="True"
                          IsBackButtonVisible="False"
                          SelectionChanged="OnNavSelectionChanged">
         <ui:FANavigationView.MenuItems>
-            <ui:FANavigationViewItem Content="Play" Tag="play"/>
-            <ui:FANavigationViewItem Content="Records" Tag="records"/>
-            <ui:FANavigationViewItem Content="Leaderboard" Tag="leaderboard"/>
-            <ui:FANavigationViewItem Content="Create" Tag="create"/>
-            <ui:FANavigationViewItem Content="Tidbits Live" Tag="live"/>
+            <ui:FANavigationViewItem Content="Play" Tag="play" IconSource="Play"/>
+            <ui:FANavigationViewItem Content="Records" Tag="records" IconSource="Library"/>
+            <ui:FANavigationViewItem Content="Leaderboard" Tag="leaderboard" IconSource="People"/>
+            <ui:FANavigationViewItem Content="Create" Tag="create" IconSource="Edit"/>
+            <ui:FANavigationViewItem Content="Tidbits Live" Tag="live" IconSource="Video"/>
         </ui:FANavigationView.MenuItems>
 
         <Panel>
@@ -111,10 +115,10 @@
                  is testing what by looking at them. -->
             <Border x:Name="QaBanner" IsVisible="False"
                     VerticalAlignment="Top" HorizontalAlignment="Center"
-                    Background="#FF5C35" CornerRadius="0,0,10,10"
+                    Background="{DynamicResource BrandCoral}" CornerRadius="0,0,10,10"
                     Padding="16,6" Margin="0,0,0,0" ZIndex="9999">
-                <TextBlock x:Name="QaBannerText" Foreground="White"
-                           FontWeight="Bold" FontSize="13"/>
+                <TextBlock x:Name="QaBannerText" Foreground="{DynamicResource InkFixed}"
+                           FontWeight="Bold" FontSize="{DynamicResource Fs13}"/>
             </Border>
         </Panel>
     </ui:FANavigationView>

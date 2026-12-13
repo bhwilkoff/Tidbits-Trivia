@@ -102,16 +102,17 @@ public class LiveHostControlsTest
         var host = NewHost();
         var vm = new LiveHostViewModel(host);
         Assert.False(vm.HasSponsor);
-        Assert.Equal(Avalonia.Media.Color.Parse("#FF5C35"), ((Avalonia.Media.SolidColorBrush)vm.BrandBrush).Color); // default
+        // No brand: the default coral as TEXT in the Big Screen theme (DARK-MODE-DESIGN §15.5).
+        Assert.Equal(Tidbits.App.Services.Tok.ColorOf(Tidbits.App.Services.Tok.CoralText, Tidbits.App.Services.Appearance.ProjectorVariant(Tidbits.App.Services.GameData.Shared.Value.Settings)), ((Avalonia.Media.ISolidColorBrush)vm.BrandBrush).Color); // default
 
         host.Sponsor = "The Anchor Pub";
         host.BrandHex = "#0047FF";
         Assert.True(vm.HasSponsor);
         Assert.Equal("Brought to you by The Anchor Pub", vm.SponsorLine);
-        Assert.Equal(Avalonia.Media.Color.Parse("#0047FF"), ((Avalonia.Media.SolidColorBrush)vm.BrandBrush).Color);
+        Assert.Equal(Avalonia.Media.Color.Parse("#0047FF"), ((Avalonia.Media.ISolidColorBrush)vm.BrandBrush).Color);
 
         host.BrandHex = "not-a-color";   // invalid → falls back to the brand coral
-        Assert.Equal(Avalonia.Media.Color.Parse("#FF5C35"), ((Avalonia.Media.SolidColorBrush)vm.BrandBrush).Color);
+        Assert.Equal(Tidbits.App.Services.Tok.ColorOf(Tidbits.App.Services.Tok.CoralText, Tidbits.App.Services.Appearance.ProjectorVariant(Tidbits.App.Services.GameData.Shared.Value.Settings)), ((Avalonia.Media.ISolidColorBrush)vm.BrandBrush).Color);
 
         Assert.False(vm.HasLeadCapture);
         host.LeadCaptureUrl = "https://anchor.pub/list";

@@ -3,94 +3,351 @@
              x:Class="Tidbits.App.App"
              xmlns:local="using:Tidbits.App"
              xmlns:sty="using:FluentAvalonia.Styling"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
              RequestedThemeVariant="Default">
-    <!-- "Default" follows the system light/dark; FluentAvaloniaTheme gives the WinUI 11 look. -->
+    <!-- RequestedThemeVariant is driven by Settings > Appearance at startup
+         (Services/Appearance.cs); "Default" follows Windows. -->
 
     <Application.DataTemplates>
         <local:ViewLocator/>
     </Application.DataTemplates>
 
     <Application.Resources>
-        <!-- Brand tokens (shared design system — WINDOWS-DESIGN §5.1). -->
-        <Color x:Key="BrandPrimary">#FF5C35</Color>
-        <Color x:Key="BrandAccent">#0047FF</Color>
-        <!-- The Daily card's fill. Yellow, NOT coral: the page gets ONE coral
-             primary (R-HOME-1), and the Mac has always painted this card yellow. -->
-        <Color x:Key="BrandYellow">#FFC93C</Color>
-        <Color x:Key="BrandInk">#1A1714</Color>
-        <Color x:Key="BrandGrape">#8B5CF6</Color>
+        <!-- THE token file (DARK-MODE-DESIGN §4, Direction A "Die-cut"; WINDOWS-DESIGN §5.1).
+             The only place in the app a colour literal may appear: views and code-behind
+             reach these by key, through {DynamicResource} or Services/Tok.cs. Values are in
+             lockstep with Apple's Tidbits.Palette, the web :root blocks and Android's
+             Color.kt; every pairing is measured by docs/design/dark-mode/contrast.py. -->
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="TidbitsBg" Color="#FBF3E4"/>
+                    <SolidColorBrush x:Key="TidbitsBgDeep" Color="#F3E7CE"/>
+                    <SolidColorBrush x:Key="TidbitsSurface" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="TidbitsSurfaceRaised" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="TidbitsInk" Color="#1A1714"/>
+                    <SolidColorBrush x:Key="TidbitsInkSoft" Color="#6B6157"/>
+                    <SolidColorBrush x:Key="TidbitsBorder" Color="#1A1714"/>
+                    <SolidColorBrush x:Key="TidbitsShadow" Color="#1A1714"/>
+                    <!-- A quiet 1px rule for ledger rows and hairlines (the "light list" rule). -->
+                    <SolidColorBrush x:Key="TidbitsHairline" Color="#1F1A1714"/>
+                    <SolidColorBrush x:Key="TidbitsOnInk" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="TidbitsWrongTint" Color="#F3D1CD"/>
+                    <SolidColorBrush x:Key="TidbitsCorrectTint" Color="#D3F2E4"/>
+                    <SolidColorBrush x:Key="TidbitsSelectionTint" Color="#DCE4FF"/>
+                    <SolidColorBrush x:Key="TidbitsYellowTint" Color="#FFF5DC"/>
+                    <SolidColorBrush x:Key="TidbitsScrim" Color="#611A1714"/>
+                    <!-- A pop used AS TEXT (§12.1 light values; §4 dark values). -->
+                    <SolidColorBrush x:Key="TidbitsCoralText" Color="#C42B2B"/>
+                    <SolidColorBrush x:Key="TidbitsBlueText" Color="#2049E8"/>
+                    <SolidColorBrush x:Key="TidbitsMintText" Color="#187049"/>
+                    <SolidColorBrush x:Key="TidbitsGrapeText" Color="#6B3FE0"/>
+                    <SolidColorBrush x:Key="TidbitsPinkText" Color="#C41A63"/>
+                    <SolidColorBrush x:Key="TidbitsTealText" Color="#0B7380"/>
+                    <SolidColorBrush x:Key="TidbitsYellowText" Color="#1A1714"/>
+                    <SolidColorBrush x:Key="TidbitsOrangeText" Color="#A84D00"/>
+                    <BoxShadows x:Key="TidbitsSlab">4 4 0 0 #1A1714</BoxShadows>
+                    <BoxShadows x:Key="TidbitsSlabSmall">3 3 0 0 #1A1714</BoxShadows>
+
+                    <!-- FluentAvalonia chrome, re-pointed at the same tokens so the nav pane,
+                         dialogs, menus and Settings rows sit on the same paper as our cards. -->
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#1A1714"/>
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#6B6157"/>
+                    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#6B6157"/>
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#FBF3E4"/>
+                    <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#FBF3E4"/>
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#FBF3E4"/>
+                    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#F3E7CE"/>
+                    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#F3E7CE"/>
+                    <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#F3E7CE"/>
+                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FF5C5C"/>
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#FBF3E4"/>
+                    <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#FBF3E4"/>
+                    <SolidColorBrush x:Key="ContentDialogForeground" Color="#1A1714"/>
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#1A1714"/>
+                    <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#2049E8"/>
+                    <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#2049E8"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="TidbitsBg" Color="#2A2521"/>
+                    <SolidColorBrush x:Key="TidbitsBgDeep" Color="#1E1A17"/>
+                    <SolidColorBrush x:Key="TidbitsSurface" Color="#3A342E"/>
+                    <SolidColorBrush x:Key="TidbitsSurfaceRaised" Color="#453E37"/>
+                    <SolidColorBrush x:Key="TidbitsInk" Color="#F7EFE2"/>
+                    <SolidColorBrush x:Key="TidbitsInkSoft" Color="#C8BDAE"/>
+                    <SolidColorBrush x:Key="TidbitsBorder" Color="#E6DCCB"/>
+                    <SolidColorBrush x:Key="TidbitsShadow" Color="#080706"/>
+                    <SolidColorBrush x:Key="TidbitsHairline" Color="#33E6DCCB"/>
+                    <SolidColorBrush x:Key="TidbitsOnInk" Color="#1A1714"/>
+                    <SolidColorBrush x:Key="TidbitsWrongTint" Color="#713F3B"/>
+                    <SolidColorBrush x:Key="TidbitsCorrectTint" Color="#2A4A3A"/>
+                    <SolidColorBrush x:Key="TidbitsSelectionTint" Color="#3A4675"/>
+                    <SolidColorBrush x:Key="TidbitsYellowTint" Color="#5E4F31"/>
+                    <SolidColorBrush x:Key="TidbitsScrim" Color="#8C000000"/>
+                    <SolidColorBrush x:Key="TidbitsCoralText" Color="#FF8A85"/>
+                    <SolidColorBrush x:Key="TidbitsBlueText" Color="#93AAFF"/>
+                    <SolidColorBrush x:Key="TidbitsMintText" Color="#5FDDA6"/>
+                    <SolidColorBrush x:Key="TidbitsGrapeText" Color="#BBA1FF"/>
+                    <SolidColorBrush x:Key="TidbitsPinkText" Color="#FF8FBF"/>
+                    <SolidColorBrush x:Key="TidbitsTealText" Color="#4FD3E2"/>
+                    <SolidColorBrush x:Key="TidbitsYellowText" Color="#FFD266"/>
+                    <SolidColorBrush x:Key="TidbitsOrangeText" Color="#FFAD66"/>
+                    <BoxShadows x:Key="TidbitsSlab">4 4 0 0 #080706</BoxShadows>
+                    <BoxShadows x:Key="TidbitsSlabSmall">3 3 0 0 #080706</BoxShadows>
+
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#F7EFE2"/>
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#C8BDAE"/>
+                    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#C8BDAE"/>
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#2A2521"/>
+                    <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#2A2521"/>
+                    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#2A2521"/>
+                    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#1E1A17"/>
+                    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#1E1A17"/>
+                    <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="#1E1A17"/>
+                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FF5C5C"/>
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#3A342E"/>
+                    <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#3A342E"/>
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#2A2521"/>
+                    <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#2A2521"/>
+                    <SolidColorBrush x:Key="ContentDialogForeground" Color="#F7EFE2"/>
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#E6DCCB"/>
+                    <SolidColorBrush x:Key="FocusStrokeColorOuterBrush" Color="#93AAFF"/>
+                    <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#93AAFF"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Pop FILLS never change with the theme (P5). Grape is #7C4DEF in both modes
+                 (D4: white on #8B5CF6 is 4.23:1). Coral/blue are the cross-platform values
+                 (D5), replacing the template's #FF5C35/#0047FF. -->
+            <Color x:Key="BrandPrimary">#FF5C5C</Color>
+            <Color x:Key="BrandAccent">#2D5BFF</Color>
+            <SolidColorBrush x:Key="BrandCoral" Color="#FF5C5C"/>
+            <SolidColorBrush x:Key="BrandCoralHover" Color="#FF7A7A"/>
+            <SolidColorBrush x:Key="BrandCoralPressed" Color="#F24B4B"/>
+            <SolidColorBrush x:Key="BrandBlue" Color="#2D5BFF"/>
+            <SolidColorBrush x:Key="BrandYellow" Color="#FFC93C"/>
+            <SolidColorBrush x:Key="BrandMint" Color="#2FCB8A"/>
+            <SolidColorBrush x:Key="BrandGrape" Color="#7C4DEF"/>
+            <SolidColorBrush x:Key="BrandGrapeHover" Color="#6B3FE0"/>
+            <SolidColorBrush x:Key="BrandGrapePressed" Color="#5E32D1"/>
+            <SolidColorBrush x:Key="BrandPink" Color="#FF5DA2"/>
+            <SolidColorBrush x:Key="BrandTeal" Color="#13B6C9"/>
+            <SolidColorBrush x:Key="BrandTealHover" Color="#2CC3D4"/>
+            <SolidColorBrush x:Key="BrandOrange" Color="#FF7A00"/>
+            <!-- Ink that never themes: text ON a pop, a deliberately dark slide, the QR module. -->
+            <SolidColorBrush x:Key="InkFixed" Color="#1A1714"/>
+            <SolidColorBrush x:Key="OnDeepPop" Color="#FFFFFF"/>
+            <!-- QR codes are always black modules on a white plate (§6). -->
+            <SolidColorBrush x:Key="QrPlate" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="QrModule" Color="#000000"/>
+
+            <!-- Type sizes. Services/TextScale.cs rewrites every Fs* at startup (and when
+                 Windows' Text size changes) so the whole ramp follows the system setting. -->
+            <x:Double x:Key="Fs11">11</x:Double>
+            <x:Double x:Key="Fs12">12</x:Double>
+            <x:Double x:Key="Fs13">13</x:Double>
+            <x:Double x:Key="Fs14">14</x:Double>
+            <x:Double x:Key="Fs15">15</x:Double>
+            <x:Double x:Key="Fs16">16</x:Double>
+            <x:Double x:Key="Fs18">18</x:Double>
+            <x:Double x:Key="Fs20">20</x:Double>
+            <x:Double x:Key="Fs22">22</x:Double>
+            <x:Double x:Key="Fs23">23</x:Double>
+            <x:Double x:Key="Fs24">24</x:Double>
+            <x:Double x:Key="Fs26">26</x:Double>
+            <x:Double x:Key="Fs30">30</x:Double>
+            <x:Double x:Key="Fs34">34</x:Double>
+            <x:Double x:Key="Fs60">60</x:Double>
+        </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
-        <!-- Brand-coral accent (WINDOWS-DESIGN §5.1) instead of the default purple. -->
-        <sty:FluentAvaloniaTheme CustomAccentColor="#FF5C35" />
+        <!-- The system accent stays for focus/selection; the BRAND is pinned below (§5.5). -->
+        <sty:FluentAvaloniaTheme CustomAccentColor="#FF5C5C" />
 
-        <!-- Reusable design-token styles (WINDOWS-DESIGN §7.1) — one definition, many
-             views: chunky card, chunky/compact buttons. Adopt via Classes="card" etc. -->
-        <Style Selector="Border.card">
-            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="20"/>
-            <!-- §5.2: the card owns its shadow (soft elevation) — never hand-add shadow
-                 padding at a call site. Kept subtle so it reads native on Fluent. -->
-            <Setter Property="BoxShadow" Value="0 1 8 0 #1A000000"/>
+        <Style Selector="Window">
+            <Setter Property="FontSize" Value="{DynamicResource Fs14}"/>
         </Style>
-        <!-- §5.1 The brand CTA. FluentAvalonia derives a LIGHTER accent for the dark
-             theme (AccentFillColorDefaultBrush -> Light1/2/3), which washed the Quick
-             Play hero out to salmon-with-black-text while the hard-coded coral Daily
-             row directly beneath it stayed saturated — two adjacent CTAs disagreeing.
-             The brand primary is a FIXED token on every platform (#FF5C35 + white), so
-             pin it here. Fluent's derived accent still drives focus rings and selection,
-             which is the correct native behaviour for those. -->
+
+        <!-- §5.2 The chunky card, die-cut (DARK-MODE-DESIGN §3.1): a 2.5px edge in the
+             border token (ink on paper, cream on charcoal) and a hard offset slab that stays
+             dark in both themes. The card owns its slab — never hand-add shadow padding at a
+             call site. -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource TidbitsSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2.5"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="BoxShadow" Value="{DynamicResource TidbitsSlab}"/>
+            <Setter Property="Margin" Value="0,0,4,4"/>
+        </Style>
+        <!-- A ledger row (the "light list" rule): no slab, a quiet hairline edge. -->
+        <Style Selector="Border.row">
+            <Setter Property="Background" Value="{DynamicResource TidbitsSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsHairline}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="14,10"/>
+        </Style>
+        <!-- A recessed plate: the reveal card, picture frame, clock track (bgDeep). -->
+        <Style Selector="Border.plate">
+            <Setter Property="Background" Value="{DynamicResource TidbitsBgDeep}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+        <!-- A pop-filled hero card. Its content sits inside a Light ThemeVariantScope
+             (a "light island", §12.3) so ink stays ink on yellow, mint, coral, pink, teal. -->
+        <Style Selector="Border.pop">
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2.5"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="22,18"/>
+            <Setter Property="BoxShadow" Value="{DynamicResource TidbitsSlab}"/>
+            <Setter Property="Margin" Value="0,0,4,4"/>
+        </Style>
+
+        <!-- §5.5 The brand CTA is PINNED (FluentAvalonia derives a washed-out accent in
+             dark). Coral fill + ink label in BOTH themes: white on coral is 3.03:1 (D4);
+             ink is 5.9:1. Hover goes lighter, not darker, because the label is dark. -->
         <Style Selector="Button.accent /template/ ContentPresenter">
-            <Setter Property="Background" Value="#FF5C35"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#FF5C35"/>
+            <Setter Property="Background" Value="{DynamicResource BrandCoral}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkFixed}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2"/>
         </Style>
         <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#E64A22"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#E64A22"/>
+            <Setter Property="Background" Value="{DynamicResource BrandCoralHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkFixed}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
         </Style>
         <Style Selector="Button.accent:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="#CC3E1B"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#CC3E1B"/>
+            <Setter Property="Background" Value="{DynamicResource BrandCoralPressed}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkFixed}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
         </Style>
         <Style Selector="Button.accent:disabled /template/ ContentPresenter">
-            <Setter Property="Background" Value="#66FF5C35"/>
-            <Setter Property="Foreground" Value="#99FFFFFF"/>
+            <Setter Property="Opacity" Value="0.45"/>
         </Style>
-        <!-- Create's CTA is GRAPE (#8B5CF6) on macOS, iOS, Android and the web —
-             the page's own identity colour, not the brand primary. Windows was the
-             only platform painting it coral. Pinned for the same reason as .accent. -->
+        <!-- Create's CTA is GRAPE on every platform. #7C4DEF + white (5.04:1). -->
         <Style Selector="Button.grape /template/ ContentPresenter">
-            <Setter Property="Background" Value="#8B5CF6"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#8B5CF6"/>
+            <Setter Property="Background" Value="{DynamicResource BrandGrape}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnDeepPop}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2"/>
         </Style>
         <Style Selector="Button.grape:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#7C4DEF"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#7C4DEF"/>
+            <Setter Property="Background" Value="{DynamicResource BrandGrapeHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnDeepPop}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
         </Style>
         <Style Selector="Button.grape:pressed /template/ ContentPresenter">
-            <Setter Property="Background" Value="#6D3FE0"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#6D3FE0"/>
+            <Setter Property="Background" Value="{DynamicResource BrandGrapePressed}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnDeepPop}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
         </Style>
         <Style Selector="Button.grape:disabled /template/ ContentPresenter">
-            <Setter Property="Background" Value="#668B5CF6"/>
-            <Setter Property="Foreground" Value="#99FFFFFF"/>
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+        <!-- The teal JOIN card: ink on teal (white was 2.45:1, D4). -->
+        <Style Selector="Button.teal /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrandTeal}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkFixed}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2.5"/>
+        </Style>
+        <Style Selector="Button.teal:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrandTealHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkFixed}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+        </Style>
+        <Style Selector="Button.teal:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrandTeal}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkFixed}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+        </Style>
+        <!-- The neutral primary ("Next", the ink button). Ink in light, cream in dark. -->
+        <Style Selector="Button.ink /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TidbitsInk}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsOnInk}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="Button.ink:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TidbitsInkSoft}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsOnInk}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+        </Style>
+        <Style Selector="Button.ink:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TidbitsInk}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsOnInk}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+        </Style>
+        <!-- A text-only command in the link colour (the blueText token, never coral:
+             coral as text is 2.74:1 on cream). -->
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsBlueText}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TidbitsSelectionTint}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsBlueText}"/>
+        </Style>
+        <!-- Revealed answers: a mint / coral fill with ink text in both themes, full
+             strength (never the dimmed disabled look), plus a check / cross glyph. -->
+        <Style Selector="Button.correct /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrandMint}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkFixed}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2.5"/>
+        </Style>
+        <Style Selector="Button.wrong /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrandCoral}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkFixed}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2.5"/>
+        </Style>
+        <!-- An answer option: the die-cut control (surface, 2.5px edge, small slab). -->
+        <Style Selector="Button.option">
+            <Setter Property="Background" Value="{DynamicResource TidbitsSurface}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsInk}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+            <Setter Property="BorderThickness" Value="2.5"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+        <Style Selector="Button.option:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TidbitsSelectionTint}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsInk}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
+        </Style>
+        <Style Selector="Button.option:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource TidbitsSelectionTint}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsInk}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TidbitsBorder}"/>
         </Style>
         <!-- Same §5.5 rule, different control: a switched-on ToggleSwitch is an accent
-             surface too, so it washed out to salmon in dark theme while every coral
-             beside it stayed saturated. Pin the "on" fill in both themes. -->
+             surface too. Pin the "on" fill in both themes. -->
         <Style Selector="ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
-            <Setter Property="Background" Value="#FF5C35"/>
-            <Setter Property="BorderBrush" Value="#FF5C35"/>
+            <Setter Property="Background" Value="{DynamicResource BrandCoral}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrandCoral}"/>
+        </Style>
+        <Style Selector="ToggleSwitch:checked /template/ Ellipse#SwitchKnobOn">
+            <Setter Property="Fill" Value="{DynamicResource InkFixed}"/>
+        </Style>
+
+        <!-- FluentAvalonia sizes a Settings row's description from a fixed caption size;
+             follow the ramp so it grows with Windows' Text size like its header does. -->
+        <Style Selector="ui|FASettingsExpanderItem /template/ ContentPresenter#DescriptionPresenter">
+            <Setter Property="FontSize" Value="{DynamicResource Fs12}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsInkSoft}"/>
+        </Style>
+        <Style Selector="ui|FASettingsExpanderItem /template/ TextBlock#DescriptionText">
+            <Setter Property="FontSize" Value="{DynamicResource Fs12}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsInkSoft}"/>
         </Style>
 
         <Style Selector="Button.chunky">
@@ -104,29 +361,39 @@
         </Style>
 
         <!-- §5.3 The six-level type ramp (L1 page title -> L6 tabular), one
-             definition adopted via Classes. Density comes from removing chrome,
-             not adding decoration (mobile-first-density-design); refuse a 7th level. -->
+             definition adopted via Classes. Sizes are Fs* resources so they follow
+             Windows' Text size (Services/TextScale.cs); refuse a 7th level. -->
         <Style Selector="TextBlock.view-heading">     <!-- L1 page title -->
-            <Setter Property="FontSize" Value="34"/>
+            <Setter Property="FontSize" Value="{DynamicResource Fs34}"/>
             <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style Selector="TextBlock.section-header">   <!-- L2 section header -->
-            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontSize" Value="{DynamicResource Fs20}"/>
             <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style Selector="TextBlock.body-strong">      <!-- L3 emphasized body -->
-            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontSize" Value="{DynamicResource Fs15}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style Selector="TextBlock.body">             <!-- L4 body -->
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{DynamicResource Fs14}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
-        <Style Selector="TextBlock.caption">          <!-- L5 caption -->
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Opacity" Value="0.7"/>
+        <!-- L5 caption: the inkSoft token, not 0.7 opacity (opacity over a tint or a pop
+             drifted below 4.5:1; the token is measured on every surface). -->
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="{DynamicResource Fs12}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsInkSoft}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.soft">
+            <Setter Property="Foreground" Value="{DynamicResource TidbitsInkSoft}"/>
         </Style>
         <Style Selector="TextBlock.tabular">          <!-- L6 tabular (scores/times) -->
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="{DynamicResource Fs14}"/>
             <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,Menlo,monospace"/>
         </Style>
     </Application.Styles>

@@ -7,6 +7,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
 using FluentAvalonia.UI.Controls;
+using Tidbits.App.Services;
 using Tidbits.Core.Models;
 
 namespace Tidbits.App.Views;
@@ -19,22 +20,14 @@ namespace Tidbits.App.Views;
 /// tap the same way `ExpeditionsDialog` does.
 public static class LinkWallUi
 {
-    // Yellow -> green -> blue -> purple, the Connections convention (difficulty
-    // 1 easiest .. 4 hardest) — same hex family as the Apple/Android/web palette
-    // (Core/Design/Design.swift: yellow #FFC93C, mint #2FCB8A, blue #2D5BFF, grape #8B5CF6).
-    private static readonly IBrush Yellow = new SolidColorBrush(Color.Parse("#FFC93C"));
-    private static readonly IBrush Green = new SolidColorBrush(Color.Parse("#2FCB8A"));
-    private static readonly IBrush Blue = new SolidColorBrush(Color.Parse("#2D5BFF"));
-    private static readonly IBrush Purple = new SolidColorBrush(Color.Parse("#8B5CF6"));
-    private static readonly IBrush Coral = new SolidColorBrush(Color.Parse("#FF5C5C"));
-    private static readonly IBrush Ink = new SolidColorBrush(Color.Parse("#1A1714"));
-
-    public static IBrush ColorFor(int difficulty) => difficulty switch
+    // Yellow -> green -> blue -> grape, the Connections convention (difficulty
+    // 1 easiest .. 4 hardest), as token keys (App.axaml) so the palette lives in one place.
+    public static string FillFor(int difficulty) => difficulty switch
     {
-        1 => Yellow,
-        2 => Green,
-        3 => Blue,
-        _ => Purple,
+        1 => Tok.Yellow,
+        2 => Tok.Mint,
+        3 => Tok.Blue,
+        _ => Tok.Grape,
     };
 
     private static string EmojiFor(int difficulty) => difficulty switch
@@ -64,7 +57,7 @@ public static class LinkWallUi
         Action onShuffle,
         Action onSubmit)
     {
-        var root = new StackPanel { Spacing = 14, MinWidth = 420, MaxWidth = 460 };
+        var root = new StackPanel { Spacing = 14, MinWidth = 300, MaxWidth = 520 };
 
         root.Children.Add(new TextBlock
         {
@@ -80,10 +73,10 @@ public static class LinkWallUi
         {
             root.Children.Add(new Border
             {
-                Background = Yellow, CornerRadius = new Avalonia.CornerRadius(999),
+                CornerRadius = new Avalonia.CornerRadius(999),
                 Padding = new Avalonia.Thickness(14, 8), HorizontalAlignment = HorizontalAlignment.Center,
-                Child = new TextBlock { Text = oneAwayMessage, Classes = { "body-strong" }, Foreground = Ink },
-            });
+                Child = new TextBlock { Text = oneAwayMessage, Classes = { "body-strong" }, TextWrapping = TextWrapping.Wrap }.Fg(Tok.InkFixed),
+            }.Back(Tok.Yellow));
         }
 
         root.Children.Add(BuildActionRow(selected.Count, onDeselectAll, onShuffle, onSubmit));
@@ -93,60 +86,67 @@ public static class LinkWallUi
     private static Control BuildMistakesRow(int mistakes)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+        Avalonia.Automation.AutomationProperties.SetName(row, $"{4 - mistakes} of 4 mistakes left");
         row.Children.Add(new TextBlock { Text = "MISTAKES", Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center });
         var dots = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         for (int i = 0; i < 4; i++)
         {
-            dots.Children.Add(new Ellipse
-            {
-                Width = 12, Height = 12,
-                Fill = i < (4 - mistakes) ? Ink : Brushes.Transparent,
-                Stroke = Ink, StrokeThickness = 1.5,
-            });
+            var dot = new Ellipse { Width = 12, Height = 12, StrokeThickness = 1.5 }.Stroke(Tok.Ink);
+            if (i < 4 - mistakes) dot.Fill(Tok.Ink);
+            dots.Children.Add(dot);
         }
         row.Children.Add(dots);
         return row;
     }
 
-    private static Control BuildSolvedRow(LinkWallGroup g)
+    /// A solved (or revealed) group: its pop fill, with text chosen by contrast — ink on
+    /// yellow and mint, white on blue and grape (ink on blue was 3.4:1, D4).
+    private static Control GroupCard(LinkWallGroup g, string detail)
     {
-        var color = ColorFor(g.Difficulty);
+        var fill = FillFor(g.Difficulty);
+        var on = Tok.OnPop(fill);
         var stack = new StackPanel { Spacing = 3 };
-        stack.Children.Add(new TextBlock { Text = g.Label.ToUpperInvariant(), Classes = { "body-strong" }, Foreground = Ink });
+        stack.Children.Add(new TextBlock { Text = g.Label.ToUpperInvariant(), Classes = { "body-strong" }, TextWrapping = TextWrapping.Wrap }.Fg(on));
         stack.Children.Add(new TextBlock
         {
-            Text = string.Join(" · ", g.Members), Classes = { "caption" }, Foreground = Ink, Opacity = 0.85,
+            Text = detail, [Services.TextScale.BaseSizeProperty] = 12d,
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
-        });
+        }.Fg(on));
         return new Border
         {
-            Background = color, CornerRadius = new Avalonia.CornerRadius(14),
-            BorderBrush = Ink, BorderThickness = new Avalonia.Thickness(2),
+            CornerRadius = new Avalonia.CornerRadius(14),
+            BorderThickness = new Avalonia.Thickness(2.5),
             Padding = new Avalonia.Thickness(14), Child = stack,
-        };
+        }.Back(fill).Edge(Tok.Border);
     }
+
+    private static Control BuildSolvedRow(LinkWallGroup g) => GroupCard(g, string.Join(" · ", g.Members));
 
     private static Control BuildTileGrid(IReadOnlyList<string> tiles, IReadOnlyList<string> selected, Action<string> onToggle)
     {
-        var grid = new UniformGrid { Columns = 4, Rows = 0 };
+        // WordFitGrid, not a fixed 4-column UniformGrid: a tile wraps between WHOLE words,
+        // and the board drops to three or two columns when its longest word would not fit
+        // (large text, a narrow dialog) instead of breaking "Independence" mid-letter.
+        var grid = new Tidbits.App.Controls.WordFitGrid { MaxColumns = 4 };
         foreach (var tile in tiles)
         {
             var t = tile;
             bool isSelected = selected.Contains(t);
+            var label = new TextBlock
+            {
+                Text = t, Classes = { "body-strong" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                TextAlignment = Avalonia.Media.TextAlignment.Center,
+            }.Fg(isSelected ? Tok.OnInk : Tok.Ink);
             var btn = new Button
             {
-                Content = new TextBlock
-                {
-                    Text = t, Classes = { "body-strong" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
-                    TextAlignment = Avalonia.Media.TextAlignment.Center,
-                    Foreground = isSelected ? Brushes.White : Ink,
-                },
-                Background = isSelected ? Ink : new SolidColorBrush(Color.Parse("#F2EEE9")),
-                BorderBrush = Ink, BorderThickness = new Avalonia.Thickness(2),
+                Content = label,
+                BorderThickness = new Avalonia.Thickness(2),
                 CornerRadius = new Avalonia.CornerRadius(10),
                 Margin = new Avalonia.Thickness(4), Padding = new Avalonia.Thickness(6),
-                MinHeight = 74, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
-            };
+                MinHeight = 74, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+            }.Back(isSelected ? Tok.Ink : Tok.BgDeep).Edge(Tok.Border);
+            Avalonia.Automation.AutomationProperties.SetName(btn, isSelected ? $"{t}, selected" : t);
             btn.Click += (_, _) => onToggle(t);
             grid.Children.Add(btn);
         }
@@ -155,13 +155,15 @@ public static class LinkWallUi
 
     private static Control BuildActionRow(int selectedCount, Action onDeselectAll, Action onShuffle, Action onSubmit)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
+        var row = new WrapPanel { ItemSpacing = 10, LineSpacing = 8 };
 
         var deselect = new Button { Content = "Deselect All", Classes = { "compact" }, IsEnabled = selectedCount > 0 };
         deselect.Click += (_, _) => onDeselectAll();
         row.Children.Add(deselect);
 
-        var shuffle = new Button { Content = new FASymbolIcon { Symbol = FASymbol.Shuffle, FontSize = 14 }, Classes = { "compact" } };
+        var shuffle = new Button { Content = new FASymbolIcon { Symbol = FASymbol.Shuffle, [Services.TextScale.BaseSizeProperty] = 14d }, Classes = { "compact" } };
+        Avalonia.Automation.AutomationProperties.SetName(shuffle, "Shuffle the tiles");
+        ToolTip.SetTip(shuffle, "Shuffle the tiles");
         shuffle.Click += (_, _) => onShuffle();
         row.Children.Add(shuffle);
 
@@ -190,14 +192,14 @@ public static class LinkWallUi
 
     public static Control BuildUnavailable() => new StackPanel
     {
-        Spacing = 8, MinWidth = 380, MaxWidth = 440,
+        Spacing = 8, MinWidth = 300, MaxWidth = 440,
         Children =
         {
             new TextBlock { Text = "Link Wall isn't ready", Classes = { "section-header" } },
             new TextBlock
             {
                 Text = "Couldn't build today's board. Try again tomorrow.",
-                Classes = { "body" }, Opacity = 0.75, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                Classes = { "body", "soft" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             },
         },
     };
@@ -209,9 +211,9 @@ public static class LinkWallUi
     /// + Done row.
     public static Control BuildResult(LinkWallPuzzle puzzle, LinkWallResult result, Action onShare, Action onDone)
     {
-        var root = new StackPanel { Spacing = 18, MinWidth = 420, MaxWidth = 460 };
+        var root = new StackPanel { Spacing = 18, MinWidth = 300, MaxWidth = 520 };
 
-        var headerColor = result.Won ? Green : Coral;
+        var headerColor = result.Won ? Tok.MintText : Tok.CoralText;
         var headerText = result.Won
             ? $"{result.Mistakes} mistake{(result.Mistakes == 1 ? "" : "s")} — nice work."
             : "Here's today's four groups. New wall tomorrow.";
@@ -223,7 +225,7 @@ public static class LinkWallUi
                 Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center,
                 Children =
                 {
-                    new FASymbolIcon { Symbol = FASymbol.Checkmark, FontSize = 32, Foreground = headerColor, HorizontalAlignment = HorizontalAlignment.Center },
+                    new FASymbolIcon { Symbol = result.Won ? FASymbol.Checkmark : FASymbol.Dismiss, FontSize = 32, HorizontalAlignment = HorizontalAlignment.Center }.Fg(headerColor),
                     new TextBlock { Text = result.Won ? "SOLVED" : "NEXT TIME", Classes = { "section-header" }, HorizontalAlignment = HorizontalAlignment.Center },
                     new TextBlock { Text = headerText, Classes = { "caption" }, TextAlignment = Avalonia.Media.TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
                 },
@@ -241,7 +243,7 @@ public static class LinkWallUi
             Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center,
-                Children = { new FASymbolIcon { Symbol = FASymbol.Share, FontSize = 15 }, new TextBlock { Text = "Share" } },
+                Children = { new FASymbolIcon { Symbol = FASymbol.Share, [Services.TextScale.BaseSizeProperty] = 15d }, new TextBlock { Text = "Share" } },
             },
             Classes = { "accent" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
             Padding = new Avalonia.Thickness(0, 13),
@@ -249,7 +251,7 @@ public static class LinkWallUi
         share.Click += (_, _) => onShare();
         root.Children.Add(share);
 
-        var done = new Button { Content = "Done", Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Center };
+        var done = new Button { Content = "Done", Classes = { "link" }, HorizontalAlignment = HorizontalAlignment.Center };
         done.Click += (_, _) => onDone();
         root.Children.Add(done);
 
@@ -259,29 +261,18 @@ public static class LinkWallUi
     private static Control BuildShareGrid(LinkWallResult result)
     {
         var stack = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
+        Avalonia.Automation.AutomationProperties.SetName(stack, $"Your {result.GuessHistory.Count} guesses, as coloured squares");
         foreach (var row in result.GuessHistory)
         {
             var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
             foreach (var difficulty in row)
-                line.Children.Add(new Border { Width = 24, Height = 24, CornerRadius = new Avalonia.CornerRadius(4), Background = ColorFor(difficulty) });
+                line.Children.Add(new Border { Width = 24, Height = 24, CornerRadius = new Avalonia.CornerRadius(4) }.Back(FillFor(difficulty)));
             stack.Children.Add(line);
         }
         return stack;
     }
 
-    private static Control BuildRevealRow(LinkWallGroup g)
-    {
-        var color = ColorFor(g.Difficulty);
-        var stack = new StackPanel { Spacing = 3 };
-        stack.Children.Add(new TextBlock { Text = g.Label.ToUpperInvariant(), Classes = { "body-strong" }, Foreground = Ink });
-        stack.Children.Add(new TextBlock { Text = g.Why, Classes = { "caption" }, Foreground = Ink, Opacity = 0.9, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
-        return new Border
-        {
-            Background = color, CornerRadius = new Avalonia.CornerRadius(14),
-            BorderBrush = Ink, BorderThickness = new Avalonia.Thickness(2),
-            Padding = new Avalonia.Thickness(14), Child = stack,
-        };
-    }
+    private static Control BuildRevealRow(LinkWallGroup g) => GroupCard(g, g.Why);
 
     /// The clipboard share text (Windows has no system share sheet for arbitrary
     /// text — mirrors `GameView.OnShare`). Verbatim of the Apple/web/Android copy

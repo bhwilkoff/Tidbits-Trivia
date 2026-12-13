@@ -37,6 +37,11 @@ public class InputDrivenTest
         Dispatcher.UIThread.RunJobs();
     }
 
+    /// An option's text, whether its Content is a string or the wrapping TextBlock the
+    /// game uses since answers wrap (WINDOWS-DESIGN §5.12); the reveal glyph is dropped.
+    private static string? OptionText(Button b) =>
+        (b.Content as string ?? (b.Content as TextBlock)?.Text)?.TrimStart('✓', '×', ' ');
+
     private static List<Button> Buttons(Window win) =>
         win.GetVisualDescendants().OfType<Button>().ToList();
 
@@ -69,7 +74,7 @@ public class InputDrivenTest
         // The option buttons carry the option text as Content — find the correct one
         // by text rather than by index, so a layout reshuffle can't silently pass.
         var correctText = q.Options[q.CorrectIndex];
-        var target = Buttons(win).Single(b => (b.Content as string) == correctText);
+        var target = Buttons(win).Single(b => OptionText(b) == correctText);
 
         Click(win, target);
 
@@ -90,7 +95,7 @@ public class InputDrivenTest
 
         var q = engine.Current!;
         var wrongIdx = q.CorrectIndex == 0 ? 1 : 0;
-        var target = Buttons(win).Single(b => (b.Content as string) == q.Options[wrongIdx]);
+        var target = Buttons(win).Single(b => OptionText(b) == q.Options[wrongIdx]);
 
         Click(win, target);
 
@@ -110,7 +115,7 @@ public class InputDrivenTest
         Dispatcher.UIThread.RunJobs();
 
         var q = engine.Current!;
-        var first = Buttons(win).Single(b => (b.Content as string) == q.Options[q.CorrectIndex]);
+        var first = Buttons(win).Single(b => OptionText(b) == q.Options[q.CorrectIndex]);
         Click(win, first);
         Assert.Equal(GameEngine.Phase.Reveal, engine.CurrentPhase);
         var scoreAfterFirst = engine.Score;
@@ -119,7 +124,7 @@ public class InputDrivenTest
         // On reveal the options go IsHitTestVisible=false (GameView.BuildMcq) — a second
         // click must not re-score or change the choice. Guards the double-scoring class
         // of bug the BotOpponent work already hit once.
-        var again = Buttons(win).FirstOrDefault(b => (b.Content as string) == q.Options[q.CorrectIndex]);
+        var again = Buttons(win).FirstOrDefault(b => OptionText(b) == q.Options[q.CorrectIndex]);
         if (again is not null) Click(win, again);
 
         Assert.Equal(chosen, engine.ChosenIndex);

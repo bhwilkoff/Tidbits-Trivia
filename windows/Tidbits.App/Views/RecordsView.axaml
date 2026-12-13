@@ -2,70 +2,74 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Tidbits.App.ViewModels"
              xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:c="using:Tidbits.App.Controls"
              x:Class="Tidbits.App.Views.RecordsView"
              x:DataType="vm:RecordsViewModel">
     <Panel>
     <ScrollViewer>
-        <StackPanel Margin="36,32" Spacing="18" MaxWidth="760" HorizontalAlignment="Center">
+        <StackPanel Margin="32,30" Spacing="18" MaxWidth="1120" HorizontalAlignment="Center">
             <TextBlock Text="Records" Classes="view-heading"/>
-            <TextBlock Text="Compete against your past self." FontSize="15" Opacity="0.7"/>
+            <TextBlock Text="Compete against your past self." FontSize="{DynamicResource Fs15}" Classes="soft" TextWrapping="Wrap"/>
 
             <!-- Profile / sync banner (2.16): who you're playing as + where records live -->
             <Border Classes="card" Padding="14,12">
-                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <Border x:Name="ProfileAvatar" Width="40" Height="40" CornerRadius="20"/>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Name="ProfileName" FontWeight="SemiBold"/>
+                <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                    <Border x:Name="ProfileAvatar" Width="40" Height="40" CornerRadius="20" Margin="0,0,12,0"
+                            VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="ProfileName" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock Text="Records are saved on this device · edit your profile in Settings"
-                                   FontSize="12" Opacity="0.6"/>
+                                   Classes="caption"/>
                     </StackPanel>
-                </StackPanel>
+                </Grid>
             </Border>
 
             <!-- WINDOWS-DESIGN §4.2: the sign-in banner when signed OUT, mirroring the
                  macOS Records fix. Windows shipped only the passive "records are saved
                  on this device" line, so the one screen where the need is obvious never
                  offered the door. Hidden once signed in. -->
-            <Button x:Name="SyncBanner" Classes="card" HorizontalAlignment="Stretch"
+            <Button x:Name="SyncBanner" HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch" Padding="14,12" IsVisible="False"
                     Click="OnSignInBanner"
                     AutomationProperties.Name="Sign in to sync your records">
                 <Grid ColumnDefinitions="Auto,*,Auto">
-                    <ui:FASymbolIcon Symbol="Sync" FontSize="22" VerticalAlignment="Center"
-                                     Foreground="#FF5C35" Margin="0,0,12,0"/>
+                    <ui:FASymbolIcon Symbol="Sync" FontSize="{DynamicResource Fs22}" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource TidbitsBlueText}" Margin="0,0,12,0"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Sign in to sync your records" FontWeight="SemiBold"/>
+                        <TextBlock Text="Sign in to sync your records" FontWeight="SemiBold" TextWrapping="Wrap"/>
                         <TextBlock Text="Keep your streak, rating, and history across every device."
-                                   FontSize="12" Opacity="0.6" TextWrapping="Wrap"/>
+                                   Classes="caption"/>
                     </StackPanel>
-                    <ui:FASymbolIcon Grid.Column="2" Symbol="ChevronRight" FontSize="16"
+                    <ui:FASymbolIcon Grid.Column="2" Symbol="ChevronRight" FontSize="{DynamicResource Fs16}"
                                      VerticalAlignment="Center" Opacity="0.5"/>
                 </Grid>
             </Button>
 
-            <TextBlock IsVisible="{Binding NoGames}" Margin="0,20,0,0" Opacity="0.7" TextWrapping="Wrap"
+            <TextBlock IsVisible="{Binding NoGames}" Margin="0,20,0,0" Classes="soft" TextWrapping="Wrap"
                        Text="No games yet — play a round and your scores, streaks, and knowledge show up here."/>
 
-            <StackPanel IsVisible="{Binding HasGames}" Spacing="18">
+            <!-- §5.10 / R-REC-1: the dashboard in reading order. Wide, the streak and
+                 recent games stay LEFT; knowledge, badges, calibration, bests and review
+                 move RIGHT. -->
+            <c:ColumnsPanel IsVisible="{Binding HasGames}" Spacing="18" SplitWidth="820" ColumnGap="32">
+                <StackPanel Spacing="18">
                 <!-- Streak + lifetime -->
-                <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="12" Padding="20">
-                    <Grid ColumnDefinitions="*,*,*">
+                <Border Classes="card">
+                    <UniformGrid Columns="3">
                         <StackPanel Spacing="2">
-                            <TextBlock Text="Day streak" FontSize="12" Opacity="0.6"/>
-                            <TextBlock Text="{Binding StreakCurrent}" FontSize="30" FontWeight="Black"/>
-                            <TextBlock Text="{Binding StreakBest, StringFormat='best {0}'}" FontSize="12" Opacity="0.6"/>
+                            <TextBlock Text="Day streak" Classes="caption"/>
+                            <TextBlock Text="{Binding StreakCurrent}" FontSize="{DynamicResource Fs30}" FontWeight="Black"/>
+                            <TextBlock Text="{Binding StreakBest, StringFormat='best {0}'}" Classes="caption"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock Text="Games" FontSize="12" Opacity="0.6"/>
-                            <TextBlock Text="{Binding LifetimeGames}" FontSize="30" FontWeight="Black"/>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Games" Classes="caption"/>
+                            <TextBlock Text="{Binding LifetimeGames}" FontSize="{DynamicResource Fs30}" FontWeight="Black"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="2" Spacing="2">
-                            <TextBlock Text="Accuracy" FontSize="12" Opacity="0.6"/>
-                            <TextBlock Text="{Binding LifetimeAccuracy, StringFormat='{}{0}%'}" FontSize="30" FontWeight="Black"/>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Accuracy" Classes="caption"/>
+                            <TextBlock Text="{Binding LifetimeAccuracy, StringFormat='{}{0}%'}" FontSize="{DynamicResource Fs30}" FontWeight="Black"/>
                         </StackPanel>
-                    </Grid>
+                    </UniformGrid>
                 </Border>
 
                 <!-- Recent games -->
@@ -73,28 +77,27 @@
                 <ItemsControl ItemsSource="{Binding RecentGames}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:GameRow">
-                            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
+                            <Border Classes="row" Margin="0,0,0,8">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel Spacing="2">
-                                        <TextBlock Text="{Binding Mode}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Category}" FontSize="12" Opacity="0.65"/>
+                                        <TextBlock Text="{Binding Mode}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Category}" Classes="caption"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" Margin="12,0,0,0">
                                         <TextBlock Text="{Binding ScoreLine}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                        <TextBlock Text="{Binding Date}" FontSize="12" Opacity="0.6" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding Date}" Classes="caption" HorizontalAlignment="Right"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Button IsVisible="{Binding HasMoreGames}" Click="OnSeeAllGames"
-                        Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Left">
-                    <TextBlock Foreground="#FF5C35" FontWeight="SemiBold"
-                               Text="{Binding TotalGames, StringFormat='See all {0} games ›'}"/>
-                </Button>
+                <Button IsVisible="{Binding HasMoreGames}" Click="OnSeeAllGames" Classes="link"
+                        Padding="8,4" HorizontalAlignment="Left"
+                        Content="{Binding TotalGames, StringFormat='See all {0} games ›'}"/>
+                </StackPanel>
+
+                <StackPanel Spacing="18" c:ColumnsPanel.Column="1">
 
                 <!-- Story Archive / Marathon History / Knowledge Atlas moved into the Club
                      hub (R-CLUB-1) — Records is free-tier only, so nothing here leads
@@ -104,21 +107,27 @@
                 <StackPanel IsVisible="{Binding HasDomains}" Spacing="8">
                     <TextBlock Text="Your knowledge" Classes="section-header" Margin="0,6,0,0"/>
                     <!-- The Pie: breadth across the 7 domains (drawn in code-behind) -->
-                    <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,0,0,6">
-                        <Canvas x:Name="PieCanvas" Width="120" Height="120"/>
-                        <TextBlock Text="{Binding PieCaption}" VerticalAlignment="Center" Opacity="0.75" FontWeight="SemiBold"/>
-                    </StackPanel>
+                    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+                        <Canvas x:Name="PieCanvas" Width="120" Height="120" Margin="0,0,16,0"
+                                AutomationProperties.Name="{Binding PieCaption}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding PieCaption}" VerticalAlignment="Center" Classes="soft"
+                                   FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </Grid>
                     <ItemsControl ItemsSource="{Binding Domains}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:DomainRow">
                                 <Button Click="OnDomainDrill" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                         Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,10">
-                                    <Grid ColumnDefinitions="140,*,Auto">
-                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                        <ProgressBar Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Progress}"
-                                                     VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding LevelLine}" FontSize="12" Opacity="0.7" VerticalAlignment="Center"/>
-                                    </Grid>
+                                    <!-- Name over its bar, so a long domain name or 200% text
+                                         never squeezes into a fixed 140px column. -->
+                                    <StackPanel Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding LevelLine}" Classes="caption" Margin="12,0,0,0"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}"/>
+                                    </StackPanel>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -131,19 +140,19 @@
                     <ItemsControl ItemsSource="{Binding Badges}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:BadgeRow">
-                                <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                        BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
+                                <Border Classes="row" Margin="0,0,0,8">
                                     <Grid ColumnDefinitions="Auto,*">
-                                        <Border Width="40" Height="40" CornerRadius="20" Background="#FF5C35"
-                                                VerticalAlignment="Center" Margin="0,0,14,0">
-                                            <TextBlock Text="{Binding Tier}" Foreground="White" FontWeight="Black"
-                                                       FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <!-- The tier disc grows with the text (MinWidth/MinHeight, not a fixed box). -->
+                                        <Border MinWidth="40" MinHeight="40" CornerRadius="20" Background="{DynamicResource BrandCoral}"
+                                                BorderBrush="{DynamicResource TidbitsBorder}" BorderThickness="2"
+                                                VerticalAlignment="Center" Margin="0,0,14,0" Padding="6,2">
+                                            <TextBlock Text="{Binding Tier}" Foreground="{DynamicResource InkFixed}" FontWeight="Black"
+                                                       FontSize="{DynamicResource Fs18}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                             <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}"/>
-                                            <TextBlock Text="{Binding Detail}" FontSize="12" Opacity="0.65"/>
+                                            <TextBlock Text="{Binding Detail}" Classes="caption"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -156,17 +165,17 @@
                 <StackPanel IsVisible="{Binding HasCalibration}" Spacing="8">
                     <TextBlock Text="Calibration" Classes="section-header" Margin="0,6,0,0"/>
                     <TextBlock Text="How often you were right at each confidence level (Stake mode)."
-                               FontSize="12" Opacity="0.6"/>
+                               Classes="caption"/>
                     <ItemsControl ItemsSource="{Binding Calibration}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:CalibrationRow">
-                                <Grid ColumnDefinitions="90,*,Auto" Margin="0,0,0,8">
-                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                    <ProgressBar Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Rate}"
-                                                 VerticalAlignment="Center" Margin="0,0,12,0"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="12" Opacity="0.7"
-                                               VerticalAlignment="Center"/>
-                                </Grid>
+                                <StackPanel Spacing="4" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Detail}" Classes="caption" Margin="12,0,0,0"/>
+                                    </Grid>
+                                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding Rate}"/>
+                                </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -182,11 +191,11 @@
                                         Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,8">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding PlaysLine}" FontSize="12" Opacity="0.6"/>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding PlaysLine}" Classes="caption"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding Best}" FontWeight="Bold" FontSize="18"
-                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Best}" FontWeight="Bold" FontSize="{DynamicResource Fs18}"
+                                                   VerticalAlignment="Center" Margin="12,0,0,0"/>
                                     </Grid>
                                 </Button>
                             </DataTemplate>
@@ -195,12 +204,11 @@
                 </StackPanel>
 
                 <!-- Review -->
-                <Border IsVisible="{Binding HasReview}" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,4,0,0">
-                    <TextBlock Text="{Binding ReviewCount, StringFormat='{}{0} facts to review'}" FontWeight="SemiBold"/>
+                <Border IsVisible="{Binding HasReview}" Classes="card" Padding="16" Margin="0,4,4,4">
+                    <TextBlock Text="{Binding ReviewCount, StringFormat='{}{0} facts to review'}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 </Border>
-            </StackPanel>
+                </StackPanel>
+            </c:ColumnsPanel>
         </StackPanel>
     </ScrollViewer>
     <!-- Story Archive "Re-ask this" — overlays the dashboard while a 1-question

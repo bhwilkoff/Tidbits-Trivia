@@ -97,7 +97,7 @@ public sealed class QuickMatchViewModel : ObservableObject, IDisposable
 
     private void StartGame()
     {
-        var engine = _data.NewEngine();
+        var engine = _data.NewEngine(soloClock: false);
         Game = new GameViewModel(engine, records: null); // matches don't write solo records
         Game.Finished += OnGameFinished;
         Current = Stage.Playing;

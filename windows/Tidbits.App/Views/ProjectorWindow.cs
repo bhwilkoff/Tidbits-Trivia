@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Tidbits.App.Services;
 using Tidbits.App.ViewModels;
 
 namespace Tidbits.App.Views;
@@ -14,7 +15,12 @@ public sealed class ProjectorWindow : Window
     public ProjectorWindow(LiveHostViewModel vm)
     {
         Title = "Tidbits Live — Projector";
-        Background = new SolidColorBrush(Color.Parse("#0A0A12"));
+        // The window's own variant follows the host's Big Screen theme too, so the
+        // caption bar (single-monitor, windowed) matches the slide, not the laptop.
+        RequestedThemeVariant = Services.Appearance.ProjectorVariant(Services.GameData.Shared.Value.Settings);
+        Services.Appearance.ProjectorThemeChanged += OnProjectorTheme;
+        Closed += (_, _) => Services.Appearance.ProjectorThemeChanged -= OnProjectorTheme;
+        this.Back(Services.Tok.Bg);
         Width = 1280;
         Height = 720;
         ShowInTaskbar = true;   // §6.3a: it is a real second window, not a takeover
@@ -33,6 +39,9 @@ public sealed class ProjectorWindow : Window
         // A double-click on the slide toggles full screen, as on the Mac.
         DoubleTapped += (_, _) => ToggleFullScreen();
     }
+
+    private void OnProjectorTheme() =>
+        RequestedThemeVariant = Services.Appearance.ProjectorVariant(Services.GameData.Shared.Value.Settings);
 
     protected override void OnOpened(EventArgs e)
     {

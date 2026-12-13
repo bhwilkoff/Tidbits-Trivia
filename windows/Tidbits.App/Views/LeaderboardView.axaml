@@ -10,13 +10,13 @@
                     <Button Grid.Column="1" Click="OnDuels" VerticalAlignment="Center" Padding="16,8"
                             AutomationProperties.Name="Duels">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <ui:FASymbolIcon Symbol="People" FontSize="16" VerticalAlignment="Center"/>
+                            <ui:FASymbolIcon Symbol="People" FontSize="{DynamicResource Fs16}" VerticalAlignment="Center"/>
                             <TextBlock Text="Duels" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </Grid>
                 <TextBlock Text="Season standings across every venue where you've played a live Tidbits night."
-                           FontSize="15" Opacity="0.7" TextWrapping="Wrap"/>
+                           FontSize="{DynamicResource Fs15}" Opacity="0.7" TextWrapping="Wrap"/>
                 <StackPanel x:Name="Body" Spacing="10"/>
             </StackPanel>
         </ScrollViewer>

@@ -86,7 +86,7 @@ public partial class PlayView : UserControl
                     Children =
                     {
                         new TextBlock { Text = preset.Name, FontWeight = Avalonia.Media.FontWeight.Bold },
-                        new TextBlock { Text = preset.Blurb, FontSize = 12, Opacity = 0.65 },
+                        new TextBlock { Text = preset.Blurb, [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.65 },
                     },
                 },
             };
@@ -420,7 +420,7 @@ public partial class PlayView : UserControl
 
         PresetsPanel.Children.Add(new TextBlock
         {
-            Text = "Your mixes", FontWeight = Avalonia.Media.FontWeight.Bold, FontSize = 15,
+            Text = "Your mixes", FontWeight = Avalonia.Media.FontWeight.Bold, [Services.TextScale.BaseSizeProperty] = 15d,
             Margin = new Avalonia.Thickness(0, 6, 0, 2),
         });
         foreach (var p in presets)
@@ -430,7 +430,7 @@ public partial class PlayView : UserControl
             var label = new TextBlock
             {
                 Text = $"{preset.Name} · {preset.Modes.Count} modes",
-                VerticalAlignment = VerticalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap,
             };
             grid.Children.Add(label);
 
@@ -448,12 +448,7 @@ public partial class PlayView : UserControl
             Grid.SetColumn(remove, 2);
             grid.Children.Add(remove);
 
-            PresetsPanel.Children.Add(new Border
-            {
-                BorderBrush = new SolidColorBrush(Color.Parse("#22808080")),
-                BorderThickness = new Avalonia.Thickness(1), CornerRadius = new Avalonia.CornerRadius(10),
-                Padding = new Avalonia.Thickness(14, 10), Child = grid,
-            });
+            PresetsPanel.Children.Add(new Border { Classes = { "row" }, Child = grid });
         }
     }
 
@@ -488,7 +483,7 @@ public partial class PlayView : UserControl
     private async void StartVersus(Bot bot)
     {
         var data = GameData.Shared.Value;
-        var engine = data.NewEngine();
+        var engine = data.NewEngine(soloClock: false);
         var player = new GameViewModel(engine, records: null); // versus matches don't write records
         var versus = new VersusViewModel(player, bot);
         player.Closed += () => { GameHost.Content = null; Landing.IsVisible = true; versus.Dispose(); };
@@ -521,9 +516,7 @@ public partial class PlayView : UserControl
             HorizontalAlignment = HorizontalAlignment.Left,
             Padding = new Avalonia.Thickness(10, 5),
             Margin = new Avalonia.Thickness(0, 4, 0, 0),
-            Foreground = new SolidColorBrush(Color.Parse("#2D5BFF")),
-            Background = Brushes.Transparent,
-            BorderThickness = new Avalonia.Thickness(0),
+            Classes = { "link" },
             Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
         };
         Avalonia.Automation.AutomationProperties.SetName(archive, "Previous Tidbits");
@@ -640,8 +633,8 @@ public partial class PlayView : UserControl
                         // "Quick Night" already appears above as a SOLO night. Two
                         // identical labels doing different things on one page is a
                         // trap; the hosted ones say so.
-                        new TextBlock { Text = $"Host {name}", FontWeight = FontWeight.Bold, FontSize = 16 },
-                        new TextBlock { Text = blurb, FontSize = 12, Opacity = 0.65 },
+                        new TextBlock { Text = $"Host {name}", FontWeight = FontWeight.Bold, [Services.TextScale.BaseSizeProperty] = 16d },
+                        new TextBlock { Text = blurb, [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.65 },
                     },
                 },
             };

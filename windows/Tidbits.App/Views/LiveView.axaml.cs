@@ -30,7 +30,7 @@ public partial class LiveView : UserControl
         {
             var hex = (BrandHexBox.Text ?? "").Trim();
             // An EMPTY field is not "no colour" — LiveHostViewModel.BrandBrush falls
-            // back to #FF5C35, so that is what the big screen will actually paint.
+            // back to the default coral, so that is what the big screen will actually paint.
             // A transparent swatch here read as an empty broken box and misdescribed
             // the event.
             if (!Avalonia.Media.Color.TryParse(hex, out var c))
@@ -356,7 +356,7 @@ public partial class LiveView : UserControl
             {
                 labelBlock.Children.Add(new TextBlock
                 {
-                    Text = note, FontSize = 12, Opacity = 0.7, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                    Text = note, [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.7, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
                 });
             }
             Grid.SetColumn(labelBlock, 1);
@@ -368,7 +368,7 @@ public partial class LiveView : UserControl
             {
                 ItemsSource = new[] { "No timer", "30s", "45s", "60s", "90s", "120s" },
                 SelectedIndex = TimerIndex(idx < _timers.Count ? _timers[idx] : 0),
-                MinWidth = 96, FontSize = 12,
+                MinWidth = 96, [Services.TextScale.BaseSizeProperty] = 12d,
             };
             Avalonia.Automation.AutomationProperties.SetName(timer, $"Countdown for round {idx + 1}");
             timer.SelectionChanged += (_, _) =>
@@ -381,7 +381,7 @@ public partial class LiveView : UserControl
             {
                 ItemsSource = new[] { "Night pts", "2 pts", "3 pts", "5 pts", "10 pts" },
                 SelectedIndex = PointsIndex(idx < _points.Count ? _points[idx] : 0),
-                MinWidth = 90, FontSize = 12,
+                MinWidth = 90, [Services.TextScale.BaseSizeProperty] = 12d,
             };
             Avalonia.Automation.AutomationProperties.SetName(points, $"Points per correct answer in round {idx + 1}");
             points.SelectionChanged += (_, _) =>
@@ -401,7 +401,7 @@ public partial class LiveView : UserControl
             // team answers out loud. Per-round, like the Mac builder's Buzz toggle.
             var buzz = new ToggleButton
             {
-                Content = "Buzz", FontSize = 11, Padding = new Avalonia.Thickness(8, 2),
+                Content = "Buzz", [Services.TextScale.BaseSizeProperty] = 11d, Padding = new Avalonia.Thickness(8, 2),
                 Margin = new Avalonia.Thickness(4, 0, 4, 0),
                 IsChecked = idx < _buzz.Count && _buzz[idx],
             };
@@ -422,7 +422,7 @@ public partial class LiveView : UserControl
             {
                 ItemsSource = letters,
                 SelectedIndex = string.IsNullOrEmpty(cur) ? 0 : cur[0] - 'A' + 1,
-                MinWidth = 64, FontSize = 12, Margin = new Avalonia.Thickness(0, 0, 4, 0),
+                MinWidth = 64, [Services.TextScale.BaseSizeProperty] = 12d, Margin = new Avalonia.Thickness(0, 0, 4, 0),
             };
             AutomationProperties.SetName(letter, $"First-letter theme for round {idx + 1}");
             letter.SelectionChanged += (_, _) =>
@@ -519,7 +519,7 @@ public partial class LiveView : UserControl
             {
                 Text = "No questions written yet — this round draws from the Tidbits question bank when you host. "
                      + "Add or pull one to shape it yourself.",
-                FontSize = 12, Opacity = 0.7, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.7, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             });
         }
 
@@ -533,7 +533,7 @@ public partial class LiveView : UserControl
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto") };
             grid.Children.Add(new TextBlock
             {
-                Text = $"{qi + 1}.", FontSize = 12, Opacity = 0.6, MinWidth = 22,
+                Text = $"{qi + 1}.", [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.6, MinWidth = 22,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             });
             var text = new StackPanel { Spacing = 0, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
@@ -548,13 +548,13 @@ public partial class LiveView : UserControl
             });
             text.Children.Add(new TextBlock
             {
-                Text = AnswerSummary(q, kind), FontSize = 12, Opacity = 0.62,
+                Text = AnswerSummary(q, kind), [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.62,
                 TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
             });
             if (_qPolls.Contains(q.Id))   // 3.64
-                text.Children.Add(new TextBlock { Text = "Poll · the room votes, nobody scores", FontSize = 12, FontWeight = Avalonia.Media.FontWeight.Bold, Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#FF5C35")) });
+                text.Children.Add(new TextBlock { Text = "Poll · the room votes, nobody scores", [Services.TextScale.BaseSizeProperty] = 12d, FontWeight = Avalonia.Media.FontWeight.Bold, }.Fg(Services.Tok.CoralText));
             if (_qNotes.GetValueOrDefault(q.Id) is { Length: > 0 } cue)   // 3.60: the host's cue
-                text.Children.Add(new TextBlock { Text = "💬 " + cue, FontSize = 12, Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#0047FF")), TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis });
+                text.Children.Add(new TextBlock { Text = "💬 " + cue, [Services.TextScale.BaseSizeProperty] = 12d, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis }.Fg(Services.Tok.BlueText));
             var qTimer = _qTimers.GetValueOrDefault(q.Id); var qPts = _qPoints.GetValueOrDefault(q.Id);
             if (qTimer > 0 || qPts > 0)   // 3.59: this question's own timer / points
             {
@@ -562,16 +562,15 @@ public partial class LiveView : UserControl
                 if (qTimer > 0) parts.Add($"⏱ {qTimer} s");
                 // No star glyph: Inter has none and draws a box (the W3/W21 lesson).
                 if (qPts > 0) parts.Add($"{qPts} pt{(qPts == 1 ? "" : "s")}");
-                text.Children.Add(new TextBlock { Text = string.Join(" · ", parts), FontSize = 12, Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#0047FF")) });
+                text.Children.Add(new TextBlock { Text = string.Join(" · ", parts), [Services.TextScale.BaseSizeProperty] = 12d, TextWrapping = Avalonia.Media.TextWrapping.Wrap }.Fg(Services.Tok.BlueText));
             }
             if (Played.Entry(q.Id) is { } heard)   // 3.56: the room has heard this one
             {
                 var badge = new TextBlock
                 {
-                    Text = "⟲ " + Tidbits.Core.Store.PlayedLog.AskedLine(heard, DateTimeOffset.Now), FontSize = 12,
-                    Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#FF5C35")),
+                    Text = "⟲ " + Tidbits.Core.Store.PlayedLog.AskedLine(heard, DateTimeOffset.Now), [Services.TextScale.BaseSizeProperty] = 12d,
                     TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
-                };
+                }.Fg(Services.Tok.CoralText);
                 AutomationProperties.SetName(badge, $"Asked before: question {qi + 1} of round {roundIndex + 1}");
                 text.Children.Add(badge);
             }
@@ -580,14 +579,14 @@ public partial class LiveView : UserControl
 
             var diff = new TextBlock
             {
-                Text = $"D{q.Difficulty}", FontSize = 12, Opacity = 0.6,
+                Text = $"D{q.Difficulty}", [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.6,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                 Margin = new Avalonia.Thickness(8, 0),
             };
             Grid.SetColumn(diff, 2);
             grid.Children.Add(diff);
 
-            var edit = new Button { Content = "Edit", Padding = new Avalonia.Thickness(12, 4), FontSize = 12 };
+            var edit = new Button { Content = "Edit", Padding = new Avalonia.Thickness(12, 4), [Services.TextScale.BaseSizeProperty] = 12d };
             AutomationProperties.SetName(edit, $"Edit question {qi + 1} of round {roundIndex + 1}");
             edit.Click += async (_, _) =>
             {
@@ -607,7 +606,7 @@ public partial class LiveView : UserControl
             Grid.SetColumn(edit, 3);
             grid.Children.Add(edit);
 
-            var save = new Button { Content = "Save to library", Padding = new Avalonia.Thickness(10, 4), FontSize = 12, Margin = new Avalonia.Thickness(4, 0, 0, 0) };
+            var save = new Button { Content = "Save to library", Padding = new Avalonia.Thickness(10, 4), [Services.TextScale.BaseSizeProperty] = 12d, Margin = new Avalonia.Thickness(4, 0, 0, 0) };
             AutomationProperties.SetName(save, $"Save question {qi + 1} of round {roundIndex + 1} to library");
             save.Click += (_, _) =>
             {
@@ -617,7 +616,7 @@ public partial class LiveView : UserControl
             Grid.SetColumn(save, 4);
             grid.Children.Add(save);
 
-            var dup = new Button { Content = "Duplicate", Padding = new Avalonia.Thickness(10, 4), FontSize = 12, Margin = new Avalonia.Thickness(4, 0, 0, 0) };
+            var dup = new Button { Content = "Duplicate", Padding = new Avalonia.Thickness(10, 4), [Services.TextScale.BaseSizeProperty] = 12d, Margin = new Avalonia.Thickness(4, 0, 0, 0) };
             AutomationProperties.SetName(dup, $"Duplicate question {qi + 1} of round {roundIndex + 1}");
             dup.Click += (_, _) =>
             {
@@ -630,7 +629,7 @@ public partial class LiveView : UserControl
             grid.Children.Add(dup);
 
             // 3.56: a bank question of the same kind the room has NOT heard, in this seat.
-            var fresh = new Button { Content = "Fresh", Padding = new Avalonia.Thickness(10, 4), FontSize = 12, Margin = new Avalonia.Thickness(4, 0, 0, 0) };
+            var fresh = new Button { Content = "Fresh", Padding = new Avalonia.Thickness(10, 4), [Services.TextScale.BaseSizeProperty] = 12d, Margin = new Avalonia.Thickness(4, 0, 0, 0) };
             ToolTip.SetTip(fresh, "Swap for a question from the bank that the room has not heard");
             AutomationProperties.SetName(fresh, $"Swap question {qi + 1} of round {roundIndex + 1} for a fresh one");
             fresh.Click += async (_, _) => { await SwapForFresh(roundIndex, qi); RebuildBuilderRounds(); };
@@ -664,7 +663,7 @@ public partial class LiveView : UserControl
                 pollItem.Click += (_, _) => { if (!_qPolls.Remove(q.Id)) _qPolls.Add(q.Id); RebuildBuilderRounds(); };
                 moreQ.Items.Add(pollItem);
             }
-            var overrideBtn = new Button { Content = "Timer · points", Padding = new Avalonia.Thickness(10, 4), FontSize = 12, Margin = new Avalonia.Thickness(4, 0, 0, 0), Flyout = moreQ };
+            var overrideBtn = new Button { Content = "Timer · points", Padding = new Avalonia.Thickness(10, 4), [Services.TextScale.BaseSizeProperty] = 12d, Margin = new Avalonia.Thickness(4, 0, 0, 0), Flyout = moreQ };
             ToolTip.SetTip(overrideBtn, "A timer or a points value for this question alone");
             AutomationProperties.SetName(overrideBtn, $"Timer and points for question {qi + 1} of round {roundIndex + 1}");
             Grid.SetColumn(overrideBtn, 7);
@@ -704,7 +703,7 @@ public partial class LiveView : UserControl
         }
 
         var actions = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Avalonia.Thickness(0, 6, 0, 0) };
-        var add = new Button { Content = "+ Add question", Padding = new Avalonia.Thickness(12, 5), FontSize = 12, Margin = new Avalonia.Thickness(0, 0, 8, 4) };
+        var add = new Button { Content = "+ Add question", Padding = new Avalonia.Thickness(12, 5), [Services.TextScale.BaseSizeProperty] = 12d, Margin = new Avalonia.Thickness(0, 0, 8, 4) };
         add.Click += async (_, _) =>
         {
             var cat = (CategoryPicker.SelectedItem as TriviaCategory)?.Id ?? "mixed";
@@ -775,7 +774,7 @@ public partial class LiveView : UserControl
             Content = "Add from…",
             Flyout = more,
             Padding = new Avalonia.Thickness(12, 5),
-            FontSize = 12,
+            [Services.TextScale.BaseSizeProperty] = 12d,
             Margin = new Avalonia.Thickness(0, 0, 8, 4),
         };
         AutomationProperties.SetName(moreBtn, $"Add questions to round {roundIndex + 1} from elsewhere");
@@ -816,16 +815,15 @@ public partial class LiveView : UserControl
         int max = shares.Count > 0 ? System.Math.Max(1, shares.Max(s => s.Questions)) : 1;
         foreach (var s in shares)
         {
-            var stack = new Panel { Height = 22, Margin = new Avalonia.Thickness(0, 1) };
+            var stack = new Panel { MinHeight = 22, Margin = new Avalonia.Thickness(0, 1) };
             stack.Children.Add(new Border
             {
-                Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#33FF5C35")),
                 CornerRadius = new Avalonia.CornerRadius(5), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
                 Width = 120 + 260.0 * s.Questions / max,
-            });
+            }.Back(Services.Tok.WrongTint));
             stack.Children.Add(new TextBlock
             {
-                Text = $"{s.Kind.Title()} · {s.Questions}", FontSize = 12, Margin = new Avalonia.Thickness(8, 0),
+                Text = $"{s.Kind.Title()} · {s.Questions}", [Services.TextScale.BaseSizeProperty] = 12d, Margin = new Avalonia.Thickness(8, 0),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             });
             BalancePanel.Children.Add(stack);
@@ -833,9 +831,9 @@ public partial class LiveView : UserControl
         BalancePanel.Children.Add(new TextBlock
         {
             Text = Tidbits.Core.Networking.LiveEventBalance.Verdict(_rounds),
-            FontSize = 12, FontWeight = Avalonia.Media.FontWeight.SemiBold, Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#FF5C35")),
-            Margin = new Avalonia.Thickness(0, 4, 0, 0),
-        });
+            [Services.TextScale.BaseSizeProperty] = 12d, FontWeight = Avalonia.Media.FontWeight.SemiBold,
+            Margin = new Avalonia.Thickness(0, 4, 0, 0), TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+        }.Fg(Services.Tok.CoralText));
     }
 
     private static Tidbits.Core.Store.PlayedLog Played => Tidbits.Core.Store.PlayedLog.Shared.Value;
@@ -984,7 +982,7 @@ public partial class LiveView : UserControl
         // will never see.
         var questions = await LiveNightHost.PreviewQuestions(plan, ev, data.Provider, cat);
         if (questions.Count == 0) { StatusText.Text = "No questions available for that event."; StatusText.IsVisible = true; return; }
-        var engine = data.NewEngine();
+        var engine = data.NewEngine(soloClock: false); // a rehearsal of the room's clock
         var vm = new GameViewModel(engine, records: null); // preview → no records
         vm.Closed += () => { CockpitHost.Content = null; Setup.IsVisible = true; };
         Setup.IsVisible = false;
@@ -1155,7 +1153,7 @@ public partial class LiveView : UserControl
     /// Unicode shape as Button.Content falls back to whatever the TEXT font carries;
     /// Inter has no ✕ or ▲, so the builder rendered `▯ ▼ ▯` on every round header.
     private static FluentAvalonia.UI.Controls.FASymbolIcon Icon(FluentAvalonia.UI.Controls.FASymbol symbol) =>
-        new() { Symbol = symbol, FontSize = 14 };
+        new() { Symbol = symbol, [Services.TextScale.BaseSizeProperty] = 14d };
 
     /// A dropped file becomes this question's picture or clip, by its KIND — the
     /// media store decides, so an unsupported type is named rather than ignored.
@@ -1662,11 +1660,7 @@ public partial class LiveView : UserControl
         foreach (var ev in events)
         {
             var e = ev;
-            var row = new Border
-            {
-                Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#0F808080")),
-                CornerRadius = new Avalonia.CornerRadius(10), Padding = new Avalonia.Thickness(14, 10),
-            };
+            var row = new Border { Classes = { "row" } };
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto") };
             grid.Children.Add(new StackPanel
             {
@@ -1677,7 +1671,7 @@ public partial class LiveView : UserControl
                     new TextBlock
                     {
                         Text = e.IsRecurring ? $"{e.ScheduleLine(DateTime.Now)} · {e.Summary}" : e.Summary,
-                        FontSize = 12, Opacity = 0.65,
+                        [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.65,
                     },
                 },
             });
@@ -1704,7 +1698,7 @@ public partial class LiveView : UserControl
                 // A Unicode ✕ as Content falls back to the TEXT font, and Inter has no
                 // glyph for it — it drew ▯. Same fix as the round header (W3/W21).
                 Content = new FluentAvalonia.UI.Controls.FASymbolIcon
-                    { Symbol = FluentAvalonia.UI.Controls.FASymbol.Dismiss, FontSize = 14 },
+                    { Symbol = FluentAvalonia.UI.Controls.FASymbol.Dismiss, [Services.TextScale.BaseSizeProperty] = 14d },
                 Padding = new Avalonia.Thickness(10, 7),
                 Margin = new Avalonia.Thickness(8, 0, 0, 0),
             };
@@ -1751,11 +1745,7 @@ public partial class LiveView : UserControl
         foreach (var night in nights)
         {
             var n = night;
-            var row = new Border
-            {
-                Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#0F808080")),
-                CornerRadius = new Avalonia.CornerRadius(10), Padding = new Avalonia.Thickness(14, 10),
-            };
+            var row = new Border { Classes = { "row" } };
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
             grid.Children.Add(new StackPanel
             {
@@ -1767,7 +1757,7 @@ public partial class LiveView : UserControl
                     {
                         Text = n.EndedAt.LocalDateTime.ToString("ddd d MMM") + " · " + n.Headline
                                + (string.IsNullOrWhiteSpace(n.Venue) ? "" : " · " + n.Venue),
-                        FontSize = 12, Opacity = 0.65, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                        [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.65, TextWrapping = Avalonia.Media.TextWrapping.Wrap,
                     },
                 },
             });
@@ -1779,7 +1769,7 @@ public partial class LiveView : UserControl
             var del = new Button
             {
                 Content = new FluentAvalonia.UI.Controls.FASymbolIcon
-                    { Symbol = FluentAvalonia.UI.Controls.FASymbol.Dismiss, FontSize = 14 },
+                    { Symbol = FluentAvalonia.UI.Controls.FASymbol.Dismiss, [Services.TextScale.BaseSizeProperty] = 14d },
                 Padding = new Avalonia.Thickness(10, 7), Margin = new Avalonia.Thickness(8, 0, 0, 0),
             };
             AutomationProperties.SetName(del, $"Forget the night {n.Name}");

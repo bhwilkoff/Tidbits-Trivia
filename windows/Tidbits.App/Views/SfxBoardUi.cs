@@ -5,6 +5,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Tidbits.Core.Networking;
 
+using Tidbits.App.Services;
+
 namespace Tidbits.App.Views;
 
 /// The host SFX board (3.30): a grid of tap-to-fire sound pads + "Add sound".
@@ -16,7 +18,7 @@ public static class SfxBoardUi
         Action<string>? onPlay = null, Action? onAdd = null, Action<string>? onRemove = null)
     {
         var root = new StackPanel { Spacing = 12, MinWidth = 380 };
-        root.Children.Add(new TextBlock { Text = "Sound board", FontSize = 18, FontWeight = FontWeight.Bold });
+        root.Children.Add(new TextBlock { Text = "Sound board", [Services.TextScale.BaseSizeProperty] = 18d, FontWeight = FontWeight.Bold });
 
         if (pads.Count == 0)
             root.Children.Add(new TextBlock { Text = "No sounds yet — add applause, a buzzer, a drumroll…", Opacity = 0.65, TextWrapping = TextWrapping.Wrap });
@@ -27,9 +29,8 @@ public static class SfxBoardUi
             var pad = p;
             var pill = new Border
             {
-                Background = new SolidColorBrush(Color.Parse("#1AFF5C35")),
                 CornerRadius = new Avalonia.CornerRadius(12), Margin = new Avalonia.Thickness(0, 0, 8, 8),
-            };
+            }.Back(Tok.WrongTint);
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
             var play = new Button
             {

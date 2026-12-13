@@ -6,6 +6,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Tidbits.Core.Networking;
 
+using Tidbits.App.Services;
+
 namespace Tidbits.App.Views;
 
 /// The Tidbits Club paywall content (docs/CLUB-MARKETING.md §2/§3, Decision 047 / R-MON).
@@ -142,10 +144,9 @@ public static class ClubPaywallUi
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
             row.Children.Add(new FASymbolIcon
             {
-                Symbol = symbol, FontSize = 22, VerticalAlignment = VerticalAlignment.Top,
-                Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#2D5BFF")),
+                Symbol = symbol, [Services.TextScale.BaseSizeProperty] = 22d, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Avalonia.Thickness(0, 0, 12, 0),
-            });
+            }.Fg(Tok.BlueText));
             var text = new StackPanel { Spacing = 2 };
             text.Children.Add(new TextBlock { Text = title, Classes = { "body-strong" } });
             text.Children.Add(new TextBlock { Text = subtitle, Classes = { "caption" }, TextWrapping = TextWrapping.Wrap });

@@ -4,18 +4,29 @@
              xmlns:views="using:Tidbits.App.Views"
              x:Class="Tidbits.App.Views.ProjectorView"
              x:DataType="vm:LiveHostViewModel">
-    <Panel Background="#0A0A12">
+    <UserControl.Styles>
+        <!-- Standings accents as TEXT tokens, so they follow the Big Screen theme. -->
+        <Style Selector="TextBlock.leader"><Setter Property="Foreground" Value="{DynamicResource TidbitsYellowText}"/></Style>
+        <Style Selector="TextBlock.up"><Setter Property="Foreground" Value="{DynamicResource TidbitsMintText}"/></Style>
+        <Style Selector="TextBlock.new"><Setter Property="Foreground" Value="{DynamicResource TidbitsBlueText}"/></Style>
+    </UserControl.Styles>
+    <!-- DARK-MODE-DESIGN §6 / D6: the big screen follows the HOST'S Big Screen theme
+         (default Dark), not the laptop's appearance: the room decides. The scope makes
+         every token below resolve in that theme, wherever the view is hosted. -->
+    <ThemeVariantScope x:Name="ThemeScope" RequestedThemeVariant="Dark"
+                       TextElement.Foreground="{DynamicResource TidbitsInk}">
+    <Panel Background="{DynamicResource TidbitsBg}">
         <!-- A3.14: the break. Over everything — the room is at the bar, and a question
              left up is a question someone answers late. -->
         <Viewbox IsVisible="{Binding ShowBreakScreen}" Margin="120" Stretch="Uniform" ZIndex="10">
             <StackPanel Spacing="20" Width="1000" HorizontalAlignment="Center">
-                <TextBlock Text="{Binding Host.Title}" Foreground="White" Opacity="0.55" FontSize="34" FontWeight="Bold"
+                <TextBlock Text="{Binding Host.Title}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.55" FontSize="34" FontWeight="Bold"
                            HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="BreakHeadline" Text="{Binding BreakHeadline}" Foreground="White" FontSize="96" FontWeight="Black"
+                <TextBlock x:Name="BreakHeadline" Text="{Binding BreakHeadline}" Foreground="{DynamicResource TidbitsInk}" FontSize="96" FontWeight="Black"
                            HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
-                <TextBlock x:Name="BreakSubline" Text="{Binding BreakSubline}" Foreground="White" Opacity="0.7" FontSize="34"
+                <TextBlock x:Name="BreakSubline" Text="{Binding BreakSubline}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.7" FontSize="34"
                            HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
-                <TextBlock IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="White" Opacity="0.55"
+                <TextBlock IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.55"
                            FontSize="24" HorizontalAlignment="Center" Margin="0,12,0,0"/>
             </StackPanel>
         </Viewbox>
@@ -23,12 +34,12 @@
         <Viewbox IsVisible="{Binding IsLobby}" Margin="120" Stretch="Uniform">
             <StackPanel Spacing="18" Width="900" HorizontalAlignment="Center">
                 <TextBlock Text="JOIN NOW" Foreground="{Binding BrandBrush}" FontSize="60" FontWeight="Black" HorizontalAlignment="Center"/>
-                <TextBlock Text="tidbitstrivia.com/live" Foreground="White" FontSize="34" Opacity="0.8" HorizontalAlignment="Center"/>
-                <TextBlock Text="{Binding Host.Code}" Foreground="White" FontSize="150" FontWeight="Black" HorizontalAlignment="Center"/>
-                <Border Background="White" Padding="16" CornerRadius="16" HorizontalAlignment="Center">
+                <TextBlock Text="tidbitstrivia.com/live" Foreground="{DynamicResource TidbitsInk}" FontSize="34" Opacity="0.8" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding Host.Code}" Foreground="{DynamicResource TidbitsInk}" FontSize="150" FontWeight="Black" HorizontalAlignment="Center"/>
+                <Border Background="{DynamicResource QrPlate}" BorderBrush="{DynamicResource TidbitsBorder}" BorderThickness="2.5" BoxShadow="{DynamicResource TidbitsSlab}" Padding="16" CornerRadius="16" HorizontalAlignment="Center">
                     <Image x:Name="LobbyQr" Width="240" Height="240"/>
                 </Border>
-                <TextBlock IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="White" Opacity="0.55"
+                <TextBlock IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.55"
                            FontSize="24" HorizontalAlignment="Center" Margin="0,12,0,0"/>
             </StackPanel>
         </Viewbox>
@@ -38,30 +49,31 @@
             <StackPanel Width="1100" Spacing="16">
                 <TextBlock Text="{Binding StandingsHeadline}" Foreground="{Binding BrandBrush}" FontSize="64" FontWeight="Black" HorizontalAlignment="Center"/>
                 <!-- A2.15: the one line the host reads out; silent when nobody climbed. -->
-                <TextBlock IsVisible="{Binding ShowBiggestClimb}" Text="{Binding BiggestClimbLine}" Foreground="#FF5C35"
+                <TextBlock IsVisible="{Binding ShowBiggestClimb}" Text="{Binding BiggestClimbLine}" Foreground="{DynamicResource TidbitsCoralText}"
                            FontSize="30" FontWeight="Black" HorizontalAlignment="Center"/>
                 <StackPanel IsVisible="{Binding HasNoStandings}" Spacing="10" HorizontalAlignment="Center">
-                    <TextBlock Text="No scores yet" Foreground="White" Opacity="0.75"
+                    <TextBlock Text="No scores yet" Foreground="{DynamicResource TidbitsInk}" Opacity="0.75"
                                FontSize="40" FontWeight="Black" HorizontalAlignment="Center"/>
                     <TextBlock Text="Add teams in the cockpit, or have players scan the code to join."
-                               Foreground="White" Opacity="0.55" FontSize="26"
+                               Foreground="{DynamicResource TidbitsInk}" Opacity="0.55" FontSize="26"
                                TextWrapping="Wrap" HorizontalAlignment="Center"/>
                 </StackPanel>
                 <ItemsControl ItemsSource="{Binding RankedStandings}" x:CompileBindings="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="90,Auto,*,Auto" Margin="0,7">
-                                <TextBlock Text="{Binding Rank}" Foreground="{Binding RankColor}" FontSize="46" FontWeight="Black"/>
+                                <TextBlock Text="{Binding Rank}" Classes.leader="{Binding IsLeader}" FontSize="46" FontWeight="Black"/>
                                 <!-- A2.15: how far this table moved since the last scoreboard. -->
-                                <TextBlock Grid.Column="1" IsVisible="{Binding HasMove}" Text="{Binding Move}" Foreground="{Binding MoveColor}"
+                                <TextBlock Grid.Column="1" IsVisible="{Binding HasMove}" Text="{Binding Move}"
+                                           Classes.up="{Binding MoveUp}" Classes.new="{Binding MoveNew}"
                                            FontSize="32" FontWeight="Black" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                                <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="White" FontSize="46" FontWeight="Bold" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="3" Text="{Binding Score}" Foreground="White" FontSize="46" FontWeight="Black" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="{DynamicResource TidbitsInk}" FontSize="46" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Score}" Foreground="{DynamicResource TidbitsInk}" FontSize="46" FontWeight="Black" VerticalAlignment="Center"/>
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="White" Opacity="0.55"
+                <TextBlock IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.55"
                            FontSize="24" HorizontalAlignment="Center" Margin="0,12,0,0"/>
             </StackPanel>
         </Viewbox>
@@ -73,7 +85,7 @@
              makes them re-find their column. -->
         <Viewbox IsVisible="{Binding ShowBoardScreen}" Margin="100,70" Stretch="Uniform">
             <StackPanel Width="1500" Spacing="20">
-                <TextBlock Text="{Binding BoardHeadline}" Foreground="#FF5C35" FontSize="54"
+                <TextBlock Text="{Binding BoardHeadline}" Foreground="{DynamicResource TidbitsCoralText}" FontSize="54"
                            FontWeight="Black" HorizontalAlignment="Center"/>
                 <ItemsControl ItemsSource="{Binding BoardCategories}">
                     <ItemsControl.ItemsPanel>
@@ -83,7 +95,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding}" Foreground="White" FontSize="30" FontWeight="Black"
+                            <TextBlock Text="{Binding}" Foreground="{DynamicResource TidbitsInk}" FontSize="30" FontWeight="Black"
                                        HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -97,15 +109,15 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:LiveHostViewModel+BoardTile">
                             <Border Margin="7" Height="96" CornerRadius="14"
-                                    Background="#1AFFFFFF" BorderBrush="#47FFFFFF" BorderThickness="2">
-                                <TextBlock Text="{Binding Label}" Foreground="#FF5C35" FontSize="46"
+                                    Background="{DynamicResource TidbitsSurface}" BorderBrush="{DynamicResource TidbitsBorder}" BorderThickness="2.5">
+                                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TidbitsCoralText}" FontSize="46"
                                            FontWeight="Black" HorizontalAlignment="Center"
                                            VerticalAlignment="Center"/>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Text="{Binding BoardSummary}" Foreground="White" Opacity="0.7" FontSize="26"
+                <TextBlock Text="{Binding BoardSummary}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.7" FontSize="26"
                            FontWeight="Black" HorizontalAlignment="Center"/>
             </StackPanel>
         </Viewbox>
@@ -120,7 +132,7 @@
                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="36,24,36,10" IsVisible="{Binding ShowHeader}">
                     <TextBlock IsVisible="{Binding ShowTitle}" Text="{Binding EventTitleUpper}" Foreground="{Binding BrandBrush}"
                                FontSize="26" FontWeight="Black" TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom"/>
-                    <TextBlock Grid.Column="1" IsVisible="{Binding ShowRoundLine}" Text="{Binding RoundLine}" Foreground="White"
+                    <TextBlock Grid.Column="1" IsVisible="{Binding ShowRoundLine}" Text="{Binding RoundLine}" Foreground="{DynamicResource TidbitsInk}"
                                Opacity="0.7" FontSize="22" FontWeight="Bold" VerticalAlignment="Bottom" Margin="24,0,0,0"/>
                 </Grid>
                 <!-- middle: laid out at natural height, then FITTED to what is left -->
@@ -129,46 +141,46 @@
                     <StackPanel Width="1208" Spacing="12">
                         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowChromeRow}">
                             <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding ShowChrome}" VerticalAlignment="Center">
-                                <TextBlock Text="★ FINAL WAGER ★" IsVisible="{Binding IsWagerRound}" Foreground="#FFC93C"
+                                <TextBlock Text="★ FINAL WAGER ★" IsVisible="{Binding IsWagerRound}" Foreground="{DynamicResource TidbitsYellowText}"
                                            FontSize="24" FontWeight="Black" VerticalAlignment="Center"/>
                                 <Border IsVisible="{Binding ShowRoundIntro}" Background="{Binding BrandBrush}" CornerRadius="8"
                                         Padding="12,3" VerticalAlignment="Center">
-                                    <TextBlock Text="NEW ROUND" Foreground="#0A0A12" FontSize="18" FontWeight="Black"/>
+                                    <TextBlock Text="NEW ROUND" Foreground="{DynamicResource InkFixed}" FontSize="18" FontWeight="Black"/>
                                 </Border>
-                                <TextBlock Text="{Binding QuestionChrome}" Foreground="White" Opacity="0.55" FontSize="22"
+                                <TextBlock Text="{Binding QuestionChrome}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.55" FontSize="22"
                                            FontWeight="Bold" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <TextBlock x:Name="CountdownBig" Grid.Column="1" IsVisible="{Binding ShowCountdown}" Foreground="#FF5C35"
+                            <TextBlock x:Name="CountdownBig" Grid.Column="1" IsVisible="{Binding ShowCountdown}" Foreground="{DynamicResource TidbitsCoralText}"
                                        FontSize="56" FontWeight="Black" VerticalAlignment="Center"/>
                         </Grid>
-                        <TextBlock Text="{Binding Host.Current.Prompt}" Foreground="White" FontSize="{Binding PromptSize}"
+                        <TextBlock Text="{Binding Host.Current.Prompt}" Foreground="{DynamicResource TidbitsInk}" FontSize="{Binding PromptSize}"
                                    FontWeight="Black" TextWrapping="Wrap" TextAlignment="Center"/>
                         <!-- 3.36: the question's picture (a Kahoot import, a package) -->
                         <Border IsVisible="{Binding ShowPicture}" Height="{Binding PictureHeight}" CornerRadius="16" ClipToBounds="True"
-                                Background="#1C1C28" HorizontalAlignment="Center" MinWidth="400">
+                                Background="{DynamicResource TidbitsBgDeep}" HorizontalAlignment="Center" MinWidth="400">
                             <Panel>
-                                <TextBlock x:Name="PictureHint" Text="Loading picture" Foreground="White" Opacity="0.6" FontSize="22"
+                                <TextBlock x:Name="PictureHint" Text="Loading picture" Foreground="{DynamicResource TidbitsInk}" Opacity="0.6" FontSize="22"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <Image x:Name="Picture" Stretch="Uniform"/>
                             </Panel>
                         </Border>
                         <!-- G1: name the buzzing team on the big screen. -->
-                        <TextBlock IsVisible="{Binding HasBuzz}" Text="{Binding BuzzBanner}" Foreground="#FF5C35" FontSize="40"
+                        <TextBlock IsVisible="{Binding HasBuzz}" Text="{Binding BuzzBanner}" Foreground="{DynamicResource TidbitsCoralText}" FontSize="40"
                                    FontWeight="Black" TextWrapping="Wrap" TextAlignment="Center"/>
                         <!-- Options (+ live vote bars when the tally is on); the correct one
                              lights up green on reveal. Built in code-behind. -->
                         <StackPanel x:Name="QOptions"/>
-                        <TextBlock IsVisible="{Binding ShowRevealAnswer}" Foreground="#3FCF8E" FontSize="44" FontWeight="Black"
+                        <TextBlock IsVisible="{Binding ShowRevealAnswer}" Foreground="{DynamicResource TidbitsMintText}" FontSize="44" FontWeight="Black"
                                    TextWrapping="Wrap" TextAlignment="Center" Text="{Binding RevealAnswer}"/>
-                        <TextBlock IsVisible="{Binding ShowAnswersIn}" Text="{Binding AnswersInLine}" Foreground="#5B8CFF"
+                        <TextBlock IsVisible="{Binding ShowAnswersIn}" Text="{Binding AnswersInLine}" Foreground="{DynamicResource TidbitsBlueText}"
                                    FontSize="30" FontWeight="Black" HorizontalAlignment="Center" Margin="0,4"/>
                         <!-- A2.14: jokers played on this round, on its first question. -->
-                        <TextBlock IsVisible="{Binding ShowJokers}" Text="{Binding JokersLine}" Foreground="#FF5C35"
+                        <TextBlock IsVisible="{Binding ShowJokers}" Text="{Binding JokersLine}" Foreground="{DynamicResource TidbitsCoralText}"
                                    FontSize="26" FontWeight="Black" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,4"/>
-                        <TextBlock IsVisible="{Binding ShowStatusLine}" Text="{Binding StatusLine}" Foreground="White" Opacity="0.6"
+                        <TextBlock IsVisible="{Binding ShowStatusLine}" Text="{Binding StatusLine}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.6"
                                    FontSize="24" FontWeight="SemiBold" TextAlignment="Center"/>
                         <!-- The story behind the answer on reveal (3.42) — the room learns why. -->
-                        <TextBlock IsVisible="{Binding ShowStory}" Foreground="White" Opacity="0.72" FontSize="24"
+                        <TextBlock IsVisible="{Binding ShowStory}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.72" FontSize="24"
                                    TextWrapping="Wrap" TextAlignment="Center" MaxWidth="1000" Text="{Binding RevealStory}"/>
                         <!-- The charter on the big screen: where the fact came from (same switch as the story). -->
                         <TextBlock IsVisible="{Binding ShowSource}" Foreground="{Binding BrandBrush}" FontSize="18" FontWeight="Black"
@@ -178,23 +190,24 @@
                 <!-- bottom band: team STRIP (wrapping chips) | join card — in the flow -->
                 <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="36,12,36,0" IsVisible="{Binding ShowBottomRow}">
                     <WrapPanel x:Name="TeamChips" IsVisible="{Binding ShowTeams}" VerticalAlignment="Bottom" Margin="0,0,20,0"/>
-                    <Border Grid.Column="1" IsVisible="{Binding ShowJoinPanel}" Background="#1C1C28" CornerRadius="16"
-                            BorderBrush="#47FFFFFF" BorderThickness="2" Padding="14,10" VerticalAlignment="Bottom">
+                    <Border Grid.Column="1" IsVisible="{Binding ShowJoinPanel}" Background="{DynamicResource TidbitsSurface}" CornerRadius="16"
+                            BorderBrush="{DynamicResource TidbitsBorder}" BorderThickness="2.5" Padding="14,10" VerticalAlignment="Bottom"
+                            BoxShadow="{DynamicResource TidbitsSlabSmall}">
                         <StackPanel Orientation="Horizontal" Spacing="14">
-                            <Border Background="White" CornerRadius="10" Padding="6">
+                            <Border Background="{DynamicResource QrPlate}" BorderBrush="{DynamicResource TidbitsBorder}" BorderThickness="2.5" BoxShadow="{DynamicResource TidbitsSlab}" CornerRadius="10" Padding="6">
                                 <Image x:Name="JoinQr" Width="84" Height="84"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center" Spacing="2">
-                                <TextBlock Text="SCAN TO JOIN" Foreground="White" Opacity="0.6" FontSize="14" FontWeight="Black"/>
+                                <TextBlock Text="SCAN TO JOIN" Foreground="{DynamicResource TidbitsInk}" Opacity="0.6" FontSize="14" FontWeight="Black"/>
                                 <TextBlock Text="{Binding Host.Code, StringFormat='CODE {0}'}" Foreground="{Binding BrandBrush}"
                                            FontSize="26" FontWeight="Black" FontFamily="Consolas,monospace"/>
-                                <TextBlock Text="or tidbitstrivia.com/live" Foreground="White" Opacity="0.6" FontSize="13"/>
+                                <TextBlock Text="or tidbitstrivia.com/live" Foreground="{DynamicResource TidbitsInk}" Opacity="0.6" FontSize="13"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
                 </Grid>
                 <!-- sponsor line, in the flow at the very bottom -->
-                <TextBlock Grid.Row="3" IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="White" Opacity="0.55"
+                <TextBlock Grid.Row="3" IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.55"
                            FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,20"/>
             </Grid>
         </Viewbox>
@@ -202,7 +215,7 @@
         <!-- Ended: final standings -->
         <Viewbox IsVisible="{Binding IsEnded}" Margin="120" Stretch="Uniform">
             <StackPanel Width="900" Spacing="14">
-                <TextBlock Text="{Binding WinnerLine}" IsVisible="{Binding HasWinner}" Foreground="#3FCF8E"
+                <TextBlock Text="{Binding WinnerLine}" IsVisible="{Binding HasWinner}" Foreground="{DynamicResource TidbitsMintText}"
                            FontSize="52" FontWeight="Black" HorizontalAlignment="Center" TextAlignment="Center"
                            TextWrapping="Wrap" Margin="0,0,0,10"/>
                 <TextBlock Text="Final standings" Foreground="{Binding BrandBrush}" FontSize="56" FontWeight="Black" HorizontalAlignment="Center"/>
@@ -210,21 +223,21 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="*,Auto" Margin="0,8">
-                                <TextBlock Text="{Binding Name}" Foreground="White" FontSize="40"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Score}" Foreground="White" FontSize="40" FontWeight="Black" Margin="24,0,0,0"/>
+                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TidbitsInk}" FontSize="40"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Score}" Foreground="{DynamicResource TidbitsInk}" FontSize="40" FontWeight="Black" Margin="24,0,0,0"/>
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <!-- Lead-capture QR (Wave D) -->
                 <StackPanel IsVisible="{Binding HasLeadCapture}" Spacing="10" HorizontalAlignment="Center" Margin="0,24,0,0">
-                    <TextBlock Text="Join the mailing list" Foreground="White" Opacity="0.8" FontSize="26"
+                    <TextBlock Text="Join the mailing list" Foreground="{DynamicResource TidbitsInk}" Opacity="0.8" FontSize="26"
                                HorizontalAlignment="Center"/>
-                    <Border Background="White" Padding="14" CornerRadius="14" HorizontalAlignment="Center">
+                    <Border Background="{DynamicResource QrPlate}" BorderBrush="{DynamicResource TidbitsBorder}" BorderThickness="2.5" BoxShadow="{DynamicResource TidbitsSlab}" Padding="14" CornerRadius="14" HorizontalAlignment="Center">
                         <Image x:Name="LeadQr" Width="200" Height="200"/>
                     </Border>
                 </StackPanel>
-                <TextBlock IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="White" Opacity="0.55"
+                <TextBlock IsVisible="{Binding ShowSponsor}" Text="{Binding SponsorLine}" Foreground="{DynamicResource TidbitsInk}" Opacity="0.55"
                            FontSize="24" HorizontalAlignment="Center" Margin="0,12,0,0"/>
             </StackPanel>
         </Viewbox>
@@ -235,4 +248,5 @@
              together, so video played audio-only with no picture anywhere. -->
         <views:VideoSurface x:Name="Video" IsVisible="False"/>
     </Panel>
+    </ThemeVariantScope>
 </UserControl>

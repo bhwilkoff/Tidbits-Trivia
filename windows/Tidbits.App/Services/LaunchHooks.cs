@@ -28,6 +28,17 @@ public static class LaunchHooks
 
     private static bool Flag(string k) => Env(k) is "1" or "true" or "True";
 
+    /// TIDBITS_APPEARANCE=system|light|dark — the theme for this launch, without writing
+    /// the stored Appearance setting (Apple `-tidbits.appearance`, Android `tidbits_appearance`).
+    public static string? Appearance => Env("TIDBITS_APPEARANCE");
+
+    /// TIDBITS_PROJECTOR_THEME=light|dark — the Big Screen theme for this launch (the Mac twin).
+    public static string? ProjectorTheme => Env("TIDBITS_PROJECTOR_THEME");
+
+    /// TIDBITS_TEXT_SCALE=1.5 (or 150%) — render as if Windows' Text size were set to that,
+    /// so large text can be graded on a real box without changing the owner's setting.
+    public static string? TextScale => Env("TIDBITS_TEXT_SCALE");
+
     /// TIDBITS_TAB=play|records|leaderboard|create|live — the section to open on launch.
     public static string? Tab => Env("TIDBITS_TAB");
 

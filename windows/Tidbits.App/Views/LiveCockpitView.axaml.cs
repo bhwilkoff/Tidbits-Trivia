@@ -78,7 +78,7 @@ public partial class LiveCockpitView : UserControl
         var rows = Vm?.TextReview;
         if (rows is null || rows.Count == 0) return;
 
-        ReviewPanel.Children.Add(new TextBlock { Text = "Free-text review", FontWeight = FontWeight.Bold, FontSize = 14 });
+        ReviewPanel.Children.Add(new TextBlock { Text = "Free-text review", FontWeight = FontWeight.Bold, [Services.TextScale.BaseSizeProperty] = 14d });
         foreach (var r in rows)
         {
             var row = r;
@@ -91,21 +91,21 @@ public partial class LiveCockpitView : UserControl
             var credited = row.AutoCorrect || row.Accepted;
             var verdict = new TextBlock
             {
-                Text = credited ? "✓" : "✗", FontWeight = FontWeight.Black,
-                Foreground = new SolidColorBrush(Color.Parse(credited ? "#1E9E6A" : "#D64545")),
+                Text = credited ? "✓" : "×", FontWeight = FontWeight.Black,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Avalonia.Thickness(8, 0),
-            };
+            }.Fg(credited ? Services.Tok.MintText : Services.Tok.CoralText);
+            Avalonia.Automation.AutomationProperties.SetName(verdict, credited ? "Credited" : "Not credited");
             Grid.SetColumn(verdict, 1);
             grid.Children.Add(verdict);
             if (row.Accepted)
             {
-                var done = new TextBlock { Text = "Accepted", FontSize = 12, Opacity = 0.7, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+                var done = new TextBlock { Text = "Accepted", [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.7, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
                 Grid.SetColumn(done, 2);
                 grid.Children.Add(done);
             }
             else if (!row.AutoCorrect)
             {
-                var accept = new Button { Content = "Accept", Padding = new Avalonia.Thickness(10, 3), FontSize = 12, Tag = row.Uid };
+                var accept = new Button { Content = "Accept", Padding = new Avalonia.Thickness(10, 3), [Services.TextScale.BaseSizeProperty] = 12d, Tag = row.Uid };
                 Avalonia.Automation.AutomationProperties.SetName(accept, $"Accept {row.Name}");
                 accept.Click += OnAcceptText;
                 Grid.SetColumn(accept, 2);
@@ -114,7 +114,7 @@ public partial class LiveCockpitView : UserControl
                 // joins the question's accepted list, so the rows turn ✓ together.
                 var all = new Button
                 {
-                    Content = "Accept from everyone", Padding = new Avalonia.Thickness(10, 3), FontSize = 12, Tag = row.Text,
+                    Content = "Accept from everyone", Padding = new Avalonia.Thickness(10, 3), [Services.TextScale.BaseSizeProperty] = 12d, Tag = row.Text,
                     Margin = new Avalonia.Thickness(4, 0, 0, 0),
                 };
                 ToolTip.SetTip(all, $"Rule “{row.Text}” correct for every team that typed it, and for the rest of the night");
@@ -198,20 +198,16 @@ public partial class LiveCockpitView : UserControl
             var track = new Border
             {
                 Height = rowH, CornerRadius = new Avalonia.CornerRadius(8),
-                Background = new Avalonia.Media.SolidColorBrush(
-                    Avalonia.Media.Color.Parse("#0F808080")),
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
-            };
+            }.Back(Services.Tok.BgDeep);
             var fill = new Border
             {
                 Height = rowH, CornerRadius = new Avalonia.CornerRadius(8),
-                Background = new Avalonia.Media.SolidColorBrush(
-                    Avalonia.Media.Color.Parse(correct ? "#3320A060" : "#22808080")),
                 HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
                 // A zero-vote row still shows a sliver, so the row reads as a bar at
                 // 0 rather than as an empty box.
                 Width = 6 + (double.IsNaN(TallyWidth) ? 460 : TallyWidth - 6) * count / max,
-            };
+            }.Back(correct ? Services.Tok.CorrectTint : Services.Tok.Hairline);
             var label = new TextBlock
             {
                 Text = q.Options[i], VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
@@ -577,8 +573,8 @@ public partial class LiveCockpitView : UserControl
             void Stat(int col, string value, string label)
             {
                 var b = new StackPanel { Spacing = 2, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
-                b.Children.Add(new TextBlock { Text = value, FontSize = 22, FontWeight = FontWeight.Black, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center });
-                b.Children.Add(new TextBlock { Text = label, FontSize = 12, Opacity = 0.7, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center });
+                b.Children.Add(new TextBlock { Text = value, [Services.TextScale.BaseSizeProperty] = 22d, FontWeight = FontWeight.Black, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center });
+                b.Children.Add(new TextBlock { Text = label, [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.7, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center });
                 Grid.SetColumn(b, col); stats.Children.Add(b);
             }
             Stat(0, Tidbits.Core.Networking.LiveNightReport.Percent(r.OverallAccuracy), "answers right");
@@ -587,18 +583,18 @@ public partial class LiveCockpitView : UserControl
             panel.Children.Add(stats);
             void Q(string label, Tidbits.Core.Networking.LiveNightReport.QuestionStat q, string color)
             {
-                panel.Children.Add(new TextBlock { Text = $"{label.ToUpperInvariant()} · {Tidbits.Core.Networking.LiveNightReport.Percent(q.Accuracy)} of {q.Answered} got it", FontSize = 12, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(Color.Parse(color)) });
+                panel.Children.Add(new TextBlock { Text = $"{label.ToUpperInvariant()} · {Tidbits.Core.Networking.LiveNightReport.Percent(q.Accuracy)} of {q.Answered} got it", [Services.TextScale.BaseSizeProperty] = 12d, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap }.Fg(color));
                 panel.Children.Add(new TextBlock { Text = q.Prompt, TextWrapping = TextWrapping.Wrap });
-                panel.Children.Add(new TextBlock { Text = "Answer: " + q.Answer, FontSize = 12, Opacity = 0.7, TextWrapping = TextWrapping.Wrap });
+                panel.Children.Add(new TextBlock { Text = "Answer: " + q.Answer, [Services.TextScale.BaseSizeProperty] = 12d, Classes = { "soft" }, TextWrapping = TextWrapping.Wrap });
             }
-            if (r.Hardest is { } h) Q("Hardest", h, "#D64545");
-            if (r.Easiest is { } ez && ez.Qid != r.Hardest?.Qid) Q("Easiest", ez, "#1E9E6A");
+            if (r.Hardest is { } h) Q("Hardest", h, Services.Tok.CoralText);
+            if (r.Easiest is { } ez && ez.Qid != r.Hardest?.Qid) Q("Easiest", ez, Services.Tok.MintText);
             if (r.Rounds.Count > 1)
             {
-                var rounds = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8 };
+                var rounds = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };
                 foreach (var rs in r.Rounds)
-                    rounds.Children.Add(new Border { CornerRadius = new Avalonia.CornerRadius(10), Padding = new Avalonia.Thickness(10, 4), Background = new SolidColorBrush(Color.Parse("#1F808080")),
-                        Child = new TextBlock { Text = $"Round {rs.Round} · {Tidbits.Core.Networking.LiveNightReport.Percent(rs.Accuracy)}", FontSize = 12 } });
+                    rounds.Children.Add(new Border { CornerRadius = new Avalonia.CornerRadius(10), Padding = new Avalonia.Thickness(10, 4),
+                        Child = new TextBlock { Text = $"Round {rs.Round} · {Tidbits.Core.Networking.LiveNightReport.Percent(rs.Accuracy)}", [Services.TextScale.BaseSizeProperty] = 12d } }.Back(Services.Tok.BgDeep));
                 panel.Children.Add(rounds);
             }
         }
@@ -713,6 +709,17 @@ public partial class LiveCockpitView : UserControl
         var all = new MenuItem { Header = "Show everything", IsEnabled = elements.HiddenCount > 0 };
         all.Click += (_, _) => elements.ShowEverything();
         menu.Items.Add(all);
+        menu.Items.Add(new Separator());
+        // DARK-MODE-DESIGN §6 / D6: the big screen's own theme (default Dark), the Mac's
+        // Big Screen theme twin. A dim bar wants dark; a lit room may want light.
+        var settings = Services.GameData.Shared.Value.Settings;
+        bool dark = Services.Appearance.ProjectorVariant(settings) == Avalonia.Styling.ThemeVariant.Dark;
+        var themeDark = new MenuItem { Header = "Dark big screen", ToggleType = MenuItemToggleType.Radio, IsChecked = dark, GroupName = "bigscreen-theme" };
+        themeDark.Click += (_, _) => Services.Appearance.SaveProjectorTheme(settings, dark: true);
+        var themeLight = new MenuItem { Header = "Light big screen", ToggleType = MenuItemToggleType.Radio, IsChecked = !dark, GroupName = "bigscreen-theme" };
+        themeLight.Click += (_, _) => Services.Appearance.SaveProjectorTheme(settings, dark: false);
+        menu.Items.Add(themeDark);
+        menu.Items.Add(themeLight);
         menu.Items.Add(new Separator());
         var full = new MenuItem { Header = _projector?.IsFullScreen == true ? "Exit full screen" : "Full screen" };
         full.Click += (_, _) => { EnsureProjector(); _projector?.ToggleFullScreen(); };

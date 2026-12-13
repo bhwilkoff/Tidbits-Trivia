@@ -80,21 +80,20 @@ public partial class PartyView : UserControl
         WinnerLine.Text = Tidbits.Core.Store.StandingsOutcome.Headline(entries, "Final scores");
         for (int i = 0; i < ranked.Count; i++)
         {
-            var row = new Border
-            {
-                Background = new SolidColorBrush(Color.Parse(ranked[i].score == topScore ? "#FF5C35" : "#0F808080")),
-                CornerRadius = new Avalonia.CornerRadius(10), Padding = new Avalonia.Thickness(16, 12),
-            };
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
             bool win = ranked[i].score == topScore;
-            grid.Children.Add(new TextBlock { Text = $"{i + 1}", FontWeight = FontWeight.Black, Foreground = win ? Brushes.White : null, Margin = new Avalonia.Thickness(0, 0, 12, 0) });
-            var name = new TextBlock { Text = ranked[i].name, FontWeight = FontWeight.SemiBold, Foreground = win ? Brushes.White : null };
+            // The winner is a coral die-cut card with ink text (white was 3.03:1).
+            var row = win
+                ? new Border { Classes = { "pop" }, Padding = new Avalonia.Thickness(16, 12) }.Back(Tok.Coral)
+                : new Border { Classes = { "row" }, Padding = new Avalonia.Thickness(16, 12) };
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+            grid.Children.Add(new TextBlock { Text = $"{i + 1}", FontWeight = FontWeight.Black, Margin = new Avalonia.Thickness(0, 0, 12, 0) });
+            var name = new TextBlock { Text = ranked[i].name, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
             Grid.SetColumn(name, 1);
             grid.Children.Add(name);
-            var score = new TextBlock { Text = $"{ranked[i].score}", FontWeight = FontWeight.Black, Foreground = win ? Brushes.White : null };
+            var score = new TextBlock { Text = $"{ranked[i].score}", FontWeight = FontWeight.Black, Margin = new Avalonia.Thickness(12, 0, 0, 0) };
             Grid.SetColumn(score, 2);
             grid.Children.Add(score);
-            row.Child = grid;
+            row.Child = win ? Tok.Light(grid) : grid;
             ScoreList.Children.Add(row);
         }
         Scoreboard.IsVisible = true;

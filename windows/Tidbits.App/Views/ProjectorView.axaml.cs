@@ -15,6 +15,8 @@ public partial class ProjectorView : UserControl
     public ProjectorView()
     {
         InitializeComponent();
+        ApplyTheme();
+        Appearance.ProjectorThemeChanged += ApplyTheme;
         _tick = new Avalonia.Threading.DispatcherTimer(
             TimeSpan.FromSeconds(1), Avalonia.Threading.DispatcherPriority.Normal, (_, _) => RefreshCountdown());
         _tick.Start();
@@ -22,6 +24,7 @@ public partial class ProjectorView : UserControl
         DetachedFromVisualTree += (_, _) =>
         {
             _tick.Stop();
+            Appearance.ProjectorThemeChanged -= ApplyTheme;
             // Detach before disposing: LibVLC writes frames from its own thread, and a sink
             // freed while the player still holds it is a use-after-free on the big screen.
             GameData.Shared.Value.Av.SetVideoSink(null);
@@ -54,6 +57,10 @@ public partial class ProjectorView : UserControl
             clip.Stopped += Hide;
         }
     }
+
+    /// The host's Big Screen theme (default Dark; DARK-MODE-DESIGN §6, D6).
+    private void ApplyTheme() =>
+        ThemeScope.RequestedThemeVariant = Appearance.ProjectorVariant(GameData.Shared.Value.Settings);
 
     private void RefreshCountdown()
     {
@@ -98,13 +105,12 @@ public partial class ProjectorView : UserControl
             bool isCorrect = correct == i;
             var label = new TextBlock
             {
-                Text = options[i],
-                Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(isCorrect ? "#0A0A12" : "#FFFFFF")),
+                Text = (isCorrect ? "✓  " : "") + options[i],
                 FontSize = tally ? 24 : 32,
                 FontWeight = isCorrect ? Avalonia.Media.FontWeight.Black : Avalonia.Media.FontWeight.SemiBold,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                 TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
-            };
+            }.Fg(isCorrect ? Tok.InkFixed : Tok.Ink);
             Control content = label;
             if (tally)
             {
@@ -112,21 +118,19 @@ public partial class ProjectorView : UserControl
                 var bar = new Border
                 {
                     Height = 18, CornerRadius = new Avalonia.CornerRadius(9),
-                    Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#33FFFFFF")),
                     VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
                     Child = new Border
                     {
                         CornerRadius = new Avalonia.CornerRadius(9), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
-                        Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(isCorrect ? "#0A0A12" : "#FF5C35")),
                         Width = System.Math.Max(12, 520.0 * n / total),
-                    },
-                };
+                    }.Back(isCorrect ? Tok.InkFixed : Tok.Coral),
+                }.Back(Tok.Hairline);
                 var count = new TextBlock
                 {
                     Text = n.ToString(), FontSize = 24, FontWeight = Avalonia.Media.FontWeight.Black, Width = 48,
                     TextAlignment = Avalonia.Media.TextAlignment.Right,
-                    Foreground = label.Foreground, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                };
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                }.Fg(isCorrect ? Tok.InkFixed : Tok.Ink);
                 var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,540,Auto") };
                 Grid.SetColumn(bar, 1); Grid.SetColumn(count, 2);
                 bar.Margin = new Avalonia.Thickness(16, 0);
@@ -138,10 +142,10 @@ public partial class ProjectorView : UserControl
                 Padding = new Avalonia.Thickness(20, tally ? 8 : 12),
                 Margin = new Avalonia.Thickness(0, 3),
                 CornerRadius = new Avalonia.CornerRadius(12),
-                Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(isCorrect ? "#3FCF8E" : "#1C1C28")),
+                BorderThickness = new Avalonia.Thickness(2.5),
                 Opacity = revealed && !isCorrect ? 0.4 : 1.0,
                 Child = content,
-            });
+            }.Back(isCorrect ? Tok.Mint : Tok.Surface).Edge(Tok.Border));
         }
     }
 
@@ -156,9 +160,9 @@ public partial class ProjectorView : UserControl
         {
             TeamChips.Children.Add(new TextBlock
             {
-                Text = "Teams appear here as they join.", FontSize = 18, Opacity = 0.6,
-                Foreground = Avalonia.Media.Brushes.White, Margin = new Avalonia.Thickness(0, 6),
-            });
+                Text = "Teams appear here as they join.", FontSize = 18,
+                Margin = new Avalonia.Thickness(0, 6),
+            }.Fg(Tok.InkSoft));
             return;
         }
         foreach (var t in chips)
@@ -168,30 +172,26 @@ public partial class ProjectorView : UserControl
             row.Children.Add(new TextBlock
             {
                 Text = lead ? "♛" : t.Rank.ToString(), FontSize = 16, FontWeight = Avalonia.Media.FontWeight.Black,
-                Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(lead ? "#0A0A12" : "#99FFFFFF")),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            });
+            }.Fg(lead ? Tok.InkFixed : Tok.InkSoft));
             row.Children.Add(new TextBlock
             {
                 Text = t.Name, FontSize = 18, FontWeight = Avalonia.Media.FontWeight.Bold, MaxWidth = 260,
                 TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
-                Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(lead ? "#0A0A12" : "#FFFFFF")),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            });
+            }.Fg(lead ? Tok.InkFixed : Tok.Ink));
             row.Children.Add(new TextBlock
             {
                 Text = t.Score.ToString(), FontSize = 20, FontWeight = Avalonia.Media.FontWeight.Black,
-                Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(lead ? "#0A0A12" : "#FFFFFF")),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            });
+            }.Fg(lead ? Tok.InkFixed : Tok.Ink));
             TeamChips.Children.Add(new Border
             {
                 Padding = new Avalonia.Thickness(14, 8), Margin = new Avalonia.Thickness(0, 0, 8, 8),
                 CornerRadius = new Avalonia.CornerRadius(12),
-                Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(lead ? "#FFC93C" : "#1C1C28")),
-                BorderBrush = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#47FFFFFF")), BorderThickness = new Avalonia.Thickness(2),
+                BorderThickness = new Avalonia.Thickness(2.5),
                 Child = row,
-            });
+            }.Back(lead ? Tok.Yellow : Tok.Surface).Edge(Tok.Border));
         }
     }
 

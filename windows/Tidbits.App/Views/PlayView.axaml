@@ -1,39 +1,51 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Tidbits.App.Controls"
              x:Class="Tidbits.App.Views.PlayView">
     <Panel>
         <ScrollViewer x:Name="Landing">
-            <StackPanel Margin="36,30" Spacing="16" MaxWidth="760" HorizontalAlignment="Center">
-                <TextBlock Text="Play" Classes="view-heading"/>
-                <TextBlock Text="Trivia from the whole of Wikipedia." Classes="body" Opacity="0.7"/>
+            <!-- WINDOWS-DESIGN §5.10: one column narrow, two wide. Left = play now (hero,
+                 join, Daily); right = play with people and every other way in. Phone order
+                 is the reading order below, so a narrow window loses nothing. -->
+            <StackPanel Margin="28,26" Spacing="16" MaxWidth="1120" HorizontalAlignment="Center">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Play" Classes="view-heading"/>
+                    <TextBlock Text="Trivia from the whole of Wikipedia." Classes="body soft"/>
+                </StackPanel>
+                <c:ColumnsPanel x:Name="HomeColumns" SplitWidth="820" Spacing="16" LeftShare="0.5">
 
                 <!-- Quick Play hero -->
                 <Button Click="OnQuickPlay" Classes="accent" HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Left" Padding="24,18" Margin="0,6,0,0">
+                        HorizontalContentAlignment="Left" Padding="24,18" Margin="0,6,0,0"
+                        AutomationProperties.Name="Quick Play">
                     <StackPanel Spacing="3">
-                        <TextBlock Text="QUICK PLAY" FontSize="23" FontWeight="Black"/>
+                        <!-- D4: the white hero TITLE stays on coral (large text, 3:1); the
+                             lines under it are ink, which white failed at 3.03:1. -->
+                        <TextBlock Text="QUICK PLAY" FontSize="{DynamicResource Fs23}" FontWeight="Black"
+                                   Foreground="{DynamicResource OnDeepPop}" TextWrapping="Wrap"/>
                         <!-- ADVERSARIAL W9: the hero has to say what it will play. The Mac
                              hero reads "NAME AS MANY · MIXED BAG"; this said only "jump in",
                              so the one-click primary action was a surprise. -->
-                        <TextBlock x:Name="QuickPlayTarget" FontSize="13" FontWeight="Bold" Opacity="0.95"/>
-                        <TextBlock Text="Jump straight into a round" FontSize="13" Opacity="0.85"/>
+                        <TextBlock x:Name="QuickPlayTarget" FontSize="{DynamicResource Fs13}" FontWeight="Bold" TextWrapping="Wrap"/>
+                        <TextBlock Text="Jump straight into a round" FontSize="{DynamicResource Fs13}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Button>
 
                 <!-- Surprise me + Customize (Mac/web parity) -->
-                <StackPanel Orientation="Horizontal" Spacing="10">
+                <WrapPanel ItemSpacing="10" LineSpacing="10">
                     <Button Content="Surprise me" Click="OnSurprise" Classes="compact"/>
                     <Button Content="Customize" Click="OnCustomize" Classes="compact"/>
-                </StackPanel>
+                </WrapPanel>
 
                 <!-- JOIN A GAME — the second thing on Play (R-JOIN-1, WINDOWS-DESIGN 6.0).
                      It sat under the Trivia Night presets as "Join a night with a code". -->
+                <!-- Ink on teal in both themes: white was 2.45:1, failing even as a title (D4). -->
                 <Button Click="OnJoinNight" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                        Padding="20,14" Margin="0,4,0,0" Foreground="White"
-                        Background="#13B6C9" BorderBrush="#0F97A6" BorderThickness="1">
+                        Padding="20,14" Margin="0,4,0,0" Classes="teal" CornerRadius="12"
+                        AutomationProperties.Name="Join a game">
                     <StackPanel Spacing="2">
-                        <TextBlock Text="JOIN A GAME" FontSize="18" FontWeight="Black"/>
-                        <TextBlock Text="Enter the host's 4-letter code, or scan the QR on the big screen" FontSize="12" Opacity="0.8"/>
+                        <TextBlock Text="JOIN A GAME" FontSize="{DynamicResource Fs18}" FontWeight="Black" TextWrapping="Wrap"/>
+                        <TextBlock Text="Enter the host's 4-letter code, or scan the QR on the big screen" FontSize="{DynamicResource Fs12}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Button>
 
@@ -41,10 +53,10 @@
                 <StackPanel x:Name="PresetsPanel" Spacing="6"/>
 
                 <!-- Category -->
-                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <TextBlock Text="Category:" VerticalAlignment="Center" Opacity="0.7"/>
-                    <ComboBox x:Name="CategoryPicker" MinWidth="150"/>
-                </StackPanel>
+                <WrapPanel ItemSpacing="12" LineSpacing="6">
+                    <TextBlock Text="Category:" VerticalAlignment="Center" Classes="soft"/>
+                    <ComboBox x:Name="CategoryPicker" MinWidth="150" AutomationProperties.Name="Category"/>
+                </WrapPanel>
                 <!-- Coverage disclosure: a mode this category cannot fill still plays,
                      assembled from other categories, and silence about that reads as a
                      lie (the rule iOS + web already carry). Collapsed when it doesn't
@@ -56,15 +68,17 @@
                 <TextBlock Text="Daily Tidbit" Classes="section-header" Margin="0,12,0,0"/>
                 <StackPanel x:Name="DailyPanel" Spacing="8"/>
 
-                <TextBlock Text="Trivia Night" Classes="section-header" Margin="0,12,0,0"/>
+                <!-- ─── right column ─── -->
+                <StackPanel c:ColumnsPanel.Column="1" Spacing="16">
+                <TextBlock Text="Trivia Night" Classes="section-header" Margin="0,6,0,0"/>
                 <TextBlock Text="A themed night of rounds — each round a different question type. Host from any device, or join someone else's with a code."
-                           FontSize="13" Opacity="0.7" TextWrapping="Wrap"/>
+                           FontSize="{DynamicResource Fs13}" Classes="soft" TextWrapping="Wrap"/>
                 <TextBlock Text="Play one solo" Classes="body-strong" Margin="0,6,0,0"/>
                 <WrapPanel x:Name="NightPanel"/>
 
                 <TextBlock Text="Host one for a room" Classes="body-strong" Margin="0,10,0,0"/>
                 <TextBlock Text="Players join from their phones with a 4-letter code. Any device can host."
-                           FontSize="13" Opacity="0.7" TextWrapping="Wrap"/>
+                           FontSize="{DynamicResource Fs13}" Classes="soft" TextWrapping="Wrap"/>
 
                 <!-- WINDOWS-DESIGN 6.0 / macOS-DESIGN A0.4.1 — joining is ALWAYS a Trivia
                      Night action. This lived on the Tidbits Live page, which read as "you
@@ -72,32 +86,38 @@
                 <!-- Hosting a night is a Trivia Night action too: any device can do it.
                      These lived on the Tidbits Live page, which implied the desktop
                      emcee rig was required to run one. -->
-                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
-                    <TextBlock Text="Category:" VerticalAlignment="Center" Opacity="0.7"/>
-                    <ComboBox x:Name="NightCategoryPicker" MinWidth="150"/>
-                </StackPanel>
-                <CheckBox x:Name="NightSpeedBonusCheck" Content="Speed bonus — fastest correct answers score extra (+3 / +2 / +1)"/>
-                <CheckBox x:Name="NightHostPlaysCheck" Content="I'll play too (answer on this device and be scored)"/>
+                <WrapPanel ItemSpacing="10" LineSpacing="6" Margin="0,10,0,0">
+                    <TextBlock Text="Category:" VerticalAlignment="Center" Classes="soft"/>
+                    <ComboBox x:Name="NightCategoryPicker" MinWidth="150" AutomationProperties.Name="Night category"/>
+                </WrapPanel>
+                <CheckBox x:Name="NightSpeedBonusCheck">
+                    <TextBlock Text="Speed bonus — fastest correct answers score extra (+3 / +2 / +1)" TextWrapping="Wrap"/>
+                </CheckBox>
+                <CheckBox x:Name="NightHostPlaysCheck">
+                    <TextBlock Text="I'll play too (answer on this device and be scored)" TextWrapping="Wrap"/>
+                </CheckBox>
                 <TextBox x:Name="NightHostNameBox" PlaceholderText="Your team name" MaxWidth="260"
                          HorizontalAlignment="Left" IsEnabled="{Binding #NightHostPlaysCheck.IsChecked}"/>
                 <StackPanel x:Name="NightPresetsPanel" Spacing="10" Margin="0,4,0,0"/>
-                <TextBlock x:Name="NightStatusText" IsVisible="False" Opacity="0.75" FontSize="13" TextWrapping="Wrap"/>
+                <TextBlock x:Name="NightStatusText" IsVisible="False" Classes="soft" FontSize="{DynamicResource Fs13}" TextWrapping="Wrap"/>
 
-                <Button Content="Pass &amp; Play — 2–4 players, one device" Click="OnPassAndPlay"
-                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="18,13" Margin="0,12,0,0"
-                        FontWeight="SemiBold"/>
+                <Button Click="OnPassAndPlay" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        Padding="18,13" Margin="0,12,0,0" FontWeight="SemiBold">
+                    <TextBlock Text="Pass &amp; Play — 2–4 players, one device" TextWrapping="Wrap"/>
+                </Button>
 
                 <!-- Online — Quick Match against a real player (2.21) -->
                 <TextBlock Text="Online" Classes="section-header" Margin="0,12,0,0"/>
                 <TextBlock Text="Face a real opponent on the same questions — best score wins."
-                           Classes="body" Opacity="0.7"/>
-                <Button Content="Quick Match — find an opponent online" Click="OnQuickMatch"
-                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="18,13"
-                        FontWeight="SemiBold"/>
+                           Classes="body soft"/>
+                <Button Click="OnQuickMatch" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                        Padding="18,13" FontWeight="SemiBold">
+                    <TextBlock Text="Quick Match — find an opponent online" TextWrapping="Wrap"/>
+                </Button>
 
                 <TextBlock Text="Versus CPU" Classes="section-header" Margin="0,12,0,0"/>
                 <TextBlock Text="A believable bot opponent, always labeled CPU. Classic rules."
-                           FontSize="13" Opacity="0.7"/>
+                           FontSize="{DynamicResource Fs13}" Classes="soft" TextWrapping="Wrap"/>
                 <WrapPanel x:Name="VersusPanel"/>
 
                 <TextBlock Text="Modes" Classes="section-header" Margin="0,12,0,0"/>
@@ -108,6 +128,8 @@
                      used to be four cards here plus three in Records; the count of visible
                      locks, not the real free/paid ratio, reads as the size of the paywall. -->
                 <ContentControl x:Name="ClubDoorPanel" Margin="0,16,0,0"/>
+                </StackPanel>
+                </c:ColumnsPanel>
             </StackPanel>
         </ScrollViewer>
         <ContentControl x:Name="GameHost"/>

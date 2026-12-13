@@ -16,6 +16,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // The pane is sized for 100% text; grow it with the Windows Text size.
+        void SizePane() => Nav.OpenPaneLength = 220 * Services.TextScale.Factor;
+        SizePane();
+        Services.TextScale.Changed += SizePane;
+        Closed += (_, _) => Services.TextScale.Changed -= SizePane;
         // In Opened, NOT the constructor: a Window has no platform handle until it is
         // opening, so `Screens` is null in the ctor and the clamp silently did nothing.
         // It shipped looking correct — the code was there, the unit test passed, and the

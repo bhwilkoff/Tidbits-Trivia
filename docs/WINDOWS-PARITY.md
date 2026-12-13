@@ -103,7 +103,7 @@ Still open, with HONEST reasons:
 ## Slice 0 — Skeleton & pipeline
 - [x] 0.1 FluentAvalonia `NavigationView` shell (Play·Records·Create·Live + Settings)
 - [x] 0.6 Headless-PNG harness + `windows-latest` CI (build/snapshot/launch)
-- [~] 0.7 Design tokens — brand-coral accent set (#FF5C35); **6-level type ramp SHIPPED** (App.axaml view-heading/section-header/body-strong/body/caption/tabular, adopted across all main views); full light/dark palette dictionaries still pending
+- [x] 0.7 Design tokens — **DONE 2026-12-12 (Decision 068):** `App.axaml` ThemeDictionaries (Light/Dark, Die-cut) are the only home of a colour; coral `#FF5C5C` / blue `#2D5BFF` replace the template `#FF5C35`/`#0047FF`; the 6-level type ramp is now `Fs*` resources that follow Windows' Text size (see D.4)
 - [~] 0.8 Design-token styles — reusable Border.card (chunky card), Button.chunky, Button.compact defined once in App.axaml (WINDOWS-DESIGN §7.1) atop the existing BrandPrimary/BrandAccent tokens + FluentAvalonia coral accent (.accent). Adopted Classes="card" in Records (render-verified identical). Broad adoption across all views is a mechanical follow-up sweep
 - [x] 0.2 `Win32HostInterop` seam — taskbar progress (ITaskbarList3) + global hotkeys (RegisterHotKey) behind ONE Windows-guarded helper Core never references; the round-indicator mapping is a pure function (clock outranks team count; expired clock = Error not a misleading full bar; all-answered = the reveal cue; out-of-range clamps) so it is tested off Windows, with the P/Invoke verified on windows-latest. Mica already shipped (0.3). **Snap Layouts need no code** — free with the standard maximize button (MainWindow uses standard decorations); the WM_NCHITTEST fix only matters under custom chrome
 - [~] 0.3 Window chrome — Mica backdrop applied (MainWindow TransparencyLevelHint="Mica,AcrylicBlur,None"; the Win11 material, graceful fallback to opaque on Win10/headless). FluentAvalonia's opaque control surfaces keep content readable (avoided the risky global Background=Transparent). Extend-titlebar + theme-follow still pending; Mica visual is windows-latest-CI-verified (headless ignores the hint; 114/114 shell tests still GREEN)
@@ -386,6 +386,33 @@ is the repeatable Pass A.
   answer shape, ✕ delete on rounds/saved events/saved sets, × on SFX pads).
   `AccessibleNamesTest` is now a source-scan gate: write `Content = "✕"` without
   a name nearby and the build fails. It found two the manual grep missed.
+- [x] D.4 **Modernization, 2026-12-12 (Decision 068; WINDOWS-DESIGN §2.1, §2.4,
+  §3.2, §3.5, §5.1–§5.2a, §5.5, §5.9–§5.12).** Owner: "Die cut looks great. Let's
+  do it!" and "yes to fixing everything you found".
+  - **Dark mode (Die-cut) + Appearance** — every view and code-behind colour
+    tokenized (`Services/Tok.cs` binds by key), FluentAvalonia chrome re-pointed
+    at the tokens, `Border.card` is the die-cut sticker, light islands on pop
+    cards, D4 light fixes, Settings > Appearance (System/Light/Dark) live, the
+    window frame follows it. Gate: `No_colour_literal_outside_the_token_file`
+    (source scan + negative control).
+  - **Big Screen theme** — the projector's own variant scope, host setting
+    (default Dark) in the cockpit's Screen menu; QR always white-plated.
+  - **Text size** — `UISettings.TextScaleFactor` (Tidbits.Windows, reflective,
+    Decision 056) drives the `Fs*` ramp live; `TIDBITS_TEXT_SCALE` overrides.
+    The direct-download .exe has no Tidbits.Windows.dll, so it stays at 100%.
+  - **Window sizes** — minimum 640×560; nav pane Auto (icon rail, threshold 560);
+    `ColumnsPanel` two columns on Home, question|answers, Records, Results.
+  - **No truncation, keyboard, names** — `WordFitGrid` Link Wall, wrapping
+    titles/answers/rows; number keys + Enter in the game (§3.2 had never been
+    built); names on the shuffle, mistakes, tiles, verdicts, stage nodes.
+  - **Relaxed timer** — Settings row + `GameEngine.ClockScale` (Decision 065).
+  - **Picture loader** — `ImageCache` sends `TidbitsTrivia (https://tidbitstrivia.com)`
+    as User-Agent (Wikimedia 403s without one); `The_picture_loader_sends_a_user_agent`
+    proves it on the wire. `WikipediaClient` already set one per request; no other
+    client fetches Wikimedia media (LibVLC clips send VLC's own UA).
+  - Verified: `ModernizationSnapshots` (core surfaces × both themes × 100/200% ×
+    1280/640, no clipped text) + `ModernizationTests`. The two Windows visual
+    baselines (`baseline-mcq-*`) change and must be refreshed on windows-latest.
 - [x] F.* Window model (projector single/dual monitor, hot-plug, taskbar
   progress) — verified on the REAL Windows box (10.0.0.85) during the 2026-09 Live
   loop: the projector goes full screen and adapts to the switched-on elements

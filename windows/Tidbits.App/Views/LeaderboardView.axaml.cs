@@ -11,12 +11,13 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Tidbits.Core.Networking;
 
+using Tidbits.App.Services;
+
 namespace Tidbits.App.Views;
 
 public partial class LeaderboardView : UserControl
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(12) };
-    private static readonly IBrush Coral = new SolidColorBrush(Color.Parse("#FF5C35"));
 
     /// The signed-in player's uid, to highlight their own row (null until auth is
     /// wired on Windows — champion is still marked).
@@ -113,7 +114,7 @@ public partial class LeaderboardView : UserControl
         var questions = DuelStore.QuestionsOf(duel);
         if (questions.Count == 0) return;
 
-        var engine = g.NewEngine();
+        var engine = g.NewEngine(soloClock: false);
         var vm = new GameViewModel(engine, g.Records);
         vm.Closed += () => DuelGameHost.Content = null;
         vm.Finished += () => { _ = g.Duels.Submit(g.Rtdb, id, g.PlayerName, vm.Summary.Correct); };
@@ -152,10 +153,10 @@ public partial class LeaderboardView : UserControl
     private Control Section(string title, IReadOnlyList<LeaderboardRow> rows, bool showChampion = true)
     {
         var panel = new StackPanel { Spacing = 6 };
-        panel.Children.Add(new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.Bold, Margin = new Avalonia.Thickness(0, 6, 0, 2) });
+        panel.Children.Add(new TextBlock { Text = title, [Services.TextScale.BaseSizeProperty] = 18d, FontWeight = FontWeight.Bold, Margin = new Avalonia.Thickness(0, 6, 0, 2) });
         if (rows.Count == 0)
         {
-            panel.Children.Add(new TextBlock { Text = "No standings yet.", Opacity = 0.55 });
+            panel.Children.Add(new TextBlock { Text = "No standings yet.", Classes = { "soft" } });
             return panel;
         }
 
@@ -164,21 +165,20 @@ public partial class LeaderboardView : UserControl
             var r = rows[i];
             bool me = r.Uid is not null && r.Uid == MyUid;
             bool champ = i == 0 && showChampion;
-            var row = new Border
-            {
-                Background = new SolidColorBrush(Color.Parse("#0F808080")), CornerRadius = new Avalonia.CornerRadius(12),
-                BorderBrush = me ? Coral : null, BorderThickness = new Avalonia.Thickness(me ? 2 : 0),
-                Padding = new Avalonia.Thickness(14, 10),
-            };
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("28,*,Auto") };
-            grid.Children.Add(new TextBlock { Text = $"{i + 1}", FontWeight = FontWeight.Black, Opacity = champ ? 1 : 0.5 });
-            var nameStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            nameStack.Children.Add(new TextBlock { Text = r.Name, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-            if (me) nameStack.Children.Add(Chip("YOU", Coral));
-            if (champ) nameStack.Children.Add(Chip("CHAMPION", Coral));
+            // Your own row wears the die-cut edge; everyone else is a quiet ledger row.
+            var row = new Border { Classes = { "row" } };
+            if (me) { row.BorderThickness = new Avalonia.Thickness(2.5); row.Edge(Tok.Border); }
+            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+            var rank = new TextBlock { Text = $"{i + 1}", FontWeight = FontWeight.Black, MinWidth = 28, Margin = new Avalonia.Thickness(0, 0, 6, 0) };
+            if (!champ) rank.Classes.Add("soft");
+            grid.Children.Add(rank);
+            var nameStack = new WrapPanel { ItemSpacing = 8, VerticalAlignment = VerticalAlignment.Center };
+            nameStack.Children.Add(new TextBlock { Text = r.Name, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+            if (me) nameStack.Children.Add(Chip("YOU"));
+            if (champ) nameStack.Children.Add(Chip("CHAMPION"));
             Grid.SetColumn(nameStack, 1);
             grid.Children.Add(nameStack);
-            var score = new TextBlock { Text = r.Score < 0 ? "—" : r.Score.ToString(), FontWeight = FontWeight.Black, VerticalAlignment = VerticalAlignment.Center };
+            var score = new TextBlock { Text = r.Score < 0 ? "—" : r.Score.ToString(), FontWeight = FontWeight.Black, VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(12, 0, 0, 0) };
             Grid.SetColumn(score, 2);
             grid.Children.Add(score);
             row.Child = grid;
@@ -187,8 +187,8 @@ public partial class LeaderboardView : UserControl
         return panel;
     }
 
-    private static Control Chip(string text, IBrush brush) => new TextBlock
+    private static Control Chip(string text) => new TextBlock
     {
-        Text = text, FontSize = 10, FontWeight = FontWeight.Black, Foreground = brush, VerticalAlignment = VerticalAlignment.Center,
-    };
+        Text = text, [Services.TextScale.BaseSizeProperty] = 11d, FontWeight = FontWeight.Black, VerticalAlignment = VerticalAlignment.Center,
+    }.Fg(Tok.CoralText);
 }

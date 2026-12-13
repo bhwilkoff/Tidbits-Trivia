@@ -52,9 +52,6 @@ public partial class RecordsView : UserControl
         records.SeedForCapture(seeded);
     }
 
-    private static readonly IBrush Green = new SolidColorBrush(Color.Parse("#2FCB8A"));
-    private static readonly IBrush Red = new SolidColorBrush(Color.Parse("#FF5C5C"));
-
     public RecordsView()
     {
         InitializeComponent();
@@ -118,9 +115,9 @@ public partial class RecordsView : UserControl
             var path = new Avalonia.Controls.Shapes.Path
             {
                 Data = geo,
-                Fill = w.Mastered ? new SolidColorBrush(Color.Parse(w.Hex)) : new SolidColorBrush(Color.Parse("#22808080")),
-                Stroke = new SolidColorBrush(Color.Parse("#0A0A0A")), StrokeThickness = 1,
+                StrokeThickness = 1.5,
             };
+            path.Fill(w.Mastered ? w.FillKey : Tok.BgDeep).Stroke(Tok.Border);
             PieCanvas.Children.Add(path);
         }
     }
@@ -186,20 +183,20 @@ public partial class RecordsView : UserControl
 
     private static TextBlock DrillHead(string text) => new()
     {
-        Text = text, FontWeight = FontWeight.Bold, FontSize = 15, Margin = new Avalonia.Thickness(0, 8, 0, 2),
+        Text = text, FontWeight = FontWeight.Bold, [Services.TextScale.BaseSizeProperty] = 15d, Margin = new Avalonia.Thickness(0, 8, 0, 2),
     };
 
     private static Control DomainAnswerLine(AnswerDot a) => new Border
     {
-        Background = new SolidColorBrush(Color.Parse("#14808080")),
-        CornerRadius = new Avalonia.CornerRadius(8), Padding = new Avalonia.Thickness(12, 8),
+        Classes = { "row" },
         Child = new StackPanel
         {
             Spacing = 2,
             Children =
             {
                 new TextBlock { Text = a.Prompt, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold },
-                new TextBlock { Text = $"Answer: {a.Answer}", Foreground = a.Correct ? Green : Red, FontSize = 13 },
+                new TextBlock { Text = $"{(a.Correct ? "✓" : "×")} Answer: {a.Answer}", [Services.TextScale.BaseSizeProperty] = 13d, TextWrapping = TextWrapping.Wrap }
+                    .Fg(a.Correct ? Tok.MintText : Tok.CoralText),
             },
         },
     };
@@ -219,8 +216,8 @@ public partial class RecordsView : UserControl
             };
             var body = new StackPanel { Spacing = 6 };
             var top = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
-            top.Children.Add(new TextBlock { Text = game.Header, FontWeight = FontWeight.SemiBold });
-            var meta = new TextBlock { Text = game.ScoreLine, Opacity = 0.7, FontSize = 12 };
+            top.Children.Add(new TextBlock { Text = game.Header, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+            var meta = new TextBlock { Text = game.ScoreLine, Classes = { "soft" }, [Services.TextScale.BaseSizeProperty] = 12d, Margin = new Avalonia.Thickness(12, 0, 0, 0) };
             Grid.SetColumn(meta, 1);
             top.Children.Add(meta);
             body.Children.Add(top);
@@ -240,8 +237,8 @@ public partial class RecordsView : UserControl
             strip.Children.Add(new Border
             {
                 Width = 10, Height = 10, CornerRadius = new Avalonia.CornerRadius(5),
-                Background = a.Correct ? Green : Red, Margin = new Avalonia.Thickness(0, 0, 4, 4),
-            });
+                Margin = new Avalonia.Thickness(0, 0, 4, 4),
+            }.Back(a.Correct ? Tok.Mint : Tok.Coral));
         return strip;
     }
 
@@ -249,24 +246,24 @@ public partial class RecordsView : UserControl
     public static Control RecapView(GameDetail game, Action onBack)
     {
         var list = new StackPanel { Spacing = 10, MinWidth = 380 };
-        var back = new Button { Content = "‹ All games", Background = Brushes.Transparent, Padding = new Avalonia.Thickness(0) };
+        var back = new Button { Content = "‹ All games", Classes = { "link" }, Padding = new Avalonia.Thickness(6, 4) };
         back.Click += (_, _) => onBack();
         list.Children.Add(back);
-        list.Children.Add(new TextBlock { Text = game.Header, FontWeight = FontWeight.Bold, FontSize = 16 });
-        list.Children.Add(new TextBlock { Text = $"{game.ScoreLine} · {game.Date}", Opacity = 0.7, FontSize = 12 });
+        list.Children.Add(new TextBlock { Text = game.Header, FontWeight = FontWeight.Bold, [Services.TextScale.BaseSizeProperty] = 16d });
+        list.Children.Add(new TextBlock { Text = $"{game.ScoreLine} · {game.Date}", Classes = { "soft" }, [Services.TextScale.BaseSizeProperty] = 12d });
 
         foreach (var a in game.Answers)
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Avalonia.Thickness(0, 4, 0, 0) };
             row.Children.Add(new Border
             {
-                Width = 10, Height = 10, CornerRadius = new Avalonia.CornerRadius(5), Background = a.Correct ? Green : Red,
+                Width = 10, Height = 10, CornerRadius = new Avalonia.CornerRadius(5),
                 VerticalAlignment = VerticalAlignment.Top, Margin = new Avalonia.Thickness(0, 5, 10, 0),
-            });
+            }.Back(a.Correct ? Tok.Mint : Tok.Coral));
             var text = new StackPanel { Spacing = 2 };
-            text.Children.Add(new TextBlock { Text = a.Prompt, TextWrapping = TextWrapping.Wrap, FontSize = 13 });
+            text.Children.Add(new TextBlock { Text = a.Prompt, TextWrapping = TextWrapping.Wrap, [Services.TextScale.BaseSizeProperty] = 13d });
             if (!string.IsNullOrEmpty(a.Answer))
-                text.Children.Add(new TextBlock { Text = a.Answer, Opacity = 0.65, FontSize = 12 });
+                text.Children.Add(new TextBlock { Text = (a.Correct ? "✓ " : "× ") + a.Answer, Classes = { "soft" }, [Services.TextScale.BaseSizeProperty] = 12d, TextWrapping = TextWrapping.Wrap });
             Grid.SetColumn(text, 1);
             row.Children.Add(text);
             list.Children.Add(row);

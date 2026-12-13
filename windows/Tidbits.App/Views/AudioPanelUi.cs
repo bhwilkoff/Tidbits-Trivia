@@ -32,7 +32,7 @@ public static class AudioPanelUi
             row.Children.Add(ClipBtn("Pause", onPauseClip));
             row.Children.Add(ClipBtn("Stop", onStopClip));
             clip.Children.Add(row);
-            clip.Children.Add(new TextBlock { Text = "Audio plays in the room; video shows on the big screen.", Opacity = 0.55, FontSize = 12 });
+            clip.Children.Add(new TextBlock { Text = "Audio plays in the room; video shows on the big screen.", Opacity = 0.55, [Services.TextScale.BaseSizeProperty] = 12d });
             root.Children.Add(clip);
         }
 
@@ -40,7 +40,7 @@ public static class AudioPanelUi
         var pa = new StackPanel { Spacing = 6 };
         pa.Children.Add(Header("PA output"));
         if (devices.Count == 0)
-            pa.Children.Add(new TextBlock { Text = "System default (no other devices detected).", Opacity = 0.6, FontSize = 12 });
+            pa.Children.Add(new TextBlock { Text = "System default (no other devices detected).", Opacity = 0.6, [Services.TextScale.BaseSizeProperty] = 12d });
         else
         {
             var combo = new ComboBox { ItemsSource = devices.Select(d => d.Name).ToList(), MinWidth = 260 };
@@ -75,7 +75,7 @@ public static class AudioPanelUi
         return new ScrollViewer { Content = root, MaxHeight = 560 };
     }
 
-    private static TextBlock Header(string t) => new() { Text = t, FontSize = 16, FontWeight = FontWeight.Bold };
+    private static TextBlock Header(string t) => new() { Text = t, [Services.TextScale.BaseSizeProperty] = 16d, FontWeight = FontWeight.Bold };
 
     private static Button ClipBtn(string label, Action? on)
     {

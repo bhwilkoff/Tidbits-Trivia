@@ -27,10 +27,6 @@ public sealed class RecordsViewModel
     public int WedgesEarned { get; }
     public string PieCaption => WedgesEarned == 8 ? "All 8 domains mastered!" : $"{WedgesEarned} of 8 domains mastered";
 
-    private static string WedgeHex(int i) => i switch
-    {
-        0 => "#FF5C35", 1 => "#2D5BFF", 2 => "#8B5CF6", 3 => "#2FCB8A", 4 => "#13B6C9", 5 => "#FF7A00", _ => "#888888"
-    };
     public int ReviewCount { get; }
     public bool HasReview => ReviewCount > 0;
     public IReadOnlyList<BadgeRow> Badges { get; }
@@ -96,7 +92,7 @@ public sealed class RecordsViewModel
         // The Pie (breadth): one wedge per non-Mixed domain, filled when mastered.
         var wedgeById = domainProgress.ToDictionary(d => d.CategoryId, d => d.HasWedge);
         Wedges = TriviaCategory.All.Where(c => c.Id != "mixed")
-            .Select(c => new WedgeInfo(c.Name, WedgeHex(c.ColorIndex), wedgeById.GetValueOrDefault(c.Id)))
+            .Select(c => new WedgeInfo(c.Name, Services.Tok.CategoryFill(c.ColorIndex), wedgeById.GetValueOrDefault(c.Id)))
             .ToList();
         WedgesEarned = Wedges.Count(w => w.Mastered);
 
@@ -129,7 +125,8 @@ public sealed class RecordsViewModel
 
 public sealed record BadgeRow(string Name, string Detail, double Progress, int Tier);
 
-public sealed record WedgeInfo(string Name, string Hex, bool Mastered);
+/// `FillKey` is a token key (App.axaml), never a hex: the category colour comes from one place.
+public sealed record WedgeInfo(string Name, string FillKey, bool Mastered);
 
 public sealed record CalibrationRow(string Label, int Hits, int Total, double Rate)
 {

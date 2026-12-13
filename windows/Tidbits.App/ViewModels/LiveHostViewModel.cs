@@ -8,11 +8,16 @@ using Tidbits.Core.Networking;
 
 namespace Tidbits.App.ViewModels;
 
-/// One climbing-leaderboard row for the big screen (rank + gold-leader accent).
-public sealed record LiveStandingRow(int Rank, string Name, int Score, Avalonia.Media.IBrush RankColor,
-                                     string Move = "", Avalonia.Media.IBrush? MoveColor = null)
+/// One climbing-leaderboard row for the big screen (rank + leader accent). Colours are
+/// decided by the VIEW from the projector's theme (`IsLeader`, `MoveKind` drive style
+/// classes), never baked into the row as a brush: a brush chosen here could not follow
+/// the Big Screen theme.
+public sealed record LiveStandingRow(int Rank, string Name, int Score, bool IsLeader,
+                                     string Move = "", string MoveKind = "")
 {
     public bool HasMove => Move.Length > 0;
+    public bool MoveUp => MoveKind == "up";
+    public bool MoveNew => MoveKind == "new";
 }
 
 /// Wraps a LiveNightHost for the cockpit UI. LiveNightHost relays its LiveHostNet
@@ -26,6 +31,8 @@ public sealed class LiveHostViewModel : ObservableObject
     {
         Host = host;
         Host.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(() => OnPropertyChanged(string.Empty));
+        // The default brand colour is resolved in the Big Screen theme; re-read on a switch.
+        Services.Appearance.ProjectorThemeChanged += () => OnPropertyChanged(nameof(BrandBrush));
         // G6: a remote command arrives off the network thread; marshal it before
         // it touches the show.
         Host.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(SyncScoreboardHold);
@@ -301,15 +308,13 @@ public sealed class LiveHostViewModel : ObservableObject
             // between-rounds slide only — the final standings are not a comparison.
             var mv = HoldStandings && Host.ScoreboardMoves is { } m && m.TryGetValue(j.Name, out var got) ? got : (LiveStandingsMove.Move?)null;
             var chip = LiveStandingsMove.Label(mv) ?? "";
-            var colour = mv?.Kind switch
+            var kind = mv?.Kind switch
             {
-                LiveStandingsMove.Kind.Up => "#3FCF8E",
-                LiveStandingsMove.Kind.New => "#5B8CFF",
-                _ => "#FFFFFF",
+                LiveStandingsMove.Kind.Up => "up",
+                LiveStandingsMove.Kind.New => "new",
+                _ => "",
             };
-            return new LiveStandingRow(i + 1, j.Name, j.Score,
-                new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(i == 0 ? "#FFC93C" : "#FFFFFF")),
-                chip, new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(colour)));
+            return new LiveStandingRow(i + 1, j.Name, j.Score, i == 0, chip, kind);
         }).ToList();
 
     /// A2.15: the one line the host reads out. Empty when nobody climbed, and on the
@@ -365,7 +370,9 @@ public sealed class LiveHostViewModel : ObservableObject
     public string SponsorLine => $"Brought to you by {Host.Sponsor}";
     /// The colour an event with no brand set actually paints on the big screen.
     /// The editor's swatch reads this too, so an empty field shows the truth.
-    public const string DefaultBrandHex = "#FF5C35";
+    /// The cross-platform coral (D5), the same value as BrandCoral in App.axaml. It lives
+    /// here as TEXT because it is the default of a host-entered hex field, not a UI colour.
+    public const string DefaultBrandHex = "#FF5C5C";
 
     public Avalonia.Media.IBrush BrandBrush
     {
@@ -377,7 +384,11 @@ public sealed class LiveHostViewModel : ObservableObject
                     return new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(Host.BrandHex!));
             }
             catch { /* fall through to the brand default */ }
-            return new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(DefaultBrandHex));
+            // No host brand: the default coral is drawn AS TEXT on the big screen (the
+            // title, the code), so use coral's text token in the Big Screen theme — the
+            // fill #FF5C5C is 2.74:1 on a light slide (DARK-MODE-DESIGN §5.1).
+            return Services.Tok.Brush(Services.Tok.CoralText,
+                Services.Appearance.ProjectorVariant(Services.GameData.Shared.Value.Settings));
         }
     }
     public bool IsLocked => Host.Locked;

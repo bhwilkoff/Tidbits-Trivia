@@ -7,6 +7,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Tidbits.Core.Models;
 
+using Tidbits.App.Services;
+
 namespace Tidbits.App.Views;
 
 /// Rendering for the Club Marathon scorecard + history list
@@ -16,9 +18,10 @@ namespace Tidbits.App.Views;
 /// (`MarathonHistoryDialog`), so there is exactly one scorecard implementation.
 public static class MarathonUi
 {
-    private static readonly IBrush Teal = new SolidColorBrush(Color.Parse("#13B6C9"));
-    private static readonly IBrush Blue = new SolidColorBrush(Color.Parse("#2D5BFF"));
-    private static readonly IBrush Coral = new SolidColorBrush(Color.Parse("#FF5C35"));
+    // Pops used AS TEXT: the *Text tokens (teal as text was 2.22:1 on cream).
+    private const string Teal = Tok.TealText;
+    private const string Blue = Tok.BlueText;
+    private const string Coral = Tok.CoralText;
 
     /// The just-finished recap: score + "vs your last run" + per-domain bars +
     /// See History / Start a new Marathon / Done. `historyCount` is the
@@ -35,9 +38,8 @@ public static class MarathonUi
         var history = new Button
         {
             Content = "See Marathon history",
-            Background = Brushes.Transparent, BorderThickness = new Avalonia.Thickness(0),
-            Padding = new Avalonia.Thickness(0), HorizontalAlignment = HorizontalAlignment.Left,
-            Foreground = Teal, FontWeight = FontWeight.SemiBold,
+            Classes = { "link" },
+            Padding = new Avalonia.Thickness(6, 4), HorizontalAlignment = HorizontalAlignment.Left,
         };
         history.Click += (_, _) => onSeeHistory();
         stack.Children.Add(history);
@@ -54,7 +56,7 @@ public static class MarathonUi
         var done = new Button
         {
             Content = "Done", HorizontalAlignment = HorizontalAlignment.Center,
-            Background = Brushes.Transparent, Padding = new Avalonia.Thickness(26, 10),
+            Classes = { "link" }, Padding = new Avalonia.Thickness(26, 10),
         };
         done.Click += (_, _) => onDone();
         stack.Children.Add(done);
@@ -69,7 +71,7 @@ public static class MarathonUi
         var stack = new StackPanel { Spacing = 16, MinWidth = 380, MaxWidth = 460 };
         var back = new Button
         {
-            Content = "‹ All runs", Background = Brushes.Transparent, Padding = new Avalonia.Thickness(0),
+            Content = "‹ All runs", Classes = { "link" }, Padding = new Avalonia.Thickness(6, 4),
         };
         back.Click += (_, _) => onBack();
         stack.Children.Add(back);
@@ -111,14 +113,14 @@ public static class MarathonUi
             });
             left.Children.Add(new TextBlock
             {
-                Text = score.Date.ToLocalTime().ToString("ddd, MMM d"), FontSize = 12, Opacity = 0.6,
+                Text = score.Date.ToLocalTime().ToString("ddd, MMM d"), [Services.TextScale.BaseSizeProperty] = 12d, Opacity = 0.6,
             });
             grid.Children.Add(left);
             var scoreText = new TextBlock
             {
-                Text = score.Score.ToString(), FontSize = 20, FontWeight = FontWeight.Black,
-                Foreground = Teal, VerticalAlignment = VerticalAlignment.Center,
-            };
+                Text = score.Score.ToString(), [Services.TextScale.BaseSizeProperty] = 20d, FontWeight = FontWeight.Black,
+                VerticalAlignment = VerticalAlignment.Center, Margin = new Avalonia.Thickness(12, 0, 0, 0),
+            }.Fg(Teal);
             Grid.SetColumn(scoreText, 1);
             grid.Children.Add(scoreText);
             row.Content = grid;
@@ -137,7 +139,7 @@ public static class MarathonUi
             Children =
             {
                 new TextBlock { Text = "MARATHON COMPLETE", Classes = { "section-header" }, HorizontalAlignment = HorizontalAlignment.Center },
-                new TextBlock { Text = score.Score.ToString(), FontSize = 56, FontWeight = FontWeight.Black, HorizontalAlignment = HorizontalAlignment.Center },
+                new TextBlock { Text = score.Score.ToString(), [Services.TextScale.BaseSizeProperty] = 56d, FontWeight = FontWeight.Black, HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock
                 {
                     Text = $"{score.Correct}/{score.Total} correct · {DurationLabel(score.DurationSeconds)}",
@@ -187,13 +189,13 @@ public static class MarathonUi
         return grid;
     }
 
-    private static Control StatBox(string value, string label, IBrush color) => new StackPanel
+    private static Control StatBox(string value, string label, string color) => new StackPanel
     {
         Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center,
         Children =
         {
-            new TextBlock { Text = value, FontSize = 22, FontWeight = FontWeight.Bold, Foreground = color, HorizontalAlignment = HorizontalAlignment.Center },
-            new TextBlock { Text = label, FontSize = 12, Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Center },
+            new TextBlock { Text = value, [Services.TextScale.BaseSizeProperty] = 22d, FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center }.Fg(color),
+            new TextBlock { Text = label, [Services.TextScale.BaseSizeProperty] = 12d, Classes = { "soft" }, HorizontalAlignment = HorizontalAlignment.Center },
         },
     };
 

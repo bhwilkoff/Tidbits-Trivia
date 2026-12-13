@@ -130,18 +130,14 @@ public partial class CreateView : UserControl
             SavedPanel.Children.Add(new TextBlock
             {
                 Text = "Quizzes you make are saved here automatically, ready to replay.",
-                Opacity = 0.72, TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 14,
+                Opacity = 0.72, TextWrapping = Avalonia.Media.TextWrapping.Wrap, [Services.TextScale.BaseSizeProperty] = 14d,
             });
             return;
         }
         foreach (var q in quizzes)
         {
             var set = q;
-            var row = new Border
-            {
-                Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#0F808080")),
-                CornerRadius = new Avalonia.CornerRadius(10), Padding = new Avalonia.Thickness(14, 10),
-            };
+            var row = new Border { Classes = { "row" } };
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto") };
             grid.Children.Add(new TextBlock
             {
@@ -202,7 +198,7 @@ public partial class CreateView : UserControl
                 // A Unicode ✕ as Content falls back to the TEXT font, and Inter has no
                 // glyph for it — it drew ▯. Same fix as the round header (W3/W21).
                 Content = new FluentAvalonia.UI.Controls.FASymbolIcon
-                    { Symbol = FluentAvalonia.UI.Controls.FASymbol.Dismiss, FontSize = 14 },
+                    { Symbol = FluentAvalonia.UI.Controls.FASymbol.Dismiss, [Services.TextScale.BaseSizeProperty] = 14d },
                 Padding = new Avalonia.Thickness(10, 7),
                 Margin = new Avalonia.Thickness(8, 0, 0, 0),
             };

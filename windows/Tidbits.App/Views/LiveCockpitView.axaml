@@ -16,7 +16,7 @@
                 <TextBlock Text="{Binding Host.Title}" Classes="view-heading"/>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock Text="{Binding Host.Code, StringFormat='Join code {0}'}"
-                               Classes="body-strong" Foreground="#FF5C35"/>
+                               Classes="body-strong" Foreground="{DynamicResource TidbitsCoralText}"/>
                     <TextBlock Text="tidbitstrivia.com/live" Classes="caption" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
@@ -26,7 +26,8 @@
                     <TextBlock Text="answered" Opacity="0.7"/>
                 </StackPanel>
             </StackPanel>
-            <Border Grid.Column="1" Background="White" Padding="6" CornerRadius="8" VerticalAlignment="Top">
+            <!-- The join QR keeps a white plate in every theme (DARK-MODE-DESIGN §6). -->
+            <Border Grid.Column="1" Background="{DynamicResource QrPlate}" Padding="6" CornerRadius="8" VerticalAlignment="Top">
                 <Image x:Name="QrImage" Width="104" Height="104"/>
             </Border>
         </Grid>
@@ -72,19 +73,19 @@
                         <TextBlock Text="{Binding BoardSummary}" Classes="caption"/>
                     </StackPanel>
                     <!-- Host's private per-round note (cockpit-only, never on the projector) -->
-                    <Border IsVisible="{Binding HasRoundNote}" Background="#22FFC93C" CornerRadius="8" Padding="10,7">
+                    <Border IsVisible="{Binding HasRoundNote}" Background="{DynamicResource TidbitsYellowTint}" CornerRadius="8" Padding="10,7">
                         <TextBlock Text="{Binding CurrentRoundNote, StringFormat='📝 {0}'}" TextWrapping="Wrap" FontWeight="SemiBold"/>
                     </Border>
-                    <TextBlock IsVisible="{Binding IsPoll}" Text="Poll — the room votes, nobody scores" Classes="caption" Foreground="#FF5C35" FontWeight="Bold"/>
-                    <TextBlock IsVisible="{Binding IsWagerRound}" Text="{Binding WagerLine}" Classes="caption" Foreground="#FF5C35" FontWeight="Bold" TextWrapping="Wrap"/>
-                    <TextBlock IsVisible="{Binding HasRoundPointsLine}" Text="{Binding RoundPointsLine}" Classes="caption" Foreground="#FF5C35" FontWeight="Bold"
+                    <TextBlock IsVisible="{Binding IsPoll}" Text="Poll — the room votes, nobody scores" Classes="caption" Foreground="{DynamicResource TidbitsCoralText}" FontWeight="Bold"/>
+                    <TextBlock IsVisible="{Binding IsWagerRound}" Text="{Binding WagerLine}" Classes="caption" Foreground="{DynamicResource TidbitsCoralText}" FontWeight="Bold" TextWrapping="Wrap"/>
+                    <TextBlock IsVisible="{Binding HasRoundPointsLine}" Text="{Binding RoundPointsLine}" Classes="caption" Foreground="{DynamicResource TidbitsCoralText}" FontWeight="Bold"
                                AutomationProperties.Name="Round points"/>
                     <!-- A3.13: a key fixed after reveal re-scores the question; say what it did. -->
-                    <TextBlock IsVisible="{Binding HasRescoreNote}" Text="{Binding RescoreNote}" Classes="caption" Foreground="#FF5C35" FontWeight="Bold" TextWrapping="Wrap"
+                    <TextBlock IsVisible="{Binding HasRescoreNote}" Text="{Binding RescoreNote}" Classes="caption" Foreground="{DynamicResource TidbitsCoralText}" FontWeight="Bold" TextWrapping="Wrap"
                                AutomationProperties.Name="Re-score result"/>
-                    <TextBlock IsVisible="{Binding BedDucked}" Text="Music bed ducked under the clip" Classes="caption" Foreground="#FF5C35"/>
+                    <TextBlock IsVisible="{Binding BedDucked}" Text="Music bed ducked under the clip" Classes="caption" Foreground="{DynamicResource TidbitsCoralText}"/>
                     <!-- 3.60: the host's cue for THIS question (never published). -->
-                    <Border IsVisible="{Binding HasQuestionNote}" Background="#220047FF" CornerRadius="8" Padding="10,7">
+                    <Border IsVisible="{Binding HasQuestionNote}" Background="{DynamicResource TidbitsSelectionTint}" CornerRadius="8" Padding="10,7">
                         <TextBlock Text="{Binding CurrentQuestionNote, StringFormat='💬 {0}'}" TextWrapping="Wrap" FontWeight="SemiBold"/>
                     </Border>
                     <!-- `section-header`, NOT `view-heading`. Promoting this to the page
@@ -98,7 +99,7 @@
                     <TextBlock Text="{Binding Host.Current.Prompt}" Classes="section-header" TextWrapping="Wrap"
                                IsVisible="{Binding !ShowBoardScreen}"/>
                     <!-- 3.59: this question's own timer / points, when the builder set one. -->
-                    <TextBlock Text="{Binding QuestionOverrideLine}" Classes="caption" Foreground="#FF5C35"
+                    <TextBlock Text="{Binding QuestionOverrideLine}" Classes="caption" Foreground="{DynamicResource TidbitsCoralText}"
                                IsVisible="{Binding HasQuestionOverride}"/>
                     <!-- 3.36: the question's picture, so the host can talk to what the
                          room is looking at (the projector shows the same one). -->
@@ -118,7 +119,7 @@
                         <Button Click="OnPlayQuestionClip" Classes="accent" Padding="14,8"
                                 AutomationProperties.Name="Play clip">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <ui:FASymbolIcon Symbol="Play" FontSize="16" VerticalAlignment="Center"/>
+                                <ui:FASymbolIcon Symbol="Play" FontSize="{DynamicResource Fs16}" VerticalAlignment="Center"/>
                                 <TextBlock Text="Play clip" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
@@ -128,9 +129,9 @@
                     <!-- Decision 060: the phones' side of the clip, always stated. -->
                     <TextBlock IsVisible="{Binding HasMediaNote}" Text="{Binding MediaNote}" Classes="caption"
                                Opacity="0.75" Margin="2,0,0,0"/>
-                    <Border IsVisible="{Binding ClipMissing}" Background="#22FF5C35" CornerRadius="8" Padding="10,7">
+                    <Border IsVisible="{Binding ClipMissing}" Background="{DynamicResource TidbitsWrongTint}" CornerRadius="8" Padding="10,7">
                         <TextBlock Text="Clip unavailable — re-attach it in the builder"
-                                   Classes="body-strong" Foreground="#FF5C35" TextWrapping="Wrap"/>
+                                   Classes="body-strong" Foreground="{DynamicResource TidbitsCoralText}" TextWrapping="Wrap"/>
                     </Border>
                     <!-- Options with a live answer-distribution bar (built in code-behind
                          so each row can carry a proportional bar + reveal highlight). -->
@@ -139,7 +140,7 @@
                          tally lights it), the story, and where it came from. -->
                     <StackPanel Spacing="4" Margin="0,6,0,0">
                         <TextBlock IsVisible="{Binding ShowRevealAnswer}" Text="{Binding RevealAnswer, StringFormat='✓ {0}'}"
-                                   Classes="body-strong" Foreground="#1E9E6A" TextWrapping="Wrap"/>
+                                   Classes="body-strong" Foreground="{DynamicResource TidbitsMintText}" TextWrapping="Wrap"/>
                         <TextBlock IsVisible="{Binding HasRevealStory}" Text="{Binding RevealStory}" Classes="body" Opacity="0.85" TextWrapping="Wrap"/>
                         <HyperlinkButton IsVisible="{Binding HasRevealSource}" Content="{Binding RevealSource}" NavigateUri="{Binding RevealSourceUrl}"
                                          Padding="0" FontWeight="Bold"/>
@@ -152,7 +153,7 @@
             <StackPanel Grid.Column="1" Spacing="6">
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="Standings" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <Button Grid.Column="1" Content="+ Paper team" Click="OnAddPaperTeam" FontSize="11" Padding="8,3"/>
+                    <Button Grid.Column="1" Content="+ Paper team" Click="OnAddPaperTeam" FontSize="{DynamicResource Fs11}" Padding="8,3"/>
                 </Grid>
                 <TextBlock Text="No players yet" Classes="caption"
                            IsVisible="{Binding !Host.PlayerCount}"/>
@@ -164,19 +165,19 @@
                                     <TextBlock Text="{Binding Name}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
                                     <!-- A2.14: the table's joker round, UNDER the name so a narrow
                                          standings column never squeezes the name out. -->
-                                    <Border IsVisible="{Binding HasJoker}" Background="#FF5C35" CornerRadius="8"
+                                    <Border IsVisible="{Binding HasJoker}" Background="{DynamicResource BrandCoral}" CornerRadius="8"
                                             Padding="6,1" HorizontalAlignment="Left">
-                                        <TextBlock Text="{Binding Joker}" Foreground="White" FontSize="10" FontWeight="Black"/>
+                                        <TextBlock Text="{Binding Joker}" Foreground="{DynamicResource InkFixed}" FontSize="{DynamicResource Fs11}" FontWeight="Black"/>
                                     </Border>
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="Joker" Click="OnCycleJoker" Tag="{Binding Id}" IsVisible="{Binding IsPaper}"
                                         AutomationProperties.Name="{Binding Name, StringFormat='Set the joker round for {0}'}"
-                                        Padding="7,1" MinWidth="0" FontSize="11" Opacity="0.7" Margin="0,0,4,0"/>
+                                        Padding="7,1" MinWidth="0" FontSize="{DynamicResource Fs11}" Opacity="0.7" Margin="0,0,4,0"/>
                                 <Button Grid.Column="2" Content="Rename" Click="OnRenameTeam" Tag="{Binding Id}"
                                         AutomationProperties.Name="{Binding Name, StringFormat='Rename {0}'}"
-                                        Padding="7,1" MinWidth="0" FontSize="11" Opacity="0.7" Margin="0,0,4,0"/>
+                                        Padding="7,1" MinWidth="0" FontSize="{DynamicResource Fs11}" Opacity="0.7" Margin="0,0,4,0"/>
                                 <Button Grid.Column="3" Content="Hide" Click="OnToggleHide" Tag="{Binding Id}"
-                                        Padding="7,1" MinWidth="0" FontSize="11" Opacity="0.7"/>
+                                        Padding="7,1" MinWidth="0" FontSize="{DynamicResource Fs11}" Opacity="0.7"/>
                                 <Button Grid.Column="4" Content="−" Click="OnScoreDown" Tag="{Binding Id}"
                                         AutomationProperties.Name="{Binding Name, StringFormat='Subtract a point from {0}'}"
                                         Padding="7,1" MinWidth="0" FontWeight="Bold" Margin="4,0,0,0"/>
@@ -189,24 +190,24 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock IsVisible="{Binding HasFlags}" Text="{Binding FlagLine}" Foreground="#FF5C35"
-                           FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock IsVisible="{Binding HasFlags}" Text="{Binding FlagLine}" Foreground="{DynamicResource TidbitsCoralText}"
+                           FontSize="{DynamicResource Fs12}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0"/>
             </StackPanel>
         </Grid>
 
         <!-- Timer row: live countdown + start/extend/clear. WrapPanel per §6.3b — these
              clip the moment the window is anything but maximised. -->
         <WrapPanel Grid.Row="2" Margin="0,0,0,4" VerticalAlignment="Center">
-            <TextBlock x:Name="CountdownText" FontSize="20" FontWeight="Black" Foreground="#FF5C35"
+            <TextBlock x:Name="CountdownText" FontSize="{DynamicResource Fs20}" FontWeight="Black" Foreground="{DynamicResource TidbitsCoralText}"
                        MinWidth="52" VerticalAlignment="Center" Margin="0,0,8,6"/>
             <Button Content="30s" Click="OnTimer30" Padding="12,7" Margin="0,0,8,6"/>
             <Button Content="60s" Click="OnTimer60" Padding="12,7" Margin="0,0,8,6"/>
             <Button Content="+15" Click="OnAdd15" Padding="12,7" Margin="0,0,8,6"/>
             <Button Content="+30" Click="OnAdd30" Padding="12,7" Margin="0,0,8,6"/>
             <Button Content="Clear" Click="OnClearTimer" Padding="12,7" Margin="0,0,8,6"/>
-            <Border IsVisible="{Binding IsLocked}" Background="#FF5C35" CornerRadius="6" Padding="10,4"
+            <Border IsVisible="{Binding IsLocked}" Background="{DynamicResource BrandCoral}" CornerRadius="6" Padding="10,4"
                     VerticalAlignment="Center" Margin="0,0,8,6">
-                <TextBlock Text="LOCKED" Foreground="White" FontWeight="Black" FontSize="12"/>
+                <TextBlock Text="LOCKED" Foreground="{DynamicResource InkFixed}" FontWeight="Black" FontSize="{DynamicResource Fs12}"/>
             </Border>
         </WrapPanel>
 
@@ -230,7 +231,7 @@
                      toolbar and wrong for a live show where "which one is Reveal"
                      has to be answerable at a glance in a dark room. -->
                 <ui:FACommandBarButton Label="Reveal" Click="OnReveal" IsVisible="{Binding !ShowBoardScreen}"
-                                       Foreground="#FF5C35" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TidbitsCoralText}" FontWeight="SemiBold"
                                        ToolTip.Tip="Show the answer on the big screen (Space)">
                     <ui:FACommandBarButton.IconSource>
                         <ui:FASymbolIconSource Symbol="View"/>

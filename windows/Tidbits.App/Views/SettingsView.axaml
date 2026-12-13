@@ -10,6 +10,20 @@
         <StackPanel Margin="36,32" Spacing="4" MaxWidth="720" HorizontalAlignment="Center">
             <TextBlock Text="Settings" Classes="view-heading" Margin="0,0,0,14"/>
 
+            <!-- DARK-MODE-DESIGN §7 / D2: Appearance sits at the top of Settings on every
+                 platform but tvOS. System (default) follows Windows. -->
+            <ui:FASettingsExpander Header="Appearance"
+                                 Description="System follows Windows. Pick Light or Dark to keep Tidbits one way.">
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox x:Name="AppearancePicker" MinWidth="130" SelectionChanged="OnAppearanceChanged"
+                              AutomationProperties.Name="Appearance">
+                        <ComboBoxItem Content="System" Tag="system"/>
+                        <ComboBoxItem Content="Light" Tag="light"/>
+                        <ComboBoxItem Content="Dark" Tag="dark"/>
+                    </ComboBox>
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
             <ui:FASettingsExpander Header="Profile"
                                  Description="Your name and avatar show on the leaderboard and when you join a live night."
                                  IsExpanded="True">
@@ -22,7 +36,8 @@
                 <ui:FASettingsExpanderItem Content="Avatar">
                     <ui:FASettingsExpanderItem.Footer>
                         <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                            <Border x:Name="AvatarCircle" Width="36" Height="36" CornerRadius="18"/>
+                            <Border x:Name="AvatarCircle" Width="36" Height="36" CornerRadius="18"
+                                    AutomationProperties.Name="Your avatar colour"/>
                             <Button Content="Shuffle" Click="OnShuffleAvatar" Padding="14,6"/>
                         </StackPanel>
                     </ui:FASettingsExpanderItem.Footer>
@@ -33,18 +48,18 @@
                                  Description="Signing in keeps your records, streak and standings on one profile across every device you play on — phone, computer and the web.">
                 <ui:FASettingsExpander.Footer>
                     <StackPanel Spacing="2" MaxWidth="260">
-                        <TextBlock x:Name="AccountStatus" FontSize="13" Opacity="0.8" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="ProfileLine" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
+                        <TextBlock x:Name="AccountStatus" FontSize="{DynamicResource Fs13}" Classes="soft" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ProfileLine" FontSize="{DynamicResource Fs13}" FontWeight="SemiBold" TextWrapping="Wrap"
                                    AutomationProperties.Name="Tidbits Rating and streak"/>
                     </StackPanel>
                 </ui:FASettingsExpander.Footer>
                 <ui:FASettingsExpanderItem Content="Sign in">
                     <ui:FASettingsExpanderItem.Footer>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
+                        <WrapPanel ItemSpacing="10" LineSpacing="8">
                             <Button x:Name="SignInButton" Content="Sign in with Google" Click="OnSignIn" Padding="14,8"/>
                             <Button x:Name="SignInAppleButton" Content="Sign in with Apple" Click="OnSignInApple" Padding="14,8"/>
                             <Button x:Name="SignOutButton" Content="Sign out" IsVisible="False" Click="OnSignOut" Padding="14,8"/>
-                        </StackPanel>
+                        </WrapPanel>
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
                 <ui:FASettingsExpanderItem IsVisible="False" x:Name="AccountErrorRow">
@@ -63,7 +78,17 @@
             <ui:FASettingsExpander Header="Review questions"
                                  Description="Occasionally re-asks questions you've missed, spaced out, so they stick.">
                 <ui:FASettingsExpander.Footer>
-                    <ToggleSwitch x:Name="ReviewToggle" IsCheckedChanged="OnReviewToggled"/>
+                    <ToggleSwitch x:Name="ReviewToggle" IsCheckedChanged="OnReviewToggled"
+                                  AutomationProperties.Name="Review questions"/>
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <!-- Decision 065: opt-in, doubles solo per-question clocks, never more points. -->
+            <ui:FASettingsExpander Header="Relaxed timer"
+                                 Description="Twice the time on each question in solo games, so there is time to read every answer. It never adds points. Not used in the Daily, Time Attack, online, CPU or duel matches, or live rooms.">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch x:Name="RelaxedToggle" IsCheckedChanged="OnRelaxedToggled"
+                                  AutomationProperties.Name="Relaxed timer"/>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
 
@@ -99,11 +124,13 @@
                 </ui:FASettingsExpanderItem>
             </ui:FASettingsExpander>
 
-            <ui:FASettingsExpander Header="About"
+            <!-- The version is an item, not a footer: a long footer beside the header
+                 squeezed "About" to a sliver at 200% text in a narrow window. -->
+            <ui:FASettingsExpander Header="About" IsExpanded="True"
                                  Description="Content from Wikipedia, available under CC BY-SA. Tidbits is a learning game — every question is a door to learn more.">
-                <ui:FASettingsExpander.Footer>
-                    <TextBlock x:Name="VersionText" FontSize="13" Opacity="0.8"/>
-                </ui:FASettingsExpander.Footer>
+                <ui:FASettingsExpanderItem>
+                    <TextBlock x:Name="VersionText" FontSize="{DynamicResource Fs13}" Classes="soft" TextWrapping="Wrap"/>
+                </ui:FASettingsExpanderItem>
             </ui:FASettingsExpander>
         </StackPanel>
     </ScrollViewer>

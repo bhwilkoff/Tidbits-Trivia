@@ -242,12 +242,19 @@ The Android port of iOS-DESIGN §13 and WEB-DESIGN §9.3 (Decisions 062, 066).
   personal bests left; Your knowledge, badges and calibration right);
   **Results** (score, stats, share and Play Again / Done left; Tidbits to
   remember and Tough ones you nailed right; one column when there is nothing
-  to remember); **the game** (§9.4). Everything else keeps one readable column.
+  to remember); **the game** and **the live-night joiner** (§9.4). Everything
+  else keeps one readable column.
 - **§9.4 The question beside its answers in a wide, short window.** When the
   window is wider than tall and has two-column room, `PlayingScreen` puts the
   stimulus (round banner, category, picture, question, the Sweep grid) in the
   first column and the response (stake, answers or answer panel, the reveal,
   Next) in the second; the HUD spans both. A tall window reads top to bottom.
+  The live-night joiner (`LiveRoomScreen`) splits the same way, as iOS
+  `LiveJoinView` does: round line, picture, clip, prompt and countdown first;
+  wager, joker, answer surface and reveal second; team and score span both.
+  Its lobby, break, pick-a-category board and wrap stay one readable column.
+  Its picture drops from 220dp to 150dp in a window under 480dp tall, so the
+  prompt under it stays on screen.
 - **§9.5 Readable widths.** Every other screen root caps at 640dp
   (`Modifier.readable()`, placed after `verticalScroll` so the margins still
   scroll), a single form or decision (Join, round intro, Pass & Play

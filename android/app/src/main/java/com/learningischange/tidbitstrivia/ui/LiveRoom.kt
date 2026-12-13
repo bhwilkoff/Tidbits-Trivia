@@ -184,7 +184,11 @@ fun LiveRoomScreen(code: String, team: String, onDone: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp)) {
+    // ANDROID-DESIGN §9.4: only a question on screen may take the two-column width. A changed
+    // cap, not a second branch, so nothing below is rebuilt when the window changes shape.
+    val asking = !ended && p != null && meta?.state != "lobby" && !p.onBreak && p.phase != "board"
+    val cap = if (asking && wideWindow()) ReadableWidth.twoColumn else ReadableWidth.content
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(cap).padding(20.dp)) {
         if (joined) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -241,157 +245,168 @@ fun LiveRoomScreen(code: String, team: String, onDone: () -> Unit) {
             p.onBreak -> Centered { LiveBreakCard(p.breakUntil, skewMs) }
             else -> {
                 val revealed = p.phase == "reveal"
-                Text("ROUND ${p.round} · ${p.roundTitle.uppercase()} — Q${p.qNum}/${p.qTotal}",
-                    fontSize = 13.sp, fontWeight = FontWeight.Bold, color = soft)
-                // G4: a player who joined mid-round never heard the host announce
-                // the letter, so the rule rides the wire, not the room's memory.
-                // G5: the grid is up, so no question is being asked.
-                p.board?.takeIf { p.phase == "board" }?.let { b ->
-                    Text(b.chooser?.let { "$it picks" } ?: "Pick a category",
-                        fontSize = 20.sp, fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.height(6.dp))
-                    Text("${b.remaining} left · ${b.points} points on the board",
-                        fontSize = 13.sp, color = soft)
-                }
-                p.letter?.firstOrNull()?.let { ch ->
-                    Text("EVERY ANSWER BEGINS WITH ${ch.uppercaseChar()}",
-                        fontSize = 13.sp, fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.primary)
-                }
-                Spacer(Modifier.height(10.dp))
-                if (p.imageUrl != null || p.picture != null) {
-                    // A host may publish the picture itself as a data URL (a picture that
-                    // lives only in the host's package — LIVE-PACKAGE-FORMAT §5.3). Coil
-                    // takes the decoded bytes as a model; a URL stays a URL. Decision 060:
-                    // when the FULL picture is a room node, fetch it once and swap it in;
-                    // the small fallback shows meanwhile.
-                    val fallback: Any? = p.imageUrl?.let { url ->
-                        if (url.startsWith("data:")) runCatching { android.util.Base64.decode(url.substringAfter(",", ""), android.util.Base64.DEFAULT) }.getOrNull() ?: url else url
-                    }
-                    val ctx = androidx.compose.ui.platform.LocalContext.current
-                    var full by remember(p.qid, p.picture?.url) { mutableStateOf<java.io.File?>(null) }
-                    LaunchedEffect(p.qid, p.picture?.url) {
-                        val pic = p.picture ?: return@LaunchedEffect
-                        full = runCatching { LiveMediaCache.uriFor(ctx, code, pic).path?.let { java.io.File(it) } }.getOrNull()
-                    }
-                    val model: Any? = full ?: fallback
-                    if (model != null) {
-                        AsyncImage(model = model, contentDescription = null, modifier = Modifier.fillMaxWidth().height(220.dp))
-                        Spacer(Modifier.height(12.dp))
-                    }
-                }
-                p.media?.let { m ->   // Decision 060: the host's clip, offered here too
-                    androidx.compose.runtime.key(p.qid, m.url) { LiveClipCard(m, code) }
-                    Spacer(Modifier.height(12.dp))
-                }
-                p.points?.takeIf { it > 1 }?.let { pts ->   // A2.11: a double-points round
-                    Text("WORTH $pts PTS", fontSize = 12.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onPrimary,
-                         modifier = Modifier.background(MaterialTheme.colorScheme.primary, RoundedCornerShape(999.dp)).padding(horizontal = 10.dp, vertical = 3.dp))
-                    Spacer(Modifier.height(8.dp))
-                }
-                Text(p.prompt, fontSize = 24.sp, fontWeight = FontWeight.Black, color = ink)
-                Spacer(Modifier.height(12.dp))
-                if (!revealed && p.deadline != null) {   // Wave A: on-screen timer
-                    Countdown(p.deadline, skewMs)
-                    Spacer(Modifier.height(12.dp))
-                }
-                if (!revealed && p.wager) {   // Wave A: wager input
-                    WagerInput(score, wager) { wager = it }
-                    Spacer(Modifier.height(12.dp))
-                }
-                JokerInput(p.jokerRounds ?: emptyList(), jokerRound) { r ->   // A2.14: the joker
-                    val before = jokerRound; jokerRound = r
-                    scope.launch {
-                        try { FirebaseNet.liveJoker(code, r) }
-                        catch (e: Exception) { jokerRound = before; error = "Joker didn't send — try again." }
-                    }
-                }
-                val locked = revealed || submittedQid == p.qid || p.locked
-                when {
-                    // G1: on a BUZZ round the whole answer UI is ONE button, and the
-                    // normal options must be GONE — a player who can both buzz and
-                    // pick an option has two ways to answer and the host adjudicates
-                    // the wrong one. Empty payload: the answer is spoken out loud, so
-                    // the wire only carries who was first (ordered by the server stamp).
-                    // G5: the grid is up, so no question is being asked and the
-                    // answer buttons must be GONE, not merely disabled — otherwise
-                    // the room can answer the PREVIOUS question while the host
-                    // waits for a pick.
-                    p.phase == "board" -> {}
-                    p.buzz && !revealed -> {
-                        if (submittedQid == p.qid) {
-                            Text("Buzzed — wait for the host",
-                                 style = MaterialTheme.typography.titleLarge,
-                                 fontWeight = FontWeight.Black, color = Pops.mint,
-                                 modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                        } else {
-                            Button(onClick = { submitFields(emptyMap()) },
-                                   modifier = Modifier.fillMaxWidth().height(120.dp)) {
-                                Text("BUZZ", style = MaterialTheme.typography.displaySmall,
-                                     fontWeight = FontWeight.Black)
-                            }
+                // §9.4: in a wide, short window the question and picture sit beside the answers
+                // and the reveal. One ColumnsLayout in every window, so a resize, rotation or
+                // text-size change keeps a typed or half-made answer.
+                ColumnsLayout(requireWide = true, allowTwo = p.phase != "board", spacing = 0.dp) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text("ROUND ${p.round} · ${p.roundTitle.uppercase()} — Q${p.qNum}/${p.qTotal}",
+                            fontSize = 13.sp, fontWeight = FontWeight.Bold, color = soft)
+                        // G4: a player who joined mid-round never heard the host announce
+                        // the letter, so the rule rides the wire, not the room's memory.
+                        // G5: the grid is up, so no question is being asked.
+                        p.board?.takeIf { p.phase == "board" }?.let { b ->
+                            Text(b.chooser?.let { "$it picks" } ?: "Pick a category",
+                                fontSize = 20.sp, fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.height(6.dp))
+                            Text("${b.remaining} left · ${b.points} points on the board",
+                                fontSize = 13.sp, color = soft)
                         }
-                    }
-                    p.numeric != null -> NumericAnswer(p.numeric, p.qid, locked) { submitFields(mapOf("number" to it)) }
-                    p.options != null -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        // On a TV or a tablet four rows of buttons pushed the reveal's story and
-                        // source below the fold; two columns keep them on the glass.
-                        val columns = if (maxWidth > 720.dp) 2 else 1
-                        val rows = p.options.withIndex().chunked(columns)
-                        Column(Modifier.fillMaxWidth()) {
-                            rows.forEach { row ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    row.forEach { (i, opt) ->
-                                        val isChosen = chosen == i
-                                        val correct = revealed && !p.poll && p.answerIndex == i
-                                        val wrong = revealed && !p.poll && isChosen && p.answerIndex != i
-                                        Box(Modifier.weight(1f)) { OptionRow(i, opt, isChosen, correct, wrong, enabled = !locked) { submit(i) } }
-                                    }
-                                    if (row.size < columns) Spacer(Modifier.weight(1f))
-                                }
+                        p.letter?.firstOrNull()?.let { ch ->
+                            Text("EVERY ANSWER BEGINS WITH ${ch.uppercaseChar()}",
+                                fontSize = 13.sp, fontWeight = FontWeight.Black,
+                                color = MaterialTheme.colorScheme.primary)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        if (p.imageUrl != null || p.picture != null) {
+                            // A host may publish the picture itself as a data URL (a picture that
+                            // lives only in the host's package — LIVE-PACKAGE-FORMAT §5.3). Coil
+                            // takes the decoded bytes as a model; a URL stays a URL. Decision 060:
+                            // when the FULL picture is a room node, fetch it once and swap it in;
+                            // the small fallback shows meanwhile.
+                            val fallback: Any? = p.imageUrl?.let { url ->
+                                if (url.startsWith("data:")) runCatching { android.util.Base64.decode(url.substringAfter(",", ""), android.util.Base64.DEFAULT) }.getOrNull() ?: url else url
+                            }
+                            val ctx = androidx.compose.ui.platform.LocalContext.current
+                            var full by remember(p.qid, p.picture?.url) { mutableStateOf<java.io.File?>(null) }
+                            LaunchedEffect(p.qid, p.picture?.url) {
+                                val pic = p.picture ?: return@LaunchedEffect
+                                full = runCatching { LiveMediaCache.uriFor(ctx, code, pic).path?.let { java.io.File(it) } }.getOrNull()
+                            }
+                            val model: Any? = full ?: fallback
+                            if (model != null) {
+                                // A phone on its side is under 480dp tall: a shorter picture keeps the question on screen.
+                                val short = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
+                                AsyncImage(model = model, contentDescription = null, modifier = Modifier.fillMaxWidth().height(if (short) 150.dp else 220.dp))
                                 Spacer(Modifier.height(12.dp))
                             }
                         }
+                        p.media?.let { m ->   // Decision 060: the host's clip, offered here too
+                            androidx.compose.runtime.key(p.qid, m.url) { LiveClipCard(m, code) }
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        p.points?.takeIf { it > 1 }?.let { pts ->   // A2.11: a double-points round
+                            Text("WORTH $pts PTS", fontSize = 12.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onPrimary,
+                                 modifier = Modifier.background(MaterialTheme.colorScheme.primary, RoundedCornerShape(999.dp)).padding(horizontal = 10.dp, vertical = 3.dp))
+                            Spacer(Modifier.height(8.dp))
+                        }
+                        Text(p.prompt, fontSize = 24.sp, fontWeight = FontWeight.Black, color = ink)
+                        Spacer(Modifier.height(12.dp))
+                        if (!revealed && p.deadline != null) {   // Wave A: on-screen timer
+                            Countdown(p.deadline, skewMs)
+                            Spacer(Modifier.height(12.dp))
+                        }
                     }
-                    p.orderItems != null -> OrderingAnswer(p.orderItems, p.qid, locked) { o -> submitFields(mapOf("order" to o.map { it.toLong() })) }
-                    p.matchKeys != null && p.matchValues != null -> MatchingAnswer(p.matchKeys, p.matchValues, p.qid, locked) { pr -> submitFields(mapOf("pairs" to pr.map { it.toLong() })) }
-                    p.enumTarget != null -> EnumerateAnswer(p.enumTarget, p.qid, locked) { submitFields(mapOf("list" to it)) }
-                    else -> TextAnswer(p.qid, locked) { submitFields(mapOf("text" to it)) }
-                }
-                Spacer(Modifier.height(6.dp))
-                // G1: a buzz round has no per-player answer, so the ordinary note
-                // reads its own state wrong -- `chosen` stays null even when the
-                // player HAS buzzed, and the reveal then told them "No answer
-                // submitted." The host calls a buzz round out loud, so the note
-                // just says who speaks next.
-                val note = when {
-                    p.buzz && revealed -> "The host has the answer." to soft
-                    p.buzz && submittedQid == p.qid -> "Buzzed — wait for the host." to Pops.mint
-                    p.buzz -> "First to buzz answers out loud." to soft
-                    revealed && p.poll -> "Thanks for voting — the room's pick is on the big screen." to Pops.mint   // A2.10
-                    revealed && chosen == p.answerIndex -> "Correct!" to Pops.mint
-                    revealed && chosen == null -> "No answer submitted." to soft
-                    revealed -> "Not this time." to Pops.coral
-                    submittedQid == p.qid -> "Locked in — waiting for the reveal…" to Pops.mint
-                    p.locked -> "Answers locked — pencils down!" to Pops.coral
-                    else -> "Tap your answer." to soft
-                }
-                Text(note.first, color = note.second, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                if (revealed && !p.story.isNullOrBlank()) {   // Wave A: the story behind the answer
-                    Spacer(Modifier.height(10.dp))
-                    Text(p.story!!, fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
-                }
-                if (revealed && p.source != null && p.source.title.isNotBlank()) {   // the charter: where the fact came from
-                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-                    val src = p.source
-                    Spacer(Modifier.height(8.dp))
-                    Text(if (src.url != null) "Learn more on Wikipedia · ${src.title} ↗" else "From Wikipedia · ${src.title}",
-                        fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                        color = if (src.url != null) Pops.blue else soft,
-                        modifier = Modifier.fillMaxWidth().then(if (src.url != null) Modifier.clickable { runCatching { uriHandler.openUri(src.url) } } else Modifier))
+                    Column(Modifier.fillMaxWidth().secondColumn()) {
+                        if (!revealed && p.wager) {   // Wave A: wager input
+                            WagerInput(score, wager) { wager = it }
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        JokerInput(p.jokerRounds ?: emptyList(), jokerRound) { r ->   // A2.14: the joker
+                            val before = jokerRound; jokerRound = r
+                            scope.launch {
+                                try { FirebaseNet.liveJoker(code, r) }
+                                catch (e: Exception) { jokerRound = before; error = "Joker didn't send — try again." }
+                            }
+                        }
+                        val locked = revealed || submittedQid == p.qid || p.locked
+                        when {
+                            // G1: on a BUZZ round the whole answer UI is ONE button, and the
+                            // normal options must be GONE — a player who can both buzz and
+                            // pick an option has two ways to answer and the host adjudicates
+                            // the wrong one. Empty payload: the answer is spoken out loud, so
+                            // the wire only carries who was first (ordered by the server stamp).
+                            // G5: the grid is up, so no question is being asked and the
+                            // answer buttons must be GONE, not merely disabled — otherwise
+                            // the room can answer the PREVIOUS question while the host
+                            // waits for a pick.
+                            p.phase == "board" -> {}
+                            p.buzz && !revealed -> {
+                                if (submittedQid == p.qid) {
+                                    Text("Buzzed — wait for the host",
+                                         style = MaterialTheme.typography.titleLarge,
+                                         fontWeight = FontWeight.Black, color = Pops.mint,
+                                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                                } else {
+                                    Button(onClick = { submitFields(emptyMap()) },
+                                           modifier = Modifier.fillMaxWidth().height(120.dp)) {
+                                        Text("BUZZ", style = MaterialTheme.typography.displaySmall,
+                                             fontWeight = FontWeight.Black)
+                                    }
+                                }
+                            }
+                            p.numeric != null -> NumericAnswer(p.numeric, p.qid, locked) { submitFields(mapOf("number" to it)) }
+                            p.options != null -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                // On a TV or a tablet four rows of buttons pushed the reveal's story and
+                                // source below the fold; two columns keep them on the glass.
+                                val columns = if (maxWidth > 720.dp) 2 else 1
+                                val rows = p.options.withIndex().chunked(columns)
+                                Column(Modifier.fillMaxWidth()) {
+                                    rows.forEach { row ->
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            row.forEach { (i, opt) ->
+                                                val isChosen = chosen == i
+                                                val correct = revealed && !p.poll && p.answerIndex == i
+                                                val wrong = revealed && !p.poll && isChosen && p.answerIndex != i
+                                                Box(Modifier.weight(1f)) { OptionRow(i, opt, isChosen, correct, wrong, enabled = !locked) { submit(i) } }
+                                            }
+                                            if (row.size < columns) Spacer(Modifier.weight(1f))
+                                        }
+                                        Spacer(Modifier.height(12.dp))
+                                    }
+                                }
+                            }
+                            p.orderItems != null -> OrderingAnswer(p.orderItems, p.qid, locked) { o -> submitFields(mapOf("order" to o.map { it.toLong() })) }
+                            p.matchKeys != null && p.matchValues != null -> MatchingAnswer(p.matchKeys, p.matchValues, p.qid, locked) { pr -> submitFields(mapOf("pairs" to pr.map { it.toLong() })) }
+                            p.enumTarget != null -> EnumerateAnswer(p.enumTarget, p.qid, locked) { submitFields(mapOf("list" to it)) }
+                            else -> TextAnswer(p.qid, locked) { submitFields(mapOf("text" to it)) }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        // G1: a buzz round has no per-player answer, so the ordinary note
+                        // reads its own state wrong -- `chosen` stays null even when the
+                        // player HAS buzzed, and the reveal then told them "No answer
+                        // submitted." The host calls a buzz round out loud, so the note
+                        // just says who speaks next.
+                        val note = when {
+                            p.buzz && revealed -> "The host has the answer." to soft
+                            p.buzz && submittedQid == p.qid -> "Buzzed — wait for the host." to Pops.mint
+                            p.buzz -> "First to buzz answers out loud." to soft
+                            revealed && p.poll -> "Thanks for voting — the room's pick is on the big screen." to Pops.mint   // A2.10
+                            revealed && chosen == p.answerIndex -> "Correct!" to Pops.mint
+                            revealed && chosen == null -> "No answer submitted." to soft
+                            revealed -> "Not this time." to Pops.coral
+                            submittedQid == p.qid -> "Locked in — waiting for the reveal…" to Pops.mint
+                            p.locked -> "Answers locked — pencils down!" to Pops.coral
+                            else -> "Tap your answer." to soft
+                        }
+                        Text(note.first, color = note.second, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                        if (revealed && !p.story.isNullOrBlank()) {   // Wave A: the story behind the answer
+                            Spacer(Modifier.height(10.dp))
+                            Text(p.story!!, fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
+                        }
+                        if (revealed && p.source != null && p.source.title.isNotBlank()) {   // the charter: where the fact came from
+                            val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                            val src = p.source
+                            Spacer(Modifier.height(8.dp))
+                            Text(if (src.url != null) "Learn more on Wikipedia · ${src.title} ↗" else "From Wikipedia · ${src.title}",
+                                fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                                color = if (src.url != null) Pops.blue else soft,
+                                modifier = Modifier.fillMaxWidth().then(if (src.url != null) Modifier.clickable { runCatching { uriHandler.openUri(src.url) } } else Modifier))
+                        }
+                    }
                 }
             }
         }

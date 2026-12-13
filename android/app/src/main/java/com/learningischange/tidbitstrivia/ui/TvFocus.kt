@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import android.app.UiModeManager
+import com.learningischange.tidbitstrivia.ui.theme.*
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
@@ -79,7 +80,7 @@ fun Modifier.tvFocus(shape: Shape, enabled: Boolean = true, shadow: Boolean = tr
         // disappears on the white answer cards and a single ink ring disappears
         // on the coral and grape ones — Tidbits has no fill this pair loses to.
         .then(if (focused) Modifier.border(5.dp, Color.White, shape) else Modifier)
-        .then(if (focused) Modifier.border(1.5.dp, Ink, shape) else Modifier)
+        .then(if (focused) Modifier.border(1.5.dp, InkFixed, shape) else Modifier)
 }
 
 /**

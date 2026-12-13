@@ -1,18 +1,26 @@
 package com.learningischange.tidbitstrivia.ui
 
 import android.graphics.Bitmap
+import com.learningischange.tidbitstrivia.ui.theme.*
 import android.graphics.Color as AColor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -193,7 +201,7 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
     val ink = MaterialTheme.colorScheme.onSurface
     val soft = ink.copy(alpha = 0.6f)
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         when (stage) {
             "ended" -> {
                 val topScore = standings.maxOfOrNull { it.third }
@@ -208,11 +216,11 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
                     fontSize = 28.sp, fontWeight = FontWeight.Black, color = ink
                 )
                 StandingsList(standings, ink)
-                Button(onClick = { onDone() }, colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Done") }
+                Button(onClick = { onDone() }, colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Done") }
             }
             "lobby" -> {
                 Text("Trivia Night", fontSize = 28.sp, fontWeight = FontWeight.Black, color = ink)
-                error?.let { Text(it, color = Pops.coral, fontWeight = FontWeight.Bold) }
+                error?.let { Text(it, color = accentText(Pops.coral), fontWeight = FontWeight.Bold) }
                 Column(Modifier.fillMaxWidth().border(2.dp, ink.copy(alpha = 0.12f), RoundedCornerShape(16.dp)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("SCAN TO JOIN", color = soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Spacer(Modifier.height(10.dp))
@@ -251,8 +259,8 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
                         }
                     }
                 }
-                Button(onClick = { start() }, enabled = code.isNotEmpty(), modifier = Modifier.fillMaxWidth().height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) {
+                Button(onClick = { start() }, enabled = code.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) {
                     Text(if (code.isNotEmpty()) "Start the Night" else "Opening room…", fontWeight = FontWeight.Bold)
                 }
                 Text("Players scan or open Tidbits → Join a game. You run the questions.", color = soft, fontSize = 13.sp)
@@ -273,15 +281,19 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
                             val chosen = hostChoice == i
                             val correct = revealed && i == q.correctIndex
                             val wrong = revealed && chosen && !correct
-                            val bg = when { correct -> Pops.mint; wrong -> Color(0xFFF3D1CD); chosen -> Pops.blue.copy(alpha = 0.18f); else -> MaterialTheme.colorScheme.surface }
+                            val bg = when { correct -> Pops.mint; wrong -> WrongTint; chosen -> Pops.blue.copy(alpha = 0.18f); else -> MaterialTheme.colorScheme.surface }
                             Row(Modifier.fillMaxWidth().background(bg, RoundedCornerShape(14.dp))
                                 .border(2.dp, ink.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
                                 .clickable(enabled = hostPlays && !revealed && hostChoice == null) { hostAnswer(i) }
                                 .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("${i + 1}", color = Color.White, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
-                                    modifier = Modifier.size(26.dp).background(ink, RoundedCornerShape(7.dp)).padding(top = 2.dp))
+                                Box(Modifier.sizeIn(minWidth = 26.dp, minHeight = 26.dp).background(ink, RoundedCornerShape(7.dp)).padding(horizontal = 4.dp),
+                                    contentAlignment = Alignment.Center) {
+                                    Text("${i + 1}", color = MaterialTheme.colorScheme.surface, fontWeight = FontWeight.Black)
+                                }
                                 Spacer(Modifier.width(12.dp))
-                                Text(opt, color = if (correct) Color.White else ink, fontWeight = FontWeight.Bold)
+                                Text(opt, color = if (correct) InkFixed else ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                if (correct || wrong) Icon(if (correct) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
+                                    contentDescription = if (correct) "Correct answer" else "Chosen, wrong", tint = InkFixed)
                             }
                         }
                     } else {
@@ -291,12 +303,12 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
                                 modifier = Modifier.fillMaxWidth().background(Pops.mint, RoundedCornerShape(12.dp)).padding(12.dp))
                         }
                     }
-                    if (!revealed && locked) Text("Answers locked — pencils down!", color = Pops.coral, fontWeight = FontWeight.Bold)
+                    if (!revealed && locked) Text("Answers locked — pencils down!", color = accentText(Pops.coral), fontWeight = FontWeight.Bold)
                     if (!revealed) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (!locked) OutlinedButton(onClick = { lock() }, modifier = Modifier.weight(1f)) { Text("Lock", fontWeight = FontWeight.Bold) }
-                        Button(onClick = { reveal() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Pops.blue, contentColor = Color.White)) { Text("Reveal", fontWeight = FontWeight.Bold) }
+                        Button(onClick = { reveal() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Pops.blue, contentColor = onAccent(Pops.blue))) { Text("Reveal", fontWeight = FontWeight.Bold) }
                     }
-                    else Button(onClick = { next() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Next", fontWeight = FontWeight.Bold) }
+                    else Button(onClick = { next() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Next", fontWeight = FontWeight.Bold) }
                 }
                 StandingsList(standings, ink)
             }

@@ -2272,3 +2272,20 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - Any custom property derived from a themed one (`--tint-base`, `--focus-ring`) is declared inside BOTH theme blocks, or a `.theme-*` subtree inherits the root's value.
 - A new two-column screen uses `.cols > .col`, declares the phone order, and needs a WEB-DESIGN §9.3 entry first.
 - Verify with `?appearance=dark|light`, widths 375 / 768 / 1440, and the browser default font size at 24px and 32px; bump `CACHE` in `sw.js`.
+
+---
+
+## 067 — Android themes from one token set with light islands, lays out by measured width with one layout type, and follows the font scale through 200%
+
+*Date: 2026-12-12*
+
+**Rule**: Every Android colour comes from `ui/theme/Color.kt`: the `Pops` and a `TidbitsColors` neutral set per appearance (Direction A "Die-cut", DARK-MODE-DESIGN §4), provided by `AppTheme` through `LocalTidbits` and mapped onto the M3 roles. Text on a pop is computed (`onAccent` / `onAccentTitle`, `popBody` / `popTitle`), a pop as text is `accentText`, and a `ChunkyCard` whose measured fill is light resolves its content in light tokens. Settings > Appearance (System / Light / Dark, `tidbits.appearance`) is read before the first frame; Android TV is always dark. Layout keys on the measured width and font scale: `ColumnsLayout` (`ui/Adaptive.kt`) picks one or two columns at measure time (Home, Records, Results, and the game's question beside its answers in a wide window), the bar becomes an M3 `NavigationRail` from 600dp, every other screen caps at a readable width, and `MainActivity` handles every size, density, font-scale and night-mode configuration change itself. Rows of peers become one-per-line `FlowRow`s at 150% text; nothing that holds text has a fixed size. Settings > Relaxed timer follows Decision 065. Binding detail: ANDROID-DESIGN §2.1a, §4.1, §6, §9, §10, §11.
+
+**Why**: The owner approved Direction A ("Die cut looks great. Let's do it!") and "yes to fixing everything you found". Android already followed the system into an undesigned dark: an ink edge on a near-black card (1.05:1), about 30 ink-on-dark text and icon sites, an ink `Next` button that vanished, a faint article link, a hard-coded pale-pink wrong answer. Making `Ink` a composable token instead of a constant turned every one of those into the right colour at once, and the compiler confirmed there was no non-composable use left behind; the light-island rule (Apple §12.3) then kept `Ink` dark inside the yellow and coral cards, where a sweep would have missed sites. There was no adaptive code at all, and the activity already handled size changes without recreation but not `density` or `fontScale`, so a text-size change rebuilt the activity and dropped a game in progress (the back stack is not saveable). One measure-time layout, rather than `if (wide)` branches, is the Decision 062 lesson: a fold must move views, not rebuild them. Building it found two things the audit had not: the new offset slab showed THROUGH every translucent tinted card (stat boxes went dark in light mode) until the card got an opaque base, and a 4-column Link Wall broke "Independence" mid-letter at the default size, now hyphenated.
+
+**How to apply**:
+- No `Color(0x…)`, `Color.White` or `Color.Black` outside `Color.kt` except where the colour IS the content (QR plate, a pop fill). `Ink`, `Edge`, `Slab`, `OnInk`, `WrongTint` are the names.
+- Ink-filled buttons take `OnInk`; buttons on a pop take `onAccent(pop)`; `TextButton`s take `linkButtonColors()`.
+- A new two-column screen uses `ColumnsLayout` + `Modifier.secondColumn()` in phone order and needs an ANDROID-DESIGN §9.3 entry first; a new screen root takes `.readable()` after its `verticalScroll`.
+- Buttons and badges that hold text use `heightIn`/`sizeIn`/`widthIn(min = …)`.
+- Verify with `--es tidbits_appearance dark|light`, `wm size`/`wm density` for tablet and foldable widths, and `settings put system font_scale 2.0`, restoring the device afterwards.

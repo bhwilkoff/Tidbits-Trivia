@@ -15,7 +15,12 @@ public sealed class ImageCache
 {
     public static readonly ImageCache Shared = new();
 
-    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(12) };
+    // Wikimedia answers a request with no User-Agent with 403: every picture came back blank.
+    private readonly HttpClient _http = new()
+    {
+        Timeout = TimeSpan.FromSeconds(12),
+        DefaultRequestHeaders = { { "User-Agent", "TidbitsTrivia (https://tidbitstrivia.com)" } },
+    };
     private readonly ConcurrentDictionary<string, Task<Bitmap?>> _inflight = new();
     private readonly ConcurrentDictionary<string, Bitmap> _cache = new();
     private const int Cap = 64;

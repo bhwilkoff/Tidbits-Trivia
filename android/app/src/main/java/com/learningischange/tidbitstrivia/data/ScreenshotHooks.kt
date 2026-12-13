@@ -114,8 +114,15 @@ object ScreenshotHooks {
     var openRoute: String? = null
         private set
 
+    /** "light" | "dark" | "system" for this launch only (DARK-MODE-DESIGN §10's appearance
+     *  axis): `--es tidbits_appearance dark`. Not persisted, so a QA run never changes a
+     *  player's own Settings choice. */
+    var appearance: String? = null
+        private set
+
     fun apply(intent: Intent) {
         if (!BuildConfig.DEBUG) return
+        intent.getStringExtra("tidbits_appearance")?.takeIf { it.isNotBlank() }?.let { appearance = it }
         intent.getStringExtra("tidbits_autoplay")?.let { raw ->
             val parts = raw.split(":")
             autoplay = (parts.getOrNull(0) ?: "classic") to (parts.getOrNull(1) ?: "mixed")

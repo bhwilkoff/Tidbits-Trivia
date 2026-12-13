@@ -12,12 +12,16 @@
     </style>
 
     <!--
-        Real app theme — DayNight so Compose's isSystemInDarkTheme()
-        works without per-Activity logic. Brand colors come from
-        Compose Theme.kt; this XML theme just gates window
-        flags + status bar appearance.
+        Real app theme — DayNight, so the window background and any system
+        dialog match the resolved appearance (DARK-MODE-DESIGN §8.3). On API 31+
+        MainActivity sets the app night mode from Settings > Appearance, so the
+        night qualifier follows the in-app choice; below that MainActivity also
+        paints the window background itself before the first frame.
     -->
-    <style name="Theme.AppName" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+    <style name="Theme.AppName" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/page_background</item>
         <item name="android:statusBarColor" tools:targetApi="l">@android:color/transparent</item>
         <item name="android:navigationBarColor" tools:targetApi="l">@android:color/transparent</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>

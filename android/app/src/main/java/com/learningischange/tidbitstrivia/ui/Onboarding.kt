@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import androidx.compose.foundation.BorderStroke
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -41,9 +42,9 @@ fun OnboardingScreen(onDone: () -> Unit) {
     val last = pager.currentPage == SLIDES.lastIndex
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().padding(24.dp)) {
+        Column(Modifier.fillMaxSize().readable(ReadableWidth.control).padding(24.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDone) { Text("Skip") }
+                TextButton(colors = linkButtonColors(), onClick = onDone) { Text("Skip") }
             }
             HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
                 val s = SLIDES[page]
@@ -53,7 +54,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Box(
-                        Modifier.size(132.dp).background(s.tint, CircleShape).border(BorderStroke(3.dp, Ink), CircleShape),
+                        Modifier.size(132.dp).background(s.tint, CircleShape).border(BorderStroke(3.dp, Edge), CircleShape),
                         contentAlignment = Alignment.Center,
                     ) { Text(s.emoji, fontSize = 64.sp) }
                     Spacer(Modifier.height(32.dp))
@@ -71,8 +72,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
             }
             Button(
                 onClick = { if (last) onDone() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = OnInk),
             ) { Text(if (last) "Start Playing" else "Next", fontWeight = FontWeight.Bold, fontSize = 17.sp) }
         }
     }

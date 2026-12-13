@@ -1,10 +1,15 @@
 package com.learningischange.tidbitstrivia.ui
 
 import android.content.Intent
+import com.learningischange.tidbitstrivia.ui.theme.*
 import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,11 +31,16 @@ import com.learningischange.tidbitstrivia.ui.theme.Pops
 
 // Full Settings (parity with iOS SettingsView): feedback / gameplay /
 // appearance / data / about. Reached from the Home gear.
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(store: Store, dynamicColor: Boolean, onDynamicColor: (Boolean) -> Unit, onProfile: () -> Unit = {}) {
+fun SettingsScreen(store: Store, dynamicColor: Boolean, onDynamicColor: (Boolean) -> Unit,
+                   appearance: Appearance = Appearance.SYSTEM, onAppearance: (Appearance) -> Unit = {},
+                   onProfile: () -> Unit = {}) {
     val context = LocalContext.current
     var haptics by remember { mutableStateOf(store.hapticsEnabled()) }
     var review by remember { mutableStateOf(store.reviewEnabled()) }
+    var relaxed by remember { mutableStateOf(store.relaxedTimer()) }
+    val tv = isTv()
     var dyn by remember { mutableStateOf(dynamicColor) }
     var confirmReset by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -41,8 +51,33 @@ fun SettingsScreen(store: Store, dynamicColor: Boolean, onDynamicColor: (Boolean
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "—"
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Settings", fontSize = 30.sp, fontWeight = FontWeight.Black)
+
+        // DARK-MODE-DESIGN §7 / ANDROID-DESIGN §6.6: Appearance leads Settings. Not on TV,
+        // which is always dark (D7, the tvOS rule).
+        if (!tv) {
+            Section("Appearance")
+            SettingsCard {
+                Column(Modifier.padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("System follows your device. Pick Light or Dark to keep Tidbits one way.",
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), fontSize = 13.sp)
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        Appearance.entries.forEachIndexed { i, a ->
+                            SegmentedButton(
+                                selected = appearance == a,
+                                onClick = { onAppearance(a) },
+                                shape = SegmentedButtonDefaults.itemShape(i, Appearance.entries.size),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text(a.label, maxLines = 1, softWrap = false) }
+                        }
+                    }
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                ToggleRow("Use system colors", "Tint the app with your wallpaper palette (Material You).", dyn) { dyn = it; onDynamicColor(it) }
+            }
+        }
 
         val profile = com.learningischange.tidbitstrivia.data.PlayerIdentity.profile
         ActionRow(profile?.name ?: "Your Profile",
@@ -55,10 +90,11 @@ fun SettingsScreen(store: Store, dynamicColor: Boolean, onDynamicColor: (Boolean
         Section("Gameplay")
         ToggleRow("Review questions", "Re-ask questions you've missed, spaced out, so they stick. Off = only new questions.", review) { review = it; store.setReviewEnabled(it) }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Section("Appearance")
-            ToggleRow("Use system colors", "Tint the app with your wallpaper palette (Material You).", dyn) { dyn = it; onDynamicColor(it) }
+        // Decision 065: twice the clock in solo play, never more points.
+        ToggleRow("Relaxed timer", "Twice the time on every question in solo games, for big text, a screen reader, or just a slower pace. The extra time never adds points. The Daily, Time Attack, CPU, online and duel matches, and live games keep their clocks.", relaxed) {
+            relaxed = it; store.setRelaxedTimer(it)
         }
+
 
         Section("Notifications")
         // The in-app opt-out push has to have (docs/PUSH-CONTRACT.md; App Store 4.5.4's
@@ -90,7 +126,7 @@ fun SettingsScreen(store: Store, dynamicColor: Boolean, onDynamicColor: (Boolean
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Version", fontWeight = FontWeight.Bold); Text(version, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                 }
-                Text("Questions from Wikipedia", color = Pops.blue, fontWeight = FontWeight.Bold,
+                Text("Questions from Wikipedia", color = accentText(Pops.blue), fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.wikipedia.org"))) }
                     })
@@ -108,25 +144,27 @@ fun SettingsScreen(store: Store, dynamicColor: Boolean, onDynamicColor: (Boolean
             onDismissRequest = { confirmReset = false },
             title = { Text("Reset all records?") },
             text = { Text("This erases every score, streak, calibration, and stat. It can't be undone.") },
-            confirmButton = { TextButton(onClick = { store.resetAllRecords(); confirmReset = false }) { Text("Reset", color = Pops.coral) } },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
+            confirmButton = { TextButton(colors = linkButtonColors(), onClick = { store.resetAllRecords(); confirmReset = false }) { Text("Reset", color = accentText(Pops.coral)) } },
+            dismissButton = { TextButton(colors = linkButtonColors(), onClick = { confirmReset = false }) { Text("Cancel") } },
         )
     }
 }
 
 @Composable
 private fun Section(title: String) =
-    Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 6.dp))
+    Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
 
 @Composable
 private fun ToggleRow(title: String, blurb: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     SettingsCard {
-        Row(Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // The whole row is the switch (one TalkBack stop: title, blurb, on/off; a 48dp+ target).
+        Row(Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange).padding(16.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Bold)
                 Text(blurb, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), fontSize = 13.sp)
             }
-            Switch(checked = checked, onCheckedChange = onChange)
+            Switch(checked = checked, onCheckedChange = null)
         }
     }
 }
@@ -146,5 +184,5 @@ private fun ActionRow(title: String, blurb: String, destructive: Boolean = false
 @Composable
 private fun SettingsCard(onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val m = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(2.5.dp, Ink), modifier = m) { content() }
+    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(2.5.dp, Edge), modifier = m) { content() }
 }

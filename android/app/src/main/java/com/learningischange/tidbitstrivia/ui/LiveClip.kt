@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import android.content.Context
+import com.learningischange.tidbitstrivia.ui.theme.*
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -158,18 +159,18 @@ fun LiveClipCard(media: FirebaseNet.LiveMedia, code: String) {
                 .background(Pops.blue).clickable(enabled = !loading) { scope.launch { load(thenPlay = true) } }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = onAccent(Pops.blue), modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(if (loading) "Loading the clip" else if (isVideo) "Watch the clip" else "Listen to the clip",
-                    color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                    color = onAccent(Pops.blue), fontWeight = FontWeight.Black, fontSize = 16.sp)
                 val size = media.bytes?.let { if (it >= 1_000_000) " · %.1f MB".format(it / 1e6) else " · ${maxOf(1, it / 1000)} KB" } ?: ""
                 Text(if (media.startedAt != null) "Playing in the room now — tap to hear it here" else (media.name ?: if (isVideo) "Video" else "Audio") + size,
-                    color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                    color = onAccent(Pops.blue).copy(alpha = 0.9f), fontSize = 12.sp)
             }
         }
     }
-    error?.let { Text(it, color = Pops.coral, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
+    error?.let { Text(it, color = accentText(Pops.coral), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp)) }
 }
 
 /** Where the room is in the clip, if the host has started it. */

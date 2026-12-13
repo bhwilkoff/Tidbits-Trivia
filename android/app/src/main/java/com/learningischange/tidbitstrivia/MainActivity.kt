@@ -4,6 +4,15 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import android.app.UiModeManager
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.ui.graphics.toArgb
+import com.learningischange.tidbitstrivia.data.ScreenshotHooks
+import com.learningischange.tidbitstrivia.ui.theme.Appearance
+import com.learningischange.tidbitstrivia.ui.theme.DarkTidbits
+import com.learningischange.tidbitstrivia.ui.theme.LightTidbits
+import com.learningischange.tidbitstrivia.ui.theme.isDark
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
@@ -101,18 +110,47 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             com.learningischange.tidbitstrivia.notifications.PushTokens.uploadTokenIfAllowed(this@MainActivity)
         }
+        // Appearance (DARK-MODE-DESIGN §7): read synchronously, before the first frame, so a
+        // dark choice never flashes cream (and the reverse). The window background and, on
+        // API 31+, the app night mode follow it, so the splash-to-first-frame gap matches too.
+        val tv = com.learningischange.tidbitstrivia.ui.isTvDevice(this)
+        val initialAppearance = Appearance.of(
+            ScreenshotHooks.appearance ?: store.appearance())
+        applyWindowAppearance(initialAppearance, tv)
         setContent {
             var dynamic by remember { mutableStateOf(store.dynamicColorEnabled()) }
-            AppTheme(dynamicColor = dynamic) {
+            var appearance by remember { mutableStateOf(initialAppearance) }
+            val dark = appearance.isDark(tv)
+            AppTheme(darkTheme = dark, dynamicColor = dynamic) {
                 AppRoot(
                     store = store,
                     dynamicColor = dynamic,
                     onDynamicColor = { dynamic = it; store.setDynamicColorEnabled(it) },
+                    appearance = appearance,
+                    onAppearance = {
+                        appearance = it; store.setAppearance(it.key); applyWindowAppearance(it, tv)
+                    },
                     deepLink = deepLink.value,
                     onDeepLinkConsumed = { deepLink.value = null },
                 )
             }
         }
+    }
+
+    private fun applyWindowAppearance(a: Appearance, tv: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Lets the system draw the splash and its own dialogs in the app's theme.
+            (getSystemService(UI_MODE_SERVICE) as? UiModeManager)?.setApplicationNightMode(when {
+                tv || a == Appearance.DARK -> UiModeManager.MODE_NIGHT_YES
+                a == Appearance.LIGHT -> UiModeManager.MODE_NIGHT_NO
+                else -> UiModeManager.MODE_NIGHT_AUTO
+            })
+        }
+        val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val dark = tv || a == Appearance.DARK || (a == Appearance.SYSTEM && systemDark)
+        val bg = if (dark) DarkTidbits.bg else LightTidbits.bg
+        window.setBackgroundDrawable(ColorDrawable(bg.toArgb()))
     }
 
     override fun onNewIntent(intent: Intent) {

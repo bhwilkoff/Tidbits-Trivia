@@ -41,8 +41,8 @@ approaches". One platform at a time; nothing to any store.
       from main-actor color closures, a truncated walkthrough title. Unseen: Mac,
       iMessage, any Duo.
 - [done] Web: dark mode, rem type, wide layout, Relaxed timer (live, c74f52cb)
-- [doing] Android: dark mode, large-screen adaptive layouts, font scale (141 fixed heights)
-- [ ] Windows: dark mode, honor Text size, resize behavior
+- [done] Android: dark mode, large-screen adaptive layouts, font scale (141 fixed heights)
+- [doing] Windows: dark mode, honor Text size, resize behavior
 - [ ] Verify each on real hardware / CI, then report owner decisions
 
 ## Everything found (2026-12-12)
@@ -50,7 +50,7 @@ approaches". One platform at a time; nothing to any store.
 Owner: "And yes to fixing everything you found". Each goes in with its
 platform's pass; the rest after the four passes.
 
-- [web done; Apple, Android, Windows open] Timed rounds at accessibility text sizes (and VoiceOver): longer clock or
+- [web, Android done; Apple, Windows open] Timed rounds at accessibility text sizes (and VoiceOver): longer clock or
       pause, so answers below the fold are not a race. All platforms; write the
       rule in the design docs and log the decision.
 - [ ] Link Wall tiles and Expedition titles truncating: check web, Android,
@@ -71,3 +71,7 @@ platform's pass; the rest after the four passes.
 
 Owner questions open: does the Relaxed timer apply to the Daily? Mac checks now
 or later (LuLu allowed)?
+
+Found in the Android pass: picture rounds were blank on Android (and Windows)
+because Wikimedia 403s an unnamed request. Fixed. Android left: Live joiner
+two columns, foldable hinge split.

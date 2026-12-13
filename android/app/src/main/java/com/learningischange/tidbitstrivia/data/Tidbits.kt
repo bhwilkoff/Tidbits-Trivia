@@ -1771,6 +1771,15 @@ class Store(context: Context) {
     fun dynamicColorEnabled(): Boolean = prefs.getBoolean("dynamicColor", false)
     fun setDynamicColorEnabled(v: Boolean) = prefs.edit().putBoolean("dynamicColor", v).apply()
 
+    // Settings > Appearance (DARK-MODE-DESIGN §7): "system" | "light" | "dark". Read
+    // synchronously in MainActivity.onCreate so the first frame is already the right theme.
+    fun appearance(): String = prefs.getString("tidbits.appearance", "system") ?: "system"
+    fun setAppearance(v: String) = prefs.edit().putString("tidbits.appearance", v).apply()
+
+    // Settings > Relaxed timer (Decision 065): doubles solo per-question clocks; never points.
+    fun relaxedTimer(): Boolean = prefs.getBoolean("tidbits.relaxedTimer", false)
+    fun setRelaxedTimer(v: Boolean) = prefs.edit().putBoolean("tidbits.relaxedTimer", v).apply()
+
     // Settings → Data. Reset Seen re-opens the whole corpus; Reset All Records
     // wipes scores/streak/calibration/telemetry/misses but keeps onboarding +
     // preference flags (mirror iOS SettingsView "Reset All Records").

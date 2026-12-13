@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import androidx.compose.foundation.BorderStroke
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -118,13 +119,13 @@ fun MultiplayerSheet(store: Store, onDismiss: () -> Unit, onPickBot: (String) ->
 
             ChunkyCard(fill = Pops.blue, onClick = onQuickMatch, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Public, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Filled.Public, null, tint = popTitle, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Quick Match", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White)
-                        Text("Find another player online — best score wins", fontSize = 12.sp, color = Color.White.copy(alpha = 0.9f))
+                        Text("Quick Match", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = popBody)
+                        Text("Find another player online — best score wins", fontSize = 12.sp, color = popBody)
                     }
-                    Icon(Icons.Filled.ChevronRight, null, tint = Color.White)
+                    Icon(Icons.Filled.ChevronRight, null, tint = popTitle)
                 }
             }
 
@@ -141,16 +142,16 @@ fun MultiplayerSheet(store: Store, onDismiss: () -> Unit, onPickBot: (String) ->
 private fun BotRow(bot: BotProfile, blurb: String, fill: Color, onClick: () -> Unit) {
     ChunkyCard(fill = fill, onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Memory, null, tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(Icons.Filled.Memory, null, tint = popTitle, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(bot.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White)
+                    Text(bot.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = popBody)
                     CpuTag()
                 }
-                Text(blurb, fontSize = 12.sp, color = Color.White.copy(alpha = 0.9f))
+                Text(blurb, fontSize = 12.sp, color = popBody)
             }
-            Icon(Icons.Filled.ChevronRight, null, tint = Color.White)
+            Icon(Icons.Filled.ChevronRight, null, tint = popTitle)
         }
     }
 }
@@ -243,7 +244,7 @@ fun VersusRevealCard(match: VsMatch) {
 private fun VersusResults(match: VsMatch, game: GameState, onRematch: () -> Unit, onDone: () -> Unit) {
     val top = match.standings.firstOrNull()
     val won = game.score >= (top?.score ?: 0)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(20.dp))
         Text(if (won) "You won! 🎉" else "${top?.bot?.name ?: "The CPU"} takes it",
@@ -255,10 +256,10 @@ private fun VersusResults(match: VsMatch, game: GameState, onRematch: () -> Unit
         Text("${game.correctCount}/${game.answered.size} correct · rematches sharpen recall",
             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         Button(onClick = onRematch, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) {
+            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) {
             Text("Rematch", fontWeight = FontWeight.Bold)
         }
-        TextButton(onClick = onDone) { Text("Done") }
+        TextButton(colors = linkButtonColors(), onClick = onDone) { Text("Done") }
     }
 }
 

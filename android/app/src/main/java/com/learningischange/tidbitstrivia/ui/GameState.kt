@@ -35,6 +35,10 @@ class GameState(
     /** Weak-Spot Arena (Club): per-question "why you're seeing this" reason, keyed
      *  by question id. Empty outside [Mode.WEAK_SPOT]. */
     initialWeakSpotReasons: Map<String, String> = emptyMap(),
+    /** Settings > Relaxed timer (Decision 065), already resolved by the caller: true only for
+     *  solo play (never the Daily, a duel, a CPU or online match). The clock doubles; the
+     *  speed bonus is still measured against [standardBudget], so it never adds points. */
+    private val relaxed: Boolean = false,
 ) {
     var weakSpotReasons: Map<String, String> = initialWeakSpotReasons
         private set
@@ -111,6 +115,7 @@ class GameState(
 
     var questions: List<Question> = emptyList(); private set
     private var budget = 30.0
+    private var standardBudget = 30.0
     private var qStart = 0L
     private var globalDeadline: Long? = null
     private var recorded = false
@@ -372,8 +377,11 @@ class GameState(
         if (current?.enumerate != null) { enumFilled = emptySet(); enumNamed = emptyList(); enumLastHit = false; typedText = "" }
         phase = GamePhase.PLAYING
         qStart = now()
-        budget = globalRemaining()
+        val global = globalRemaining()
+        standardBudget = global
             ?: if (mode == Mode.BAR_TRIVIA || mode == Mode.MIX) Night.shapeBudget(current) else (mode.perQuestion?.toDouble() ?: 30.0)
+        // A shared or global clock (Time Attack, a hosted night) is never relaxed.
+        budget = if (relaxed && global == null && !hostPaced) standardBudget * 2 else standardBudget
         remaining = budget
     }
 
@@ -554,8 +562,8 @@ class GameState(
             score += when (mode) {
                 Mode.STAKE -> currentStake
                 Mode.SWEEP -> 1
-                Mode.LADDER -> Scoring.points(true, taken, mode.perQuestion?.toDouble() ?: budget, streak) + (Difficulty.get(q.sourceTitle) - 1) * 10
-                else -> Scoring.points(true, taken, mode.perQuestion?.toDouble() ?: budget, streak)
+                Mode.LADDER -> Scoring.points(true, taken, mode.perQuestion?.toDouble() ?: standardBudget, streak) + (Difficulty.get(q.sourceTitle) - 1) * 10
+                else -> Scoring.points(true, taken, mode.perQuestion?.toDouble() ?: standardBudget, streak)
             }
         } else streak = 0
         finishAnswer()

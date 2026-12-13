@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import androidx.compose.material3.AlertDialog
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,7 +43,7 @@ fun DeleteAccountConfirm(store: Store, onDone: () -> Unit) {
             text = {
                 Text(failed ?: "You're playing as a new anonymous player. Your profile, records and board entries are gone.")
             },
-            confirmButton = { TextButton(onClick = onDone) { Text("OK") } },
+            confirmButton = { TextButton(colors = linkButtonColors(), onClick = onDone) { Text("OK") } },
         )
         return
     }
@@ -56,15 +57,15 @@ fun DeleteAccountConfirm(store: Store, onDone: () -> Unit) {
         },
         confirmButton = {
             if (working) CircularProgressIndicator(Modifier.size(24.dp))
-            else TextButton(onClick = {
+            else TextButton(colors = linkButtonColors(), onClick = {
                 working = true
                 scope.launch {
                     val ok = PlayerIdentity.deleteAccount(store)
                     working = false
                     if (ok) done = true else failed = PlayerIdentity.deleteError ?: "Please try again."
                 }
-            }) { Text("Delete", color = Pops.coral) }
+            }) { Text("Delete", color = accentText(Pops.coral)) }
         },
-        dismissButton = { if (!working) TextButton(onClick = onDone) { Text("Cancel") } },
+        dismissButton = { if (!working) TextButton(colors = linkButtonColors(), onClick = onDone) { Text("Cancel") } },
     )
 }

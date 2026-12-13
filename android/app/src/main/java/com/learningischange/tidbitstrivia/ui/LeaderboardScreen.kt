@@ -4,12 +4,14 @@ package com.learningischange.tidbitstrivia.ui
 // to tidbitstrivia.com/data/leaderboard (free/cacheable), never RTDB.
 
 import androidx.compose.foundation.layout.Box
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -98,7 +100,7 @@ fun LeaderboardScreen(onBack: () -> Unit) {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
+    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
             Text("Leaderboard", fontSize = 28.sp, fontWeight = FontWeight.Black, color = ink)
@@ -125,11 +127,11 @@ fun LeaderboardScreen(onBack: () -> Unit) {
                     item { SectionHeader("Friends", ink) }
                     itemsIndexed(fr) { i, f ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${i + 1}", fontWeight = FontWeight.Black, color = soft, modifier = Modifier.width(30.dp))
+                            Text("${i + 1}", fontWeight = FontWeight.Black, color = soft, modifier = Modifier.widthIn(min = 30.dp))
                             Text(f.name, fontWeight = FontWeight.SemiBold, color = ink, modifier = Modifier.weight(1f))
                             if (f.uid != null && !f.me) {
                                 if (challenged.contains(f.uid)) Text("Sent", fontSize = 12.sp, color = soft, modifier = Modifier.padding(end = 8.dp))
-                                else TextButton(onClick = {
+                                else TextButton(colors = linkButtonColors(), onClick = {
                                     val uid = f.uid; val name = f.name
                                     scope.launch {
                                         val qs = buildDuelSet()
@@ -164,7 +166,7 @@ private fun SectionHeader(text: String, ink: Color) {
 private fun LbRowView(i: Int, r: LbRow, myUid: String, ink: Color, soft: Color) {
     val mine = r.uid.isNotEmpty() && r.uid == myUid   // Wave E: defendable titles
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("${i + 1}", fontWeight = FontWeight.Black, color = if (i == 0) ink else soft, modifier = Modifier.width(30.dp))
+        Text("${i + 1}", fontWeight = FontWeight.Black, color = if (i == 0) ink else soft, modifier = Modifier.widthIn(min = 30.dp))
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(r.name, fontWeight = FontWeight.SemiBold, color = ink)
             if (mine) Text(" YOU", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)

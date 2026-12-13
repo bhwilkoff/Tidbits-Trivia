@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import android.app.Activity
+import com.learningischange.tidbitstrivia.ui.theme.*
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -108,7 +110,7 @@ fun ClubPaywallScreen(onBack: () -> Unit) {
 
     LaunchedEffect(Unit) { message = null }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
@@ -132,12 +134,12 @@ fun ClubPaywallScreen(onBack: () -> Unit) {
                         // clear the busy state once isClub flips (or after a beat either way).
                     }
                 })
-            TextButton(onClick = {
+            TextButton(colors = linkButtonColors(), onClick = {
                 scope.launch {
                     Billing.restore()
                     message = if (Entitlement.isClub) null else "No purchase found to restore."
                 }
-            }) { Text("Restore Purchases", color = Pops.blue) }
+            }) { Text("Restore Purchases", color = accentText(Pops.blue)) }
             // R-MON-2 — an existing membership unlocks by SIGNING IN, never a code field.
             // Worded neutrally (no external-purchase steering).
             Text("Already have Tidbits Club? Sign in with the same account and it unlocks here.",
@@ -167,11 +169,11 @@ private fun LegalFooter(context: Context, soft: Color) {
             "one-time purchase for lifetime access — it does not renew.",
             fontSize = 11.sp, color = soft, textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            TextButton(onClick = { open("https://tidbitstrivia.com/terms.html") }) {
-                Text("Terms of Use", color = Pops.blue, fontSize = 12.sp)
+            TextButton(colors = linkButtonColors(), onClick = { open("https://tidbitstrivia.com/terms.html") }) {
+                Text("Terms of Use", color = accentText(Pops.blue), fontSize = 12.sp)
             }
-            TextButton(onClick = { open("https://tidbitstrivia.com/privacy.html") }) {
-                Text("Privacy Policy", color = Pops.blue, fontSize = 12.sp)
+            TextButton(colors = linkButtonColors(), onClick = { open("https://tidbitstrivia.com/privacy.html") }) {
+                Text("Privacy Policy", color = accentText(Pops.blue), fontSize = 12.sp)
             }
         }
     }
@@ -181,7 +183,7 @@ private fun LegalFooter(context: Context, soft: Color) {
 private fun Hero(ink: Color, soft: Color) {
     ChunkyCard(fill = Pops.blue.copy(alpha = 0.14f)) {
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Filled.Star, null, tint = Pops.blue, modifier = Modifier.height(44.dp).width(44.dp))
+            Icon(Icons.Filled.Star, null, tint = accentText(Pops.blue), modifier = Modifier.height(44.dp).width(44.dp))
             Spacer(Modifier.height(8.dp))
             Text("Get better, not just play more", fontSize = 22.sp, fontWeight = FontWeight.Black,
                 color = ink, textAlign = TextAlign.Center)
@@ -198,7 +200,7 @@ private fun Hero(ink: Color, soft: Color) {
 private fun MemberBanner(soft: Color) {
     ChunkyCard(fill = MaterialTheme.colorScheme.surfaceVariant) {
         Column(Modifier.padding(20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Filled.CheckCircle, null, tint = Pops.mint, modifier = Modifier.height(36.dp).width(36.dp))
+            Icon(Icons.Filled.CheckCircle, null, tint = accentText(Pops.mint), modifier = Modifier.height(36.dp).width(36.dp))
             Spacer(Modifier.height(6.dp))
             Text("You're a Club member", fontSize = 20.sp, fontWeight = FontWeight.Black)
             Text("Thanks for backing Tidbits.", fontSize = 13.sp, color = soft)
@@ -212,7 +214,7 @@ private fun PillarList(soft: Color) {
         Column(Modifier.padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             pillars.forEach { pillar ->
                 Row(verticalAlignment = Alignment.Top) {
-                    Icon(pillar.icon, null, tint = Pops.blue, modifier = Modifier.width(26.dp).height(20.dp))
+                    Icon(pillar.icon, null, tint = accentText(Pops.blue), modifier = Modifier.width(26.dp).height(20.dp))
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(pillar.title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -234,24 +236,26 @@ private fun Plans(activity: Activity?, busyProductId: String?, onBuy: (String) -
             Billing.plans.isEmpty() -> CircularProgressIndicator(Modifier.padding(12.dp))
             else -> Billing.plans.forEach { plan ->
                 val isLifetime = plan.product == Billing.ClubProduct.LIFETIME
+                val planFill = if (isLifetime) Pops.coral else Pops.blue
+                val planOn = onAccent(planFill)
                 Button(
                     onClick = { onBuy(plan.product.id) },
                     enabled = activity != null && busyProductId == null,
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isLifetime) Pops.coral else Pops.blue,
-                        contentColor = Color.White,
+                        containerColor = planFill,
+                        contentColor = planOn,
                     ),
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(planLabel(plan.product), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
-                            planTag(plan.product)?.let { Text(it, fontSize = 11.sp, color = Color.White.copy(alpha = 0.85f)) }
+                            Text(planLabel(plan.product), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = planOn)
+                            planTag(plan.product)?.let { Text(it, fontSize = 11.sp, color = planOn.copy(alpha = 0.85f)) }
                         }
                         if (busyProductId == plan.product.id) {
-                            CircularProgressIndicator(Modifier.height(20.dp).width(20.dp), color = Color.White)
+                            CircularProgressIndicator(Modifier.height(20.dp).width(20.dp), color = planOn)
                         } else {
-                            Text(plan.formattedPrice + periodSuffix(plan.product), fontWeight = FontWeight.Black, fontSize = 18.sp, color = Color.White)
+                            Text(plan.formattedPrice + periodSuffix(plan.product), fontWeight = FontWeight.Black, fontSize = 18.sp, color = planOn)
                         }
                     }
                 }

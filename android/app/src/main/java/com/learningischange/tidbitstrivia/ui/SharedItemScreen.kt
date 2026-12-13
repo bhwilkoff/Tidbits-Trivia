@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,7 +60,7 @@ fun SharedItemScreen(id: String, onBack: () -> Unit, onPlay: () -> Unit) {
     val soft = ink.copy(alpha = 0.6f)
     val uri = LocalUriHandler.current
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
            verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
@@ -84,8 +85,8 @@ fun SharedItemScreen(id: String, onBack: () -> Unit, onPlay: () -> Unit) {
                 Text(q.answerText, fontSize = 22.sp, fontWeight = FontWeight.Black, color = ink)
                 if (q.explanation.isNotBlank()) Text(q.explanation, color = ink)
                 q.sourceUrl?.takeIf { it.isNotBlank() }?.let { url ->
-                    TextButton(onClick = { runCatching { uri.openUri(url) } }) {
-                        Text("Read on Wikipedia", color = Pops.blue, fontWeight = FontWeight.Bold)
+                    TextButton(colors = linkButtonColors(), onClick = { runCatching { uri.openUri(url) } }) {
+                        Text("Read on Wikipedia", color = accentText(Pops.blue), fontWeight = FontWeight.Bold)
                     }
                 }
             }

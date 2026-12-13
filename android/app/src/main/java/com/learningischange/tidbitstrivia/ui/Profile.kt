@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import androidx.compose.foundation.clickable
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,7 @@ fun ProfileScreen(onBack: () -> Unit, onLeaderboard: () -> Unit = {}, onDuels: (
     val soft = ink.copy(alpha = 0.6f)
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -82,7 +83,7 @@ fun ProfileScreen(onBack: () -> Unit, onLeaderboard: () -> Unit = {}, onDuels: (
         Spacer(Modifier.height(12.dp))
         Box(Modifier.clickable { PlayerIdentity.rerollAvatar() }) { ProfileAvatar(p.avatarSeed, initialsOf(p.name), 96.dp) }   // L4 cosmetics
         Text("Tap your avatar to shuffle its color", fontSize = 12.sp, color = soft)
-        TextButton(onClick = { draft = p.name; editing = true }) {
+        TextButton(colors = linkButtonColors(), onClick = { draft = p.name; editing = true }) {
             Text(p.name, fontSize = 24.sp, fontWeight = FontWeight.Black, color = ink)
         }
         Spacer(Modifier.height(8.dp))
@@ -129,7 +130,7 @@ fun ProfileScreen(onBack: () -> Unit, onLeaderboard: () -> Unit = {}, onDuels: (
         if (PlayerIdentity.signedIn) {
             Text("✓ Signed in — your records sync to every device", color = soft, fontSize = 14.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            TextButton(onClick = { scope.launch { runCatching { PlayerIdentity.signOut() } } },
+            TextButton(colors = linkButtonColors(), onClick = { scope.launch { runCatching { PlayerIdentity.signOut() } } },
                 modifier = Modifier.fillMaxWidth()) { Text("Sign out") }
         } else if (webClientId != "TODO_ENABLE_GOOGLE_IN_FIREBASE") {
             Text("Save your progress", fontSize = 18.sp, fontWeight = FontWeight.Black, color = ink)
@@ -151,8 +152,8 @@ fun ProfileScreen(onBack: () -> Unit, onLeaderboard: () -> Unit = {}, onDuels: (
         // the player signed in — the anonymous account IS an account, and it holds their
         // rating, streak and board rows.
         Spacer(Modifier.height(10.dp))
-        TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("Delete account", color = Pops.coral)
+        TextButton(colors = linkButtonColors(), onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Delete account", color = accentText(Pops.coral))
         }
     }
 
@@ -169,8 +170,8 @@ fun ProfileScreen(onBack: () -> Unit, onLeaderboard: () -> Unit = {}, onDuels: (
                 OutlinedTextField(value = draft, onValueChange = { draft = it }, singleLine = true,
                     label = { Text("Name") })
             },
-            confirmButton = { TextButton(onClick = { PlayerIdentity.rename(draft); editing = false }) { Text("Save") } },
-            dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancel") } })
+            confirmButton = { TextButton(colors = linkButtonColors(), onClick = { PlayerIdentity.rename(draft); editing = false }) { Text("Save") } },
+            dismissButton = { TextButton(colors = linkButtonColors(), onClick = { editing = false }) { Text("Cancel") } })
     }
 }
 

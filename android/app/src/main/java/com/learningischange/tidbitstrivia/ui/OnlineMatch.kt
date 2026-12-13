@@ -1,12 +1,14 @@
 package com.learningischange.tidbitstrivia.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -135,7 +137,7 @@ fun OnlineMatchScreen(store: Store, onDone: () -> Unit) {
 
 @Composable
 private fun Center(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center,
+    Column(Modifier.fillMaxSize().readable().padding(24.dp), verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally, content = content)
 }
 
@@ -143,7 +145,7 @@ private fun Center(content: @Composable androidx.compose.foundation.layout.Colum
 private fun OnlineLobby(roomId: String, isLeader: Boolean, roster: Map<String, FirebaseNet.Player>,
                         onStart: () -> Unit, onLeave: () -> Unit) {
     val enough = roster.size >= 2
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Online Match", fontSize = 30.sp, fontWeight = FontWeight.Black)
         Text(if (enough) "Ready when you are." else "Waiting for another player to join…",
@@ -163,8 +165,8 @@ private fun OnlineLobby(roomId: String, isLeader: Boolean, roster: Map<String, F
             }
         }
         if (isLeader) {
-            Button(onClick = onStart, enabled = enough, modifier = Modifier.fillMaxWidth().height(52.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) {
+            Button(onClick = onStart, enabled = enough, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) {
                 Text("Start the Match", fontWeight = FontWeight.Bold)
             }
         } else {
@@ -173,7 +175,7 @@ private fun OnlineLobby(roomId: String, isLeader: Boolean, roster: Map<String, F
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
         }
-        TextButton(onClick = onLeave) { Text("Leave") }
+        TextButton(colors = linkButtonColors(), onClick = onLeave) { Text("Leave") }
     }
 }
 
@@ -181,7 +183,7 @@ private fun OnlineLobby(roomId: String, isLeader: Boolean, roster: Map<String, F
 private fun OnlineStandings(roster: Map<String, FirebaseNet.Player>, onDone: () -> Unit) {
     val ranked = roster.entries.sortedByDescending { it.value.score }
     val won = ranked.firstOrNull()?.key == FirebaseNet.uid
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(20.dp))
         Text(if (won) "You won! 🎉" else "${ranked.firstOrNull()?.value?.name ?: "Opponent"} takes it",
@@ -196,6 +198,6 @@ private fun OnlineStandings(roster: Map<String, FirebaseNet.Player>, onDone: () 
                 }
             }
         }
-        TextButton(onClick = onDone) { Text("Done") }
+        TextButton(colors = linkButtonColors(), onClick = onDone) { Text("Done") }
     }
 }

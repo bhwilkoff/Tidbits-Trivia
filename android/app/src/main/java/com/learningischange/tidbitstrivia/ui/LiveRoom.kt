@@ -1,6 +1,8 @@
 package com.learningischange.tidbitstrivia.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.sizeIn
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.horizontalScroll
@@ -180,7 +184,7 @@ fun LiveRoomScreen(code: String, team: String, onDone: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp)) {
         if (joined) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -196,7 +200,7 @@ fun LiveRoomScreen(code: String, team: String, onDone: () -> Unit) {
 
         when {
             error != null && !joined -> Centered {
-                Text(error!!, color = Pops.coral, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(error!!, color = accentText(Pops.coral), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = onDone) { Text("Back") }
             }
@@ -218,12 +222,12 @@ fun LiveRoomScreen(code: String, team: String, onDone: () -> Unit) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(c.name, fontWeight = FontWeight.SemiBold, color = ink, modifier = Modifier.weight(1f))
                             if (com.learningischange.tidbitstrivia.data.PlayerIdentity.isFriend(c.uid)) Text("Added", fontSize = 13.sp, color = soft)
-                            else TextButton(onClick = { com.learningischange.tidbitstrivia.data.PlayerIdentity.addFriend(c.uid, c.name) }) { Text("Add", color = Pops.blue) }
+                            else TextButton(colors = linkButtonColors(), onClick = { com.learningischange.tidbitstrivia.data.PlayerIdentity.addFriend(c.uid, c.name) }) { Text("Add", color = accentText(Pops.blue)) }
                         }
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = onDone, colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Done") }
+                Button(onClick = onDone, colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Done") }
             }
             p == null || meta?.state == "lobby" -> Centered {
                 Badge("YOU'RE IN", Pops.mint)
@@ -423,7 +427,7 @@ private fun JokerInput(rounds: List<FirebaseNet.JokerRound>, current: Int?, onPi
     if (rounds.isEmpty()) return
     Column(Modifier.fillMaxWidth()
         .background(Pops.yellow.copy(alpha = 0.25f), RoundedCornerShape(12.dp)).padding(12.dp)) {
-        Text(if (current != null) "YOUR JOKER · ROUND ${current + 1}" else "YOUR JOKER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Pops.coral)
+        Text(if (current != null) "YOUR JOKER · ROUND ${current + 1}" else "YOUR JOKER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = accentText(Pops.coral))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             rounds.forEach { r ->
                 FilterChip(selected = current == r.index, onClick = { onPick(r.index) }, label = { Text(r.title) })
@@ -440,7 +444,7 @@ private fun WagerInput(score: Int, wager: Int, onChange: (Int) -> Unit) {   // W
     val maxBet = score.coerceAtLeast(0)
     Column(Modifier.fillMaxWidth()
         .background(Pops.coral.copy(alpha = 0.12f), RoundedCornerShape(12.dp)).padding(12.dp)) {
-        Text("YOUR WAGER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Pops.coral)
+        Text("YOUR WAGER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = accentText(Pops.coral))
         if (maxBet == 0) {
             Text("No points to wager yet.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
         } else {
@@ -457,7 +461,7 @@ private fun Centered(content: @Composable () -> Unit) {
 
 @Composable
 private fun Badge(text: String, color: Color) {
-    Text(text, color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.sp,
+    Text(text, color = onAccent(color), fontWeight = FontWeight.Black, fontSize = 13.sp,
         modifier = Modifier.background(color, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp))
 }
 
@@ -465,11 +469,11 @@ private fun Badge(text: String, color: Color) {
 private fun OptionRow(i: Int, opt: String, chosen: Boolean, correct: Boolean, wrong: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val bg = when {
         correct -> Pops.mint
-        wrong -> Color(0xFFF3D1CD)
+        wrong -> WrongTint
         chosen -> Pops.blue.copy(alpha = 0.18f)
         else -> MaterialTheme.colorScheme.surface
     }
-    val fg = if (correct) Color.White else MaterialTheme.colorScheme.onSurface
+    val fg = if (correct) InkFixed else MaterialTheme.colorScheme.onSurface
     Row(
         Modifier.fillMaxWidth()
             .background(bg, RoundedCornerShape(16.dp))
@@ -478,11 +482,14 @@ private fun OptionRow(i: Int, opt: String, chosen: Boolean, correct: Boolean, wr
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("${i + 1}", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.size(26.dp).background(MaterialTheme.colorScheme.onSurface, RoundedCornerShape(8.dp)).padding(top = 3.dp))
+        Box(Modifier.sizeIn(minWidth = 26.dp, minHeight = 26.dp).background(MaterialTheme.colorScheme.onSurface, RoundedCornerShape(8.dp)).padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center) {
+            Text("${i + 1}", color = MaterialTheme.colorScheme.surface, fontWeight = FontWeight.Black, fontSize = 14.sp)
+        }
         Spacer(Modifier.width(12.dp))
-        Text(opt, color = fg, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Text(opt, color = fg, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        if (correct || wrong) Icon(if (correct) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
+            contentDescription = if (correct) "Correct answer" else "Your answer, wrong", tint = InkFixed)
     }
 }
 
@@ -500,7 +507,7 @@ private fun NumericAnswer(spec: FirebaseNet.LiveNumeric, qid: String, locked: Bo
         Slider(value = value.toFloat(), onValueChange = { value = it.toDouble() },
             valueRange = spec.min.toFloat()..spec.max.toFloat(), enabled = !locked && !sent)
         if (!sent) Button(onClick = { sent = true; onSubmit(value) }, enabled = !locked, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Submit", fontWeight = FontWeight.Bold) }
+            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Submit", fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -513,7 +520,7 @@ private fun TextAnswer(qid: String, locked: Boolean, onSubmit: (String) -> Unit)
             singleLine = true, enabled = !locked && !sent, modifier = Modifier.fillMaxWidth())
         if (!sent) Button(onClick = { val t = text.trim(); if (t.isNotEmpty()) { sent = true; onSubmit(t) } },
             enabled = !locked, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Submit", fontWeight = FontWeight.Bold) }
+            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Submit", fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -532,7 +539,7 @@ private fun EnumerateAnswer(target: Int, qid: String, locked: Boolean, onSubmit:
                 Button(onClick = { val t = entry.trim(); if (t.isNotEmpty() && items.none { it.equals(t, true) }) { items = items + t; entry = "" } }, enabled = !locked && entry.isNotBlank()) { Text("Add") }
             }
             Button(onClick = { sent = true; onSubmit(items) }, enabled = !locked && items.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Done", fontWeight = FontWeight.Bold) }
+                colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Done", fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -560,7 +567,7 @@ private fun OrderingAnswer(items: List<String>, qid: String, locked: Boolean, on
             }
         }
         if (!sent) Button(onClick = { sent = true; onSubmit(order) }, enabled = !locked, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Submit", fontWeight = FontWeight.Bold) }
+            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Submit", fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -576,7 +583,7 @@ private fun MatchingAnswer(keys: List<String>, values: List<String>, qid: String
             Row(Modifier.fillMaxWidth().border(2.dp, ink.copy(alpha = 0.12f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(key, color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Box {
-                    TextButton(onClick = { if (!locked && !sent) expanded = true }) {
+                    TextButton(colors = linkButtonColors(), onClick = { if (!locked && !sent) expanded = true }) {
                         Text(if (pairs[i] >= 0) values[pairs[i]] else "Choose…", color = if (pairs[i] >= 0) Pops.blue else ink.copy(alpha = 0.6f))
                     }
                     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -588,7 +595,7 @@ private fun MatchingAnswer(keys: List<String>, values: List<String>, qid: String
             }
         }
         if (!sent) Button(onClick = { sent = true; onSubmit(pairs) }, enabled = !locked && pairs.none { it < 0 }, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Submit", fontWeight = FontWeight.Bold) }
+            colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Submit", fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -610,12 +617,12 @@ fun LiveRecapSection(book: com.learningischange.tidbitstrivia.data.LiveRecapBook
                 Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(MaterialTheme.colorScheme.surfaceVariant, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(12.dp)) {
                     Text(e.prompt, fontWeight = FontWeight.Bold, color = ink)
                     Text("You got it: ${e.answer ?: ""}", fontSize = 13.sp, color = soft)
-                    TextButton(onClick = {
+                    TextButton(colors = linkButtonColors(), onClick = {
                         val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                             type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, com.learningischange.tidbitstrivia.data.LiveRecapBook.howDidYouKnowText(e))
                         }
                         runCatching { context.startActivity(android.content.Intent.createChooser(send, "How did you know that?")) }
-                    }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) { Text("How did you know that? · Share", color = Pops.blue, fontWeight = FontWeight.Bold) }
+                    }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) { Text("How did you know that? · Share", color = accentText(Pops.blue), fontWeight = FontWeight.Bold) }
                 }
             }
         }

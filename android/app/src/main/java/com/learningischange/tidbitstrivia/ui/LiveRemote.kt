@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import androidx.compose.foundation.layout.*
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -63,7 +64,7 @@ fun LiveRemoteScreen(initialCode: String, onDone: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).then(tvOverscan()),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.control).padding(20.dp).then(tvOverscan()),
            verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (!paired) {
             Text("Drive the night", fontSize = 28.sp, fontWeight = FontWeight.Black)
@@ -74,11 +75,11 @@ fun LiveRemoteScreen(initialCode: String, onDone: () -> Unit) {
             OutlinedTextField(value = pin, onValueChange = { pin = it.filter { c -> c.isDigit() }.take(6); error = null },
                 label = { Text("PIN") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            error?.let { Text(it, color = Pops.coral, fontWeight = FontWeight.Bold) }
+            error?.let { Text(it, color = accentText(Pops.coral), fontWeight = FontWeight.Bold) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = onDone) { Text("Cancel") }
                 Button(onClick = { scope.launch { pair() } }, enabled = code.length == 4 && pin.length == 6, modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = Color.White)) { Text("Pair") }
+                    colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) { Text("Pair") }
             }
             Text("The PIN is on the host screen, not the projector — the room code alone cannot drive the show.",
                 fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -89,14 +90,14 @@ fun LiveRemoteScreen(initialCode: String, onDone: () -> Unit) {
             Text(p?.prompt?.takeIf { it.isNotBlank() } ?: "Waiting for the host…", fontSize = 24.sp, fontWeight = FontWeight.Black)
             if (p?.phase == "reveal") {
                 val a = p.options?.getOrNull(p.answerIndex ?: -1) ?: p.answer
-                a?.let { Text("Answer: $it", color = Pops.mint, fontWeight = FontWeight.Bold) }
+                a?.let { Text("Answer: $it", color = accentText(Pops.mint), fontWeight = FontWeight.Bold) }
             }
             Spacer(Modifier.height(8.dp))
             @Composable fun Verb(label: String, verb: String, fill: Color, text: Color, modifier: Modifier) =
-                Button(onClick = { scope.launch { send(verb) } }, modifier = modifier.height(72.dp),
+                Button(onClick = { scope.launch { send(verb) } }, modifier = modifier.heightIn(min = 72.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = text)) { Text(label, fontSize = 18.sp, fontWeight = FontWeight.Black) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Verb("Reveal", "reveal", Pops.coral, Color.White, Modifier.weight(1f))
+                Verb("Reveal", "reveal", Pops.coral, onAccent(Pops.coral), Modifier.weight(1f))
                 Verb("Next", "next", MaterialTheme.colorScheme.onSurface, MaterialTheme.colorScheme.surface, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -104,7 +105,7 @@ fun LiveRemoteScreen(initialCode: String, onDone: () -> Unit) {
                 Verb("Scores", "scores", MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
             }
             note?.let { Text(it, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)) }
-            TextButton(onClick = onDone) { Text("Done") }
+            TextButton(colors = linkButtonColors(), onClick = onDone) { Text("Done") }
         }
     }
 }

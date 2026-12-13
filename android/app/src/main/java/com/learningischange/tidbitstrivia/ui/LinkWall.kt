@@ -1,6 +1,9 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.learningischange.tidbitstrivia.ui
 
 import android.content.Context
+import com.learningischange.tidbitstrivia.ui.theme.*
 import android.content.Intent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -8,6 +11,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.runtime.key
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +46,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -94,7 +108,7 @@ private fun initSession(store: Store, day: String, puzzle: LinkWall.LinkWallPuzz
 
 @Composable
 fun LinkWallScreen(store: Store, onBack: () -> Unit, onClub: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
+    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
         LinkWallHeader(onBack)
         Spacer(Modifier.height(8.dp))
         when {
@@ -138,7 +152,7 @@ fun LinkWallScreen(store: Store, onBack: () -> Unit, onClub: () -> Unit) {
 @Composable
 private fun LinkWallHeader(onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onBack) { Text("‹ Back") }
+        TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
         Text("Link Wall", fontSize = 24.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
     }
 }
@@ -147,7 +161,7 @@ private fun LinkWallHeader(onBack: () -> Unit) {
 private fun LinkWallPaywall(onClub: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
     val soft = ink.copy(alpha = 0.6f)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable()) {
         ChunkyCard { Column(Modifier.padding(18.dp)) { Text(LinkWall.previewLine(), fontWeight = FontWeight.Bold) } }
         Spacer(Modifier.height(14.dp))
         ChunkyCard(fill = Pops.grape.copy(alpha = 0.12f)) {
@@ -244,12 +258,13 @@ private fun LinkWallBoard(store: Store, session: LinkWallSession, onSessionChang
         }
     }
 
-    val rows = (session.remaining.size + 3) / 4
-    val tileHeight = 72.dp
+    // ANDROID-DESIGN §10.5: 4 columns, 2 from 130% text, 1 from 180%; a tile grows to fit its
+    // words (no fixed height, no line cap), and every tile in a row matches the tallest.
+    val fs = fontScale()
+    val cols = when { fs >= 1.8f -> 1; fs >= 1.3f -> 2; else -> 4 }
     val gap = 8.dp
-    val gridHeight = if (rows <= 0) 0.dp else tileHeight * rows + gap * (rows - 1)
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable()) {
         Text("Find the four groups of four.", color = ink.copy(alpha = 0.6f), fontSize = 14.sp)
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -265,37 +280,42 @@ private fun LinkWallBoard(store: Store, session: LinkWallSession, onSessionChang
         Spacer(Modifier.height(12.dp))
         session.solved.forEach { g -> LinkWallGroupRow(g); Spacer(Modifier.height(8.dp)) }
 
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
-            modifier = Modifier.fillMaxWidth().height(gridHeight).offset(x = shakeOffset.value.dp),
-            horizontalArrangement = Arrangement.spacedBy(gap),
-            verticalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            items(session.remaining, key = { it }) { tile ->
-                val selected = tile in session.selected
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (selected) ink.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant,
-                    border = BorderStroke(2.dp, if (selected) ink else ink.copy(alpha = 0.25f)),
-                    modifier = Modifier.height(tileHeight).clickable { toggleTile(tile) },
-                ) {
-                    Box(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
-                        Text(tile, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
-                            textAlign = TextAlign.Center, maxLines = 4, color = ink)
+        Column(Modifier.fillMaxWidth().offset(x = shakeOffset.value.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
+            session.remaining.chunked(cols).forEach { row ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { tile ->
+                        key(tile) {
+                            val selected = tile in session.selected
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (selected) ink.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(if (selected) 3.dp else 2.dp, if (selected) ink else ink.copy(alpha = 0.35f)),
+                                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 72.dp)
+                                    .toggleable(value = selected, role = Role.Checkbox) { toggleTile(tile) },
+                            ) {
+                                Box(Modifier.padding(6.dp), contentAlignment = Alignment.Center) {
+                                    // A long word hyphenates at a syllable instead of breaking mid-letter.
+                                    Text(tile, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
+                                        textAlign = TextAlign.Center, color = ink,
+                                        style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph))
+                                }
+                            }
+                        }
                     }
+                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
         if (oneAway) {
             Spacer(Modifier.height(8.dp))
-            Text("One away…", fontWeight = FontWeight.Black, color = Pops.coral, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("One away…", fontWeight = FontWeight.Black, color = accentText(Pops.coral), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
         Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = { onSessionChange(session.copy(selected = emptyList())) }, enabled = session.selected.isNotEmpty()) { Text("Deselect All") }
             OutlinedButton(onClick = { onSessionChange(session.copy(remaining = session.remaining.shuffled())) }) { Text("Shuffle") }
             Button(onClick = { submit() }, enabled = session.selected.size == 4,
-                colors = ButtonDefaults.buttonColors(containerColor = Pops.grape, contentColor = Color.White)) { Text("Submit") }
+                colors = ButtonDefaults.buttonColors(containerColor = Pops.grape, contentColor = onAccent(Pops.grape))) { Text("Submit") }
         }
         Spacer(Modifier.height(20.dp))
     }
@@ -319,7 +339,7 @@ private fun LinkWallResultView(session: LinkWallSession, onDone: () -> Unit) {
     val result = session.result
     val ink = MaterialTheme.colorScheme.onSurface
     val tint = if (result.won) Pops.mint else Pops.coral
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable()) {
         ChunkyCard(fill = tint.copy(alpha = 0.16f), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 22.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(if (result.won) Icons.Filled.CheckCircle else Icons.Filled.Cancel, null, tint = tint, modifier = Modifier.height(36.dp).width(36.dp))
@@ -355,8 +375,8 @@ private fun LinkWallResultView(session: LinkWallSession, onDone: () -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         Button(onClick = { shareLinkWall(context, session) }, modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Pops.blue, contentColor = Color.White)) { Text("Share") }
-        TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+            colors = ButtonDefaults.buttonColors(containerColor = Pops.blue, contentColor = onAccent(Pops.blue))) { Text("Share") }
+        TextButton(colors = linkButtonColors(), onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Done") }
         Spacer(Modifier.height(20.dp))
     }
 }

@@ -1,6 +1,7 @@
 package com.learningischange.tidbitstrivia.ui
 
 import android.content.Intent
+import com.learningischange.tidbitstrivia.ui.theme.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -90,7 +91,7 @@ fun PartyContainer(store: Store, onExit: () -> Unit) {
 
 @Composable
 private fun PartySetup(names: List<String>, onNames: (List<String>) -> Unit, onCancel: () -> Unit, onStart: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Pass & Play", fontSize = 28.sp, fontWeight = FontWeight.Black)
         Text("2–4 players, one phone, the same questions. Take turns; pass the phone when it's the next player's go.",
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -109,7 +110,7 @@ private fun PartySetup(names: List<String>, onNames: (List<String>) -> Unit, onC
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = onCancel) { Text("Cancel") }
             Button(onClick = onStart, enabled = names.all { it.isNotBlank() },
-                colors = ButtonDefaults.buttonColors(containerColor = Pops.grape, contentColor = Color.White)) { Text("Start") }
+                colors = ButtonDefaults.buttonColors(containerColor = Pops.grape, contentColor = onAccent(Pops.grape))) { Text("Start") }
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -117,8 +118,8 @@ private fun PartySetup(names: List<String>, onNames: (List<String>) -> Unit, onC
 
 @Composable
 private fun Handoff(name: String, num: Int, total: Int, onBegin: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(96.dp).background(Pops.at(num), CircleShape).border(BorderStroke(3.dp, Ink), CircleShape), contentAlignment = Alignment.Center) {
+    Column(Modifier.fillMaxSize().readable(ReadableWidth.control).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Box(Modifier.size(96.dp).background(Pops.at(num), CircleShape).border(BorderStroke(3.dp, Edge), CircleShape), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.WavingHand, null, modifier = Modifier.size(44.dp), tint = Ink)
         }
         Spacer(Modifier.height(20.dp))
@@ -126,7 +127,7 @@ private fun Handoff(name: String, num: Int, total: Int, onBegin: () -> Unit) {
         Text(name, fontWeight = FontWeight.Black, fontSize = 34.sp, textAlign = TextAlign.Center)
         Text("Player $num of $total", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         Spacer(Modifier.height(28.dp))
-        Button(onClick = onBegin, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White)) {
+        Button(onClick = onBegin, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = OnInk)) {
             Text("I'm $name — Begin", fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
     }
@@ -135,7 +136,7 @@ private fun Handoff(name: String, num: Int, total: Int, onBegin: () -> Unit) {
 @Composable
 private fun PartyTurn(playerName: String, qNumber: Int, qTotal: Int, question: Question, chosen: Int?, onPick: (Int) -> Unit, onNext: () -> Unit) {
     val revealed = chosen != null
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(playerName, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
             AssistChip(onClick = {}, label = { Text("$qNumber / $qTotal") })
@@ -152,13 +153,13 @@ private fun PartyTurn(playerName: String, qNumber: Int, qTotal: Int, question: Q
             PartyAnswer(opt, state, !revealed) { onPick(i) }
         }
         if (revealed) {
-            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceVariant, border = BorderStroke(2.5.dp, Ink), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceVariant, border = BorderStroke(2.5.dp, Edge), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(if (chosen == question.correctIndex) "Nice — you knew it." else "Now you know.", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     if (question.explanation.isNotEmpty()) Text(question.explanation)
                 }
             }
-            Button(onClick = onNext, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White)) {
+            Button(onClick = onNext, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = OnInk)) {
                 Text(if (qNumber >= qTotal) "Done — pass it on" else "Next")
             }
         }
@@ -169,8 +170,8 @@ private fun PartyTurn(playerName: String, qNumber: Int, qTotal: Int, question: Q
 @Composable
 private fun PartyAnswer(text: String, state: AnswerVisual, enabled: Boolean, onClick: () -> Unit) {
     val bg = when (state) { AnswerVisual.CORRECT -> Pops.mint; AnswerVisual.WRONG -> Pops.coral; else -> MaterialTheme.colorScheme.surface }
-    val fg = when (state) { AnswerVisual.CORRECT -> Ink; AnswerVisual.WRONG -> Color.White; else -> MaterialTheme.colorScheme.onSurface }
-    Surface(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(14.dp), color = bg, border = BorderStroke(2.5.dp, Ink), modifier = Modifier.fillMaxWidth()) {
+    val fg = when (state) { AnswerVisual.CORRECT, AnswerVisual.WRONG -> InkFixed; else -> MaterialTheme.colorScheme.onSurface }
+    Surface(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(14.dp), color = bg, border = BorderStroke(2.5.dp, Edge), modifier = Modifier.fillMaxWidth()) {
         Text(text, Modifier.padding(16.dp), color = fg, fontWeight = FontWeight.Bold, fontSize = 17.sp)
     }
 }
@@ -188,10 +189,10 @@ private fun Scoreboard(names: List<String>, scores: IntArray, corrects: IntArray
         winners.size == names.size -> "\uD83E\uDD1D It's a tie!"
         else -> "\uD83E\uDD1D Tie \u2014 ${winners.joinToString(" & ") { names[it] }}"
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(headline, fontWeight = FontWeight.Black, fontSize = 26.sp, textAlign = TextAlign.Center)
         ranked.forEachIndexed { rank, p ->
-            Surface(shape = RoundedCornerShape(18.dp), color = if (scores[p] == topScore) Pops.yellow.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surface, border = BorderStroke(2.5.dp, Ink), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(18.dp), color = if (scores[p] == topScore) Pops.yellow.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surface, border = BorderStroke(2.5.dp, Edge), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("${rank + 1}", fontWeight = FontWeight.Black, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                     Column(Modifier.weight(1f)) {
@@ -202,8 +203,8 @@ private fun Scoreboard(names: List<String>, scores: IntArray, corrects: IntArray
                 }
             }
         }
-        Button(onClick = onShare, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Pops.blue, contentColor = Color.White)) { Text("Share") }
+        Button(onClick = onShare, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Pops.blue, contentColor = onAccent(Pops.blue))) { Text("Share") }
         Button(onClick = onRematch, modifier = Modifier.fillMaxWidth()) { Text("Rematch") }
-        TextButton(onClick = onDone) { Text("Done") }
+        TextButton(colors = linkButtonColors(), onClick = onDone) { Text("Done") }
     }
 }

@@ -3,4 +3,6 @@
     <color name="brand_primary">#FFFF5C5C</color>
     <color name="brand_background">#FFFF746F</color>
     <color name="brand_surface">#FFFFFFFF</color>
+    <!-- The page canvas behind the first frame (DARK-MODE-DESIGN §4 `bg`). -->
+    <color name="page_background">#FFFBF3E4</color>
 </resources>

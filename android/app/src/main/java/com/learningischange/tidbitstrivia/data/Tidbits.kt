@@ -172,6 +172,8 @@ object Night {
         Preset("Pub Night", "5 rounds · ~22 questions", listOf("classic" to 6, "pictureId" to 4, "thisOrThat" to 4, "closestCall" to 4, "oddOneOut" to 4)),
         Preset("The Works", "Every question type · ~28", listOf("classic" to 4, "pictureId" to 4, "thisOrThat" to 4, "closestCall" to 4, "ordering" to 4, "matching" to 4, "typeAnswer" to 4, "oddOneOut" to 4, "enumerate" to 2)),
     )
+    /** The plan the tidbits_night_host QA hook hosts. Kinds are [kinds] keys, case and all. */
+    val hookPlan = listOf("classic" to 5, "oddOneOut" to 5)
 }
 
 // Stake mode's fixed confidence-chip budget (sum of count == Mode.STAKE.count).
@@ -907,6 +909,8 @@ class JsonQuestionSet(private val asset: String) {
          *  Context through GameState's six call sites. */
         private var app: Context? = null
         fun init(context: Context) { app = context.applicationContext }
+        /** JVM-test seam: opens an asset by name when there is no Context. */
+        internal var testAssetOpener: ((String) -> java.io.InputStream)? = null
     }
 
     /** Load on FIRST USE rather than at app boot.
@@ -921,7 +925,8 @@ class JsonQuestionSet(private val asset: String) {
      *  A no-op once loaded, so repeated calls in a round cost nothing. */
     suspend fun ensure() {
         if (loaded) return
-        app?.let { runCatching { load(it) } }
+        app?.let { ctx -> runCatching { load { ctx.assets.open(it) } } }
+            ?: testAssetOpener?.let { runCatching { load(it) } }
     }
 
     private var all: List<Question> = emptyList()
@@ -933,7 +938,9 @@ class JsonQuestionSet(private val asset: String) {
 
     fun question(id: String): Question? = byId[id]
 
-    suspend fun load(context: Context) = withContext(Dispatchers.IO) {
+    suspend fun load(context: Context) = load { context.assets.open(it) }
+
+    private suspend fun load(open: (String) -> java.io.InputStream) = withContext(Dispatchers.IO) {
         if (loaded) return@withContext
         runCatching {
             // STREAM the asset — never hold the whole file, and never build a whole-file DOM.
@@ -951,7 +958,7 @@ class JsonQuestionSet(private val asset: String) {
             // fidelity is unchanged — which matters, because the Matching-vs-Ordering branch in
             // [rowToQuestion] discriminates on `jsonPrimitive.isString` alone.
             val out = ArrayList<Question>()
-            context.assets.open(asset).use { stream ->
+            open(asset).use { stream ->
                 forEachQuestionRow(stream.bufferedReader()) { row ->
                     out.add(rowToQuestion(Json.parseToJsonElement(row).jsonArray))
                 }
@@ -1144,7 +1151,8 @@ suspend fun buildNightQuestions(rounds: List<Pair<String, Int>>, categoryId: Str
 }
 
 /** category → whole type pool ("mixed") → Classic backstop; never empty. */
-private fun filledType(set: JsonQuestionSet, categoryId: String, count: Int, seen: Set<String>): List<Question> {
+private suspend fun filledType(set: JsonQuestionSet, categoryId: String, count: Int, seen: Set<String>): List<Question> {
+    set.ensure()   // shape sets load lazily; an unloaded set pulls nothing and the round falls to Classic
     var qs = set.pull(categoryId, seen, count)
     if (qs.size < count && categoryId != "mixed") {
         val have = seen + qs.map { it.id }.toSet()

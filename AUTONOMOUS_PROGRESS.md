@@ -55,13 +55,13 @@ platform's pass; the rest after the four passes.
       rule in the design docs and log the decision.
 - [ ] Link Wall tiles and Expedition titles truncating: check web, Android,
       Windows, Mac
-- [doing] Ordering rows: per-row accessibility actions
+- [done] Ordering rows: per-row accessibility actions (Apple)
 - [done] Live join, night host and lobby in dark and large text on iPad and iPhone
       (the phone remote screen is still unseen)
 - [ ] VoiceOver walkthrough; Bold Text, Increase Contrast, Large Content Viewer
       on the capped HUD
 - [ ] iMessage extension seen on screen (dark, large text, the new send path)
-- [doing] Game Center: dashboard button on a device; replace the legacy GKChallenge
+- [owner] Game Center: adopt the new challenge definitions or drop challenges; dashboard button on a device; replace the legacy GKChallenge
       listener (the last compiler warning)
 - [ ] Harness: web host gets past the first-visit walkthrough; a run hosted on
       the Mac (waits on the owner's LuLu answer)

@@ -302,24 +302,33 @@ struct GameView_macOS: View {
             Dictionary(uniqueKeysWithValues: $0.enumerated().map { ($0.element, $0.offset) })
         } ?? [:]
         VStack(spacing: 8) {
-            ForEach(Array(game.currentOrder.enumerated()), id: \.offset) { i, item in
+            ForEach(Array(game.currentOrder.enumerated()), id: \.element) { i, item in
                 let correctIdx = rank[item]
                 let graded = game.phase != .playing && correctIdx != nil
                 let right = graded && correctIdx == i
                 HStack(spacing: 10) {
-                    Text("\(i + 1)").font(.system(size: 15, weight: .black, design: .rounded))
-                        .foregroundStyle(Tidbits.Palette.inkSoft).frame(width: 20)
-                    Text(item).font(Tidbits.TypeRamp.l3).frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 10) {
+                        Text("\(i + 1)").font(.system(size: 15, weight: .black, design: .rounded))
+                            .foregroundStyle(Tidbits.Palette.inkSoft).frame(width: 20)
+                        Text(item).font(Tidbits.TypeRamp.l3).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .orderingRowAccessibility(
+                        item: item, index: i, count: game.currentOrder.count,
+                        result: graded ? (right ? "correct" : "belongs at position \(correctIdx! + 1)") : nil,
+                        move: game.phase == .playing ? { up in game.moveOrderItem(i, up: up) } : nil)
                     if graded {
                         Text(right ? "✓" : "→ \(correctIdx! + 1)")
                             .font(.system(size: 14, weight: .black, design: .rounded))
                             .foregroundStyle(right ? Tidbits.Palette.mint : Tidbits.Palette.coral)
+                            .accessibilityHidden(true)   // said by the row's label
                     }
                     if game.phase == .playing {
                         Button { game.moveOrderItem(i, up: true) } label: { Image(systemName: "chevron.up") }
                             .buttonStyle(.bordered).disabled(i == 0)
+                            .accessibilityLabel("Move \(item) up")
                         Button { game.moveOrderItem(i, up: false) } label: { Image(systemName: "chevron.down") }
                             .buttonStyle(.bordered).disabled(i == game.currentOrder.count - 1)
+                            .accessibilityLabel("Move \(item) down")
                     }
                 }
                 .padding(12)

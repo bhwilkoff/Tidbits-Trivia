@@ -79,6 +79,23 @@ struct LiveEnumerateAnswer: View {
     }
 }
 
+extension View {
+    /// One VoiceOver element for a put-in-order row: the item, where it sits, and
+    /// "Move up" / "Move down" actions. `move` is nil once the order can't change.
+    func orderingRowAccessibility(item: String, index: Int, count: Int, result: String? = nil,
+                                  move: ((_ up: Bool) -> Void)?) -> some View {
+        accessibilityElement(children: .ignore)
+            .accessibilityLabel(["\(item), position \(index + 1) of \(count)", result]
+                .compactMap { $0 }.joined(separator: ", "))
+            .accessibilityActions {
+                if let move {
+                    if index > 0 { Button("Move up") { move(true) } }
+                    if index < count - 1 { Button("Move down") { move(false) } }
+                }
+            }
+    }
+}
+
 struct LiveOrderingAnswer: View {
     let items: [String]
     let locked: Bool
@@ -94,9 +111,13 @@ struct LiveOrderingAnswer: View {
             Text("Put them in order (top = first).").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             ForEach(Array(order.enumerated()), id: \.element) { pos, idx in
                 HStack(spacing: 10) {
-                    Text("\(pos + 1).").scaledFont(15, weight: .black).foregroundStyle(Tidbits.Palette.inkSoft)
-                    Text(items[idx]).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                    Spacer(minLength: 0)
+                    HStack(spacing: 10) {
+                        Text("\(pos + 1).").scaledFont(15, weight: .black).foregroundStyle(Tidbits.Palette.inkSoft)
+                        Text(items[idx]).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
+                        Spacer(minLength: 0)
+                    }
+                    .orderingRowAccessibility(item: items[idx], index: pos, count: order.count,
+                                              move: locked || sent ? nil : { up in move(pos, up ? -1 : 1) })
                     if !locked && !sent {
                         Button { move(pos, -1) } label: { Image(systemName: "chevron.up").expandedHitTarget(horizontal: 10, vertical: 12) }
                             .disabled(pos == 0).buttonStyle(.plain).accessibilityLabel("Move \(items[idx]) up")

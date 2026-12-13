@@ -501,12 +501,17 @@ struct GamePlayView: View {
                     Text(item).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .orderingRowAccessibility(
+                    item: item, index: idx, count: game.currentOrder.count,
+                    result: placed ? (right ? "correct" : "belongs at position \(correctIdx! + 1)") : nil,
+                    move: live ? { up in game.moveOrderItem(idx, up: up) } : nil)
                 HStack(spacing: 10) {
                     if placed {
                         // Right where it belongs, or the position it should have taken.
                         Text(right ? "✓" : "→ \(correctIdx! + 1)")
                             .scaledFont(15, weight: .black, design: .rounded)
                             .foregroundStyle(right ? Tidbits.Palette.mint : Tidbits.Palette.coral)
+                            .accessibilityHidden(true)   // said by the row's label
                     }
                     if live {
                         // §14.6: 44pt targets, named for VoiceOver.

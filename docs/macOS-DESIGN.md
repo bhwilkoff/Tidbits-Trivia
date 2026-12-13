@@ -618,6 +618,11 @@ window root" on Mac; `macos-platform-patterns`.)
 Core. Input is pointer + keyboard (number keys pick MCQ options, Return
 submits, Esc closes) — the Mac idiom of the same verbs, not touch.
 
+3.3 **Relaxed timer** (Decision 065, iOS-DESIGN §14.9): a `Toggle` under
+Settings > Gameplay, off by default. It doubles solo per-question clocks only;
+CPU matches, the Daily, Time Attack and Tidbits Live (including its solo
+preview) keep theirs, and the extra time never adds points.
+
 ## §4 — Records (binding)
 
 4.1 **Records is a dashboard, not a ledger** — build it to iOS-DESIGN

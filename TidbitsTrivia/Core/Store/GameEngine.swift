@@ -92,6 +92,23 @@ final class GameEngine {
     private var globalDeadline: Date?
     private var ticker: Task<Void, Never>?
 
+    // Relaxed timer (Decision 065): read once as each game starts, and never for a
+    // game whose clock someone else shares (CPU, duel, a live-night rehearsal).
+    private var relaxed = false
+    private let relaxedTimerSetting: () -> Bool
+
+    init(relaxedTimer: @escaping () -> Bool = { GameSettings.relaxedTimer }) {
+        relaxedTimerSetting = relaxedTimer
+    }
+
+    /// Doubles a per-question clock when relaxed. Never the Daily (it feeds a shared
+    /// board), never a global clock (Time Attack's clock IS the score), never a
+    /// host-paced night. Scoring is untouched: speed is measured against the mode's
+    /// standard `perQuestionSeconds`, so the extra time earns nothing.
+    var clockScale: Double {
+        relaxed && !hostPaced && mode != .daily && mode.globalClockSeconds == nil ? 2 : 1
+    }
+
     var current: Question? { questions.indices.contains(index) ? questions[index] : nil }
     var progress: Double {
         guard mode == .classic || mode == .daily else { return 0 }
@@ -124,8 +141,9 @@ final class GameEngine {
     /// The clock budget to DISPLAY for the current question — shape-derived for a
     /// Trivia Night (which mixes shapes), the flat per-mode value otherwise.
     var displayClockBudget: Double {
-        if mode == .barTrivia || mode == .mix { return Self.shapeBudget(current) }
-        return mode.perQuestionSeconds ?? mode.globalClockSeconds ?? 30
+        if let global = mode.globalClockSeconds { return global }
+        if mode == .barTrivia || mode == .mix { return Self.shapeBudget(current) * clockScale }
+        return (mode.perQuestionSeconds ?? 30) * clockScale
     }
 
     // MARK: Lifecycle
@@ -145,13 +163,14 @@ final class GameEngine {
         beginQuestion()
     }
 
-    func start(mode: GameMode, category: TriviaCategory, review: [Question] = [], dailyDay: String? = nil) async {
+    func start(mode: GameMode, category: TriviaCategory, review: [Question] = [], dailyDay: String? = nil,
+               sharedClock: Bool = false) async {
         self.mode = mode
         self.category = category
         self.dailyDay = mode == .daily ? (dailyDay ?? QuestionProvider.dayKey()) : nil
         phase = .loading
         triedLoad = true
-        reset()
+        reset(sharedClock: sharedClock)
         var qs = await QuestionProvider.shared.questions(mode: mode, category: category, dailyDay: dailyDay)
         // Store-screenshot runs must never roll dice (R-SHOT-3, docs/STORE-SCREENSHOTS.md):
         // a random draw put a Holocaust question in the reveal slot of a listing. No-op in
@@ -174,12 +193,15 @@ final class GameEngine {
     /// Start a game from a pre-built question set (live "create a quiz").
     /// `reasons` is Weak-Spot Arena's per-question "why you're seeing this"
     /// (empty for every other custom launch).
-    func startCustom(mode: GameMode, category: TriviaCategory, questions: [Question], reasons: [String: String] = [:]) {
+    /// `sharedClock` (here and on `start` / `startNight`): another player plays against
+    /// this clock, so Settings > Relaxed timer does not apply.
+    func startCustom(mode: GameMode, category: TriviaCategory, questions: [Question], reasons: [String: String] = [:],
+                     sharedClock: Bool = false) {
         self.mode = mode
         self.category = category
         phase = .loading
         triedLoad = true
-        reset()
+        reset(sharedClock: sharedClock)
         self.weakSpotReasons = reasons
         self.questions = questions
         QuestionProvider.shared.markSeen(questions.map(\.id))
@@ -197,12 +219,13 @@ final class GameEngine {
     /// `hostPaced` runs the night as networked local multiplayer (Decision 033):
     /// the engine holds each reveal and never auto-advances — the host drives
     /// `releaseReveal()` / `advance()` for everyone. Solo / pass-and-play pass false.
-    func startNight(plan: NightPlan, category: TriviaCategory, questions: [Question], hostPaced: Bool = false) {
+    func startNight(plan: NightPlan, category: TriviaCategory, questions: [Question], hostPaced: Bool = false,
+                    sharedClock: Bool = false) {
         self.mode = .barTrivia
         self.category = category
         phase = .loading
         triedLoad = true
-        reset()
+        reset(sharedClock: sharedClock)
         self.hostPaced = hostPaced
         self.nightPlan = plan
         self.questions = questions
@@ -211,7 +234,8 @@ final class GameEngine {
         beginQuestion()
     }
 
-    private func reset() {
+    private func reset(sharedClock: Bool = false) {
+        relaxed = !sharedClock && relaxedTimerSetting()
         nightPlan = nil
         hostPaced = false; awaitingReveal = false
         index = 0; score = 0; streak = 0; maxStreak = 0
@@ -288,9 +312,9 @@ final class GameEngine {
         questionStart = .now
         // Trivia Night mixes shapes within one run, so the clock comes from the
         // current question's SHAPE, not a single per-mode value.
-        clockBudget = mode == .barTrivia || mode == .mix
+        clockBudget = (mode == .barTrivia || mode == .mix
             ? Self.shapeBudget(current)
-            : (mode.perQuestionSeconds ?? (globalRemaining() ?? 30))
+            : (mode.perQuestionSeconds ?? (globalRemaining() ?? 30))) * clockScale
         remaining = globalRemaining() ?? clockBudget
         startTicker()
     }

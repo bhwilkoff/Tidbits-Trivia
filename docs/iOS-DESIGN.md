@@ -755,3 +755,13 @@ AccessibilityXXXL, launching with
 Look for: truncation (an ellipsis), clipping (a cut-off last line), a word
 broken mid-letter, a control below the fold that cannot be scrolled to, and
 two columns at an accessibility size.
+
+14.9 **Timed rounds: the Relaxed timer** (Decision 065, the WEB-DESIGN §9.5
+rule; applies to iPhone, iPad, Mac and Apple TV). Settings > Gameplay >
+Relaxed timer, off by default, key `tidbits.relaxedTimer`. On,
+`GameEngine.clockScale` doubles each per-question clock in solo games. It never
+applies to the Daily, Time Attack's global clock, CPU and online matches, friend
+duels, Live rooms (or the Mac's rehearsal of one) or a host-paced night: the
+engine refuses the Daily, a global clock and host pacing, and a shared-clock
+caller passes `sharedClock: true`. Scoring is unchanged: speed is measured
+against the mode's standard clock. The setting is read as each game starts.

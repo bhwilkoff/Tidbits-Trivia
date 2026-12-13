@@ -492,7 +492,7 @@ struct DuelGameContainer: View {
                 ResultsView(summary: game.summary, onPlayAgain: nil, onDone: close).onAppear(perform: submit)
             }
         }
-        .onAppear { if !started { started = true; game.startCustom(mode: .mix, category: .named("mixed"), questions: questions) } }
+        .onAppear { if !started { started = true; game.startCustom(mode: .mix, category: .named("mixed"), questions: questions, sharedClock: true) } }
     }
     private func submit() {
         guard !submitted else { return }; submitted = true

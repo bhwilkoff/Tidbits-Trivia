@@ -12,6 +12,7 @@ struct SettingsView: View {
     @Environment(PlayerIdentityStore.self) private var identity
     @AppStorage(Haptics.defaultsKey) private var hapticsEnabled = true
     @AppStorage(GameSettings.reviewKey) private var reviewEnabled = true
+    @AppStorage(GameSettings.relaxedTimerKey) private var relaxedTimer = false
     @AppStorage(GameSettings.remindersKey) private var remindersEnabled = true
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
     @State private var confirmReset = false
@@ -104,9 +105,14 @@ struct SettingsView: View {
                     Toggle("Haptics", isOn: $hapticsEnabled)
                 }
                 Section {
-                    Toggle("Review questions", isOn: $reviewEnabled)
+                    Toggle("Relaxed timer", isOn: $relaxedTimer)
                 } header: {
                     Text("Gameplay")
+                } footer: {
+                    Text("Twice the time on every question in solo games, for big text, a screen reader, or just a slower pace. The extra time never adds points. The Daily, Time Attack, CPU, online and duel matches, and live games keep their clocks.")
+                }
+                Section {
+                    Toggle("Review questions", isOn: $reviewEnabled)
                 } footer: {
                     Text("Occasionally re-asks questions you've missed, spaced out, so they stick. Turn off to only ever see new questions.")
                 }

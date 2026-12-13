@@ -2255,7 +2255,7 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - One multiplier at the place the per-question budget is set (web: `Game._clockScale()` in `js/app.js`); the scoring calls keep the mode's standard `perQuestion`.
 - Exclusions are by situation, not by mode list: a global clock, a CPU or online opponent, a duel, a live room.
 - The Settings caption says what it does and where it does not apply.
-- Web ✅ 2026-12-12. iOS/iPadOS, macOS, tvOS, Android, Windows ⏳ (PARITY row "Relaxed timer"); same key, same rule.
+- Web ✅ 2026-12-12. iOS/iPadOS, macOS, tvOS ✅ 2026-12-12 (`GameEngine.clockScale`). Android and Windows: see the PARITY row "Relaxed timer"; same key, same rule.
 
 ---
 

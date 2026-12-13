@@ -15,6 +15,7 @@
 		03FB04C17EDA45D30AC911F4 /* QuestionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B9A918292A8BD08D5EEAFA6 /* QuestionProvider.swift */; };
 		045C8A23CC31B3DBE5725CE1 /* LivePlayerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F5C716CAEEA33AF734ED56 /* LivePlayerClient.swift */; };
 		04EF040204788DE4625DAF9D /* ScreenshotQuestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1E96A2E9C52465F028B999 /* ScreenshotQuestions.swift */; };
+		0515CB3D788B5262A0E588C6 /* RelaxedTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A9803E60126B0CABC6BFA0C /* RelaxedTimerTests.swift */; };
 		051B6890DB2122B5D992C350 /* LiveSourceLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0325E40021FAEB1297AC5FD /* LiveSourceLine.swift */; };
 		054352D05F4FD5BF70690B79 /* LiveMediaCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76EA97BD0C1F06700A2A22B9 /* LiveMediaCache.swift */; };
 		057A58BF61DB4274C23EF48E /* BotOpponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DC6C8D9CA86356D95539EA4 /* BotOpponent.swift */; };
@@ -525,6 +526,7 @@
 		77D70EE17557065B82216D8B /* SharedItemView_tvOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedItemView_tvOS.swift; sourceTree = "<group>"; };
 		79A5D10D9EBC4D0950DE13CF /* order.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = order.json; sourceTree = "<group>"; };
 		7A77D01159167F1BE602ABED /* GameContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameContainerView.swift; sourceTree = "<group>"; };
+		7A9803E60126B0CABC6BFA0C /* RelaxedTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelaxedTimerTests.swift; sourceTree = "<group>"; };
 		7AAEF55F4DD8DEA37D200C32 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		7B6C1AB3D2D712041E246473 /* GameKitTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameKitTransport.swift; sourceTree = "<group>"; };
 		7B96841C555F02C588A2A843 /* MacLiveKahootSheet_macOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacLiveKahootSheet_macOS.swift; sourceTree = "<group>"; };
@@ -847,6 +849,7 @@
 				70131ECA7118163962F89E5C /* OrderScoringTests.swift */,
 				12C73B177B0C4929AFBD6BE6 /* QuizStoreTests.swift */,
 				35112E7C75835527816E665E /* README.md */,
+				7A9803E60126B0CABC6BFA0C /* RelaxedTimerTests.swift */,
 				503C21BE2D65542EDF1AA756 /* RoundStateTests.swift */,
 				546628EE9EF43830BA6691DA /* SavedQuizTests.swift */,
 				5A93A382E53A195B8965DBF8 /* ScoringTests.swift */,
@@ -1488,6 +1491,7 @@
 				79690AC6DDFD2F89912F8106 /* QuizStore.swift in Sources */,
 				2DDC0C5004CEEDDAD2951FD8 /* QuizStoreTests.swift in Sources */,
 				1EF9F7CE12246AEBCFD1C57B /* RecordsStore.swift in Sources */,
+				0515CB3D788B5262A0E588C6 /* RelaxedTimerTests.swift in Sources */,
 				AF953087750F927BA092EFE2 /* RoundState.swift in Sources */,
 				E59AA5CC05B67DFD25D63F77 /* RoundStateTests.swift in Sources */,
 				852E1F05DA16FB9C880AB7B4 /* SavedQuiz.swift in Sources */,

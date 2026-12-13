@@ -177,6 +177,11 @@ with its reason — same verb, native idiom.
 (they have dedicated heroes, `ContentView_tvOS.swift:329`). One
 category per launch; the multi-select Custom Mix builder is phone-only.
 
+8.4 **Relaxed timer** (Decision 065, iOS-DESIGN §14.9): an On/Off chip
+under Settings > Gameplay, the same shape as Review questions, off by default.
+It doubles solo per-question clocks only; Versus, the Daily, Time Attack and
+live nights keep theirs, and the extra time never adds points.
+
 ## §9 — Persistence (binding)
 
 9.1 **The ModelContainer persists in `Library/Caches`, never Application

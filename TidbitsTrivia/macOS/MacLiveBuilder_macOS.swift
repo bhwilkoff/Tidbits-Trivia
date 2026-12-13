@@ -1693,7 +1693,8 @@ struct LivePreviewContainer_macOS: View {
             if !started {
                 started = true
                 game.startNight(plan: event.nightPlan, category: .named("mixed"),
-                                questions: event.questionStream, hostPaced: false)
+                                questions: event.questionStream, hostPaced: false,
+                                sharedClock: true)   // a rehearsal of the room's clock
             }
         }
     }

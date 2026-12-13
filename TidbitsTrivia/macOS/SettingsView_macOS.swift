@@ -11,6 +11,7 @@ struct SettingsView_macOS: View {
     @Environment(PlayerIdentityStore.self) private var identity
     @Environment(\.modelContext) private var modelContext
     @AppStorage(GameSettings.reviewKey) private var reviewEnabled = true
+    @AppStorage(GameSettings.relaxedTimerKey) private var relaxedTimer = false
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
     @State private var confirmReset = false
     @State private var confirmDelete = false
@@ -89,6 +90,9 @@ struct SettingsView_macOS: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Gameplay") {
+                Toggle("Relaxed timer", isOn: $relaxedTimer)
+                Text("Twice the time on every question in solo games, for big text, a screen reader, or just a slower pace. The extra time never adds points. The Daily, Time Attack, CPU, online and duel matches, and live games keep their clocks.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Toggle("Review questions", isOn: $reviewEnabled)
                 Text("Occasionally re-asks questions you've missed, spaced out, so they stick. Turn off to only ever see new questions.")
                     .font(.caption).foregroundStyle(.secondary)

@@ -13,6 +13,11 @@ enum GameSettings {
             ? true : UserDefaults.standard.bool(forKey: reviewKey)
     }
 
+    /// Settings > Relaxed timer (Decision 065, WEB-DESIGN §9.5). Default OFF.
+    static let relaxedTimerKey = "tidbits.relaxedTimer"
+
+    static var relaxedTimer: Bool { UserDefaults.standard.bool(forKey: relaxedTimerKey) }
+
     /// The push opt-out (docs/PUSH-CONTRACT.md; App Store 4.5.4 requires one in-app).
     /// Default ON so the switch reflects what a granted permission implies — turning it
     /// off is what deletes the token node, and the node is what a send actually needs.

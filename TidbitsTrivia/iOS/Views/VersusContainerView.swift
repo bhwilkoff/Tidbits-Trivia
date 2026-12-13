@@ -120,7 +120,7 @@ struct VersusContainerView: View {
         .task {
             if match == nil {
                 match = BotMatch(bots: [bot])
-                await game.start(mode: .classic, category: .named("mixed"))
+                await game.start(mode: .classic, category: .named("mixed"), sharedClock: true)
             }
         }
         .onChange(of: game.phase) { _, phase in
@@ -132,7 +132,7 @@ struct VersusContainerView: View {
 
     private func rematch() {
         match = BotMatch(bots: [bot])
-        Task { await game.start(mode: .classic, category: .named("mixed")) }
+        Task { await game.start(mode: .classic, category: .named("mixed"), sharedClock: true) }
     }
 
     private func close() {

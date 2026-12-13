@@ -23,6 +23,7 @@ struct SettingsView_tvOS: View {
     @Environment(GameCenterManager.self) private var gameCenter
     @Environment(PlayerIdentityStore.self) private var identity
     @AppStorage(GameSettings.reviewKey) private var reviewEnabled = true
+    @AppStorage(GameSettings.relaxedTimerKey) private var relaxedTimer = false
     @State private var confirmReset = false
     @State private var confirmDelete = false
     @State private var deleting = false
@@ -32,7 +33,7 @@ struct SettingsView_tvOS: View {
     @State private var signingIn = false
     @FocusState private var focus: SettingsFocus?
 
-    private enum SettingsFocus: Hashable { case appleSignIn, gameplayToggle, deleteAccount }
+    private enum SettingsFocus: Hashable { case appleSignIn, relaxedToggle, gameplayToggle, deleteAccount }
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -235,6 +236,23 @@ struct SettingsView_tvOS: View {
     private var gameplaySection: some View {
         VStack(alignment: .leading, spacing: 20) {
             sectionHeader("Gameplay")
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("Relaxed timer").font(.system(size: 30, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.text)
+                    Spacer()
+                    Button(relaxedTimer ? "On" : "Off") { relaxedTimer.toggle() }
+                        .buttonStyle(TVChipStyle(accent: Tidbits.Palette.blue, selected: relaxedTimer))
+                        .focused($focus, equals: .relaxedToggle)
+                        .accessibilityLabel("Relaxed timer")
+                        .accessibilityValue(relaxedTimer ? "On" : "Off")
+                }
+                Text("Twice the time on every question in solo games, for big text, a screen reader, or just a slower pace. The extra time never adds points. The Daily, Time Attack, CPU, online and duel matches, and live games keep their clocks.")
+                    .font(.system(size: 24, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(TVTheme.panel))
             // NOT a TVRecordsCard: that wrapper makes the whole card its own
             // focusable region (for scroll continuity on read-only info cards
             // elsewhere on this page), which OVERLAPS the real "On/Off" button

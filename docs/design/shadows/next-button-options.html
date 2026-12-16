@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Ink button shadow options (light mode)</title>
+<style>
+:root{--bg:#FBF3E4;--ink:#1A1714;--soft:#6B6157;--coral:#FF5C5C;--blue:#2D5BFF;--card:#F3E7CE}
+body{margin:0;background:#8d8578;font:600 16px -apple-system,Segoe UI,sans-serif;padding:28px;color:#fff}
+h1{font-size:22px;margin:0 0 4px} p{margin:0 0 18px;font-weight:500;color:#eee}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.col{background:var(--bg);border-radius:26px;padding:22px 22px 30px;color:var(--ink)}
+.col h2{font-size:14px;margin:0 0 4px;letter-spacing:.3px} .col small{display:block;color:var(--soft);font-weight:500;margin-bottom:16px;min-height:34px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px;box-shadow:5px 5px 0 var(--ink);margin:0 5px 22px 0;font-weight:500;font-size:14px}
+.btn{display:block;width:calc(100% - 5px);text-align:center;border:3px solid var(--ink);border-radius:18px;padding:16px;font-size:18px;font-weight:800;margin-bottom:22px;box-sizing:border-box;width:calc(100% - 5px)}
+.ink{background:var(--ink);color:#fff}
+.now .ink{box-shadow:5px 5px 0 var(--ink)}
+.a .ink{box-shadow:5px 5px 0 var(--coral)}
+.b .ink{box-shadow:0 0 0 3px var(--bg),5px 5px 0 3px var(--ink);margin-bottom:28px}
+.c .ink{box-shadow:5px 5px 0 var(--soft)}
+.coral{background:var(--coral);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.blue{background:var(--blue);color:#fff;box-shadow:5px 5px 0 var(--ink)}
+</style>
+<h1>Ink-filled buttons, light mode</h1>
+<p>Same card and neighbours in every column; only the shadow of the black button changes.</p>
+<div class="row">
+ <div class="col now"><h2>Now</h2><small>Border and slab are both ink: one lumpy black shape.</small><div class="card">Suriname is in South America.</div><div class="btn ink">Next</div><div class="btn blue">Submit Order</div></div>
+ <div class="col a"><h2>A. Pop slab</h2><small>Coral slab under the black button.</small><div class="card">Suriname is in South America.</div><div class="btn ink">Next</div><div class="btn blue">Submit Order</div></div>
+ <div class="col b"><h2>B. Gap slab</h2><small>A cream gap, then the ink slab: two separate layers.</small><div class="card">Suriname is in South America.</div><div class="btn ink">Next</div><div class="btn blue">Submit Order</div></div>
+ <div class="col c"><h2>C. Soft slab</h2><small>A warm grey slab: reads as a shadow, quietest.</small><div class="card">Suriname is in South America.</div><div class="btn ink">Next</div><div class="btn blue">Submit Order</div></div>
+</div>

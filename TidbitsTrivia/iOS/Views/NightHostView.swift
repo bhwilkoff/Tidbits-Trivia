@@ -248,7 +248,7 @@ struct NightHostView: View {
                     .font(Tidbits.TypeRamp.l1).foregroundStyle(Tidbits.Palette.ink).multilineTextAlignment(.center)
                 standingsCard
                 Button("Done") { Task { await host.close(); dismiss() } }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk, slab: Tidbits.Palette.inkSlab))
             }
             .padding(Tidbits.Metric.pad)
             .readableColumn()          // §13.4

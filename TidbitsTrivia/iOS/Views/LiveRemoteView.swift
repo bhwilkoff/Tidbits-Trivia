@@ -110,7 +110,7 @@ struct LiveRemoteView: View {
             .scrollBounceBehavior(.basedOnSize)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 remoteButton("Reveal", "eye.fill", verb: "reveal", fill: Tidbits.Palette.coral, text: Pop.coral.on)
-                remoteButton("Next", "forward.fill", verb: "next", fill: Tidbits.Palette.ink, text: Tidbits.Palette.onInk)
+                remoteButton("Next", "forward.fill", verb: "next", fill: Tidbits.Palette.ink, text: Tidbits.Palette.onInk, slab: Tidbits.Palette.inkSlab)
                 remoteButton("Skip", "forward.end.fill", verb: "skip", fill: Tidbits.Palette.surface, text: Tidbits.Palette.ink)
                 remoteButton("Scores", "list.number", verb: "scores", fill: Tidbits.Palette.surface, text: Tidbits.Palette.ink)
             }
@@ -122,12 +122,12 @@ struct LiveRemoteView: View {
         .readableColumn(ReadableWidth.control)
     }
 
-    private func remoteButton(_ title: String, _ icon: String, verb: String, fill: Color, text: Color) -> some View {
+    private func remoteButton(_ title: String, _ icon: String, verb: String, fill: Color, text: Color, slab: Color = Tidbits.Palette.shadow) -> some View {
         Button { Task { await send(verb) } } label: {
             Label(title, systemImage: icon).scaledFont(20, weight: .black, design: .rounded)
                 .frame(maxWidth: .infinity).padding(.vertical, 26)
         }
-        .buttonStyle(ChunkyButtonStyle(fill: fill, textColor: text))
+        .buttonStyle(ChunkyButtonStyle(fill: fill, textColor: text, slab: slab))
         .accessibilityIdentifier("remote.\(verb)")
     }
 

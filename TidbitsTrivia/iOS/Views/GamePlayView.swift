@@ -765,7 +765,7 @@ struct GamePlayView: View {
             Text(isLast ? "See Results"
                  : (game.nextRoundAfterCurrent.map { "Start \($0.title)" } ?? "Next"))
         }
-        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk))
+        .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk, slab: Tidbits.Palette.inkSlab))
         .padding(.trailing, Tidbits.Metric.shadowOffset)
     }
 

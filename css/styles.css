@@ -15,6 +15,7 @@
   --color-ink-soft: #6B6157;      /* secondary text */
   --color-border: #1A1714;        /* the sticker edge */
   --color-shadow: #1A1714;        /* the hard offset slab */
+  --color-ink-slab: #6B6157;      /* slab under an ink button: black on black merges */
   --color-on-ink: #FFFFFF;        /* text on an ink-filled control */
   --color-wrong-tint: #F3D1CD;    /* chosen-and-wrong answer in a live room */
   --color-scrim: rgba(26, 23, 20, 0.45);
@@ -40,6 +41,7 @@
   --color-ink-soft: #C8BDAE;
   --color-border: #E6DCCB;        /* the cream die-cut edge */
   --color-shadow: #080706;        /* the slab stays dark */
+  --color-ink-slab: #080706;
   --color-on-ink: #1A1714;        /* the ink button turns cream */
   --color-wrong-tint: #6B3E39;
   --color-scrim: rgba(0, 0, 0, 0.55);
@@ -243,7 +245,8 @@ img, svg { max-width: 100%; }
 .btn:active { transform: translate(var(--shadow), var(--shadow)); box-shadow: 0 0 0 var(--color-shadow); }
 .btn:disabled { opacity: .6; cursor: default; }
 .btn-full { display: block; width: 100%; margin-top: 12px; }
-.btn-ink { background: var(--color-ink); color: var(--color-on-ink); }
+.btn-ink { background: var(--color-ink); color: var(--color-on-ink); box-shadow: var(--shadow) var(--shadow) 0 var(--color-ink-slab); }
+.btn-ink:active { box-shadow: 0 0 0 var(--color-ink-slab); }
 .btn-text { background: none; box-shadow: none; border-color: transparent; color: var(--color-ink-soft); }
 .btn-quiet { background: var(--color-surface); color: var(--color-ink); }
 .btn-text:active { transform: none; }

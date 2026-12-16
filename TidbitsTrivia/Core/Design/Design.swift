@@ -30,6 +30,8 @@ enum Tidbits {
         static let border        = Color.tidbits(light: 0x1A1714, dark: 0xE6DCCB,
                                                  darkHC: 0xFFF7EA)                   // the sticker edge (die-cut in dark)
         static let shadow        = Color.tidbits(light: 0x1A1714, dark: 0x080706) // the hard offset slab: stays dark
+        /// Slab under an ink-filled button: a black slab under a black button merges into one lump, so light mode uses warm grey.
+        static let inkSlab       = Color.tidbits(light: 0x6B6157, dark: 0x080706)
         /// Text on an INK-filled control (Next, a toast): white in light, ink in dark,
         /// where the ink fill itself has turned cream.
         static let onInk         = Color.tidbits(light: 0xFFFFFF, dark: 0x1A1714)
@@ -458,6 +460,7 @@ extension View {
 struct ChunkyButtonStyle: ButtonStyle {
     var fill: Color = Tidbits.Palette.coral
     var textColor: Color = Pop.coral.on
+    var slab: Color = Tidbits.Palette.shadow
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
         return configuration.label
@@ -476,7 +479,7 @@ struct ChunkyButtonStyle: ButtonStyle {
             )
             .background(
                 RoundedRectangle(cornerRadius: Tidbits.Metric.radius, style: .continuous)
-                    .fill(Tidbits.Palette.shadow)
+                    .fill(slab)
                     .offset(x: pressed ? 0 : Tidbits.Metric.shadowOffset,
                             y: pressed ? 0 : Tidbits.Metric.shadowOffset)
             )

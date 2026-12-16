@@ -89,7 +89,7 @@ struct PartyContainerView: View {
             }
         } actions: {
             Button(turn + 1 < players.count ? "Next Player" : "See Results") { advanceTurn() }
-                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk))
+                .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk, slab: Tidbits.Palette.inkSlab))
                 .padding(.horizontal, Tidbits.Metric.pad).padding(.trailing, Tidbits.Metric.shadowOffset)
                 .padding(.bottom, 16)
         }

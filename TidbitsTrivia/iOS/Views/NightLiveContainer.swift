@@ -206,7 +206,7 @@ struct NightLiveContainer: View {
                 Text("You answered \(game.summary.correct) of \(game.summary.total) · \(game.summary.score) pts")
                     .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.inkSoft)
                 Button("Done") { close() }
-                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk))
+                    .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.ink, textColor: Tidbits.Palette.onInk, slab: Tidbits.Palette.inkSlab))
             }
             .padding(Tidbits.Metric.pad)
             .readableColumn()          // §13.4

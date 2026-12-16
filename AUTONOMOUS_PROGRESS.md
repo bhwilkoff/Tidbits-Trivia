@@ -79,3 +79,14 @@ two columns, foldable hinge split.
 
 Also done: Android live joiner two columns; Android night host served multiple
 choice for shaped rounds in a fresh process (fixed, with tests).
+
+## Duo test (2026-12-16, owner: "You can use the Duo for testing the newly optimized app")
+
+Open inner display, landscape, iOS 27.1 SDK build 1.10.0 (169): all 29 screens in
+dark and light, 8 at large text, a full game and results, the Duo hosting a night
+(iPhone joining) and joining one (iPad hosting). 58+ launches, no crash reports
+on the Duo, iPad or iPhone. Two columns and the side strip behave as designed.
+
+NOT tested (cannot be set remotely): closed outer display, portrait, partly folded,
+tabletop, folding mid-game, the fold-aligned column split. See memory
+duo-device-testing for the options.

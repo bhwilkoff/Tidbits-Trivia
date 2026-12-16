@@ -7,6 +7,8 @@
 #   tools/submit-appstore.sh <ios|tvos|all>
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# CI writes the key id and issuer to this file (appstore-build.yml) instead of exporting them.
+[ -f "tools/asc-credentials.env" ] && { set -a; . "tools/asc-credentials.env"; set +a; }
 if [ -z "${ASC_KEY_PATH:-}" ] && [ -z "${ASC_KEY_ID:-}" ]; then exec tools/with_asc.sh tools/submit-appstore.sh "$@"; fi
 
 # ===== per-app config (the ONLY per-repo difference) =====

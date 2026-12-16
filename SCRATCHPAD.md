@@ -7,6 +7,16 @@
 > `docs/ROADMAP.md`, `docs/DATA-CONTRACT.md`. Detailed per-round history is in
 > `ARCHIVE.md`.
 
+## Next version (owner rulings, 2026-12-16)
+
+- **Daily stays on the fixed clock** (Relaxed timer excluded); Decision 065 stands.
+- **Game Center challenges:** ship 1.10.0 with the legacy `GKChallenge` listener
+  (the one remaining compiler warning). Follow-up version: adopt Apple's new
+  challenge definitions or drop the listener; see `docs/GAME-CENTER-SETUP.md` §4.
+- **Duo poses not testable remotely** (portrait, partial fold, tabletop, fold
+  mid-game): ship and watch; open and closed landscape poses were verified.
+- Ink-button slab: option C (warm grey `#6B6157`) applied on Apple and web.
+
 ## Current state (2026-12-12) — iPhone Duo support, Xcode 27, 1.10.0 (169)
 
 **Did:** iOS-DESIGN §13 and Decision 062 (two columns at regular width, one

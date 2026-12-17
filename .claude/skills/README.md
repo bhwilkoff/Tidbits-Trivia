@@ -1,5 +1,19 @@
 # The skills
 
+Tidbits Trivia takes its skills from plugins, not from copies in this
+folder. `.claude/settings.json` registers the `universal-app-skills`
+marketplace (seven plugins: `app-method`, `app-platforms`, `app-tv`,
+`app-data`, `app-shipping`, `app-learning`, `app-social`) and the
+`swift-ios-skills` marketplace (`all-ios-skills`, the Apple framework
+skills). In Claude Code a skill is named `plugin:skill`, such as
+`app-method:learning-orientation-design`. The template repository,
+`bhwilkoff/UniversalAppTemplate`, holds every skill file for people who
+use other tools. Folders still here: `autonomous-fleet-testing` and
+`wikipedia-fact-extraction` (this app's own paths and method text), and
+the reviewed outside copies `ui-ux-pro-max`, `frontend-design`, and
+`killer-ui`. The catalog below describes the skills and where each came
+from.
+
 There are 170 folders in this directory. 80 of them I wrote, one lesson
 at a time, while building BOBA Playbook, Bsky Dreams, Tidbits Trivia,
 Archive Watch, and humanshaped.org, and while running social media for

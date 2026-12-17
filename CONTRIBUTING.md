@@ -34,7 +34,7 @@ Reject PRs that ship a user-facing change without touching PARITY.
   visible in the code.
 - **No emojis in code or commits** unless explicitly requested.
 - **Default to skill invocation over re-deriving patterns.** The
-  bundled skills in `.claude/skills/` exist because the patterns
+  skills in the `universal-app-skills` plugins exist because the patterns
   came from real iteration.
 
 ## Style

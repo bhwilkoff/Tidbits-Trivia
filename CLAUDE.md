@@ -18,9 +18,13 @@ operationalizes this paragraph.
 
 ## How we build
 
-This project follows a methodology that lives in **skills** (vendored
-in `.claude/skills/` so they travel with the repo). Don't re-derive
-these patterns; invoke the skill when its trigger matches.
+This project follows a methodology that lives in **skills**, which
+Claude Code loads from the plugins registered in `.claude/settings.json`
+(`universal-app-skills` and `swift-ios-skills`), named `plugin:skill`
+(`app-method:learning-orientation-design`); names below are bare. The
+template repository, `bhwilkoff/UniversalAppTemplate`, holds the skill
+files for other tools. Don't re-derive these patterns; invoke the skill
+when its trigger matches.
 
 | When | Skill |
 |---|---|
@@ -48,7 +52,7 @@ Platform-specific skill triggers:
   matches (presentation races, dark-mode legibility, layout blowups,
   background audio, "works on simulator") — it carries the
   cross-cutting lessons from three shipped apps. Framework depth
-  lives in the 80+ vendored Apple skills (swiftui-patterns,
+  lives in the Apple framework skills (`all-ios-skills`: swiftui-patterns,
   swiftui-navigation, swiftdata, ios-networking,
   swiftui-liquid-glass, app-intents, widgetkit, etc.).
 - **tvOS**: `tvos-platform-patterns` BEFORE any UI / focus / layout /
@@ -266,7 +270,7 @@ and the `macos-platform-patterns` skill for the exact setup.
 ```
 
 **Critical conventions** (from production lessons across four
-shipped apps — see the vendored skills for depth):
+shipped apps — see the plugin skills for depth):
 
 - **All API calls through a shared singleton** — never URLSession
   directly from views
@@ -721,7 +725,7 @@ discover drift, fix the Current State section first, then work.
 ## Standing instructions
 
 - **Read the relevant skill before re-deriving a pattern.** The
-  vendored skills exist because the patterns came from real
+  plugin skills exist because the patterns came from real
   iteration. Invoke by name; don't paraphrase.
 - **Commit messages quote the user's request verbatim** when
   applicable. See `feature-shipping-discipline`.

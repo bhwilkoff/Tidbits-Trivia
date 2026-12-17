@@ -22,52 +22,144 @@
 <body>
   <main>
     <h1>Privacy Policy</h1>
-    <p class="date">Tidbits Trivia · Last updated July 23, 2026</p>
+    <p class="date">Tidbits Trivia · Last updated December 17, 2026</p>
 
-    <p>Tidbits Trivia is built to respect you. You can play the entire game with
-    <strong>no account and no personal data collected at all.</strong> A few
-    optional features — signing in, competing on leaderboards, and Tidbits Club
-    membership — involve a small amount of data, described below. We never sell
-    your data, and we show no ads or third-party trackers.</p>
+    <p>Tidbits Trivia is made by Learning is Change. We show no ads, we use no
+    advertising or analytics trackers, and we never sell your data. You can play
+    the whole game without signing in. That does not mean nothing leaves your
+    device, though, so this page says plainly what does, who receives it, and how
+    to have it deleted.</p>
 
-    <h2>Play without an account</h2>
-    <p>You can play every part of the free game with no sign-in. Your scores,
-    streak, and progress are saved only on your own device and are never uploaded.
-    Deleting the app removes them.</p>
+    <h2>What stays on your device</h2>
+    <p>Your records, streak, missed questions, questions you have seen, saved
+    quizzes, settings, and your Daily results are kept on your device in the
+    app's own storage. On the web that is your browser's local storage. Wrong
+    answers are counted on your device to tune difficulty, and those counts are
+    not sent anywhere. Deleting the app, or clearing the site's data in your
+    browser, removes all of it.</p>
 
-    <h2>If you sign in (optional)</h2>
-    <p>Signing in is optional and only needed to sync across your devices, join
-    leaderboards, or use a Tidbits Club membership you bought on another platform.
-    If you sign in, we store the profile you choose to share — such as a display
-    name and your game stats used for leaderboards — associated with your account.
-    You can play without ever signing in.</p>
+    <h2>The anonymous account every install gets</h2>
+    <p>The first time Tidbits connects to the internet, on every platform, it
+    creates an anonymous account with Firebase, a Google service. That gives your
+    device a random identifier and nothing else: no name, no email. We use it so
+    the Daily board, duels, live nights, and reminders know which device is which.
+    The anonymous identifier is stored in the app's private storage (the Keychain
+    on Apple devices, or your browser's storage on the web).</p>
+    <p>Alongside it, the app saves a small public profile: the display name
+    (a default one until you choose your own), a random avatar seed, your rating,
+    your streak, and counts of games played and questions answered and correct.
+    Any signed-in player of Tidbits can read that profile, because that is how
+    leaderboards and friends work.</p>
+
+    <h2>The Daily board</h2>
+    <p>When you finish today's Daily, one result is sent for that day: your display
+    name, avatar seed, score, number correct, which of the seven questions you got
+    right, total answer time, and the time you finished. The result is public.
+    Once an hour it is gathered into a public file that anyone can open, which is
+    what the board shows.</p>
+
+    <h2>Signing in (optional)</h2>
+    <p>You can sign in with Apple or Google so your records follow you to other
+    devices. Apple's or Google's own sign-in screen handles your password.
+    We receive an identifier from them, your email address (or Apple's private
+    relay address if you choose to hide it), and, if you let them share it, your
+    name, which we offer as your display name.</p>
+    <p>Your email address is held by Firebase Authentication as part of the
+    account. We also keep it in one record that no player can read, which proves
+    that the account owns its profile. Your synced profile, your Daily history,
+    and your Club status are filed under a one-way hash of your email rather than
+    under the address itself. If you sign in with Apple on one device and Google
+    on another using the same email, the two accounts reach the same records. On
+    Apple devices we also keep Apple's user identifier for you, and on Android
+    your Google identifier, in a record only you can read.</p>
+    <p>When you sign in, your synced Daily history and your list of friends are
+    stored with your account. Signing out returns the device to a new anonymous
+    account; signing back in restores your records.</p>
+
+    <h2>Reminders and notifications</h2>
+    <p>If you turn on the Daily reminder, the app asks your device for permission
+    to send notifications and then stores a notification address for your device
+    with your anonymous account. That is an Apple push token on iPhone and iPad,
+    a Firebase Cloud Messaging token on Android, and a web push subscription in a
+    browser. Once a day, only if you have not played your Daily, a scheduled job
+    reads those addresses and asks Apple, Google, or your browser's push service
+    to deliver one notification: "Your Daily is ready". Turning the reminder off
+    in Settings deletes your stored address, which is what stops the
+    notification. The message is a reminder only; we never use it for marketing.</p>
+
+    <h2>Game Center (Apple devices)</h2>
+    <p>On iPhone, iPad, Mac, and Apple TV, Tidbits can use Apple's Game Center. If
+    you are signed in to Game Center, the app sends your scores to its
+    leaderboards and reports your achievements to Apple, and Apple handles them
+    under Apple's own privacy policy. We also keep your Game Center player
+    identifier in a record only you can read.</p>
+
+    <h2>Playing with other people</h2>
+    <p>Duels, Quick Match, and live trivia nights run through a shared database.
+    What you do there is shared with the people in the same game: your display
+    name, avatar, and your answers and scores in that game. A live night adds a
+    standing to the venue's season board under your display name. Quizzes you make
+    stay in your account unless you choose to share one; a shared quiz is public,
+    and anyone with its link can open it.</p>
+    <p>On a television, phones in the room can connect to the screen over the
+    local network (and on Android, Bluetooth) to act as buzzers. That traffic
+    stays in the room and does not need the internet.</p>
 
     <h2>Tidbits Club membership</h2>
-    <p>If you buy Tidbits Club, we record that your account is entitled to Club so
-    it unlocks the features you paid for. To do this without keeping your email in
-    the clear, we store a one-way cryptographic hash of your email address (not the
-    address itself) alongside the entitlement. Purchases are processed by the app
-    store you bought through (Apple, Google, Microsoft) or, for web purchases, our
-    third-party payment processor — we never receive or store your full
-    payment-card details.</p>
+    <p>Purchases are handled by the store you buy through: Apple, Google, or
+    Microsoft. On the web, Lemon Squeezy is our reseller and merchant of record
+    and processes your payment; we never receive or store your payment-card
+    details. After a web purchase, Lemon Squeezy sends us the purchase event,
+    including the email you bought with. A small service we run on Cloudflare
+    turns that into a Club record filed under the one-way hash of your email, and
+    that record is all we keep from the purchase.</p>
 
-    <h2>Network use</h2>
-    <p>The full question bank ships inside the app and works offline. Tidbits uses
-    the network to create topic quizzes from Wikipedia's public API, to sync your
-    account if you sign in, to show leaderboards and live events you join, and to
-    verify Club membership. Wikipedia requests contain no personal information.</p>
+    <h2>Wikipedia and other services your device contacts</h2>
+    <p>Questions come from Wikipedia, Wikidata, and Wikimedia Commons. When the app
+    builds a quiz about a topic you typed, or shows a picture, your device asks
+    Wikimedia's servers directly, so Wikimedia sees your network address and the
+    topic. The built-in question bank works offline. The web app loads Google's
+    Firebase code from Google's servers each time you open it, so Google sees your
+    network address then too. The website is hosted by GitHub Pages.</p>
+
+    <h2>Messages</h2>
+    <p>The iMessage app puts a round of questions into a message as a link
+    containing the questions and each player's name and answers. That link travels
+    through Apple's Messages to the people you send it to. It points to this
+    website, which sees it only when someone opens it.</p>
+
+    <h2>Who receives data</h2>
+    <p>Google (Firebase Authentication, Realtime Database, and Cloud Messaging) holds
+    the accounts and shared data above for us. Apple receives Game Center activity
+    and delivers iPhone and iPad notifications. Your browser's push service
+    delivers web notifications. Wikimedia answers question and picture requests.
+    Lemon Squeezy handles web payments. Cloudflare runs the small services that
+    record Club purchases and that complete Sign in with Apple on Windows.
+    GitHub hosts this website and runs the scheduled jobs that build the public
+    boards and send reminders. We do not share data with advertisers or data
+    brokers.</p>
+
+    <h2>Deleting your data</h2>
+    <p>You can delete your account inside the app: Settings or Profile, then
+    Delete Account. It removes your profile, rating, streak, Daily history, board
+    results, standings, friends list, notification address, and your sign-in. You
+    do not have to have signed in for this to apply, because every install has an
+    anonymous account. A result you shared with another player in a duel stays in
+    their copy of the duel, though your slot in it is removed. Without the app,
+    follow the steps on the <a href="/support.html#delete-account">support
+    page</a>.</p>
 
     <h2>Children</h2>
-    <p>Tidbits is suitable for all ages. The free game collects no data. We do not
-    knowingly collect personal information from children, and account features are
-    intended for those able to agree to our terms.</p>
+    <p>Tidbits is suitable for all ages. We do not knowingly collect personal
+    information from children, and we never ask for a child's real name or email:
+    the display name is whatever the player types, and signing in is optional.</p>
 
     <h2>Changes</h2>
     <p>If this policy ever changes, the updated version will appear on this page
     with a new date.</p>
 
     <h2>Contact</h2>
-    <p>Questions? Email <a href="mailto:ben@learningischange.com">ben@learningischange.com</a>.</p>
+    <p>Questions? Email <a href="mailto:support@tidbitstrivia.com">support@tidbitstrivia.com</a>.</p>
 
     <a class="home" href="/">← Back to Tidbits</a>
   </main>

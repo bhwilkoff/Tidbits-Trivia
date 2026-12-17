@@ -26,11 +26,12 @@ export const CLUB = {
   ],
 };
 
-// Native-app promotion. Set a store URL when that app goes live; until then it
-// renders as "Coming soon" on the home screen. Keep in lockstep with releases.
+// Native-app promotion. A null url renders as "Coming soon". Keep in lockstep with releases.
+// One App Store record serves iPhone, iPad, Mac and Apple TV.
 export const APP_STORES = [
-  { id: 'ios', label: 'App Store', sub: 'iPhone · iPad · Apple TV', url: null },
-  { id: 'android', label: 'Google Play', sub: 'Android phone & tablet', url: null },
+  { id: 'ios', label: 'App Store', sub: 'iPhone · iPad · Mac · Apple TV', url: 'https://apps.apple.com/us/app/tidbits-trivia/id6782202277' },
+  { id: 'android', label: 'Google Play', sub: 'Android phone, tablet & TV', url: 'https://play.google.com/store/apps/details?id=com.tidbitstrivia.app' },
+  { id: 'windows', label: 'Microsoft Store', sub: 'Windows 10 & 11', url: 'https://apps.microsoft.com/detail/9NRKS9LDRCWC' },
 ];
 
 export const POPS = ['#FF5C5C', '#2D5BFF', '#FFC93C', '#2FCB8A', '#7C4DEF', '#FF5DA2'];

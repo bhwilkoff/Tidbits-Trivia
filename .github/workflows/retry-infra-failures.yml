@@ -1,13 +1,7 @@
-# Actions' hosted-runner fleet sometimes refuses to start our jobs — "The job was not
-# acquired by Runner of type hosted even after multiple attempts". Not one step of ours
-# runs; the run just fails ~15 minutes later. The 2026-08-06 Actions major outage took
-# out three scheduled runs here that way. An hourly cron heals itself on the next tick,
-# but a daily one (reminders) loses a whole day, so this sweeper re-runs the jobs that
-# never started. Conservative by construction — see tools/retry_infra_failures.py and
-# Decision 054: a run is only re-run when none of our steps ever executed, so there is
-# no side effect to repeat.
 name: Retry infrastructure failures
 
+# The sweep lives in the template: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-retry-infra-failures.yml
+# (docs/maintaining/REUSABLE-WORKFLOWS.md in the template).
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -24,7 +18,7 @@ on:
 
 permissions:
   contents: read
-  actions: write   # rerun-failed-jobs; the repo default token is read-only
+  actions: write   # rerun-failed-jobs
 
 concurrency:
   group: "retry-infra-failures"
@@ -32,13 +26,8 @@ concurrency:
 
 jobs:
   sweep:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - name: Re-run the runs that never started
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LOOKBACK_HOURS: ${{ github.event.inputs.lookback_hours || '12' }}
-          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
-        run: python3 tools/retry_infra_failures.py
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-retry-infra-failures.yml@main
+    with:
+      lookback_hours: ${{ github.event.inputs.lookback_hours || '12' }}
+      dry_run: ${{ github.event.inputs.dry_run || '0' }}
+

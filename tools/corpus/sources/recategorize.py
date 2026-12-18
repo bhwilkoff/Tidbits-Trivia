@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from enrich_subjects import categorize
 
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "corpus_source.sqlite"))
-WD = "https://www.wikidata.org/w/api.php"; UA = "TidbitsTrivia/1.0 (ben@learningischange.com)"
+WD = "https://www.wikidata.org/w/api.php"; UA = "TidbitsTrivia/1.0 (support@tidbitstrivia.com)"
 
 
 def labels(qids):

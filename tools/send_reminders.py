@@ -203,7 +203,7 @@ def main():
         apns_cfg = {"key": os.environ["APNS_AUTH_KEY_P8"], "kid": os.environ["APNS_KEY_ID"],
                     "team": os.environ["APNS_TEAM_ID"], "bundle": os.environ["APNS_BUNDLE_ID"]}
     vapid_key = os.environ.get("VAPID_PRIVATE_KEY")
-    vapid_sub = os.environ.get("VAPID_SUBJECT", "mailto:ben@learningischange.com")
+    vapid_sub = os.environ.get("VAPID_SUBJECT", "mailto:support@tidbitstrivia.com")
 
     legs = {"ios": (lambda t: send_apns(t, apns_cfg)) if apns_cfg else None,
             "android": lambda t: send_fcm(t, project, token),

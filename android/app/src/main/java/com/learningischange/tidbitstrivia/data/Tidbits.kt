@@ -1201,7 +1201,7 @@ fun dayKey(): String {
 object Wikipedia {
     private val http = OkHttpClient()
     private const val ACTION = "https://en.wikipedia.org/w/api.php"
-    private const val UA = "TidbitsTrivia/1.0 (learning trivia app; ben@learningischange.com)"
+    private const val UA = "TidbitsTrivia/1.0 (learning trivia app; support@tidbitstrivia.com)"
 
     private fun get(url: String): String? = try {
         http.newCall(Request.Builder().url(url).header("User-Agent", UA).build()).execute().use {

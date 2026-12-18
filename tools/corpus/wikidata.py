@@ -44,7 +44,7 @@ def cached(name, fetch_fn):
     return data
 
 WDQS = "https://query.wikidata.org/sparql"
-UA = "TidbitsTrivia/1.0 (learning trivia app; contact ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; contact support@tidbitstrivia.com)"
 QID_RE = re.compile(r"^Q\d+$")
 RNG = random.Random(20260617)
 

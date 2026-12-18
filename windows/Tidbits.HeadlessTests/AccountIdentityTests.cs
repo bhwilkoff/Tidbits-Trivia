@@ -81,8 +81,8 @@ public class AccountIdentityTests
     public void The_account_key_is_provider_independent()
     {
         // Apple on an iPhone and Google on Windows must converge on ONE profile.
-        Assert.Equal(PlayerIdentity.AccountKey("ben@learningischange.com"),
-                     PlayerIdentity.AccountKey("BEN@LearningIsChange.com "));
+        Assert.Equal(PlayerIdentity.AccountKey("player@example.com"),
+                     PlayerIdentity.AccountKey("PLAYER@Example.com "));
     }
 
     /// Build an account with an EXPLICIT oauth config so these tests don't depend on

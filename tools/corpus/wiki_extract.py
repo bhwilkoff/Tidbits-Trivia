@@ -19,7 +19,7 @@ Usage (verification demo):
 import html, json, os, re, sys, time, threading, urllib.parse, urllib.request
 
 API = "https://en.wikipedia.org/w/api.php"
-UA = "TidbitsTrivia/1.0 (learning trivia app; contact ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; contact support@tidbitstrivia.com)"
 CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache", "articles")
 
 # Polite serial rate limiter (Wikimedia enforces REST limits as of 2026).

@@ -16,7 +16,7 @@ Usage: python3 fetch_clickstream.py [--month YYYY-MM] [--min-n N]
 """
 import argparse, gzip, os, sqlite3, urllib.request
 
-UA = "TidbitsTrivia/1.0 (learning trivia app; ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; support@tidbitstrivia.com)"
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "corpus_source.sqlite"))
 BASE = "https://dumps.wikimedia.org/other/clickstream"
 

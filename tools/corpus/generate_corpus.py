@@ -17,7 +17,7 @@ import argparse, json, re, sqlite3, sys, time, urllib.parse, urllib.request, ran
 import wiki_extract   # proprietary article fact extractor (see the skill)
 
 API = "https://en.wikipedia.org/w/api.php"
-UA = "TidbitsTrivia/1.0 (learning trivia app; contact ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; contact support@tidbitstrivia.com)"
 
 # Global polite rate limiter — Wikipedia 429s aggressive concurrent use.
 _MIN_INTERVAL = 0.18

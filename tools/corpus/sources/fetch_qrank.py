@@ -11,7 +11,7 @@ Source: https://qrank.toolforge.org/download/qrank.csv.gz  (CC0-1.0)
 import csv, gzip, io, os, urllib.request
 
 URL = "https://qrank.toolforge.org/download/qrank.csv.gz"
-UA = "TidbitsTrivia/1.0 (learning trivia app; ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; support@tidbitstrivia.com)"
 CACHE = os.path.join(os.path.dirname(__file__), "..", "cache", "qrank.csv.gz")
 
 

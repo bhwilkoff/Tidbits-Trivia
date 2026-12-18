@@ -11,7 +11,7 @@ Non-article rows (Main_Page, Special:Search, Wikipedia:*, "Deaths in 2026", the
 """
 import json, re, sys, urllib.request, pathlib
 
-UA = "TidbitsTrivia/1.0 (ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (support@tidbitstrivia.com)"
 SKIP_PREFIX = ("Main_Page", "Special:", "Wikipedia:", "Portal:", "Help:", "File:",
                "Talk:", "Category:", "Template:", "User:", "Deaths_in_")
 

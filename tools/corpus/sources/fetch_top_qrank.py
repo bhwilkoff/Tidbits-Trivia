@@ -18,7 +18,7 @@ import enrich_subjects as E
 from fetch_qrank import load_qrank
 
 WD = "https://www.wikidata.org/w/api.php"
-UA = "TidbitsTrivia/1.0 (learning trivia app; ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; support@tidbitstrivia.com)"
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "corpus_source.sqlite"))
 BLOCK_TITLE = E.BLOCK_TITLE_SUBSTR
 

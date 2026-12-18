@@ -14,7 +14,7 @@ Usage: python3 fetch_prose.py [--limit N]
 import argparse, os, sqlite3, sys, time, json, urllib.parse, urllib.request
 
 API = "https://en.wikipedia.org/w/api.php"
-UA = "TidbitsTrivia/1.0 (learning trivia app; ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; support@tidbitstrivia.com)"
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "corpus_source.sqlite"))
 
 _last = [0.0]

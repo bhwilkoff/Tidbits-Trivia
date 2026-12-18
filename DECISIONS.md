@@ -2306,3 +2306,20 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - A size is `{DynamicResource FsN}` or `[TextScale.BaseSizeProperty] = Nd`; text-holding boxes take `MinWidth`/`MinHeight`; rows of peers are `WrapPanel`s; never a horizontal `StackPanel` around text that must wrap.
 - A new two-column screen uses `ColumnsPanel` in reading order and needs a WINDOWS-DESIGN §5.11 entry first.
 - Verify with `TIDBITS_APPEARANCE`, `TIDBITS_TEXT_SCALE`, `TIDBITS_PROJECTOR_THEME`; `ModernizationSnapshots` renders the core surfaces in both themes at 100% and 200%, 1280 and 640 wide, and asserts nothing is clipped. Refresh the two Windows baselines on windows-latest in the same change.
+
+---
+
+## 069 — One contact address for the app, on its own domain, everywhere a person or a service is told how to reach us
+
+*Date: 2026-12-18*
+
+**Rule**: The contact address is `support@tidbitstrivia.com`, the support URL is `https://tidbitstrivia.com/support.html`, the privacy policy URL is `https://tidbitstrivia.com/privacy.html`, and the website is `https://tidbitstrivia.com`. Listing sources, store fields, the site, and every contact string a tool or client sends (a `User-Agent`, the web push `VAPID_SUBJECT` default) carry these and never a personal address.
+
+**Why**: The owner, 2026-12-18: "We are trying to get everything synced up across all of our apps. Why wouldn't we change the app submissions and the other documentation to match our unified approach?" The website already used the support address; the corpus tools, the Android Wikipedia client, and the reminder sender still named a personal one, and the Play listing source still held a placeholder privacy URL.
+
+**How to apply**:
+- A new tool that calls Wikipedia or Wikidata puts the support address in its `User-Agent`.
+- A line that says which Google, Apple, Microsoft, or Cloudflare ACCOUNT owns something is a record of ownership, not a contact detail, and stays as it is (`docs/APPLE-SIGNIN-WINDOWS.md`).
+- Package names, bundle IDs, and namespaces are identifiers and never change for this.
+- Test data uses an `example.com` address.
+- `.claude/skills/` is edited only in the template repository.

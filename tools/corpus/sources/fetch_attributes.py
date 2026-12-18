@@ -12,7 +12,7 @@ Usage: python3 fetch_attributes.py
 import os, sqlite3, sys, time, json, urllib.parse, urllib.request
 
 WD = "https://www.wikidata.org/w/api.php"
-UA = "TidbitsTrivia/1.0 (learning trivia app; ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; support@tidbitstrivia.com)"
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "corpus_source.sqlite"))
 GENDER = {"Q6581072": "f", "Q6581097": "m"}   # female / male (others left None)
 

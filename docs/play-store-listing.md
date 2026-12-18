@@ -7,7 +7,7 @@ Paste-ready. Update here first, every release.
 - **Category**: Trivia · **Tags**: trivia, quiz, education
 - **Content rating**: Everyone (general-knowledge questions)
 - **Price**: Free · **In-app purchases**: Tidbits Club — $3.99/mo, $29.99/yr, or $79.99 lifetime (see `docs/CLUB-MARKETING.md`) · **Ads**: none
-- **Privacy Policy URL**: `<GitHub Pages URL>/privacy.html`
+- **Privacy Policy URL**: `https://tidbitstrivia.com/privacy.html`
 - **Data Safety**: No data collected, no data shared (no account, no analytics)
 
 ## App name (≤30 chars)

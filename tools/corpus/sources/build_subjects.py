@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from fetch_qrank import load_qrank
 
 API = "https://en.wikipedia.org/w/api.php"
-UA = "TidbitsTrivia/1.0 (learning trivia app; ben@learningischange.com)"
+UA = "TidbitsTrivia/1.0 (learning trivia app; support@tidbitstrivia.com)"
 DB = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "corpus_source.sqlite"))
 
 # Quality classes strictly above C (the gate). Ordered best→worst for dedup.

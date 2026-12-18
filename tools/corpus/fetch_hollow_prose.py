@@ -36,7 +36,7 @@ CORPUS = ROOT / "assets" / "corpus.json"
 SOURCE_DB = ROOT / "tools" / "corpus" / "corpus_source.sqlite"
 API = "https://en.wikipedia.org/api/rest_v1/page/summary/"
 UA = ("TidbitsTrivia/1.0 (trivia app corpus enrichment; "
-      "contact ben@learningischange.com)")
+      "contact support@tidbitstrivia.com)")
 
 
 def hollow_subjects():

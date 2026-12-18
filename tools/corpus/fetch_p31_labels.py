@@ -37,7 +37,7 @@ SOURCE_DB = ROOT / "tools" / "corpus" / "corpus_source.sqlite"
 OUT = ROOT / "tools" / "corpus" / "p31_labels.json"
 API = "https://www.wikidata.org/w/api.php"
 UA = ("TidbitsTrivia/1.0 (trivia app corpus enrichment; "
-      "contact ben@learningischange.com)")
+      "contact support@tidbitstrivia.com)")
 
 
 def wanted():

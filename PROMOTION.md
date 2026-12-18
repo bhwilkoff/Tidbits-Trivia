@@ -28,7 +28,7 @@ Existing text, quoted unchanged, for him to keep or reject: the opening of the P
 | Real screenshots in the repository | Yes: `branding/store-screenshots/` (android-phone, android-tablet, imessage-ipad-13, imessage-iphone-6.9, ios-ipad-13, ios-iphone-6.9, macos); see `docs/STORE-SCREENSHOTS.md`. None for tvOS or Windows in that folder |
 | Short video, 15 to 30 seconds | None |
 | Store listing text current | Apple: `docs/app-store-listing.md`. Play: `docs/play-store-listing.md` is out of date (placeholder privacy URL, Data safety says nothing collected; see the public-pages pull request) |
-| Support and privacy pages | Rewritten in the `fleet/public-pages` pull request; wait for that to merge, and for support@tidbitstrivia.com to receive mail, before promoting |
+| Support and privacy pages | Live on tidbitstrivia.com since December 18, 2026, with `support@tidbitstrivia.com` set up; no test message has been sent |
 | Release not yet announced | 1.10.0 (live on Apple December 17, 2026, per the fleet strategy). Announce, or record "not announced, on purpose", under Announced below |
 
 ## Channels and their rules

@@ -114,8 +114,8 @@ python3 -m http.server 8080      # → http://localhost:8080  (deploy: push to m
 `SIMCTL_CHILD_<VAR>` to `simctl launch`. Web equivalents: route via `#/daily`
 etc. Screenshots > 2000px tall must be downscaled (`sips -Z 1400`) before Read.
 
-**Discipline:** boot ONE simulator/emulator at a time (never an iOS sim and the
-Android emulator together). "Builds" ≠ "works" — always drive the app and look.
+**Discipline:** never boot a simulator or emulator on the owner's computer; the
+`simctl` and `emulator` lines above are for cloud CI, and a real device is for here. "Builds" ≠ "works" — always drive the app and look.
 
 ---
 

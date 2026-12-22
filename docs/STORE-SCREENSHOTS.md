@@ -164,7 +164,8 @@ frame comes back useless.
   expected pixel size and is not >99% one colour (which is what a splash screen,
   a black frame, or a covered window look like). A failed frame fails the run
   loudly rather than shipping a blank.
-- **One simulator at a time.** Booting two wedges both (CLAUDE.md).
+- **Simulators and emulators run in cloud CI,** one per job, never on the
+  owner's computer (`docs/AGENT-RULES.md`). There, capture from a real device.
 
 ### Manual legs
 

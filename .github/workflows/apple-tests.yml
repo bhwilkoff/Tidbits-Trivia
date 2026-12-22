@@ -6,6 +6,7 @@ name: Apple build + Core tests
 # boot, no app install — so the whole suite runs in seconds on every push.
 on:
   push:
+    branches: [main]
     paths:
       # The WHOLE app, not just Core. This used to list Core/** and the test dir,
       # which meant a change under iOS/, macOS/ or tvOS/ triggered NOTHING — and

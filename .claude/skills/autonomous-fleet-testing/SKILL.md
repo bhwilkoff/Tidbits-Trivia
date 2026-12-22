@@ -79,7 +79,7 @@ and record the calibration next to the constant.
 ## Fleet hygiene
 
 - **Reset before each test** and label the device with the scenario (`devreset.py`).
-- **One simulator/emulator at a time** — parallel boots wedge both.
+- **No simulator or emulator on the owner's computer.** Cloud CI only, one per job.
 - **Lease devices** (`devlease.py`) if two agent sessions share a bench; never steal a
   live lease, reclaim only when the owning pid is dead.
 - **The simulator is lenient in ways hardware is not** — tvOS permits Application

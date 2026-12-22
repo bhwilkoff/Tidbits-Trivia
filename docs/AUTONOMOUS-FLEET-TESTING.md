@@ -212,7 +212,8 @@ scenario's state produce results that look like bugs. `tools/devreset.py` return
 device to a known, empty state; the harness labels the device with the scenario name so
 a glance at the bench says what is under test.
 
-**Boot exactly one simulator or emulator at a time.** Parallel boots wedge both.
+**Never boot a simulator or emulator on the owner's computer.** They run in cloud CI,
+one per job.
 
 **Lease devices across sessions.** Two agent sessions on one bench will fight, and the
 symptom is bizarre non-reproducible failures. `tools/devlease.py` writes

@@ -47,7 +47,7 @@ predecessor shipped to production and its lessons were folded back in:
 ├── PARITY.md              Cross-platform feature matrix, 4 platforms (single source of truth)
 ├── DEEP_LINKS.md          The URL contract across all platforms
 ├── README.md              This file
-├── .claude/               Slash commands + session-start hook + vendored skills
+├── .claude/               Slash commands + vendored skills
 ├── .github/workflows/     CI for Android (iOS/tvOS use Xcode Cloud; web auto-deploys via Pages)
 ├── .well-known/           Universal Links + App Links verification files
 ├── docs/templates/        Seed templates: binding design doc + data-plane contract
@@ -111,14 +111,14 @@ predecessor shipped to production and its lessons were folded back in:
    - Android — populate the GitHub Secrets listed in
      `.github/workflows/android-build.yml`.
    - Web — GitHub Pages auto-deploys from `main` on every push.
-9. **Start building** — Claude Code loads context via the
-   session-start hook. Tell it what you want to build; the
+9. **Start building** — Claude Code loads context through the
+   `fleet` plugin's brief. Tell it what you want to build; the
    methodology is already in the room.
 
 ## How sessions work
 
-- Session-start hook injects CLAUDE.md + current state from
-  SCRATCHPAD.md.
+- The `fleet` plugin's brief reports the checkout and the next work;
+  CLAUDE.md loads on its own.
 - Slash commands: `/status`, `/milestone`, `/decision`, plus the
   bundled KUI commands.
 - Vendored skills provide the methodology — see CLAUDE.md

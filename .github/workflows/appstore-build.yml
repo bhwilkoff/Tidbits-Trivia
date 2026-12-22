@@ -30,34 +30,17 @@ defaults:
     shell: bash
 
 jobs:
+  runner:
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-apple-runner.yml@main
+
   build:
-    runs-on: xcode-27
+    needs: runner
+    runs-on: ${{ needs.runner.outputs.label }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
 
-      # The newest Xcode on the image that is not a beta (a Release Candidate counts
-      # as final). Version symlinks can point at a beta, so the resolved path is what
-      # is judged. The iOS 27.1 SDK is what lets the app fill both iPhone Duo
-      # displays; an older SDK runs it boxed and nothing else in the run says so.
-      - name: Select the newest non-beta Xcode
-        run: |
-          XC=""
-          for app in $(ls -d /Applications/Xcode_*.app | sort -V); do
-            real="$(cd "$app" && pwd -P)"
-            case "$real" in *[Bb]eta*) continue ;; esac
-            XC="$real"
-          done
-          [ -n "$XC" ] || { echo "::error::no non-beta Xcode on this image"; exit 1; }
-          echo "Selected Xcode: $XC"
-          sudo xcode-select -s "$XC"
-          echo "DEVELOPER_DIR=$XC/Contents/Developer" >> "$GITHUB_ENV"
-          "$XC/Contents/Developer/usr/bin/xcodebuild" -version
-          SDK="$("$XC/Contents/Developer/usr/bin/xcodebuild" -showsdks | grep -o 'iphoneos[0-9.]*' | sort -V | tail -1)"
-          case "$SDK" in
-            iphoneos27.[1-9]*|iphoneos2[89]*|iphoneos[3-9][0-9]*) echo "::notice::$SDK — iPhone Duo runs edge to edge." ;;
-            *) echo "::error::$SDK predates iOS 27.1 — on iPhone Duo the app would run boxed."; exit 1 ;;
-          esac
+      - uses: bhwilkoff/UniversalAppTemplate/.github/actions/select-xcode@main
 
       - uses: actions/setup-python@v6
         with:

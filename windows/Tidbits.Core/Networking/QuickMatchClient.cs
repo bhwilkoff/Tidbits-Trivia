@@ -46,7 +46,7 @@ public sealed class QuickMatchClient
         for (int attempt = 0; attempt < 4; attempt++)
         {
             var (queue, etag) = await _db.GetWithEtag<QuickQueueEntry>(QuickMatch.QueuePath);
-            if (QuickMatch.ShouldClaim(queue, Uid))
+            if (QuickMatch.ShouldClaim(queue, Uid, NowMs() + _db.ServerOffsetMs))
             {
                 // Claim: clear the queue (CAS). If we win the race, join that room.
                 if (await _db.CasPut<QuickQueueEntry?>(QuickMatch.QueuePath, null, etag))
@@ -61,7 +61,7 @@ public sealed class QuickMatchClient
             {
                 // Create + advertise (CAS so two creators don't collide on the queue).
                 var roomId = FirebaseRtdb.NewRoomCode();
-                var now = NowMs();
+                var now = NowMs() + _db.ServerOffsetMs;
                 await _db.Put($"rooms/{roomId}/meta",
                     new QuickRoomMeta { Host = Uid, CreatedAt = now, State = QuickMatch.State_Lobby });
                 RoomId = roomId; IsLeader = true;
@@ -69,6 +69,7 @@ public sealed class QuickMatchClient
                 if (await _db.CasPut(QuickMatch.QueuePath, new QuickQueueEntry { RoomId = roomId, Host = Uid, Ts = now }, etag))
                 {
                     Begin();
+                    Advertise(roomId);
                     return;
                 }
                 try { await _db.Delete($"rooms/{roomId}/players/{Uid}"); } catch { /* lost the race; retry */ }
@@ -81,6 +82,38 @@ public sealed class QuickMatchClient
             new QuickRoomMeta { Host = Uid, CreatedAt = NowMs(), State = QuickMatch.State_Lobby });
         await JoinSelf(who);
         Begin();
+    }
+
+    /// Keep the queue entry fresh while nobody has joined; a closed app simply goes stale.
+    private void Advertise(string roomId)
+    {
+        var cts = new CancellationTokenSource();
+        _tasks.Add(cts);
+        _ = Task.Run(async () =>
+        {
+            while (!cts.IsCancellationRequested && Roster.Count < 2)
+            {
+                try
+                {
+                    await Task.Delay(QuickMatch.BeatMs, cts.Token);
+                    var (entry, etag) = await _db.GetWithEtag<QuickQueueEntry>(QuickMatch.QueuePath);
+                    if (entry?.RoomId != roomId) return;    // claimed or replaced
+                    await _db.CasPut(QuickMatch.QueuePath, entry with { Ts = NowMs() + _db.ServerOffsetMs }, etag);
+                }
+                catch (OperationCanceledException) { return; }
+                catch (Exception e) when (e is HttpRequestException or FirebaseRtdb.RtdbException) { /* next beat */ }
+            }
+        });
+    }
+
+    private async Task Unadvertise()
+    {
+        try
+        {
+            var (entry, etag) = await _db.GetWithEtag<QuickQueueEntry>(QuickMatch.QueuePath);
+            if (entry?.RoomId == RoomId) await _db.CasPut<QuickQueueEntry?>(QuickMatch.QueuePath, null, etag);
+        }
+        catch (Exception e) when (e is HttpRequestException or FirebaseRtdb.RtdbException) { /* it goes stale */ }
     }
 
     private Task JoinSelf(string name) =>
@@ -119,6 +152,7 @@ public sealed class QuickMatchClient
     {
         foreach (var t in _tasks) t.Cancel();
         _tasks.Clear();
+        if (Joined && IsLeader) await Unadvertise();
         if (Joined) { try { await _db.Delete($"rooms/{RoomId}/players/{Uid}"); } catch { } }
         Joined = false; RoomId = ""; IsLeader = false; Meta = null;
         Roster = new Dictionary<string, QuickPlayer>();

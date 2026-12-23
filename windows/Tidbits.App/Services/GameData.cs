@@ -74,6 +74,18 @@ public sealed class GameData
         Duels = new Tidbits.Core.Networking.DuelStore(Path.Combine(appDir, "duels.json"));
         Sfx = new Tidbits.Core.Networking.SfxBoard(Path.Combine(appDir, "sfx-board.json"));
         Account = new Tidbits.Core.Networking.AccountIdentity(Rtdb, new DpapiTokenStore());
+        Account.OwnedPaths = async uid =>
+        {
+            var paths = Daily.Days.Select(day => $"dailyBoard/{day}/{uid}").ToList();
+            using var http = new System.Net.Http.HttpClient();
+            var boards = await Tidbits.Core.Networking.LeaderboardApi.LoadAsync(http);
+            if (boards.Season is { } season)
+                paths.AddRange(boards.Venues.Select(v => Tidbits.Core.Networking.PlayerIdentity.StandingPath(season, v.Name, uid)));
+            // A duel record is SHARED with the opponent: drop only my own slot, never theirs.
+            foreach (var id in Duels.Ids)
+                paths.AddRange(new[] { $"duels/{id}/players/{uid}", $"duelInbox/{uid}/{id}" });
+            return paths;
+        };
         // 3.71: the portable profile is the truth; the local store is its cache. A name typed
         // on this machine before that rule existed is carried up once (LocalNameHint).
         Account.LocalNameHint = Identity.Current.Name == "Player" ? null : Identity.Current.Name;

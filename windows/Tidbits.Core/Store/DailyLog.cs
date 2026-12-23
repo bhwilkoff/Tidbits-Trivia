@@ -23,6 +23,7 @@ public sealed class DailyLog
         catch { _byDay = new(); }
     }
 
+    public IReadOnlyCollection<string> Days => _byDay.Keys;
     public bool IsDone(string day) => _byDay.ContainsKey(day);
     public DailyResult? Result(string day) => _byDay.TryGetValue(day, out var r) ? r : null;
 

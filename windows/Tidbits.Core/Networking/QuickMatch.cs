@@ -48,9 +48,13 @@ public static class QuickMatch
     public const string State_Playing = "playing";
     public const string State_Finished = "finished";
 
-    /// Claim an advertised room iff one is waiting and it isn't mine (web tx parity).
-    public static bool ShouldClaim(QuickQueueEntry? queue, string myUid) =>
-        queue is { } q && !string.IsNullOrEmpty(q.RoomId) && q.Host != myUid;
+    /// A waiting host refreshes its entry this often; one older than StaleMs is gone.
+    public const int BeatMs = 45_000;
+    public const int StaleMs = 120_000;
+
+    /// Claim an advertised room iff a live one is waiting and it isn't mine (web tx parity).
+    public static bool ShouldClaim(QuickQueueEntry? queue, string myUid, long nowMs) =>
+        queue is { } q && !string.IsNullOrEmpty(q.RoomId) && q.Host != myUid && nowMs - q.Ts < StaleMs;
 
     /// The result vs the opponent's score (best score wins; equal = tie).
     public static QuickOutcome Result(int myScore, int oppScore) =>

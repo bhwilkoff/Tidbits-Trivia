@@ -42,6 +42,12 @@ public sealed class FirebaseRtdb
 
     public class RtdbException(int status) : Exception($"RTDB HTTP {status}") { public int Status { get; } = status; }
     public sealed class AlreadyLinkedException() : Exception("federated user already linked");
+    public sealed class SessionGoneException() : Exception("the saved session no longer exists");
+
+    /// The only answers that mean the saved session is really gone.
+    public static bool IsDeadSession(int status, string body) =>
+        status == 400 && new[] { "INVALID_REFRESH_TOKEN", "USER_NOT_FOUND", "USER_DISABLED", "TOKEN_EXPIRED" }
+            .Any(code => body.Contains(code, StringComparison.Ordinal));
 
     // MARK: Auth (anonymous)
 
@@ -54,8 +60,10 @@ public sealed class FirebaseRtdb
             _refreshToken ??= _tokens.Get(RefreshKey);
             if (_refreshToken is not null)
             {
+                // Offline, a timeout, or a 5xx throws and KEEPS the token: discarding it
+                // gave the player a new uid and lost their rating, streak, and friends.
                 try { await RefreshSession(); }
-                catch { _refreshToken = null; _tokens.Delete(RefreshKey); await SignUpAnonymous(); }
+                catch (SessionGoneException) { _refreshToken = null; _tokens.Delete(RefreshKey); await SignUpAnonymous(); }
             }
             else await SignUpAnonymous();
             return Uid ?? throw new RtdbException(401);
@@ -80,6 +88,7 @@ public sealed class FirebaseRtdb
             $"https://securetoken.googleapis.com/v1/token?key={_config.ApiKey}",
             new StringContent($"grant_type=refresh_token&refresh_token={_refreshToken}",
                 Encoding.UTF8, "application/x-www-form-urlencoded"));
+        if (IsDeadSession((int)resp.StatusCode, await resp.Content.ReadAsStringAsync())) throw new SessionGoneException();
         Check(resp);
         var r = JsonSerializer.Deserialize<RefreshResponse>(await resp.Content.ReadAsStringAsync())!;
         Apply(r.IdToken, r.RefreshToken, r.ExpiresIn, r.UserId);
@@ -148,6 +157,34 @@ public sealed class FirebaseRtdb
         catch { }
         return null;
     }
+
+    /// False only when the token itself says this is a Google or Apple session.
+    public bool IsAnonymous() =>
+        Claim("firebase") is not { ValueKind: JsonValueKind.Object } f
+        || !f.TryGetProperty("sign_in_provider", out var p) || p.GetString() is "anonymous" or null;
+
+    /// How long since the player last proved who they are; Firebase refuses to delete an
+    /// account whose sign-in is old.
+    public TimeSpan? SinceSignIn() =>
+        Claim("auth_time") is { ValueKind: JsonValueKind.Number } at
+            ? DateTimeOffset.UtcNow - DateTimeOffset.FromUnixTimeSeconds(at.GetInt64()) : null;
+
+    private JsonElement? Claim(string name)
+    {
+        var parts = _idToken?.Split('.');
+        if (parts is not { Length: 3 }) return null;
+        var b64 = parts[1].Replace('-', '+').Replace('_', '/');
+        while (b64.Length % 4 != 0) b64 += "=";
+        try
+        {
+            using var doc = JsonDocument.Parse(Convert.FromBase64String(b64));
+            return doc.RootElement.TryGetProperty(name, out var v) ? v.Clone() : null;
+        }
+        catch { return null; }
+    }
+
+    /// Server minus local clock, learned from the last ETag read's Date header.
+    public long ServerOffsetMs { get; private set; }
 
     public async Task<string> SignOut()
     {
@@ -278,6 +315,7 @@ public sealed class FirebaseRtdb
         using var resp = await _http.SendAsync(req);
         Check(resp);
         var etag = resp.Headers.ETag?.Tag ?? "";
+        if (resp.Headers.Date is { } date) ServerOffsetMs = (long)(date - DateTimeOffset.UtcNow).TotalMilliseconds;
         var s = await resp.Content.ReadAsStringAsync();
         var value = (s.Length == 0 || s == "null") ? default : JsonSerializer.Deserialize<T>(s, Wire.Json);
         return (value, etag);

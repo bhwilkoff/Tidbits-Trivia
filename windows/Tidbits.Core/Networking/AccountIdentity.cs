@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace Tidbits.Core.Networking;
 
 /// The account-aware identity layer for Windows — the port of the Swift
@@ -17,13 +19,45 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
 {
     private const string EmailKey = "account_email";
 
+    private const string ProfileKey = "profile_cache";
+    private const string PendingKey = "profile_pending";
+
     private readonly WindowsSignIn _signIn = signIn ?? new WindowsSignIn(db);
+    private readonly SemaphoreSlim _flushing = new(1, 1);
+    private readonly List<PlayerIdentity.PendingGame> _pending = Stored<List<PlayerIdentity.PendingGame>>(tokens, PendingKey) ?? new();
+    private PlayerIdentity.Profile? _profile = Stored<PlayerIdentity.Profile>(tokens, ProfileKey);
+    private bool _synced;   // the cloud profile was read cleanly
+
+    private static T? Stored<T>(ITokenStore store, string key) where T : class
+    {
+        try { return store.Get(key) is { Length: > 0 } json ? JsonSerializer.Deserialize<T>(json) : null; }
+        catch (JsonException) { return null; }
+    }
+
+    private void SavePending() => tokens.Set(PendingKey, JsonSerializer.Serialize(_pending.TakeLast(200)));
+
+    private PlayerIdentity.Profile WithPending(PlayerIdentity.Profile p, string key) =>
+        _pending.Where(g => g.BelongsTo(key)).Aggregate(p, PlayerIdentity.Apply);
+
+    private void DropPending(string key)
+    {
+        _pending.RemoveAll(g => g.BelongsTo(key));
+        SavePending();
+    }
 
     /// The profile key currently in force — an email accountKey when signed in, else the
     /// anonymous uid. This is the value an entitlement lookup uses.
     public string? ProfileId { get; private set; }
 
-    public PlayerIdentity.Profile? Profile { get; private set; }
+    public PlayerIdentity.Profile? Profile
+    {
+        get => _profile;
+        private set
+        {
+            _profile = value;
+            if (value is not null) tokens.Set(ProfileKey, JsonSerializer.Serialize(value));
+        }
+    }
     public bool SignedIn { get; private set; }
     public string? AccountEmail { get; private set; }
     public string? AuthError { get; private set; }
@@ -35,8 +69,12 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
     /// Prefers the token's email, falling back to the persisted one so a refreshed token
     /// that omits the claim still re-keys to the shared profile (the same trap the Swift
     /// side hit with Apple).
-    public async Task Bootstrap()
+    public Task Bootstrap() => _booting is { IsCompleted: false } ? _booting : _booting = Load();
+    private Task? _booting;
+
+    private async Task Load()
     {
+        _synced = false;
         try
         {
             var uid = await db.EnsureAuth();
@@ -49,21 +87,32 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
                 tokens.Set(EmailKey, email);
                 var key = PlayerIdentity.AccountKey(email);
                 ProfileId = key;
-                Profile = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(key))
-                          ?? await AdoptUidProfile(uid, key, email);
+                // A read that FAILS throws to the catch below; only a real absence creates.
+                var existing = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(key));
+                if (existing is not null) Profile = WithPending(existing, key);
+                else await AdoptUidProfile(uid, key, email);
             }
             else
             {
                 SignedIn = false;
                 ProfileId = uid;
-                Profile = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(uid))
-                          ?? PlayerIdentity.Profile.New(SuggestedName());
+                var existing = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(uid));
+                if (existing is not null) Profile = WithPending(existing, uid);
+                else
+                {
+                    Profile ??= PlayerIdentity.Profile.New(SuggestedName());
+                    await db.Put(PlayerIdentity.PublicPath(uid), Profile);
+                    DropPending(uid);
+                }
             }
+            _synced = true;
             await AdoptLocalName();
+            await Flush();
         }
         catch (Exception e)
         {
-            // Local-first: never block the app on a network failure. Stay signed-out.
+            // Offline: keep the cached profile and write nothing until a clean read.
+            Profile ??= PlayerIdentity.Profile.New(SuggestedName());
             AuthError = e.Message;
         }
         ProfileChanged?.Invoke();   // Settings may already be open: it read the account before this resolved
@@ -82,39 +131,77 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
 
     /// Rename the portable profile — the leaderboard, the join screen and every device
     /// read this one; the local store mirrors it.
-    public Task Rename(string name) => Fold(p => PlayerIdentity.Renamed(p, name));
-    public Task RerollAvatar() => Fold(PlayerIdentity.Reseeded);
+    public Task Rename(string name) => Change(p => PlayerIdentity.Renamed(p, name), p => new { name = p.Name });
+    public Task RerollAvatar() => Change(PlayerIdentity.Reseeded, p => new { avatarSeed = p.AvatarSeed });
 
     private async Task AdoptLocalName()
     {
         if (Profile is not { } p || !PlayerIdentity.IsDefaultName(p.Name)) return;
         if (LocalNameHint is not { Length: > 0 } hint || PlayerIdentity.IsDefaultName(hint) || hint == "Player") return;
-        Profile = PlayerIdentity.Renamed(p, hint);
-        if (ProfileId is { } id) { try { await db.Put(PlayerIdentity.PublicPath(id), Profile); } catch { } }
+        await Rename(hint);
     }
 
-    /// Record a finished solo game into the portable profile (rating + streak + stats) and
-    /// persist best-effort — the Windows leg of the identity spine, which until 2026-09-10
-    /// loaded the profile and never wrote a game into it.
-    public Task RecordGame(int correct, int total) => Fold(p => PlayerIdentity.AfterGame(p, correct, total, PlayerIdentity.TodayString()));
-
-    /// Record a finished LIVE night (a night keeps the streak + grants a freeze; MCQ
-    /// accuracy nudges the rating when there is any).
-    public Task RecordLiveGame(int correct, int answered) => Fold(p => PlayerIdentity.AfterLiveNight(p, correct, answered, PlayerIdentity.TodayString()));
-
-    private async Task Fold(Func<PlayerIdentity.Profile, PlayerIdentity.Profile> f)
+    /// One field at a time: a whole-profile write would undo games another device recorded.
+    private async Task Change<T>(Func<PlayerIdentity.Profile, PlayerIdentity.Profile> f, Func<PlayerIdentity.Profile, T> field)
     {
         LastRecordError = null;
         var next = f(Profile ?? PlayerIdentity.Profile.New(SuggestedName()));
         Profile = next;                                   // local-first: the UI never waits on the network
         ProfileChanged?.Invoke();
+        if (!_synced || ProfileId is not { } key) return;
+        try { await db.Patch(PlayerIdentity.PublicPath(key), field(next)); }
+        catch (Exception e) { LastRecordError = e.Message; }
+    }
+
+    /// Record a finished solo game into the portable profile (rating + streak + stats) —
+    /// the Windows leg of the identity spine, which until 2026-09-10 loaded the profile
+    /// and never wrote a game into it.
+    public Task RecordGame(int correct, int total) => Record(correct, total, live: false);
+
+    /// Record a finished LIVE night (a night keeps the streak + grants a freeze; MCQ
+    /// accuracy nudges the rating when there is any).
+    public Task RecordLiveGame(int correct, int answered) => Record(correct, answered, live: true);
+
+    /// A game is queued as a change, not a new total: applied to the server's copy it
+    /// survives being offline, and another device's games survive it.
+    private async Task Record(int correct, int total, bool live)
+    {
+        LastRecordError = null;
+        var game = new PlayerIdentity.PendingGame
+            { Key = ProfileId, Day = PlayerIdentity.TodayString(), Correct = correct, Total = total, Live = live };
+        Profile = PlayerIdentity.Apply(Profile ?? PlayerIdentity.Profile.New(SuggestedName()), game);
+        _pending.Add(game);
+        SavePending();
+        ProfileChanged?.Invoke();
+        if (!_synced) await Bootstrap();
+        await Flush();
+    }
+
+    /// Apply queued games to the server's profile. Anything that fails stays queued.
+    private async Task Flush()
+    {
+        await _flushing.WaitAsync();
         try
         {
-            var key = ProfileId ?? await db.EnsureAuth();
-            ProfileId ??= key;
-            await db.Put(PlayerIdentity.PublicPath(key), next);
+            if (!_synced || ProfileId is not { } key || Profile is not { } local) return;
+            var batch = _pending.Where(g => g.BelongsTo(key)).ToList();
+            if (batch.Count == 0) return;
+            var path = PlayerIdentity.PublicPath(key);
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                var (cloud, etag) = await db.GetWithEtag<PlayerIdentity.Profile>(path);
+                var next = cloud is null ? local : batch.Aggregate(cloud, PlayerIdentity.Apply);
+                if (!await db.CasPut(path, next, etag)) continue;
+                _pending.RemoveAll(g => batch.Any(b => b.Id == g.Id));
+                SavePending();
+                Profile = WithPending(next, key);
+                ProfileChanged?.Invoke();
+                return;
+            }
+            LastRecordError = "The profile kept changing; the games will be sent later.";
         }
         catch (Exception e) { LastRecordError = e.Message; }
+        finally { _flushing.Release(); }
     }
 
     /// Google sign-in, then re-key the profile onto the verified email and merge whatever
@@ -179,9 +266,22 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
         AuthError = null;
         var uid = await db.SignOut();
         ProfileId = uid;
-        Profile = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(uid))
-                  ?? PlayerIdentity.Profile.New(SuggestedName());
+        var fresh = PlayerIdentity.Profile.New(SuggestedName());
+        Profile = fresh;                                    // never the old account's totals
+        _synced = false;
+        try
+        {
+            var existing = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(uid));
+            if (existing is null) await db.Put(PlayerIdentity.PublicPath(uid), fresh);
+            else Profile = existing;
+            _synced = true;
+        }
+        catch (Exception e) { LastRecordError = e.Message; }
     }
+
+    /// Records keyed by the auth uid that other stores know about (daily boards,
+    /// standings, duel slots), as database paths.
+    public Func<string, Task<IEnumerable<string>>>? OwnedPaths { get; set; }
 
     /// Set when [DeleteAccount] fails, so the UI can say WHY instead of silently doing nothing.
     public string? DeleteError { get; private set; }
@@ -201,6 +301,32 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
         DeleteError = null;
         var key = ProfileId;
         var authUid = db.Uid;
+
+        // Firebase refuses to delete an old sign-in, and only after every record was gone.
+        if (!db.IsAnonymous() && !(db.SinceSignIn() < TimeSpan.FromMinutes(5)))
+        {
+            DeleteError = "Nothing was deleted. To confirm it is you, sign out, sign in again, then delete your account.";
+            return false;
+        }
+
+        // Published quizzes, boards, and duel slots: only this credential can remove them.
+        if (authUid is not null)
+        {
+            foreach (var bucket in new[] { "published", "quizzes" })
+            {
+                try
+                {
+                    var ids = await db.Get<Dictionary<string, JsonElement>>($"{PlayerIdentity.PrivatePath(authUid)}/{bucket}");
+                    foreach (var id in ids?.Keys ?? Enumerable.Empty<string>()) await Swallow(db.Delete($"quizzes/{id}"));
+                }
+                catch (Exception e) { LastRecordError = e.Message; }
+            }
+            if (OwnedPaths is not null)
+            {
+                try { foreach (var path in await OwnedPaths(authUid)) await Swallow(db.Delete(path)); }
+                catch (Exception e) { LastRecordError = e.Message; }
+            }
+        }
 
         if (key is not null)
         {
@@ -223,6 +349,9 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
             AccountEmail = null;
             AuthError = null;
             ProfileId = fresh;
+            _pending.Clear();
+            SavePending();
+            _synced = true;
             var profile = PlayerIdentity.Profile.New(SuggestedName());
             Profile = profile;
             await Swallow(db.Put(PlayerIdentity.PublicPath(fresh), profile));
@@ -265,23 +394,26 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
         if (PlayerIdentity.IsDefaultName(merged.Name) && FirstNonEmpty(displayName) is { } n)
             merged = merged with { Name = n.Length > 24 ? n[..24] : n };
 
+        await db.Put(PlayerIdentity.PublicPath(key), merged);
+        _pending.Clear();                                   // counted in `merged`
+        SavePending();
         Profile = merged;
         ProfileId = key;
         AccountEmail = email;
-        await db.Put(PlayerIdentity.PublicPath(key), merged);
+        _synced = true;
         tokens.Set(EmailKey, email);
         SignedIn = true;
         return true;
     }
 
     /// Migrate an anonymous uid-keyed profile onto the email key the first time we see it.
-    private async Task<PlayerIdentity.Profile> AdoptUidProfile(string uid, string key, string email)
+    private async Task AdoptUidProfile(string uid, string key, string email)
     {
-        var baseProfile = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(uid))
-                          ?? PlayerIdentity.Profile.New(SuggestedName());
+        var older = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(uid));
+        Profile = older is not null ? WithPending(older, key) : Profile ?? PlayerIdentity.Profile.New(SuggestedName());
         await db.Put($"emailOwners/{key}", email);
-        await db.Put(PlayerIdentity.PublicPath(key), baseProfile);
-        return baseProfile;
+        await db.Put(PlayerIdentity.PublicPath(key), Profile);
+        DropPending(key);
     }
 
     private static string? FirstNonEmpty(params string?[] xs) =>

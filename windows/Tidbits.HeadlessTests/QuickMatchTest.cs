@@ -72,10 +72,11 @@ public class QuickMatchTest
     [Fact]
     public void ShouldClaim_matches_the_web_transaction()
     {
-        Assert.False(QuickMatch.ShouldClaim(null, "me"));                                              // empty queue -> create
-        Assert.False(QuickMatch.ShouldClaim(new QuickQueueEntry { RoomId = "", Host = "x" }, "me"));   // no room advertised
-        Assert.False(QuickMatch.ShouldClaim(new QuickQueueEntry { RoomId = "R1", Host = "me" }, "me"));// my own room -> don't self-claim
-        Assert.True(QuickMatch.ShouldClaim(new QuickQueueEntry { RoomId = "R1", Host = "them" }, "me"));// someone waiting -> claim
+        Assert.False(QuickMatch.ShouldClaim(null, "me", 0));                                              // empty queue -> create
+        Assert.False(QuickMatch.ShouldClaim(new QuickQueueEntry { RoomId = "", Host = "x" }, "me", 0));   // no room advertised
+        Assert.False(QuickMatch.ShouldClaim(new QuickQueueEntry { RoomId = "R1", Host = "me" }, "me", 0));// my own room -> don't self-claim
+        Assert.True(QuickMatch.ShouldClaim(new QuickQueueEntry { RoomId = "R1", Host = "them" }, "me", 0));// someone waiting -> claim
+        Assert.False(QuickMatch.ShouldClaim(new QuickQueueEntry { RoomId = "R1", Host = "them", Ts = 1 }, "me", QuickMatch.StaleMs + 1)); // dead host
     }
 
     [Fact]

@@ -144,6 +144,28 @@ public static class PlayerIdentity
         return p with { Rating = rating, Streak = p.Streak.Played(today, liveNight: true), Stats = stats };
     }
 
+    /// One finished game, kept until the cloud profile has taken it.
+    public sealed record PendingGame
+    {
+        public string Id { get; init; } = Guid.NewGuid().ToString("N");
+        /// The profile it was played under; null before one was known.
+        public string? Key { get; init; }
+        public string Day { get; init; } = "";
+        public int Correct { get; init; }
+        public int Total { get; init; }
+        public bool Live { get; init; }
+
+        public bool BelongsTo(string profileKey) => Key is null || Key == profileKey;
+    }
+
+    /// One game applied to a profile, the server's copy or the local one.
+    public static Profile Apply(Profile p, PendingGame g)
+    {
+        var next = g.Live ? AfterLiveNight(p, g.Correct, g.Total, g.Day) : AfterGame(p, g.Correct, g.Total, g.Day);
+        // A game from before the last day already counted must not move the streak backward.
+        return string.CompareOrdinal(g.Day, p.Streak.LastPlayedDay) < 0 ? next with { Streak = p.Streak } : next;
+    }
+
     /// The Settings rename, the way Swift `rename` does it: trimmed, capped at 24, an empty
     /// name leaves the profile alone.
     public static Profile Renamed(Profile p, string name)

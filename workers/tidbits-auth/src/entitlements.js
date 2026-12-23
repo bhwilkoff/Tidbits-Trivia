@@ -44,10 +44,13 @@ export async function verifySignature(rawBody, signatureHeader, secret) {
 }
 
 /**
- * Map a MoR event to a decision: who (email), and grant-or-revoke Club with an expiry.
- * Returns null when the event isn't purchase-relevant (ignore it, ack 200).
+ * Map a MoR event to a decision: who (email), which purchase it is about, and grant or
+ * revoke. Returns null when the event changes nothing (ignore it, ack 200).
  *
- * @returns {{email:string, grant:boolean, until:number|null, source:string} | null}
+ * `scope` is 'lifetime' (Founding Member), 'subscription', or 'all' (a refund of an order
+ * that names no product).
+ *
+ * @returns {{email:string, scope:string, grant:boolean, until:number|null, source:string} | null}
  */
 export function mapEvent(event) {
   const name = event?.meta?.event_name;
@@ -56,59 +59,66 @@ export function mapEvent(event) {
   if (!email || !name) return null;
 
   const ms = (iso) => (iso ? Date.parse(iso) : NaN);
+  const decide = (scope, grant, until = null) => ({ email, scope, grant, until, source: 'web' });
 
-  // One-time purchase (Founding Member lifetime, venue pack) → lifetime grant.
+  // Lemon Squeezy sends order_created for a subscription's first payment too, so only the
+  // product says whether this order is a lifetime one.
+  const item = attrs.first_order_item || {};
+  const product = `${item.product_name || ''} ${item.variant_name || ''}`.trim();
+  const lifetime = /founding|lifetime/i.test(product);
+
   if (name === 'order_created') {
     const paid = attrs.status === 'paid' || attrs.status === 'active';
-    return paid ? { email, grant: true, until: null, source: 'web' } : null;
+    return paid && lifetime ? decide('lifetime', true) : null;
   }
-
-  // A refunded one-time purchase has to REVOKE, and this was the one hole in the
-  // lifecycle: a lifetime grant has `until: null`, so nothing else can ever expire
-  // it. A subscription that lapses stops being renewed and times out on its own; a
-  // refunded Founding Member would have kept Club forever, for free.
+  // The only event that can end a lifetime grant.
   if (name === 'order_refunded') {
-    return { email, grant: false, until: null, source: 'web' };
+    return decide(!product ? 'all' : lifetime ? 'lifetime' : 'subscription', false);
   }
 
-  // Subscription lifecycle.
+  // These carry an invoice, not a subscription: its status is paid/refunded. A renewal's
+  // new end date arrives in subscription_updated.
+  if (name.startsWith('subscription_payment_')) {
+    return name === 'subscription_payment_refunded' ? decide('subscription', false) : null;
+  }
+
   if (name.startsWith('subscription_')) {
-    const status = attrs.status;                    // active | on_trial | paused | past_due | unpaid | cancelled | expired
-    if (status === 'expired' || status === 'unpaid') {
-      return { email, grant: false, until: null, source: 'web' };
+    const status = attrs.status;
+    if (status === 'expired' || status === 'unpaid' || status === 'paused') {
+      return decide('subscription', false);
     }
-    // Active (incl. cancelled-but-not-yet-ended): valid until the period end / next renewal.
-    // Prefer ends_at (set when cancelled) then renews_at; a renewal fires a fresh webhook
-    // that extends it, so a lapsed sub with no further webhook naturally expires.
-    const until = ms(attrs.ends_at) || ms(attrs.renews_at) || null;
-    const grant = status === 'active' || status === 'on_trial' || status === 'cancelled' || status === 'past_due';
-    return { email, grant, until: Number.isNaN(until) ? null : until, source: 'web' };
+    if (status !== 'active' && status !== 'on_trial' && status !== 'cancelled' && status !== 'past_due') return null;
+    // ends_at is set when cancelled; otherwise the next renewal. No date means we do not
+    // know how long was paid for, and that must never read as forever.
+    const until = ms(attrs.ends_at) || ms(attrs.renews_at);
+    return Number.isFinite(until) ? decide('subscription', true, until) : null;
   }
 
-  return null;   // disputes and everything else — ignored, ack 200
+  return null;   // disputes and everything else
 }
 
 /**
- * Merge a decision into the existing entitlement record (additive `sources`, monotonic).
- * A revoke sets `until` into the past rather than deleting, so history is preserved.
+ * Merge a decision into the record. Lifetime and subscription are tracked apart and
+ * `until` is computed from both: null = lifetime, a past time = no Club. A revoke never
+ * deletes, so history is kept.
  */
 export function applyDecision(existing, decision, nowMs) {
-  const sources = new Set([...(existing?.sources || []), decision.source]);
-  if (decision.grant) {
-    return {
-      tier: 'club',
-      sources: [...sources],
-      since: existing?.since ?? nowMs,
-      until: decision.until,          // null = lifetime
-      ver: 1,
-    };
-  }
-  // Revoke: keep the record, expire it now (so `grantsClub` returns false everywhere).
+  // Records written before `lifetime` was stored: RTDB drops nulls, so no `until` means lifetime.
+  const legacy = existing && existing.lifetime === undefined;
+  let lifetime = legacy ? existing.until == null : !!existing?.lifetime;
+  let subUntil = (legacy ? existing.until : existing?.subUntil) ?? null;
+
+  if (decision.scope === 'lifetime') lifetime = decision.grant;
+  if (decision.scope === 'subscription') subUntil = decision.grant ? decision.until : nowMs - 1;
+  if (decision.scope === 'all') { lifetime = false; subUntil = nowMs - 1; }
+
   return {
     tier: 'club',
-    sources: [...sources],
+    sources: [...new Set([...(existing?.sources || []), decision.source])],
     since: existing?.since ?? nowMs,
-    until: nowMs - 1,
+    until: lifetime ? null : subUntil ?? nowMs - 1,
+    lifetime,
+    subUntil,
     ver: 1,
   };
 }

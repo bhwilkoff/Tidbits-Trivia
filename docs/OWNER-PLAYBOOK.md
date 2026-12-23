@@ -150,36 +150,15 @@ until the next release — the lifetime tier still can.
 
 # Block A — the three that are actually blocking money
 
-### A1 🔑 Lemon Squeezy webhook — **one secret left, and it's the last thing blocking money**
+### A1 Lemon Squeezy webhook: DONE (the secret is set)
 
-The three Firebase Worker secrets are **set** (2026-08-04): `FIREBASE_SA_EMAIL`,
-`FIREBASE_SA_PRIVATE_KEY`, `FIREBASE_DB_URL`. Only
-`LEMONSQUEEZY_WEBHOOK_SECRET` remains, and it can't come from a file — it has to
-match a value you create in their dashboard.
+The Worker has all four secrets, and an unsigned POST answers **401** (bad
+signature), which is the success signal.
 
-1. Generate one and copy it: `openssl rand -hex 32 | tee /dev/tty | pbcopy`
-2. Lemon Squeezy → **Settings → Webhooks → +**
-   - Callback URL: `https://tidbits-auth.benwilkoff.workers.dev/entitlements/webhook`
-   - Events: `order_created` **and all** `subscription_*`
-   - Signing secret: paste the value from step 1
-3. `cd workers/tidbits-auth && npx wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET`
-   (paste the same value)
-
-**Verify it in one command** — an unsigned POST returns **503** while the secret is
-missing and **401 (bad signature)** once it is set. 401 is the success signal here:
-
-```
-curl -s -X POST -w "\nHTTP %{http_code}\n" \
-  https://tidbits-auth.benwilkoff.workers.dev/entitlements/webhook -d '{}'
-```
-
-4. ⏳ Lemon Squeezy's **store application is still under their review** and the
-   store is in **test mode**. Live payments start when they approve it and you
-   flip test mode off.
-
-**Blocked until done:** a web buyer pays and the entitlement is never written. The
-Worker returns 503 rather than dropping it, so the MoR retries — no purchase is
-lost once the secret lands — but nobody gets Club in the meantime.
+⏳ Left: Lemon Squeezy's **store application is still under their review** and the
+store is in **test mode**. When you flip test mode off, create the webhook again
+in live mode (Lemon Squeezy scopes webhooks per mode): same URL, all 14 events,
+and the new signing secret set on the Worker.
 
 ### A2 💳 Apple — attach a review screenshot to each IAP and submit them with a build
 

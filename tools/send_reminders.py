@@ -69,12 +69,19 @@ def given_up(record) -> bool:
     return isinstance(record, dict) and int(record.get("tries", 0)) > len(WAITS[bool(record.get("permanent"))])
 
 
-def outcome(code: int | None, label: str):
+# A 400 is about the token only when the service says so; otherwise it may be our payload
+# or topic, which must not write every device off.
+BAD_TOKEN_400 = ("BadDeviceToken", "UNREGISTERED", "not a valid FCM registration token")
+
+
+def outcome(code: int | None, label: str, detail: str = ""):
     """(ok, reason, permanent); reason None means not the token's fault (our key), so nothing is recorded."""
     if code == 200:
         return True, None, False
-    if code in (400, 404, 410):
+    if code in (404, 410) or (code == 400 and any(s in detail for s in BAD_TOKEN_400)):
         return False, f"{label} {code}", True
+    if code == 400:
+        return False, f"{label} 400", False
     if code is None or code == 429 or code >= 500:
         return False, f"{label} {code or 'network'}", False
     return False, None, False
@@ -140,7 +147,7 @@ def send_apns(token: str, cfg: dict):
                           headers=headers, json=payload, timeout=20)
         if resp.status_code != 200:
             print(f"  apns error: HTTP {resp.status_code}")
-        return outcome(resp.status_code, "apns")
+        return outcome(resp.status_code, "apns", resp.text)
     except Exception as e:
         print(f"  apns error: {e}")
         return outcome(None, "apns")
@@ -158,7 +165,7 @@ def send_fcm(token: str, project: str, access_token: str):
         return outcome(200, "fcm")
     except urllib.error.HTTPError as e:
         print(f"  fcm error: {e}")
-        return outcome(e.code, "fcm")
+        return outcome(e.code, "fcm", e.read().decode(errors="replace") if e.fp else "")
     except Exception as e:
         print(f"  fcm error: {e}")
         return outcome(None, "fcm")
@@ -190,7 +197,7 @@ def main():
                               "https://www.googleapis.com/auth/firebase.messaging",
                               "https://www.googleapis.com/auth/userinfo.email"])
     if not token:
-        return
+        sys.exit("push is configured but no access token could be minted")
 
     push_tokens = admin_get("pushTokens", token)
     board = admin_get(f"dailyBoard/{today()}", token)
@@ -212,6 +219,8 @@ def main():
     now = now_s()
     sent = {"ios": 0, "android": 0, "web": 0}
     waiting, updates = 0, {}
+    tried = {p: 0 for p in sent}
+    ours = {p: 0 for p in sent}   # failures that are not a dead token
     for uid, platforms in targets.items():
         mine = failures.get(uid) if isinstance(failures.get(uid), dict) else {}
         for platform, send in legs.items():
@@ -222,6 +231,9 @@ def main():
                 waiting += 1
                 continue
             ok, reason, permanent = send(t)
+            tried[platform] += 1
+            if not ok and not permanent:
+                ours[platform] += 1
             if ok:
                 sent[platform] += 1
                 if record is not None:
@@ -238,8 +250,13 @@ def main():
         u, p = k.split("/")
         merged.setdefault(u, {})[p] = v
     gone = sum(1 for v in merged.values() for r in v.values() if given_up(r))
+    have = {p: sum(1 for v in targets.values() if p in v) for p in sent}
+    print(f"recipients by platform: {have}")
     print(f"sent: {sent}; {waiting} waiting after a failure; "
           f"{gone} given up after {MAX_TRIES} tries or fewer (until the device sends a new token)")
+    dead = [p for p in sent if tried[p] and ours[p] == tried[p]]
+    if dead:
+        sys.exit(f"every send failed for a reason that is not a dead token: {', '.join(dead)}")
 
 
 if __name__ == "__main__":

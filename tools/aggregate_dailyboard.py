@@ -17,8 +17,10 @@ The day's question ids are recomputed with the SAME pickDaily as every client, s
 the output are authoritative (--corpus points at the id list; optional).
 """
 import argparse
+import datetime
 import json
 import os
+import re
 import urllib.request
 
 RTDB = "https://tidbits-trivia-f2ddb-default-rtdb.firebaseio.com"
@@ -26,6 +28,8 @@ OUT = "data/dailyboard"
 DAILY_COUNT = 7        # the Daily's set size (Corpus.daily(day, 7)) — matches every client
 TOP_CAP = 100          # visible leaderboard size; everyone else uses the histogram
 KEEP_DAYS = 5          # only recent days are republished; older days are frozen
+NAME_CAP = 24          # every client clamps names to this
+MAX_SCORE = 2800       # 7 questions x 400; database.rules.json holds the same cap
 
 
 def fetch_board(input_file):
@@ -82,6 +86,35 @@ def pick_daily_balanced(ids, cats, day, category_id, count):
     return out
 
 
+def real_days(data, today):
+    """Day keys worth publishing: real dates no later than tomorrow (UTC).
+
+    A client keys by its local date, so tomorrow is legitimate; anything later is a wrong
+    clock or a planted row, and would push the real days out of the recent window.
+    """
+    latest = (today + datetime.timedelta(days=1)).isoformat()
+    out = []
+    for k, v in data.items():
+        if not isinstance(v, dict) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", k):
+            continue
+        try:
+            datetime.date.fromisoformat(k)
+        except ValueError:
+            continue
+        if k <= latest:
+            out.append(k)
+    return sorted(out)
+
+
+def whole(value, top):
+    """An int in 0..top, or None for anything a client would never write."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not 0 <= value <= top:
+        return None
+    return int(value)
+
+
 def summarize_day(players, qids):
     """players: {uid: {name, avatarSeed, score, correct, marks, ...}} -> the published shape.
 
@@ -93,12 +126,17 @@ def summarize_day(players, qids):
     for uid, p in players.items():
         if not isinstance(p, dict):
             continue
-        score = int(p.get("score", 0))
+        score = whole(p.get("score", 0), MAX_SCORE)
+        correct = whole(p.get("correct", 0), DAILY_COUNT)
+        name = p.get("name", "")
+        if score is None or correct is None or not isinstance(name, str):
+            print(f"  skipped a malformed row from {uid}")
+            continue
         rows.append({
-            "name": p.get("name", ""),
-            "avatarSeed": p.get("avatarSeed", ""),
+            "name": name[:NAME_CAP],
+            "avatarSeed": str(p.get("avatarSeed", ""))[:32],
             "score": score,
-            "correct": int(p.get("correct", 0)),
+            "correct": correct,
         })
         hist[str(score)] = hist.get(str(score), 0) + 1
         marks = str(p.get("marks", ""))
@@ -155,7 +193,7 @@ def main():
 
     cats = load_cats(args.corpus)
 
-    days = sorted(k for k in data.keys() if isinstance(data.get(k), dict))
+    days = real_days(data, datetime.datetime.now(datetime.timezone.utc).date())
     recent = days[-KEEP_DAYS:]
     for day in recent:
         # One board per day: the Daily pick spreads across categories for

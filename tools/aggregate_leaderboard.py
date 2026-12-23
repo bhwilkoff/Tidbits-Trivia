@@ -29,6 +29,24 @@ def ranked(rows):
     return sorted(rows, key=lambda x: (-int(x.get("score", 0)), -int(x.get("nights", 0)), x.get("name", "")))
 
 
+def clean_row(uid, p):
+    """A published row, or None for a record no client writes (any signed-in user can)."""
+    if not isinstance(p, dict):
+        return None
+    name, score, nights = p.get("name", ""), p.get("score", 0), p.get("nights", 0)
+    numbers = all(isinstance(n, (int, float)) and not isinstance(n, bool) and 0 <= n <= 10_000_000
+                  for n in (score, nights))
+    if not numbers or not isinstance(name, str):
+        print(f"  skipped a malformed row from {uid}")
+        return None
+    return {"uid": uid, "name": name[:24], "score": int(score), "nights": int(nights)}
+
+
+def plain(segment):
+    """Season and venue keys become file names."""
+    return not segment.startswith((".", "_")) and "/" not in segment and len(segment) <= 80
+
+
 def write_json(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
@@ -39,15 +57,14 @@ def main():
     data = fetch_standings()
     index = {}
     for season, venues in data.items():
-        if not isinstance(venues, dict):
+        if not isinstance(venues, dict) or not plain(season):
             continue
-        index[season] = sorted(venues.keys())
+        index[season] = sorted(v for v in venues if plain(v))
         overall = {}  # uid -> aggregated across venues this season
         for venue, players in venues.items():
-            if not isinstance(players, dict):
+            if not isinstance(players, dict) or not plain(venue):
                 continue
-            rows = [{"uid": uid, "name": p.get("name", ""), "score": int(p.get("score", 0)),
-                     "nights": int(p.get("nights", 0))} for uid, p in players.items() if isinstance(p, dict)]
+            rows = [r for r in (clean_row(uid, p) for uid, p in players.items()) if r]
             write_json(f"{OUT}/{season}/{venue}.json", ranked(rows))
             for row in rows:
                 o = overall.setdefault(row["uid"], {"uid": row["uid"], "name": row["name"], "score": 0, "nights": 0, "venues": 0})

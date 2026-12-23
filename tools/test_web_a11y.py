@@ -34,6 +34,7 @@ def main():
         page = browser.new_page(service_workers="block")
         page.route("**/*gstatic.com/**", lambda r: r.abort())
         page.goto(base + "#/records")
+        page.wait_for_load_state("networkidle")   # boot renders again once its data is in
         page.wait_for_selector("main")
         page.locator(".skip-link").focus()
         page.keyboard.press("Enter")
@@ -41,6 +42,7 @@ def main():
         assert focused(page, "main"), "the skip link did not move focus to the content"
 
         page.goto(base + "#/play")
+        page.wait_for_load_state("networkidle")
         page.locator("[data-quickplay]").press("Enter")
         first = page.locator("[data-opt='0']")
         first.wait_for()

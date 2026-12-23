@@ -104,7 +104,8 @@ object Billing {
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     // The app's first refresh runs before Play has connected and learns
                     // nothing. This one settles what was bought while the app was closed.
-                    scope.launch { Entitlement.refresh(); loadProducts() }
+                    scope.launch { loadProducts() }
+                    scope.launch { Entitlement.refresh() }
                 }
             }
             override fun onBillingServiceDisconnected() {

@@ -319,7 +319,8 @@ object PlayerIdentity {
     suspend fun syncDailyLog(store: Store, pushLocal: Boolean = false) {
         if (!signedIn) return
         val key = profileId ?: return
-        val remote = runCatching { FirebaseNet.loadDailyLog(key) }.getOrNull() ?: emptyMap()
+        // A failed read is not an empty account: pushing then would overwrite its scores.
+        val remote = runCatching { FirebaseNet.loadDailyLog(key) }.getOrNull() ?: return
         // Push only days the account doesn't already have — an established daily score is
         // never overwritten, so replaying a day while logged out can't beat it.
         if (pushLocal) store.allDaily().forEach { (day, score) ->

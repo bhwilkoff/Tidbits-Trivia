@@ -58,11 +58,13 @@ object FirebaseNet {
         db.getReference("quizzes/$id").setValue(map).await()
         // A private index, so deleting the account reaches quizzes shared from other devices.
         val me = uid ?: return
-        runCatching { db.getReference("playersPrivate/$me/quizzes/$id").setValue(true).await() }
+        runCatching { db.getReference("playersPrivate/$me/published/$id").setValue(true).await() }
     }
 
-    suspend fun publishedQuizIds(uid: String): List<String> =
-        db.getReference("playersPrivate/$uid/quizzes").get().await().children.mapNotNull { it.key }
+    /** `quizzes` is the Apple apps' private sync shelf; any of those may have been shared too. */
+    suspend fun publishedQuizIds(uid: String): List<String> = listOf("published", "quizzes").flatMap { bucket ->
+        db.getReference("playersPrivate/$uid/$bucket").get().await().children.mapNotNull { it.key }
+    }
 
     suspend fun loadQuizJson(id: String): String? {
         val snap = db.getReference("quizzes/$id").get().await()

@@ -42,6 +42,9 @@ public class AdversarialShots
         Dispatcher.UIThread.RunJobs();
         AssertHasText(win, name);
         win.CaptureRenderedFrame()!.Save(Path.Combine(Dir(), $"{name}-{w}x{h}.png"));
+        // An open window keeps animating (Quick Match's spinner) and starves later tests.
+        win.Close();
+        Dispatcher.UIThread.RunJobs();
     }
 
     /// A surface with no words on it was shot without its data, and its picture proves nothing.

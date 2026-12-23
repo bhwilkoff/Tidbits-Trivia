@@ -654,9 +654,11 @@ svg[viewBox="0 0 16 16"] { width: 1em; height: 1em; flex: none; }
 .linkwall-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(4.6rem, calc((100% - 24px) / 4)), 1fr)); gap: 8px; margin-bottom: 12px; }
 .linkwall-tile { font: inherit; font-weight: 800; font-size: 0.6875rem; line-height: 1.15; text-align: center;
   cursor: pointer; min-height: 4.5rem; display: flex; align-items: center; justify-content: center;
-  padding: 6px 4px; overflow-wrap: break-word; hyphens: auto; min-width: 0;
+  padding: 6px 4px; overflow-wrap: anywhere; min-width: 0; container-type: inline-size;
   border-radius: 12px; background: var(--color-surface); color: var(--color-ink);
   border: 2.5px solid var(--color-border); }
+/* A long word shrinks to fit before it breaks: --w is the tile's longest word in letters. */
+.linkwall-tile span { min-width: 0; font-size: min(1em, max(9px, calc(100cqi / (var(--w, 1) * 0.66)))); }
 .linkwall-tile.sel { background: var(--color-ink); color: var(--color-on-ink); }
 @media (min-width: 30em) { .linkwall-tile { font-size: 0.8125rem; min-height: 4.875rem; } }
 

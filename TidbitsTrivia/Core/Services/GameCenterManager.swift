@@ -24,6 +24,8 @@ final class GameCenterManager {
     /// Leaderboard IDs — create these in App Store Connect (Features → Game Center).
     enum Leaderboard {
         static let classicHigh = "tidbits.classic.high"
+        /// Resets weekly; challenges are built on it (Decision 070).
+        static let classicWeekly = "tidbits.classic.weekly"
         static let dailyStreak = "tidbits.daily.streak"
     }
 
@@ -102,6 +104,7 @@ final class GameCenterManager {
             let challenges = try await GKChallengeDefinition.all
             let activities = try await GKGameActivityDefinition.all
             print("[GameCenter] challenges: \(challenges.map { "\($0.identifier) state=\($0.releaseState.rawValue)" })")
+            print("[GameCenter] durations: \(challenges.map { "\($0.identifier) \($0.durationOptions) repeatable=\($0.isRepeatable)" })")
             print("[GameCenter] activities: \(activities.map { "\($0.identifier) state=\($0.releaseState.rawValue)" })")
             // TIDBITS_GC_CHALLENGE=1: open the system's screen for creating one.
             #if !os(tvOS)

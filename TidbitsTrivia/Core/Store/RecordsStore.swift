@@ -68,6 +68,7 @@ enum RecordsStore {
         // Leaderboards
         if summary.mode == .classic {
             gc.submit(summary.score, to: GameCenterManager.Leaderboard.classicHigh)
+            gc.submit(summary.score, to: GameCenterManager.Leaderboard.classicWeekly)
         }
         let streak = try? context.fetch(FetchDescriptor<DailyStreak>()).first
         if summary.mode == .daily, let streak {

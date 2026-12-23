@@ -102,7 +102,9 @@ object Billing {
         c.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    scope.launch { loadProducts() }
+                    // The app's first refresh runs before Play has connected and learns
+                    // nothing. This one settles what was bought while the app was closed.
+                    scope.launch { Entitlement.refresh(); loadProducts() }
                 }
             }
             override fun onBillingServiceDisconnected() {
@@ -203,8 +205,8 @@ object Billing {
 
     /** The local, Play-attested Club state for `Entitlement.localCheck`. Mirrors Apple's grace
      *  semantics EXACTLY:
-     *   - `true`  — an owned, acknowledged, non-expired Club purchase exists.
-     *   - `false` — a clean query returned purchases (or none) but no Club purchase among them.
+     *   - `true`  — an owned, paid, non-expired Club purchase exists (and is now acknowledged).
+     *   - `false` — a clean query returned purchases (or none) but no paid Club purchase among them.
      *   - `null`  — unknown (service not connected / query failed) — the gate treats this as
      *               "no clean signal" and FAILS OPEN. Never returns `false` on a connection error. */
     suspend fun localClubEntitled(): Boolean? {
@@ -255,9 +257,24 @@ object Billing {
 /** One owned purchase, reduced to what Club needs to know about it. */
 internal data class Owned(val club: Boolean, val paid: Boolean, val acknowledged: Boolean)
 
-/** Whether the owned purchases include Club. */
+/**
+ * Whether the owned purchases include Club, after acknowledging every paid one Play still
+ * waits on. Play refunds a purchase left unacknowledged for three days, and a purchase can
+ * be paid where no paywall is open to see it: a pending payment that clears later, the app
+ * killed mid-purchase, a code redeemed in the Play Store, another device. Paid is Club
+ * whether or not the acknowledgement lands; the next call tries it again.
+ */
 internal suspend fun <T> settleOwned(
     purchases: List<T>,
     read: (T) -> Owned,
     acknowledge: suspend (T) -> Boolean,
-): Boolean = purchases.map(read).any { it.club && it.paid && it.acknowledged }
+): Boolean {
+    var club = false
+    for (purchase in purchases) {
+        val owned = read(purchase)
+        if (!owned.club || !owned.paid) continue
+        club = true
+        if (!owned.acknowledged) acknowledge(purchase)
+    }
+    return club
+}

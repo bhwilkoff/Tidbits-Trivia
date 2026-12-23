@@ -7,6 +7,19 @@
 > `docs/ROADMAP.md`, `docs/DATA-CONTRACT.md`. Detailed per-round history is in
 > `ARCHIVE.md`.
 
+## Current state (2026-12-23) — 1.10.0 is live; 1.10.1 (170) on main, not shipped
+
+**Live:** 1.10.0 on iPhone/iPad, Apple TV, Mac (build 169); Android production.
+**Done:** Game Center challenges adopted (Decision 070, #19; the Mac now acts
+on "Play"); MSIX version check fixed here and in the template; web Link Wall
+tiles fit their words (#20, live).
+**Unverified:** a challenge end to end (needs two Game Center accounts).
+The Apple CI job for 344ab255 never got an `xcode-27` runner (3 attempts);
+380 Core tests passed on the Mac, and iOS/tvOS built on #19's first run.
+**Next (approved 2026-12-12):** truncation check on Android, Mac, Windows and
+web Expedition titles; VoiceOver, Bold Text, Increase Contrast; iMessage seen
+on screen; web-host walkthrough harness; CI health and web JS tests.
+
 ## Next version (owner rulings, 2026-12-16)
 
 - **Daily stays on the fixed clock** (Relaxed timer excluded); Decision 065 stands.
@@ -1494,24 +1507,6 @@ owner task).
 - **Platform set**: Web + iOS + iPadOS + tvOS + Android (Decisions 020/021).
 
 ## Next up (see docs/HANDOFF.md §6 for the full backlog)
-
-**macOS app — THE next major scope (Decision 042, pulled from the 5th-gen
-template 2026-07-03).** Skills (`macos-platform-patterns`,
-`cloud-appstore-submission`, `play-cli-submission`) + a starter
-`TidbitsTrivia/macOS/ContentView_macOS.swift` + a `RootView` `#elseif os(macOS)`
-branch are in place; CLAUDE.md / DECISIONS 042 / PARITY §0 frame it. **To build
-it:** (1) add native **Mac** (not "Designed for iPad") to the target's Supported
-Destinations; (2) build the `NavigationSplitView` shell + Mac views in
-`TidbitsTrivia/macOS/` (reuse Core — AppStore, engine, RecordsStore, corpus —
-verbatim; `#if os(iOS)`-guard any UIKit-touching Core symbol); (3) read
-`macos-platform-patterns` FIRST (player-replaces-window-root, fill-image trap,
-ImagePipeline, menu-bar `.commands`). **Submission plumbing is part of THIS
-scope, not done yet:** `tools/submit-appstore.sh` + `asc_profiles.py` need a
-`mac` branch (DEST `generic/platform=macOS`, `.pkg` export via the
-3rd-Party-Mac-Installer cert) and the workflow a `mac` choice option — the
-`cloud-appstore-submission` skill documents exactly what's needed. Seed a
-`macOS-DESIGN.md` (from `docs/templates/PLATFORM-DESIGN-template.md`) once the
-shell passes ~3 screens, not before.
 
 **Networked-night track (hottest):** (1) **iOS Wi-Fi Aware + BLE** — the
 **Apple transport-interface refactor is DONE (2026-07-01)**: `NightHost`/`NightClient`

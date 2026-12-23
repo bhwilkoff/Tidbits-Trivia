@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidbits Trivia: press</title>
+<meta name="description" content="A trivia game built from Wikipedia.">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#FBF3E4;--ink:#1A1714;--muted:#4F463E;--rule:#1A1714;--accent:#2049E8;--display:ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", system-ui, sans-serif;--body:ui-rounded, "SF Pro Rounded", system-ui, "Segoe UI", sans-serif;--frame:3px solid var(--rule);--radius:18px;--shadow:5px 5px 0 var(--rule)}
+@media (prefers-color-scheme:dark){:root{--bg:#2A2521;--ink:#F7EFE2;--muted:#E0D6C8;--rule:#E6DCCB;--accent:#93AAFF;}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{display:block;height:auto;min-height:100vh;overflow:auto;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--body)}
+main{max-width:64rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+a{color:var(--accent);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.75rem,10vw,5.5rem)}
+h2{font-size:1.75rem;margin-bottom:1rem}
+h3{font-size:1.15rem;margin:1.75rem 0 .5rem}
+p{margin:.75rem 0}
+header .top{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+header .top a{font-size:.95rem}
+header img{width:4.5rem;height:4.5rem;border-radius:22%}
+.line{font-size:1.35rem;line-height:1.4;max-width:34rem;margin:1rem 0 1.5rem}
+.links{display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;margin:0;padding:0}
+.links a{display:inline-block;min-height:44px;padding:.55rem 1.1rem;border:var(--frame);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--ink);text-decoration:none}
+.links a:hover{color:var(--accent)}
+section{margin-top:3.5rem}
+.text{max-width:40rem}
+.text ul{padding-left:1.1rem;margin:.5rem 0}
+.text li{margin:.35rem 0}
+.from{color:var(--muted);font-size:.9rem}
+dl{margin:0;max-width:40rem;border-top:1px solid var(--rule)}
+dl div{display:grid;grid-template-columns:10rem 1fr;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--rule)}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere}
+.shots ul{display:flex;gap:1.25rem;overflow-x:auto;list-style:none;margin:0;padding:0 .5rem 1rem 0;scroll-snap-type:x proximity}
+.shots li{flex:none;scroll-snap-align:start}
+.shots img{display:block;border:var(--frame);border-radius:var(--radius);box-shadow:var(--shadow);height:auto;max-width:82vw}
+.shots .tall img{height:30rem;width:auto;max-width:none}
+.shots .wide img{width:34rem}
+.owner{max-width:40rem}
+.owner blockquote{margin:0;font-size:1.35rem;line-height:1.45}
+.owner-one-line{margin-top:2rem;font-size:1.35rem}
+@media (max-width:34rem){dl div{grid-template-columns:1fr;gap:.1rem}.shots .tall img{height:26rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="top"><img src="icon.png" alt="" width="72" height="72"><a href="../">Open the site</a></div>
+<h1>Tidbits Trivia</h1>
+<p class="line">A trivia game built from Wikipedia.</p>
+<ul class="links"><li><a href="https://tidbitstrivia.com/">Play on the web</a></li><li><a href="https://apps.apple.com/us/app/tidbits-trivia/id6782202277">App Store</a></li><li><a href="https://play.google.com/store/apps/details?id=com.tidbitstrivia.app">Google Play</a></li><li><a href="https://apps.microsoft.com/detail/9NRKS9LDRCWC">Microsoft Store</a></li></ul>
+</header>
+<!-- owner-slot:one-line empty -->
+<!-- owner-slot:announcement empty -->
+<section class="text">
+<h2>About</h2>
+<!-- owner-slot:paragraph empty -->
+<p>Tidbits turns the whole of Wikipedia into a trivia game. Every question is built from sourced facts, with a fact card after each one.</p><h3>The questions</h3><ul><li>Over 100,000 questions generated and fact-checked from Wikipedia and Wikidata.</li><li>22 kinds of questions.</li><li>Every question ends with the fact and a link to read more.</li></ul><h3>Ways to play</h3><ul><li>Daily Tidbit: the same seven questions for everyone, every day.</li><li>Classic, Time Attack, and Survival.</li><li>Pass and Play on one phone for two to four players.</li><li>A quiz from any topic you type.</li></ul>
+<p class="from">From the App Store listing.</p>
+</section>
+<!-- owner-slot:who-for empty -->
+<section>
+<h2>Facts</h2>
+<dl>
+<div><dt>Platforms</dt><dd>Web, iPhone, iPad, Mac, Apple TV, Android, and Windows</dd></div>
+<div><dt>Price</dt><dd>Free, with an optional Tidbits Club membership</dd></div>
+<div><dt>Ads</dt><dd>None</dd></div>
+<div><dt>Offline</dt><dd>The question bank is on your device</dd></div>
+<div><dt>Maker</dt><dd>Learning is Change, Inc.</dd></div>
+<div><dt>First on the App Store</dt><dd>August 2026</dd></div>
+<div><dt>Website</dt><dd><a href="https://tidbitstrivia.com/">tidbitstrivia.com</a></dd></div>
+<div><dt>Contact</dt><dd><a href="mailto:support@tidbitstrivia.com">support@tidbitstrivia.com</a></dd></div>
+</dl>
+</section>
+<section class="shots"><h2>Screenshots</h2>
+<ul class="tall">
+<li><a href="../branding/store-screenshots/ios-iphone-6.9/01-home.png"><img src="../branding/store-screenshots/ios-iphone-6.9/01-home.png" alt="The home screen on iPhone" loading="lazy"></a></li>
+<li><a href="../branding/store-screenshots/ios-iphone-6.9/02-question.png"><img src="../branding/store-screenshots/ios-iphone-6.9/02-question.png" alt="A multiple-choice question" loading="lazy"></a></li>
+<li><a href="../branding/store-screenshots/ios-iphone-6.9/03-reveal.png"><img src="../branding/store-screenshots/ios-iphone-6.9/03-reveal.png" alt="The answer and its fact" loading="lazy"></a></li>
+<li><a href="../branding/store-screenshots/ios-iphone-6.9/04-results.png"><img src="../branding/store-screenshots/ios-iphone-6.9/04-results.png" alt="The results of a Daily Tidbit" loading="lazy"></a></li>
+<li><a href="../branding/store-screenshots/ios-iphone-6.9/06-trivia-night.png"><img src="../branding/store-screenshots/ios-iphone-6.9/06-trivia-night.png" alt="Setting up a Trivia Night" loading="lazy"></a></li>
+<li><a href="../branding/store-screenshots/ios-iphone-6.9/07-pass-and-play.png"><img src="../branding/store-screenshots/ios-iphone-6.9/07-pass-and-play.png" alt="Pass and Play setup" loading="lazy"></a></li>
+<li><a href="../branding/store-screenshots/ios-iphone-6.9/08-create.png"><img src="../branding/store-screenshots/ios-iphone-6.9/08-create.png" alt="Making a quiz from any topic" loading="lazy"></a></li>
+</ul></section>
+<!-- owner-slot:quote empty -->
+<section>
+<h2>Downloads</h2>
+<p><a href="icon.png" download>App icon (PNG)</a></p>
+</section>
+</main>
+</body>
+</html>

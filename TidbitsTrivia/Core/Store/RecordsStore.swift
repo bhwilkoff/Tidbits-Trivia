@@ -57,6 +57,13 @@ enum RecordsStore {
         return isNewBest
     }
 
+    /// The public boards a finished round's score belongs on: a standard
+    /// Classic round only, so nobody can write their own way to the top.
+    static func classicBoards(for summary: GameSummary) -> [String] {
+        guard summary.mode == .classic, !summary.curated else { return [] }
+        return [GameCenterManager.Leaderboard.classicHigh, GameCenterManager.Leaderboard.classicWeekly]
+    }
+
     /// Push the relevant leaderboard values AND achievement progress after a
     /// game. No-op until the player is Game-Center-authenticated (Decision 020) —
     /// so the SP build runs with no provisioning profile, and these calls cost
@@ -66,10 +73,7 @@ enum RecordsStore {
         guard gc.isAuthenticated else { return }
 
         // Leaderboards
-        if summary.mode == .classic {
-            gc.submit(summary.score, to: GameCenterManager.Leaderboard.classicHigh)
-            gc.submit(summary.score, to: GameCenterManager.Leaderboard.classicWeekly)
-        }
+        for board in classicBoards(for: summary) { gc.submit(summary.score, to: board) }
         let streak = try? context.fetch(FetchDescriptor<DailyStreak>()).first
         if summary.mode == .daily, let streak {
             gc.submit(streak.current, to: GameCenterManager.Leaderboard.dailyStreak)
@@ -77,7 +81,7 @@ enum RecordsStore {
 
         // Achievements — derived from the same records the rest of the app uses.
         let records = (try? context.fetch(FetchDescriptor<GameRecord>())) ?? []
-        if records.count <= 1 { gc.report(GameCenterManager.Achievement.firstGame) }
+        if !records.isEmpty { gc.report(GameCenterManager.Achievement.firstGame) }
         if summary.total >= 7 && summary.accuracy >= 1 {
             gc.report(GameCenterManager.Achievement.perfectRound)
         }

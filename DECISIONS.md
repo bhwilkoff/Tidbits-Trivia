@@ -2335,6 +2335,8 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 **How to apply**:
 - A new challengeable mode needs a leaderboard, a challenge, and an activity, then a case in the listener.
 - The leaderboard resets (Classic uses `tidbits.classic.weekly`, the owner's choice, 2026-12-23): Apple requires that for a repeatable challenge. Scores go to it and to the all-time board.
+- A public board takes only a standard Classic round (`RecordsStore.classicBoards`).
+- A new Game Center item is not live until submitted: add it with `tools/gc_submit.py`.
 - Read the challenge's leaderboard back after setting it. App Store Connect drops it silently unless set through `relationships/leaderboardV2`.
 - tvOS leaves `GKGameActivityListener` out of `GKLocalPlayerListener`, so the listener declares both.
 - Every Apple root that can be on screen consumes `pendingChallengeMode`, and never interrupts a game or a hosted night.

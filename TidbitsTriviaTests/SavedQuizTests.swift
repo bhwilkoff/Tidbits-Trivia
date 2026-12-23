@@ -327,3 +327,32 @@ struct QuizSetRefTests {
         #expect(json.contains("\"qs\":[\"src:desc:Q1\"]"))
     }
 }
+
+/// A score on the public Classic boards has to come from a standard round.
+@MainActor
+@Suite("Leaderboard eligibility")
+struct LeaderboardEligibilityTests {
+    private func summary(mode: GameMode, curated: Bool) -> GameSummary {
+        GameSummary(mode: mode, category: .named("mixed"), score: 900, correct: 9, total: 10,
+                    maxStreak: 9, answered: [], curated: curated)
+    }
+
+    @Test func aStandardClassicRoundPostsToBothBoards() {
+        #expect(RecordsStore.classicBoards(for: summary(mode: .classic, curated: false))
+                == ["tidbits.classic.high", "tidbits.classic.weekly"])
+        #expect(RecordsStore.classicBoards(for: summary(mode: .survival, curated: false)).isEmpty)
+    }
+
+    /// A self-written quiz plays as Classic, and must not reach the board.
+    @Test func aRoundWithHandPickedQuestionsPostsNowhere() {
+        let engine = GameEngine()
+        let q = Question(id: "mine", prompt: "2 + 2?", options: ["4", "3", "2", "1"], correctIndex: 0,
+                         categoryID: "mixed", difficulty: 1, explanation: "", sourceTitle: "",
+                         sourceURL: nil, templateID: "custom")
+        engine.startCustom(mode: .classic, category: .named("mixed"), questions: [q])
+        #expect(engine.summary.curated)
+        #expect(RecordsStore.classicBoards(for: engine.summary).isEmpty)
+        engine.quit()
+        #expect(!engine.summary.curated)
+    }
+}

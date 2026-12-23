@@ -87,10 +87,30 @@ final class GameCenterManager {
             if self.isAuthenticated {
                 self.configureAccessPoint()
                 GKLocalPlayer.local.register(self.challengeListener)   // challenge events
+                if DebugHooks.dumpGameCenter { Task { await Self.dumpChallengeConfig() } }
                 // Link the Game Center player into the shared portable profile now that
                 // auth has completed (it's async — bootstrap may have run first).
                 Task { await PlayerIdentityStore.shared.linkNativeIdentity() }
             }
+        }
+    }
+
+    /// TIDBITS_GC_DUMP=1: print what Game Center hands this build, so a missing
+    /// challenge can be told apart from a broken listener.
+    private static func dumpChallengeConfig() async {
+        do {
+            let challenges = try await GKChallengeDefinition.all
+            let activities = try await GKGameActivityDefinition.all
+            print("[GameCenter] challenges: \(challenges.map { "\($0.identifier) state=\($0.releaseState.rawValue)" })")
+            print("[GameCenter] activities: \(activities.map { "\($0.identifier) state=\($0.releaseState.rawValue)" })")
+            // TIDBITS_GC_CHALLENGE=1: open the system's screen for creating one.
+            #if !os(tvOS)
+            if DebugHooks.openChallenge, let id = challenges.first?.identifier {
+                await GKAccessPoint.shared.trigger(challengeDefinitionID: id)
+            }
+            #endif
+        } catch {
+            print("[GameCenter] config: \(error.localizedDescription)")
         }
     }
 

@@ -14,12 +14,10 @@
 on "Play"); MSIX version check fixed here and in the template; web Link Wall
 tiles fit their words (#20, live); Android Link Wall drops columns rather than
 split a word (#22, seen on the Pixel 8a at 100% and 125%).
-**Unverified:** a challenge end to end (needs two Game Center accounts).
-The Apple CI job for 344ab255 passed on its 4th attempt (no `xcode-27` runner
-for the first three).
-**Next (approved 2026-12-12):** Mac Link Wall seen on screen (3-line cap);
-VoiceOver, Bold Text, Increase Contrast; iMessage seen
-on screen; web-host walkthrough harness; CI health and web JS tests.
+**Unverified:** a challenge received and played. The iPad loads both definitions
+and opens Apple's create screen (2026-12-23). Sending needs the iPad and test
+accounts to be friends, and the iPhone 12 signed in to the App Store
+(`docs/GAME-CENTER-SETUP.md` §4).
 
 ## Next version (owner rulings, 2026-12-16)
 

@@ -135,6 +135,17 @@ a running challenge. "Play" arrives at `GameCenterManager` as the activity and
 starts Classic on iPhone, iPad, Apple TV, and Mac. New items go to review with
 an app version. Old per-leaderboard "challengeable" switches are not used.
 
+**Testing on a device** (debug launch doors, inert unless set):
+
+- `TIDBITS_GC_DUMP=1` with `devicectl ... launch --console` prints the
+  definitions Game Center hands the build. State 2 is pre-release.
+- `TIDBITS_GC_CHALLENGE=1` added to it opens Apple's create-challenge screen.
+
+Seen 2026-12-23 on an iPad: both definitions load and the screen shows Classic.
+Not yet seen: a challenge received and "Play" starting a game. The two test
+accounts must be Game Center friends, and the second device must be signed in
+to the App Store so the Games app opens.
+
 ---
 
 ## 5. Multiplayer activities — deferred (not now)

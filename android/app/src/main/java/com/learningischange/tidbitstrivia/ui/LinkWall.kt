@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,7 +48,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -258,11 +260,20 @@ private fun LinkWallBoard(store: Store, session: LinkWallSession, onSessionChang
         }
     }
 
-    // ANDROID-DESIGN §10.5: 4 columns, 2 from 130% text, 1 from 180%; a tile grows to fit its
-    // words (no fixed height, no line cap), and every tile in a row matches the tallest.
+    // ANDROID-DESIGN §10.5: 4 columns, 2 from 130% text, 1 from 180%, and fewer whenever the
+    // longest word on the board would not fit a tile. A tile grows to fit its words (no fixed
+    // height, no line cap), and every tile in a row matches the tallest.
     val fs = fontScale()
-    val cols = when { fs >= 1.8f -> 1; fs >= 1.3f -> 2; else -> 4 }
+    val mostCols = when { fs >= 1.8f -> 1; fs >= 1.3f -> 2; else -> 4 }
     val gap = 8.dp
+    val measurer = rememberTextMeasurer()
+    // Measured in the selected (heaviest) weight, so picking a tile never reflows the board.
+    val wordStyle = LocalTextStyle.current.copy(fontSize = 12.sp, fontWeight = FontWeight.Black)
+    val density = LocalDensity.current
+    val longestWordPx = remember(session.puzzle, wordStyle, density) {
+        session.puzzle.tiles.flatMap { it.split(' ', '-', '–') }
+            .maxOf { measurer.measure(it, wordStyle, softWrap = false).size.width }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable()) {
         Text("Find the four groups of four.", color = ink.copy(alpha = 0.6f), fontSize = 14.sp)
@@ -280,7 +291,11 @@ private fun LinkWallBoard(store: Store, session: LinkWallSession, onSessionChang
         Spacer(Modifier.height(12.dp))
         session.solved.forEach { g -> LinkWallGroupRow(g); Spacer(Modifier.height(8.dp)) }
 
-        Column(Modifier.fillMaxWidth().offset(x = shakeOffset.value.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().offset(x = shakeOffset.value.dp)) {
+        // A tile's room for text is its width less 6dp padding on each side.
+        val longestWord = with(density) { longestWordPx.toDp() } + 12.dp
+        val cols = (mostCols downTo 2).firstOrNull { (maxWidth - gap * (it - 1)) / it >= longestWord } ?: 1
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
             session.remaining.chunked(cols).forEach { row ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
                     row.forEach { tile ->
@@ -294,10 +309,9 @@ private fun LinkWallBoard(store: Store, session: LinkWallSession, onSessionChang
                                     .toggleable(value = selected, role = Role.Checkbox) { toggleTile(tile) },
                             ) {
                                 Box(Modifier.padding(6.dp), contentAlignment = Alignment.Center) {
-                                    // A long word hyphenates at a syllable instead of breaking mid-letter.
                                     Text(tile, fontSize = 12.sp, fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
                                         textAlign = TextAlign.Center, color = ink,
-                                        style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph))
+                                        style = LocalTextStyle.current.copy(lineBreak = LineBreak.Paragraph))
                                 }
                             }
                         }
@@ -305,6 +319,7 @@ private fun LinkWallBoard(store: Store, session: LinkWallSession, onSessionChang
                     repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
+        }
         }
         if (oneAway) {
             Spacer(Modifier.height(8.dp))

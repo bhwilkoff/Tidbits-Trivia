@@ -285,8 +285,9 @@ The Android port of iOS-DESIGN §14 / WEB-DESIGN §9.2, through 200%.
 - **§10.4 One word shrinks rather than breaks**: the TIDBITS wordmark
   auto-sizes to its line (`TextAutoSize.StepBased`). Text is never capped.
 - **§10.5 Grids drop columns**: the Link Wall goes 4 → 2 columns at 130% and
-  → 1 at 180%, tiles grow to fit their words (no fixed tile height, no line
-  cap).
+  → 1 at 180%, and to fewer columns at any size when the longest word would
+  not fit a tile (as WINDOWS-DESIGN §5.12), so a word is never split. Tiles
+  grow to fit their words (no fixed tile height, no line cap).
 - **§10.6 Every control is labelled and reachable.** Icon-only controls have
   a `contentDescription`; toggle rows are one `toggleable` (Role.Switch)
   stop; section titles are headings; the game HUD reads as one element

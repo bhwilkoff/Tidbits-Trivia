@@ -30,7 +30,7 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Every platform ships the same questions
         run: python3 tools/corpus/check_mirrors.py

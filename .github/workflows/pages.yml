@@ -56,7 +56,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 2 }
 
       # sw.js serves the shell CACHE-FIRST, so a changed stylesheet or script is
@@ -102,9 +102,11 @@ jobs:
             exit 1
           fi
           echo "Staged $(du -sh _site | cut -f1) across $(find _site -type f | wc -l | tr -d ' ') files"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
+          # v5 leaves dotfiles out unless asked; v3 published them (.well-known/, .nojekyll).
+          include-hidden-files: true
           path: '_site'
       # The Pages deployment API intermittently returns "Deployment failed, try again
       # later" when a deploy lands close to a prior one (rate/concurrency). That is a
@@ -112,21 +114,21 @@ jobs:
       # letting one flake turn the whole build red. cancel-in-progress stays false so a
       # deploy is never cancelled mid-flight (which can wedge the next one).
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         continue-on-error: true
       - name: Retry deploy (attempt 2)
         if: steps.deployment.outcome == 'failure'
         run: echo "Deploy attempt 1 failed (transient) — waiting 60s before retry…" && sleep 60
       - id: deployment2
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         continue-on-error: true
       - name: Retry deploy (attempt 3)
         if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
         run: echo "Deploy attempt 2 failed (transient) — waiting 120s before final retry…" && sleep 120
       - id: deployment3
         if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       # If all three attempts failed, fail the job loudly (a real, non-transient problem).
       - name: Confirm a deploy succeeded
         if: always()

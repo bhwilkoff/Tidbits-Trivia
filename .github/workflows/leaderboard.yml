@@ -21,7 +21,7 @@ jobs:
   aggregate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Aggregate standings → static JSON
         run: python3 tools/aggregate_leaderboard.py
       - name: Commit if changed, then dispatch the Pages deploy

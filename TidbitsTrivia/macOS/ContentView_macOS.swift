@@ -97,6 +97,13 @@ struct ContentView_macOS: View {
         .sheet(isPresented: $diagPaywall) { ClubPaywallView_macOS() }
         .onChange(of: store.inbox) { _, _ in handleInbox() }
         .onAppear { handleInbox() }
+        // "Play" on a Game Center challenge. Never interrupts a game or a hosted night.
+        .onChange(of: GameCenterManager.shared.pendingChallengeMode) { _, _ in
+            if launch == nil, customGame == nil, nightLaunch == nil, liveHost == nil,
+               let mode = GameCenterManager.shared.consumePendingChallenge() {
+                start(LaunchRequest(mode: mode, category: .named("mixed")))
+            }
+        }
         .task {
             DebugHooks.seedRecordsIfRequested(modelContext)
             // Screenshot/CI hook (parity with iOS/tvOS): TIDBITS_AUTOPLAY="mode:category".

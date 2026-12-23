@@ -40,10 +40,14 @@ final class GameCenterManager {
         static let scholar      = "tidbits.ach.scholar"     // 1,000 lifetime correct (progress)
     }
 
-    // Game Center Challenges (iOS 26): friends challenge each other to beat a
-    // leaderboard score / earn an achievement, async with a deadline. The system
-    // drives the UI once the leaderboards/achievements are flagged "challengeable"
-    // in App Store Connect; the app only routes "play this challenge" into a game.
+    /// Activity IDs (App Store Connect, tools/gc_challenges.py).
+    enum Activity {
+        static let classic = "tidbits.activity.classic"
+    }
+
+    // Game Center challenges: friends compete on the Classic leaderboard. The system
+    // drives the whole flow; the app only receives "Play" (the activity on that
+    // leaderboard) and starts a game.
     private let challengeListener = ChallengeListener()
     /// Set when the player taps "Play" on a challenge; the home screen consumes it.
     private(set) var pendingChallengeMode: GameMode?
@@ -157,12 +161,16 @@ final class GameCenterManager {
     #endif
 }
 
-/// Challenge events. Must be an NSObject (GKLocalPlayerListener). When the player
-/// taps "Play" on a challenge from Game Center, route them into a game — score
-/// challenges open Classic (the primary leaderboard mode); the system's own UI
-/// reports completion, so we only need to launch.
-private final class ChallengeListener: NSObject, GKLocalPlayerListener {
-    func player(_ player: GKPlayer, wantsToPlay challenge: GKChallenge) {
-        Task { @MainActor in GameCenterManager.shared.routeChallenge(.classic) }
+/// Receives "Play" from Game Center. tvOS leaves GKGameActivityListener out of
+/// GKLocalPlayerListener, so both are declared; registration dispatches by selector.
+/// The scores submitted after the game count toward the challenge on their own.
+private final class ChallengeListener: NSObject, GKLocalPlayerListener, GKGameActivityListener {
+    func player(_ player: GKPlayer, wantsToPlay activity: GKGameActivity,
+                completionHandler: @escaping @Sendable (Bool) -> Void) {
+        let isClassic = activity.activityDefinition.identifier == GameCenterManager.Activity.classic
+        if isClassic {
+            Task { @MainActor in GameCenterManager.shared.routeChallenge(.classic) }
+        }
+        completionHandler(isClassic)
     }
 }

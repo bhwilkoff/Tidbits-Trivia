@@ -24,6 +24,7 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30   # a normal run is 12; a hung test must not hold a runner for hours
     defaults:
       run:
         working-directory: windows
@@ -43,7 +44,7 @@ jobs:
       - name: Headless snapshots (real Windows render)
         env:
           TIDBITS_ARTIFACTS: ${{ github.workspace }}/windows/artifacts
-        run: dotnet test Tidbits.HeadlessTests/Tidbits.HeadlessTests.csproj -c Release --no-build
+        run: dotnet test Tidbits.HeadlessTests/Tidbits.HeadlessTests.csproj -c Release --no-build --blame-hang-timeout 5m --blame-hang-dump-type none
 
       - name: Publish self-contained win-x64 .exe
         run: dotnet publish Tidbits.App/Tidbits.App.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/win-x64

@@ -2,7 +2,7 @@
 """Game Center leaderboard images — the EXACT Tidbits app icon (make_icon.py),
 with only the coral period dot swapped for a mark: a star (Classic High Score)
 or a lightning bolt (Daily Streak). Everything else — tile, T, dots — identical.
-512x512 RGB, no alpha (App Store Connect spec)."""
+1024x1024 RGB, no alpha (App Store Connect spec)."""
 import math
 from PIL import Image, ImageDraw, ImageFont
 
@@ -72,5 +72,5 @@ def render(S, mark):
     return im
 
 for mark,name in [("star","leaderboard-classic-high"),("bolt","leaderboard-daily-streak")]:
-    img=render(512*4, mark).resize((512,512),Image.LANCZOS).convert("RGB")
+    img=render(1024*2, mark).resize((1024,1024),Image.LANCZOS).convert("RGB")
     img.save(f"tools/branding/gamecenter/{name}.png"); print("wrote", name)

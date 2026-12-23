@@ -212,9 +212,21 @@ object Billing {
         if (!c.isReady) return null
         val inapp = queryPurchases(c, BillingClient.ProductType.INAPP) ?: return null
         val subs = queryPurchases(c, BillingClient.ProductType.SUBS) ?: return null
-        val clubPurchases = (inapp + subs).filter { purchase -> purchase.products.any { it in clubProductIds } }
-        if (clubPurchases.isEmpty()) return false
-        return clubPurchases.any { it.purchaseState == Purchase.PurchaseState.PURCHASED && it.isAcknowledged }
+        return settleOwned(inapp + subs, ::owned) { acknowledge(c, it) }
+    }
+
+    private fun owned(p: Purchase) = Owned(
+        club = p.products.any { it in clubProductIds },
+        paid = p.purchaseState == Purchase.PurchaseState.PURCHASED,
+        acknowledged = p.isAcknowledged,
+    )
+
+    private suspend fun acknowledge(c: BillingClient, purchase: Purchase): Boolean {
+        val params = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
+        val result = suspendCancellableCoroutine<BillingResult> { cont ->
+            c.acknowledgePurchase(params) { cont.resume(it) }
+        }
+        return result.responseCode == BillingClient.BillingResponseCode.OK
     }
 
     private suspend fun queryPurchases(c: BillingClient, type: String): List<Purchase>? =
@@ -234,12 +246,18 @@ object Billing {
         if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) return
         if (!purchase.isAcknowledged) {
             val c = client ?: return
-            val params = AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
-            val result = suspendCancellableCoroutine<BillingResult> { cont ->
-                c.acknowledgePurchase(params) { cont.resume(it) }
-            }
-            if (result.responseCode != BillingClient.BillingResponseCode.OK) return
+            if (!acknowledge(c, purchase)) return
         }
         Entitlement.refresh()
     }
 }
+
+/** One owned purchase, reduced to what Club needs to know about it. */
+internal data class Owned(val club: Boolean, val paid: Boolean, val acknowledged: Boolean)
+
+/** Whether the owned purchases include Club. */
+internal suspend fun <T> settleOwned(
+    purchases: List<T>,
+    read: (T) -> Owned,
+    acknowledge: suspend (T) -> Boolean,
+): Boolean = purchases.map(read).any { it.club && it.paid && it.acknowledged }

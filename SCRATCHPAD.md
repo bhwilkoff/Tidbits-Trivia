@@ -12,12 +12,13 @@
 **Live:** 1.10.0 on iPhone/iPad, Apple TV, Mac (build 169); Android production.
 **Done:** Game Center challenges adopted (Decision 070, #19; the Mac now acts
 on "Play"); MSIX version check fixed here and in the template; web Link Wall
-tiles fit their words (#20, live).
+tiles fit their words (#20, live); Android Link Wall drops columns rather than
+split a word (#22, seen on the Pixel 8a at 100% and 125%).
 **Unverified:** a challenge end to end (needs two Game Center accounts).
-The Apple CI job for 344ab255 never got an `xcode-27` runner (3 attempts);
-380 Core tests passed on the Mac, and iOS/tvOS built on #19's first run.
-**Next (approved 2026-12-12):** truncation check on Android, Mac, Windows and
-web Expedition titles; VoiceOver, Bold Text, Increase Contrast; iMessage seen
+The Apple CI job for 344ab255 passed on its 4th attempt (no `xcode-27` runner
+for the first three).
+**Next (approved 2026-12-12):** Mac Link Wall seen on screen (3-line cap);
+VoiceOver, Bold Text, Increase Contrast; iMessage seen
 on screen; web-host walkthrough harness; CI health and web JS tests.
 
 ## Next version (owner rulings, 2026-12-16)

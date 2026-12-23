@@ -162,12 +162,17 @@ export const FirebaseNet = {
     const { db } = await ensure();
     await db.set(db.ref(_db, `quizzes/${id}`), wire);
     // A private index, so deleting the account reaches quizzes shared from other devices.
-    try { await db.set(db.ref(_db, `playersPrivate/${_uid}/quizzes/${id}`), true); } catch { /* the quiz is out either way */ }
+    try { await db.set(db.ref(_db, `playersPrivate/${_uid}/published/${id}`), true); } catch { /* the quiz is out either way */ }
   },
   async publishedQuizIds(uid) {
     const { db } = await ensure();
-    const snap = await db.get(db.ref(_db, `playersPrivate/${uid}/quizzes`));
-    return snap.exists() ? Object.keys(snap.val()) : [];
+    // `quizzes` is the Apple apps' private sync shelf; any of those may have been shared too.
+    const ids = [];
+    for (const bucket of ['published', 'quizzes']) {
+      const snap = await db.get(db.ref(_db, `playersPrivate/${uid}/${bucket}`));
+      if (snap.exists()) ids.push(...Object.keys(snap.val()));
+    }
+    return ids;
   },
   async loadQuiz(id) {
     const { db } = await ensure();

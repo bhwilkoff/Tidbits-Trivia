@@ -168,7 +168,7 @@ export const Identity = {
     if (this.signedIn && this.profileId) { try { await FirebaseNet.setDailyScore(this.profileId, day, score); } catch {} }
   },
   async fetchDailyLog() {
-    if (this.signedIn && this.profileId) { try { return (await FirebaseNet.loadDailyLog(this.profileId)) || {}; } catch {} }
+    if (this.signedIn && this.profileId) { try { return (await FirebaseNet.loadDailyLog(this.profileId)) || {}; } catch { return null; } }
     return {};
   },
 

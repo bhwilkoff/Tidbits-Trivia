@@ -71,6 +71,7 @@ new MutationObserver(() => markPressed(document.body))
 async function syncDailyLog(pushLocal = false) {
   if (!Identity.signedIn) return;
   const remote = await Identity.fetchDailyLog();   // read first — the account is authoritative
+  if (!remote) return;
   // Push only days the account doesn't already have — an established daily score is never
   // overwritten, so replaying a day while logged out can't beat it.
   if (pushLocal) { for (const [day, score] of Object.entries(Store.allDaily())) { if (remote[day] == null) Identity.syncDailyScore(day, score); } }

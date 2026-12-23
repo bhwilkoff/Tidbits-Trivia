@@ -123,28 +123,35 @@ Each localization also needs the **512×512 image** from the table above.
 ## 4. Challenges (created by script, Decision 070)
 
 `tools/with_asc.sh /usr/bin/python3 tools/gc_challenges.py` creates what is
-missing and leaves the rest:
+missing and re-links the rest:
 
 | Item | ID | Built on |
 |---|---|---|
-| Challenge (repeatable) | `tidbits.challenge.classic` | leaderboard `tidbits.classic.high` |
+| Leaderboard, resets weekly | `tidbits.classic.weekly` | new, 2026-12-23 |
+| Challenge (repeatable) | `tidbits.challenge.classic` | that leaderboard |
 | Activity (the "Play" deep link) | `tidbits.activity.classic` | the same leaderboard |
 
-The app submits Classic scores as it always has; Game Center counts them toward
-a running challenge. "Play" arrives at `GameCenterManager` as the activity and
-starts Classic on iPhone, iPad, Apple TV, and Mac. New items go to review with
-an app version. Old per-leaderboard "challengeable" switches are not used.
+Apple's rule: a repeatable challenge needs a leaderboard that resets. The app
+submits every Classic score to both `classic.high` and `classic.weekly`. "Play"
+arrives at `GameCenterManager` as the activity and starts Classic on iPhone,
+iPad, Apple TV, and Mac.
+
+**Trap:** App Store Connect accepts a challenge's leaderboard on create and on
+PATCH of the challenge, then drops it. Only
+`.../relationships/leaderboardV2` sets it. The script reads it back.
+
+**Before review:** the weekly board resets at its start weekday and time
+(Wednesdays 1:45 PM MT now; move it to Monday). The new board, challenge, and
+activity must go into the review submission with the app version.
 
 **Testing on a device** (debug launch doors, inert unless set):
+`TIDBITS_GC_DUMP=1` with `devicectl ... launch --console` prints the
+definitions; adding `TIDBITS_GC_CHALLENGE=1` opens Apple's create screen.
+The two test accounts must be Game Center friends.
 
-- `TIDBITS_GC_DUMP=1` with `devicectl ... launch --console` prints the
-  definitions Game Center hands the build. State 2 is pre-release.
-- `TIDBITS_GC_CHALLENGE=1` added to it opens Apple's create-challenge screen.
-
-Seen 2026-12-23 on an iPad: both definitions load and the screen shows Classic.
-Not yet seen: a challenge received and "Play" starting a game. The two test
-accounts must be Game Center friends, and the second device must be signed in
-to the App Store so the Games app opens.
+**Not yet working (2026-12-23):** with a leaderboard linked, the create screen
+says "Cannot Connect" (both boards, up to 15 minutes after linking). Before the
+link it loaded, with no Duration and Start greyed out. Retest later.
 
 ---
 

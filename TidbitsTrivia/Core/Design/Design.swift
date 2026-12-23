@@ -236,6 +236,9 @@ enum Pop: CaseIterable, Sendable {
         }
     }
 
+    /// `on` for a fill passed around as a plain Color; white for anything that is not a pop.
+    static func on(fill: Color) -> Color { allCases.first { $0.fill == fill }?.on ?? .white }
+
     /// A HERO TITLE (28pt+ heavy, the large-text 3:1 rule) on this fill. White stays
     /// on coral and grape, where it passes (D4), in BOTH modes: a coral card is a light
     /// island (its content resolves light tokens), and a pop keeps one look (P5).

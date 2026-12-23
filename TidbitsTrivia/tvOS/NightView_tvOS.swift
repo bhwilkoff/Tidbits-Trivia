@@ -125,7 +125,7 @@ struct NightSetupView_tvOS: View {
                             Spacer()
                             HStack(spacing: 8) {
                                 ForEach(preset.plan.rounds) { r in
-                                    Image(systemName: r.symbol).font(.system(size: 22, weight: .bold))
+                                    Image(systemName: r.symbol).font(.system(size: 23, weight: .bold))
                                 }
                             }
                         }

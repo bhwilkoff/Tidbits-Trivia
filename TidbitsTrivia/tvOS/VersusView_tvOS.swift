@@ -59,7 +59,7 @@ struct TVVersusContainer: View {
 struct TVCPUTag: View {
     var body: some View {
         Text("CPU")
-            .font(.system(size: 20, weight: .black, design: .rounded))
+            .font(.system(size: 23, weight: .black, design: .rounded))
             .padding(.horizontal, 10).padding(.vertical, 3)
             .background(Capsule().fill(.white.opacity(0.18)))
             .foregroundStyle(TVTheme.textSoft)

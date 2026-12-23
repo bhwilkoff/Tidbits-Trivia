@@ -36,7 +36,7 @@ actor FirebaseRTDB {
         self.session = session
     }
 
-    enum RTDBError: Error, Equatable { case http(Int), noToken, badResponse, alreadyLinked }
+    enum RTDBError: Error, Equatable { case http(Int), noToken, badResponse, alreadyLinked, sessionGone }
 
     /// Outcome of a federated sign-in: the provider account's uid + its verified email
     /// (identity keys the shared profile by the email, not the uid).
@@ -58,8 +58,10 @@ actor FirebaseRTDB {
         #endif
         if refreshToken == nil { refreshToken = Keychain.get(Self.refreshKey) }   // restore persisted session
         if refreshToken != nil {
+            // Offline, a timeout, or a 5xx throws and KEEPS the token: discarding it
+            // gave the player a new uid and lost their rating, streak, and friends.
             do { try await refreshSession() }
-            catch { refreshToken = nil; Keychain.delete(Self.refreshKey); try await signUpAnonymous() }
+            catch RTDBError.sessionGone { refreshToken = nil; Keychain.delete(Self.refreshKey); try await signUpAnonymous() }
         } else {
             try await signUpAnonymous()
         }
@@ -91,9 +93,19 @@ actor FirebaseRTDB {
         req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         req.httpBody = "grant_type=refresh_token&refresh_token=\(refreshToken)".data(using: .utf8)
         let (data, resp) = try await session.data(for: req)
+        if let http = resp as? HTTPURLResponse,
+           Self.isDeadSession(status: http.statusCode, body: String(decoding: data, as: UTF8.self)) {
+            throw RTDBError.sessionGone
+        }
         try Self.check(resp)
         let r = try JSONDecoder().decode(RefreshResponse.self, from: data)
         apply(idToken: r.id_token, refreshToken: r.refresh_token, expiresIn: r.expires_in, uid: r.user_id)
+    }
+
+    /// The only answers that mean the saved session is really gone.
+    nonisolated static func isDeadSession(status: Int, body: String) -> Bool {
+        status == 400 && ["INVALID_REFRESH_TOKEN", "USER_NOT_FOUND", "USER_DISABLED", "TOKEN_EXPIRED"]
+            .contains { body.contains($0) }
     }
 
     private struct IdpResponse: Decodable {
@@ -122,14 +134,30 @@ actor FirebaseRTDB {
     /// token). Apple shares the email only on the FIRST authorization — reading it straight
     /// from the token is the most reliable capture. Returns nil if absent/empty.
     nonisolated static func email(fromJWT token: String) -> String? {
+        guard let email = claims(fromJWT: token)?["email"] as? String, !email.isEmpty else { return nil }
+        return email
+    }
+
+    nonisolated static func claims(fromJWT token: String) -> [String: Any]? {
         let parts = token.split(separator: ".")
         guard parts.count == 3 else { return nil }
         var b64 = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         while b64.count % 4 != 0 { b64 += "=" }
-        guard let data = Data(base64Encoded: b64),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let email = json["email"] as? String, !email.isEmpty else { return nil }
-        return email
+        guard let data = Data(base64Encoded: b64) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    }
+
+    /// False only when the token itself says this is a Google or Apple session.
+    func isAnonymous() -> Bool {
+        let firebase = idToken.flatMap(Self.claims(fromJWT:))?["firebase"] as? [String: Any]
+        return (firebase?["sign_in_provider"] as? String ?? "anonymous") == "anonymous"
+    }
+
+    /// Seconds since the player last proved who they are; Firebase refuses to delete an
+    /// account whose sign-in is old.
+    func secondsSinceSignIn() -> TimeInterval? {
+        guard let at = idToken.flatMap(Self.claims(fromJWT:))?["auth_time"] as? Double else { return nil }
+        return Date().timeIntervalSince1970 - at
     }
 
     /// Sign out of the federated account and return to a FRESH anonymous session (new
@@ -234,6 +262,43 @@ actor FirebaseRTDB {
         try Self.check(resp)
         if data.isEmpty || String(data: data, encoding: .utf8) == "null" { return nil }
         return try JSONDecoder().decode(T.self, from: data)
+    }
+
+    /// Read-modify-write guarded by the node's ETag, so another device's write between
+    /// the read and the write is never undone.
+    func transact<T: Codable & Sendable>(_ path: String, _ change: @Sendable (T?) -> T) async throws -> T {
+        for _ in 0..<5 {
+            let token = try await validToken()
+            var read = URLRequest(url: restURL(path, token: token))
+            read.setValue("true", forHTTPHeaderField: "X-Firebase-ETag")
+            let (data, resp) = try await session.data(for: read)
+            try Self.check(resp)
+            guard let etag = (resp as? HTTPURLResponse)?.value(forHTTPHeaderField: "ETag") else { throw RTDBError.badResponse }
+            let absent = data.isEmpty || String(data: data, encoding: .utf8) == "null"
+            let next = change(absent ? nil : try JSONDecoder().decode(T.self, from: data))
+            var write = URLRequest(url: restURL(path, token: token))
+            write.httpMethod = "PUT"
+            write.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            write.setValue(etag, forHTTPHeaderField: "if-match")
+            write.httpBody = try JSONEncoder().encode(next)
+            let (_, answer) = try await session.data(for: write)
+            if (answer as? HTTPURLResponse)?.statusCode == 412 { continue }
+            try Self.check(answer)
+            return next
+        }
+        throw RTDBError.http(412)
+    }
+
+    /// Write the server's clock to `path` and return it (epoch ms).
+    func stampServerTime(_ path: String) async throws -> Int {
+        let token = try await validToken()
+        var req = URLRequest(url: restURL(path, token: token))
+        req.httpMethod = "PUT"
+        req.httpBody = Data(#"{".sv":"timestamp"}"#.utf8)
+        let (data, resp) = try await session.data(for: req)
+        try Self.check(resp)
+        guard let ms = Int(String(decoding: data, as: UTF8.self)) else { throw RTDBError.badResponse }
+        return ms
     }
 
     /// Read raw JSON, the mirror of `putJSON`. A saved quiz decodes itself from the

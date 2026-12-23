@@ -112,7 +112,7 @@ struct TVExpeditionsHubView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(cert.title).font(.system(size: 27, weight: .bold, design: .rounded)).foregroundStyle(.white)
                             Text("\(cert.stagesCompleted) stages · \(cert.totalScore) correct · \(cert.completedAt.formatted(date: .abbreviated, time: .omitted))")
-                                .font(.system(size: 22, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                                .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                         }
                         Spacer(minLength: 0)
                     }
@@ -216,9 +216,9 @@ private struct TVExpeditionMapView: View {
                     .fill(done ? Tidbits.Palette.mint : (isCurrent ? Tidbits.Palette.pink : TVTheme.panel))
                     .frame(width: 56, height: 56)
                 if done {
-                    Image(systemName: "checkmark").font(.system(size: 22, weight: .black)).foregroundStyle(.white)
+                    Image(systemName: "checkmark").font(.system(size: 23, weight: .black)).foregroundStyle(.white)
                 } else if locked {
-                    Image(systemName: "lock.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(TVTheme.textSoft)
+                    Image(systemName: "lock.fill").font(.system(size: 23, weight: .bold)).foregroundStyle(TVTheme.textSoft)
                 } else {
                     Text("\(stage.index + 1)").font(.system(size: 25, weight: .black, design: .rounded)).foregroundStyle(.white)
                 }

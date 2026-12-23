@@ -137,7 +137,7 @@ struct TVNightLiveContainer: View {
                     Image(systemName: p.isHost ? "star.fill" : "person.fill")
                         .foregroundStyle(p.isHost ? Tidbits.Palette.yellow : TVTheme.textSoft)
                     Text(p.name).font(.system(size: 31, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                    if p.seat == live.mySeat { Text("YOU").font(.system(size: 20, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.coral) }
+                    if p.seat == live.mySeat { Text("YOU").font(.system(size: 23, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.coral) }
                     Spacer()
                 }
                 .padding(.horizontal, 28).padding(.vertical, 14).frame(maxWidth: 900)

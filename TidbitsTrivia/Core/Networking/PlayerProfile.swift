@@ -39,6 +39,34 @@ enum PlayerIdentity {
         var stats: Stats
     }
 
+    /// One finished game, kept until the cloud profile has taken it.
+    nonisolated struct PendingGame: Codable, Equatable, Sendable {
+        var id = UUID().uuidString
+        var key: String?            // the profile it was played under; nil before one was known
+        var day: String
+        var correct: Int
+        var total: Int
+        var live: Bool              // weighted higher and counted as a live night
+        var liveNight: Bool         // grants a streak freeze
+
+        func belongs(to profileKey: String) -> Bool { key == nil || key == profileKey }
+    }
+
+    /// One game applied to a profile, the server's copy or the local one.
+    nonisolated static func apply(_ game: PendingGame, to profile: Profile) -> Profile {
+        var p = profile
+        if game.total > 0 {
+            p.rating = p.rating.updated(accuracy: Double(game.correct) / Double(game.total), weight: game.live ? 1.5 : 1.0)
+            p.stats.questionsAnswered += game.total
+            p.stats.correct += game.correct
+        }
+        // A game from before the last day already counted must not move the streak backward.
+        if game.day >= p.streak.lastPlayedDay { p.streak = p.streak.played(today: game.day, liveNight: game.liveNight) }
+        p.stats.gamesPlayed += 1
+        if game.live { p.stats.liveNights += 1 }
+        return p
+    }
+
     /// L5 social graph: a person you've played with and added — a private "follow" stored under
     /// the owner-only playersPrivate/{uid}/friends bucket. Their standing comes from the public board.
     nonisolated struct Friend: Codable, Identifiable, Sendable, Equatable {

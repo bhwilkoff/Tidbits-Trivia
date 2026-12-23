@@ -208,7 +208,7 @@ final class LiveNightHost {
     private func autoScore() async {
         guard let q = current else { return }
         // Base points per team, plus a speed rank bonus for the fastest correct.
-        let base = net.answers.map { (uid: $0.key, pts: Self.score(q, $0.value, shuffledOrder: shuffledOrder, shuffledValues: shuffledValues, mcqPoints: pointsPerCorrect), ts: $0.value.ts) }
+        let base = net.answers.map { (uid: $0.key, pts: Self.score(q, $0.value, shuffledOrder: shuffledOrder, shuffledValues: shuffledValues, mcqPoints: pointsPerCorrect), ts: $0.value.sv ?? $0.value.ts) }
         var bonus: [String: Int] = [:]
         let correctBySpeed = base.filter { $0.pts > 0 }.sorted { $0.ts < $1.ts }
         fastestUid = correctBySpeed.first?.uid

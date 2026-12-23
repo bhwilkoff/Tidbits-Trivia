@@ -137,9 +137,9 @@ private struct StoryRow_tvOS: View {
                 .background(Circle().fill(cat.color))
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
-                    Text(cat.name.uppercased()).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                    Text(cat.name.uppercased()).font(.system(size: 23, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                     if story.favorite {
-                        Image(systemName: "star.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(Tidbits.Palette.yellow)
+                        Image(systemName: "star.fill").font(.system(size: 23, weight: .bold)).foregroundStyle(Tidbits.Palette.yellow)
                     }
                     Spacer()
                     Image(systemName: story.everCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")

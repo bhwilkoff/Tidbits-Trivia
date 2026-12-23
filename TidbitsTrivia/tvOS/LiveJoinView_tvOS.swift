@@ -149,12 +149,12 @@ struct TVLivePlayerView: View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(team.isEmpty ? "Your team" : team).font(.system(size: 33, weight: .heavy, design: .rounded)).foregroundStyle(.white).lineLimit(1)
-                Text("CODE \(client.code)").font(.system(size: 21, weight: .heavy, design: .monospaced)).foregroundStyle(TVTheme.textSoft)
+                Text("CODE \(client.code)").font(.system(size: 23, weight: .heavy, design: .monospaced)).foregroundStyle(TVTheme.textSoft)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 0) {
                 Text(String(client.score)).font(.system(size: 40, weight: .black, design: .rounded)).foregroundStyle(.white)
-                Text("POINTS").font(.system(size: 19, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                Text("POINTS").font(.system(size: 23, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.textSoft)
             }
         }
         .padding(.horizontal, 90).padding(.top, 60).padding(.bottom, 20)
@@ -329,9 +329,11 @@ struct TVLivePlayerView: View {
             } else {
                 HStack(spacing: 28) {
                     Button { client.wager = max(0, min(client.wager, maxBet) - step) } label: { Image(systemName: "minus").font(.system(size: 30, weight: .black)) }
+                        .accessibilityLabel("Lower wager").accessibilityValue("\(min(client.wager, maxBet)) of \(maxBet)")
                     Text("\(min(client.wager, maxBet)) of \(maxBet)")
                         .font(.system(size: 40, weight: .black, design: .rounded)).monospacedDigit().foregroundStyle(.white).frame(minWidth: 260)
                     Button { client.wager = min(maxBet, min(client.wager, maxBet) + step) } label: { Image(systemName: "plus").font(.system(size: 30, weight: .black)) }
+                        .accessibilityLabel("Raise wager").accessibilityValue("\(min(client.wager, maxBet)) of \(maxBet)")
                 }
             }
         }
@@ -350,8 +352,11 @@ struct TVLivePlayerView: View {
                     .frame(width: 46, height: 46).background(RoundedRectangle(cornerRadius: 12).fill(.black.opacity(0.35)))
                 Text(opt).font(.system(size: 33, weight: .bold, design: .rounded)).foregroundStyle(.white).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
+                if state == .correct { Image(systemName: "checkmark.circle.fill").font(.system(size: 33)) }
+                if state == .wrong { Image(systemName: "xmark.circle.fill").font(.system(size: 33)) }
             }
         }
+        .accessibilityValue(state == .correct ? "Correct answer" : state == .wrong ? "Your answer, wrong" : "")
         .buttonStyle(TVLiveOptionStyle(state: state))
         .focused($focusedOption, equals: i)
         .disabled(revealed || client.hasAnswered || p.locked == true)

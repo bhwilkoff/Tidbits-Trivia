@@ -89,6 +89,7 @@ final class LiveHostNet {
     /// Instead the host IGNORES answers written before this session opened —
     /// which protects both the answered-count and reveal scoring.
     private var sessionStartMS: Int = 0
+    private var serverStartMS: Int?     // the same moment on the server's clock
 
     private var streamTasks: [Task<Void, Never>] = []
     private var answersTask: Task<Void, Never>?
@@ -128,6 +129,7 @@ final class LiveHostNet {
             // crash with the scores; a fresh night PUTs it and starts clean.
             if resuming { try await db.patchJSON("\(LiveRoom.path(code))/meta", try JSONEncoder().encode(meta)) }
             else { try await db.putJSON("\(LiveRoom.path(code))/meta", try JSONEncoder().encode(meta)) }
+            serverStartMS = try? await db.stampServerTime("\(LiveRoom.path(code))/meta/openedAt")
             // F-006/F-008: a room code reused across sessions (host
             // crash-recovery, or the QA loop's pinned code) inherits the
             // previous night's answers AND scores — a fresh night read
@@ -359,12 +361,21 @@ final class LiveHostNet {
     private func applyScores(_ ev: FirebaseRTDB.StreamEvent) {
         Self.merge(ev, into: &scores, as: Int.self)
     }
+    /// Server time against server time. A phone's own clock running behind the host's had
+    /// every answer discarded; without a server stamp, allow ten minutes of that.
+    nonisolated static func isThisSession(ts: Int, sv: Int?, localStart: Int, serverStart: Int?) -> Bool {
+        if let sv, let serverStart { return sv >= serverStart }
+        return ts >= localStart - 600_000
+    }
+
     private func applyAnswers(_ ev: FirebaseRTDB.StreamEvent, qid: String) {
         guard qid == currentQid else { return }
         Self.merge(ev, into: &answers, as: LiveRoom.Answer.self)
         // Drop pre-session answers (see sessionStartMS). A missing ts is kept:
         // only provably-stale entries are excluded.
-        answers = answers.filter { $0.value.ts >= sessionStartMS }
+        answers = answers.filter {
+            Self.isThisSession(ts: $0.value.ts, sv: $0.value.sv, localStart: sessionStartMS, serverStart: serverStartMS)
+        }
     }
 
     /// Fold an RTDB SSE event into a `[uid: T]` dict. Path "/" replaces the whole

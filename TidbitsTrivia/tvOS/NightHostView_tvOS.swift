@@ -84,7 +84,7 @@ struct TVNightHostView: View {
                     .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false))
                     .focused($focus, equals: .start).disabled(!host.isOpen)
                 Text("Players scan the code or open Tidbits → Join a game. You run the questions with the remote.")
-                    .font(.system(size: 22, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft).frame(maxWidth: 520, alignment: .leading)
+                    .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft).frame(maxWidth: 520, alignment: .leading)
             }
         }
         .padding(90)
@@ -114,7 +114,7 @@ struct TVNightHostView: View {
                                 : (chosen ? .chosen : .normal)
                             Button { if host.hostPlays { Task { await host.hostAnswer(i) } } } label: {
                                 HStack(spacing: 16) {
-                                    Text("\(i + 1)").font(.system(size: 22, weight: .black)).foregroundStyle(.white)
+                                    Text("\(i + 1)").font(.system(size: 23, weight: .black)).foregroundStyle(.white)
                                         .frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 10).fill(.black.opacity(0.35)))
                                     Text(opt).font(.system(size: 28, weight: .bold, design: .rounded)).foregroundStyle(.white)
                                     Spacer(minLength: 0)
@@ -151,7 +151,7 @@ struct TVNightHostView: View {
                     }
                     if qaOverlay {
                         Text("QADBG presses=\(qaRevealPresses) stage=\(String(describing: host.stage)) revealed=\(host.revealed ? 1 : 0) locked=\(host.locked ? 1 : 0)")
-                            .font(.system(size: 22, weight: .bold, design: .monospaced)).foregroundStyle(Tidbits.Palette.yellow)
+                            .font(.system(size: 23, weight: .bold, design: .monospaced)).foregroundStyle(Tidbits.Palette.yellow)
                     }
                 }
             }

@@ -223,7 +223,17 @@ final class StoreKitStore {
                 return true
             }
         }
+        // An expired or refunded subscription leaves the entitlements EMPTY, which read as
+        // "unknown" and kept Club forever. Its last transaction is the clean negative.
+        for id in clubProductIDs {
+            guard let latest = await Transaction.latest(for: id), case .verified(let t) = latest else { continue }
+            if hasLapsed(expires: t.expirationDate, revoked: t.revocationDate, now: Date()) { sawAny = true }
+        }
         return sawAny ? false : nil
+    }
+
+    nonisolated static func hasLapsed(expires: Date?, revoked: Date?, now: Date) -> Bool {
+        revoked != nil || (expires.map { $0 < now } ?? false)
     }
 
     /// Renewals, family-sharing grants, and purchases made on another device arrive here.

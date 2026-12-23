@@ -135,7 +135,7 @@ struct ClubPaywallView_tvOS: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(product.displayName).font(.system(size: 29, weight: .heavy, design: .rounded))
-                    if let tag { Text(tag).font(.system(size: 21, weight: .semibold, design: .rounded)).opacity(0.85) }
+                    if let tag { Text(tag).font(.system(size: 23, weight: .semibold, design: .rounded)).opacity(0.85) }
                 }
                 Spacer()
                 if busy == product.id { ProgressView().tint(.white) }
@@ -158,7 +158,7 @@ struct ClubPaywallView_tvOS: View {
     /// code field. Worded neutrally (no external-purchase steering) for App Store 3.1.3(b).
     private var webNote: some View {
         Text("Already have Tidbits Club? Sign in with the same account in Settings and it unlocks here.")
-            .font(.system(size: 22, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+            .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
     }
 
     /// App Store 3.1.2 — auto-renew disclosure must appear next to the purchase controls.
@@ -167,9 +167,9 @@ struct ClubPaywallView_tvOS: View {
     private var legalFooter: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(store.legalDisclosure)
-                .font(.system(size: 20, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
             Text("Terms of Use and Privacy Policy: tidbitstrivia.com/terms.html · tidbitstrivia.com/privacy.html")
-                .font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                .font(.system(size: 23, weight: .semibold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
         }
     }
 

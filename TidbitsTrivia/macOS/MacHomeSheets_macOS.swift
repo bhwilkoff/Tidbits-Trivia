@@ -190,7 +190,7 @@ struct DailyArchiveSheet_macOS: View {
                     ForEach(DailyLog.recentDays(), id: \.day) { entry in
                         let today = QuestionProvider.dayKey()
                         HStack {
-                            Text(Self.label(for: entry.day, today: today)).foregroundStyle(Tidbits.Palette.ink)
+                            Text(DailyLog.label(for: entry.day, today: today)).foregroundStyle(Tidbits.Palette.ink)
                             Spacer()
                             if let score = entry.score {
                                 Text("Scored \(score)").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -206,14 +206,6 @@ struct DailyArchiveSheet_macOS: View {
         }
         .frame(width: 460, height: 520)
         .background(Tidbits.Palette.bg)
-    }
-
-    static func label(for day: String, today: String) -> String {
-        if day == today { return "Today" }
-        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
-        guard let date = f.date(from: day) else { return day }
-        if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
-        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 }
 

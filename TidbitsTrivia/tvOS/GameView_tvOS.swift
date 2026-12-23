@@ -288,24 +288,29 @@ struct TVGamePlayView: View {
                 if game.mode == .sweep { sweepRow }
                 if game.mode == .stake && game.phase == .playing { stakeRow }
                 if let spec = q.enumerate {
-                    enumeratePanel(spec)
+                    if game.phase == .playing { enumeratePanel(spec) }   // the reveal card lists them
                 } else if q.accepted != nil {
-                    typeAnswerPanel(q)
+                    if game.phase == .playing { typeAnswerPanel(q) }
                 } else if let m = q.matching {
                     matchingPanel(m)
                 } else if q.ordering != nil {
                     orderingPanel()
                 } else if let spec = q.closest {
-                    closestPanel(spec)
+                    if game.phase == .playing { closestPanel(spec) }
                 } else {
                     HStack(spacing: 28) {
                         ForEach(Array(q.options.enumerated()), id: \.offset) { idx, opt in
                             Button { game.submit(idx) } label: {
-                                Text(opt).font(.system(size: 29, weight: .bold, design: .rounded))
-                                    .frame(maxWidth: .infinity, minHeight: 120)
-                                    .padding(.horizontal, 24)
+                                HStack(spacing: 14) {
+                                    if let glyph = state(idx, q).glyph { Image(systemName: glyph) }
+                                    Text(opt)
+                                }
+                                .font(.system(size: 29, weight: .bold, design: .rounded))
+                                .frame(maxWidth: .infinity, minHeight: 120)
+                                .padding(.horizontal, 24)
                             }
                             .buttonStyle(TVAnswerStyle(state: state(idx, q)))
+                            .accessibilityValue(state(idx, q).spoken)
                             .focused($focus, equals: .answer(idx))
                             // Stake mode: lock the answers until a confidence chip is committed.
                             .disabled(game.phase == .reveal || (game.mode == .stake && game.currentStake == 0))
@@ -393,8 +398,10 @@ struct TVGamePlayView: View {
                     }
                     if live {
                         Button { game.moveOrderItem(idx, up: true) } label: { Image(systemName: "chevron.up") }
+                            .accessibilityLabel("Move \(item) up")
                             .buttonStyle(TVChipStyle(accent: Tidbits.Palette.blue, selected: false)).disabled(idx == 0)
                         Button { game.moveOrderItem(idx, up: false) } label: { Image(systemName: "chevron.down") }
+                            .accessibilityLabel("Move \(item) down")
                             .buttonStyle(TVChipStyle(accent: Tidbits.Palette.blue, selected: false)).disabled(idx == game.currentOrder.count - 1)
                             .focused($focus, equals: .orderRow(idx))
                     }
@@ -506,8 +513,7 @@ struct TVGamePlayView: View {
     /// is recall-then-self-mark: think of as many as you can, reveal the full
     /// set, then report how many you named (honesty-based, like flashcards).
     private func enumeratePanel(_ spec: EnumSpec) -> some View {
-        let cols = Array(repeating: GridItem(.flexible(), spacing: 16), count: 4)
-        return VStack(spacing: 26) {
+        VStack(spacing: 26) {
             if !enumRevealed {
                 Text("Name as many as you can in your head, then reveal the list.")
                     .font(.system(size: 31, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
@@ -515,24 +521,21 @@ struct TVGamePlayView: View {
                     .buttonStyle(TVChipStyle(accent: game.mode.accent, selected: false))
                     .focused($focus, equals: .enumReveal)
             } else {
-                LazyVGrid(columns: cols, spacing: 14) {
-                    ForEach(spec.displayNames, id: \.self) { name in
-                        Text(name).font(.system(size: 25, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity).padding(.vertical, 12)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(TVTheme.panel))
-                    }
-                }
-                .frame(maxWidth: 1500)
+                nameGrid(spec.displayNames, got: [])
                 HStack(spacing: 28) {
                     Button { enumSelfCount = max(0, enumSelfCount - 1) } label: { Image(systemName: "minus") }
                         .buttonStyle(TVChipStyle(accent: Tidbits.Palette.blue, selected: false))
                         .focused($focus, equals: .enumMinus)
+                        .accessibilityLabel("One fewer named")
+                        .accessibilityValue("\(enumSelfCount) of \(spec.total)")
                     Text("I named \(enumSelfCount) of \(spec.total)")
                         .font(.system(size: 33, weight: .black, design: .rounded)).foregroundStyle(.white)
                         .frame(minWidth: 360)
                     Button { enumSelfCount = min(spec.total, enumSelfCount + 1) } label: { Image(systemName: "plus") }
                         .buttonStyle(TVChipStyle(accent: Tidbits.Palette.blue, selected: false))
                         .focused($focus, equals: .enumPlus)
+                        .accessibilityLabel("One more named")
+                        .accessibilityValue("\(enumSelfCount) of \(spec.total)")
                 }
                 Button("Submit") { game.selfMarkEnum(enumSelfCount) }
                     .buttonStyle(TVChipStyle(accent: game.mode.accent, selected: false))
@@ -541,6 +544,19 @@ struct TVGamePlayView: View {
         }
         .frame(maxWidth: 1500)
         .onChange(of: enumRevealed) { _, r in if r { focus = .enumPlus } }
+    }
+
+    /// A long list scrolls under the remote: each name is focusable, so it can be reached.
+    private func nameGrid(_ names: [String], got: Set<String>) -> some View {
+        ScrollView {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 5), spacing: 10) {
+                ForEach(names, id: \.self) { name in
+                    TVNameChip(name: name, got: got.contains(name)).focusable()
+                }
+            }
+            .padding(12)
+        }
+        .frame(maxWidth: 1600, maxHeight: 280)
     }
 
     private var firstFocus: TVFocus {
@@ -600,6 +616,8 @@ struct TVGamePlayView: View {
         Button(label) { game.setGuess(game.currentGuess + delta) }
             .buttonStyle(TVChipStyle(accent: Tidbits.Palette.blue, selected: false))
             .disabled(!live)
+            .accessibilityLabel("\(delta < 0 ? "Lower" : "Raise") by \(Int(abs(delta)))")
+            .accessibilityValue(String(Int(game.currentGuess.rounded())))
     }
 
     private func closestFmt(_ v: Double, _ spec: ClosestSpec) -> String {
@@ -619,7 +637,7 @@ struct TVGamePlayView: View {
                     Button { game.setStake(tier.value) } label: {
                         VStack(spacing: 4) {
                             Text(tier.label).font(.system(size: 28, weight: .black, design: .rounded))
-                            Text("+\(tier.value) · \(tier.remaining) left").font(.system(size: 20, weight: .bold, design: .rounded))
+                            Text("+\(tier.value) · \(tier.remaining) left").font(.system(size: 23, weight: .bold, design: .rounded))
                         }
                         .frame(width: 200, height: 96)
                     }
@@ -657,6 +675,8 @@ struct TVGamePlayView: View {
                     .fill(answered ? (hit ? Tidbits.Palette.mint : Tidbits.Palette.coral)
                                    : Color.white.opacity(0.12))
                     .frame(width: 44, height: 18)
+                    .accessibilityElement()
+                    .accessibilityLabel("Question \(i + 1), \(answered ? (hit ? "correct" : "missed") : "not answered")")
                     .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .strokeBorder(.white.opacity(i == game.index ? 0.9 : 0), lineWidth: 3))
             }
@@ -737,16 +757,16 @@ struct TVGamePlayView: View {
                 Text("You named \(game.enumFilled.count) of \(spec.total)")
                     .font(.system(size: 31, weight: .heavy, design: .rounded)).foregroundStyle(.white)
                 let named = Set(game.enumNamed)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 5), spacing: 10) {
-                    ForEach(spec.displayNames, id: \.self) { name in
-                        let got = named.contains(name)
-                        Text(name).font(.system(size: 22, weight: .semibold, design: .rounded))
-                            .foregroundStyle(got ? .white : TVTheme.textSoft)
-                            .frame(maxWidth: .infinity).padding(.vertical, 8)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(got ? Tidbits.Palette.mint.opacity(0.3) : TVTheme.panel))
-                    }
-                }
-                .frame(maxWidth: 1600)
+                nameGrid(spec.displayNames, got: named)
+            }
+            if let spec = q.closest {
+                let off = Int(abs(game.currentGuess - spec.answer).rounded())
+                Text("You said \(closestFmt(game.currentGuess, spec)) · actual \(spec.formattedAnswer) · off by \(off)")
+                    .font(.system(size: 31, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+            }
+            if q.accepted != nil && q.enumerate == nil {
+                Text("Answer: \(q.correctAnswer)")
+                    .font(.system(size: 31, weight: .heavy, design: .rounded)).foregroundStyle(.white)
             }
             if !q.explanation.isEmpty {
                 Text(q.explanation).font(.system(size: 27, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
@@ -841,10 +861,10 @@ struct TVNightStandings: View {
             ForEach(sorted) { p in
                 HStack(spacing: 14) {
                     if live.leaderSeat == p.seat {
-                        Image(systemName: "crown.fill").font(.system(size: 22)).foregroundStyle(Tidbits.Palette.yellow)
+                        Image(systemName: "crown.fill").font(.system(size: 23)).foregroundStyle(Tidbits.Palette.yellow)
                     }
                     Text(p.name).font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(.white)
-                    if p.isHost { Text("HOST").font(.system(size: 18, weight: .black, design: .rounded)).foregroundStyle(TVTheme.textSoft) }
+                    if p.isHost { Text("HOST").font(.system(size: 23, weight: .black, design: .rounded)).foregroundStyle(TVTheme.textSoft) }
                     Spacer()
                     Text("\(p.score)").font(.system(size: 31, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(.white)
                 }
@@ -856,10 +876,32 @@ struct TVNightStandings: View {
     }
 }
 
+private struct TVNameChip: View {
+    let name: String
+    let got: Bool
+    @Environment(\.isFocused) private var focused
+    var body: some View {
+        HStack(spacing: 8) {
+            if got { Image(systemName: "checkmark") }
+            Text(name).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .font(.system(size: 25, weight: .bold, design: .rounded)).foregroundStyle(.white)
+        .frame(maxWidth: .infinity).padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 12).fill(got ? Tidbits.Palette.mint.opacity(0.3) : TVTheme.panel))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(focused ? 0.9 : 0), lineWidth: 3))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(got ? "\(name), named" : name)
+    }
+}
+
 // MARK: - Answer style
 
 struct TVAnswerStyle: ButtonStyle {
-    enum State { case idle, correct, wrong, dim }
+    enum State {
+        case idle, correct, wrong, dim
+        var glyph: String? { self == .correct ? "checkmark.circle.fill" : self == .wrong ? "xmark.circle.fill" : nil }
+        var spoken: String { self == .correct ? "Correct answer" : self == .wrong ? "Your answer, wrong" : "" }
+    }
     let state: State
     func makeBody(configuration: Configuration) -> some View { Inner(configuration: configuration, state: state) }
     struct Inner: View {
@@ -867,7 +909,7 @@ struct TVAnswerStyle: ButtonStyle {
         @Environment(\.isFocused) private var focused
         var body: some View {
             configuration.label
-                .foregroundStyle(state == .correct || state == .wrong ? .white : (focused ? .black : .white))
+                .foregroundStyle(state == .correct || state == .wrong ? Tidbits.Palette.inkFixed : (focused ? .black : .white))
                 .background(RoundedRectangle(cornerRadius: 20).fill(fill))
                 .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(focused ? 1 : 0), lineWidth: 5))
                 .opacity(state == .dim ? 0.4 : 1)
@@ -990,7 +1032,7 @@ struct TVResultsView: View {
                         .font(.system(size: 24, weight: .heavy, design: .rounded)).foregroundStyle(Tidbits.Palette.mint)
                     if !answer.question.explanation.isEmpty {
                         Text(answer.question.explanation)
-                            .font(.system(size: 22, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                            .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -1007,7 +1049,7 @@ struct TVResultsView: View {
     private func stat(_ v: String, _ l: String) -> some View {
         VStack(spacing: 6) {
             Text(v).font(.system(size: 46, weight: .black, design: .rounded)).foregroundStyle(.white)
-            Text(l.uppercased()).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+            Text(l.uppercased()).font(.system(size: 23, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
         }
     }
 
@@ -1153,7 +1195,7 @@ struct TVMarathonResultsView: View {
     private func stat(_ v: String, _ l: String) -> some View {
         VStack(spacing: 6) {
             Text(v).font(.system(size: 46, weight: .black, design: .rounded)).foregroundStyle(.white)
-            Text(l.uppercased()).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+            Text(l.uppercased()).font(.system(size: 23, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
         }
     }
 
@@ -1283,7 +1325,7 @@ struct TVExpeditionStageResultView: View {
     private func stat(_ v: String, _ l: String) -> some View {
         VStack(spacing: 6) {
             Text(v).font(.system(size: 46, weight: .black, design: .rounded)).foregroundStyle(.white)
-            Text(l.uppercased()).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+            Text(l.uppercased()).font(.system(size: 23, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
         }
     }
 }

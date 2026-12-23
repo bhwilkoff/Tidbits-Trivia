@@ -1728,9 +1728,12 @@ struct LiveHostView_macOS: View {
             if session.revealed {
                 Button { session.adjust(team.id, by: session.currentPoints) } label: { Image(systemName: "checkmark") }
                     .buttonStyle(.borderedProminent).tint(Tidbits.Palette.mint).help("Award \(session.currentPoints)")
+                    .accessibilityLabel("Award \(session.currentPoints) to \(team.name)")
             }
             Button { session.adjust(team.id, by: -1) } label: { Image(systemName: "minus") }.buttonStyle(.bordered)
+                .help("Take a point from \(team.name)").accessibilityLabel("Take a point from \(team.name)")
             Button { session.adjust(team.id, by: 1) } label: { Image(systemName: "plus") }.buttonStyle(.bordered)
+                .help("Add a point to \(team.name)").accessibilityLabel("Add a point to \(team.name)")
             Menu {
                 if session.teams.count > 1 {   // Wave C: merge a split team into another
                     Menu("Merge into…") {
@@ -1814,7 +1817,9 @@ struct LiveHostView_macOS: View {
                     }
                 }
                 Button { Task { await net.setScore(team.id, team.score - 1) } } label: { Image(systemName: "minus") }.buttonStyle(.bordered)
+                    .help("Take a point from \(team.name)").accessibilityLabel("Take a point from \(team.name)")
                 Button { Task { await net.setScore(team.id, team.score + 1) } } label: { Image(systemName: "plus") }.buttonStyle(.bordered)
+                    .help("Add a point to \(team.name)").accessibilityLabel("Add a point to \(team.name)")
                 Button { renameText = team.name; renaming = team } label: { Image(systemName: "pencil") }   // A3.12
                     .buttonStyle(.bordered)
                     .help("Rename this team on the big screen, the standings and the exports")

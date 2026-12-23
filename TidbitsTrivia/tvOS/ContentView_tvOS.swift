@@ -582,11 +582,12 @@ private struct TVCustomizePicker: View {
                                     let thin = !QuestionProvider.canFill(mode: selectedMode, categoryID: cat.id)
                                     Button { onPlay(selectedMode, cat) } label: {
                                         VStack(alignment: .leading, spacing: 16) {
-                                            Image(systemName: cat.symbol).font(.system(size: 44, weight: .black)).foregroundStyle(.white)
+                                            // A dimmed card is dark enough for white; a full pop is not.
+                                            Image(systemName: cat.symbol).font(.system(size: 44, weight: .black)).foregroundStyle(thin ? .white : cat.pop.onTitle)
                                             Spacer()
-                                            Text(cat.name).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                                            Text(thin ? "No \(selectedMode.title) questions yet — you'll get a mixed round." : cat.blurb)
-                                                .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.8))
+                                            Text(cat.name).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundStyle(thin ? .white : cat.pop.onTitle)
+                                            Text(thin ? "Plays a mixed round" : cat.blurb)
+                                                .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(thin ? .white : cat.pop.on)
                                                 .lineLimit(2)
                                         }
                                         .padding(28)
@@ -614,7 +615,6 @@ private struct TVCustomizePicker: View {
 
 private struct TVDailyArchive: View {
     let onPlay: (String) -> Void
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
@@ -627,24 +627,21 @@ private struct TVDailyArchive: View {
                         .font(.system(size: 27, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                     VStack(spacing: 18) {
                         ForEach(DailyLog.recentDays(), id: \.day) { entry in
-                            let today = QuestionProvider.dayKey()
-                            Button {
-                                if entry.score == nil { onPlay(entry.day) } else { dismiss() }
-                            } label: {
-                                HStack {
-                                    Text(entry.day == today ? "Today" : entry.day)
-                                        .font(.system(size: 29, weight: .bold, design: .rounded))
-                                    Spacer()
-                                    Text(entry.score.map { "Scored \($0)" } ?? "Play")
-                                        .font(.system(size: 27, weight: .medium, design: .rounded))
-                                        .foregroundStyle(entry.score == nil ? TVTheme.text : TVTheme.textSoft)
+                            let label = DailyLog.label(for: entry.day, today: QuestionProvider.dayKey())
+                            if let score = entry.score {
+                                TVPlayedDay(label: label, score: score).focusable()
+                            } else {
+                                Button { onPlay(entry.day) } label: {
+                                    HStack {
+                                        Text(label).font(.system(size: 29, weight: .bold, design: .rounded))
+                                        Spacer()
+                                        Text("Play").font(.system(size: 27, weight: .medium, design: .rounded))
+                                    }
+                                    .padding(.horizontal, 32).padding(.vertical, 18)
+                                    .frame(maxWidth: .infinity)
                                 }
-                                .padding(.horizontal, 32).padding(.vertical, 18)
-                                .frame(maxWidth: .infinity)
+                                .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false))
                             }
-                            .buttonStyle(TVChipStyle(accent: entry.score == nil ? Tidbits.Palette.coral : Tidbits.Palette.blue,
-                                                     selected: false))
-                            .disabled(entry.score != nil && entry.day != today)
                         }
                     }
                 }
@@ -652,6 +649,24 @@ private struct TVDailyArchive: View {
                 .padding(.vertical, 60)
             }
         }
+    }
+}
+
+private struct TVPlayedDay: View {
+    let label: String
+    let score: Int
+    @Environment(\.isFocused) private var focused
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "checkmark")
+            Text(label).font(.system(size: 29, weight: .bold, design: .rounded))
+            Spacer()
+            Text("Scored \(score)").font(.system(size: 27, weight: .medium, design: .rounded))
+        }
+        .foregroundStyle(focused ? TVTheme.text : TVTheme.textSoft)
+        .padding(.horizontal, 62).padding(.vertical, 34)
+        .background(RoundedRectangle(cornerRadius: 22).strokeBorder(.white.opacity(focused ? 0.9 : 0.15), lineWidth: 3))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -722,7 +737,8 @@ struct TVHeroStyle: ButtonStyle {
         @Environment(\.isFocused) private var focused
         var body: some View {
             configuration.label
-                .background(RoundedRectangle(cornerRadius: 28).fill(Tidbits.Palette.yellow))
+                .background(RoundedRectangle(cornerRadius: 28).fill(Tidbits.Palette.yellow.opacity(focused ? 1 : 0.82)))
+                .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(.white.opacity(focused ? 1 : 0), lineWidth: 6))
                 .scaleEffect(focused ? 1.04 : 1.0)
                 .shadow(color: .black.opacity(focused ? 0.5 : 0), radius: 24, y: 10)
                 .animation(.easeOut(duration: 0.18), value: focused)
@@ -811,7 +827,8 @@ struct TVLinkWallHeroStyle: ButtonStyle {
         @Environment(\.isFocused) private var focused
         var body: some View {
             configuration.label
-                .background(RoundedRectangle(cornerRadius: 28).fill(Tidbits.Palette.mint))
+                .background(RoundedRectangle(cornerRadius: 28).fill(Tidbits.Palette.mint.opacity(focused ? 1 : 0.82)))
+                .overlay(RoundedRectangle(cornerRadius: 28).strokeBorder(.white.opacity(focused ? 1 : 0), lineWidth: 6))
                 .scaleEffect(focused ? 1.04 : 1.0)
                 .shadow(color: .black.opacity(focused ? 0.5 : 0), radius: 24, y: 10)
                 .animation(.easeOut(duration: 0.18), value: focused)
@@ -827,7 +844,7 @@ struct TVChipStyle: ButtonStyle {
         @Environment(\.isFocused) private var focused
         var body: some View {
             configuration.label
-                .foregroundStyle(selected || focused ? .white : TVTheme.textSoft)
+                .foregroundStyle(selected || focused ? Pop.on(fill: accent) : TVTheme.textSoft)
                 // Internal padding so a plain-text label ("Play Again", "Done",
                 // "Next", "Submit", "Reveal…") never touches the pill's outline.
                 // Labels that carry their own .frame(…) just gain a little more

@@ -29,7 +29,7 @@ struct SharedItemView_tvOS: View {
                         TVRecordsCard(fill: TVTheme.panel) {
                             VStack(alignment: .leading, spacing: 14) {
                                 Text("ANSWER")
-                                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                                    .font(.system(size: 23, weight: .bold, design: .rounded))
                                     .foregroundStyle(TVTheme.textSoft)
                                 Text(q.correctAnswer)
                                     .font(.system(size: 38, weight: .black, design: .rounded))

@@ -11,6 +11,15 @@ import Foundation
 enum DailyLog {
     private static let key = "tidbits.daily.results"
 
+    /// "Today", "Yesterday", or a short weekday and date for the archive list.
+    static func label(for day: String, today: String) -> String {
+        if day == today { return "Today" }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        guard let date = f.date(from: day), let now = f.date(from: today) else { return day }
+        if Calendar.current.dateComponents([.day], from: date, to: now).day == 1 { return "Yesterday" }
+        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
+
     /// How far back the archive reaches. Old enough to catch up a lapsed
     /// week or two; small enough that the list stays scannable.
     static let archiveDays = 30

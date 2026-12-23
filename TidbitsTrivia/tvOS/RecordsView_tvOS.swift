@@ -132,7 +132,7 @@ struct RecordsView_tvOS: View {
         TVRecordsCard(fill: tint.fill, dark: false) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(v).font(.system(size: 52, weight: .black, design: .rounded)).foregroundStyle(tint.on)
-                Text(l.uppercased()).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(tint.on.opacity(0.8))
+                Text(l.uppercased()).font(.system(size: 23, weight: .bold, design: .rounded)).foregroundStyle(tint.on.opacity(0.8))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -218,7 +218,7 @@ struct RecordsView_tvOS: View {
                     }
                     .frame(height: 18)
                     Text("\(d.correct) correct · \(remaining) more to Level \(d.level + 1)")
-                        .font(.system(size: 22, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                        .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 }
             }
         }
@@ -273,7 +273,7 @@ struct RecordsView_tvOS: View {
                     }
                     .frame(height: 18)
                     Text(b.detail)
-                        .font(.system(size: 22, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                        .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 }
             }
         }

@@ -104,9 +104,11 @@ final class GameCenterManager {
             print("[GameCenter] challenges: \(challenges.map { "\($0.identifier) state=\($0.releaseState.rawValue)" })")
             print("[GameCenter] activities: \(activities.map { "\($0.identifier) state=\($0.releaseState.rawValue)" })")
             // TIDBITS_GC_CHALLENGE=1: open the system's screen for creating one.
+            #if !os(tvOS)
             if DebugHooks.openChallenge, let id = challenges.first?.identifier {
                 await GKAccessPoint.shared.trigger(challengeDefinitionID: id)
             }
+            #endif
         } catch {
             print("[GameCenter] config: \(error.localizedDescription)")
         }

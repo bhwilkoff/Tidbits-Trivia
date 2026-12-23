@@ -66,6 +66,28 @@ function newCode() {
   return s;
 }
 
+// A waiting host refreshes its entry; one not refreshed for this long is abandoned.
+const QUEUE_STALE_MS = 120000, QUEUE_BEAT_MS = 45000;
+let _queue = null;   // { release } while this device's room is advertised
+
+async function holdQueue(db, queueRef, roomId) {
+  const gone = db.onDisconnect(queueRef);
+  await gone.remove();
+  const beat = setInterval(() => {
+    db.runTransaction(queueRef, (cur) => (cur && cur.roomId === roomId ? { ...cur, ts: Date.now() } : cur)).catch(() => {});
+  }, QUEUE_BEAT_MS);
+  let stop = () => {};
+  const release = async (remove) => {
+    clearInterval(beat); stop(); _queue = null;
+    await gone.cancel().catch(() => {});
+    if (remove) await db.runTransaction(queueRef, (cur) => (cur && cur.roomId === roomId ? null : cur)).catch(() => {});
+  };
+  _queue = { release };
+  // Claimed or replaced: the entry is no longer ours to refresh or remove.
+  stop = db.onValue(queueRef, (s) => { if (s.val()?.roomId !== roomId) release(false); });
+}
+async function dropQueue() { if (_queue) await _queue.release(true); }
+
 export const FirebaseNet = {
   get uid() { return _uid; },
   available: true,
@@ -80,6 +102,17 @@ export const FirebaseNet = {
   async saveProfile(uid, profile) {
     const { db } = await ensure();
     await db.set(db.ref(_db, `players/${uid}`), profile);
+  },
+  // One field (rename, avatar): a whole-object write would undo another device's games.
+  async patchProfile(uid, patch) {
+    const { db } = await ensure();
+    await db.update(db.ref(_db, `players/${uid}`), patch);
+  },
+  // Read-modify-write on the server's copy. Returns the profile as committed.
+  async transactProfile(uid, change) {
+    const { db } = await ensure();
+    const res = await db.runTransaction(db.ref(_db, `players/${uid}`), change, { applyLocally: false });
+    return res.snapshot.val();
   },
   async deleteProfile(uid) {
     const { db } = await ensure();
@@ -128,6 +161,13 @@ export const FirebaseNet = {
   async publishQuiz(id, wire) {
     const { db } = await ensure();
     await db.set(db.ref(_db, `quizzes/${id}`), wire);
+    // A private index, so deleting the account reaches quizzes shared from other devices.
+    try { await db.set(db.ref(_db, `playersPrivate/${_uid}/quizzes/${id}`), true); } catch { /* the quiz is out either way */ }
+  },
+  async publishedQuizIds(uid) {
+    const { db } = await ensure();
+    const snap = await db.get(db.ref(_db, `playersPrivate/${uid}/quizzes`));
+    return snap.exists() ? Object.keys(snap.val()) : [];
   },
   async loadQuiz(id) {
     const { db } = await ensure();
@@ -176,6 +216,16 @@ export const FirebaseNet = {
   async removePath(path) {
     const { db } = await ensure();
     await db.remove(db.ref(_db, path));
+  },
+
+  // Firebase refuses to delete a federated account whose sign-in is not recent, so prove
+  // it again BEFORE any record is removed. Anonymous accounts have nothing to re-prove.
+  async reauthenticate() {
+    const { auth } = await ensure();
+    const user = _auth.currentUser;
+    if (!user || user.isAnonymous) return;
+    const apple = user.providerData.some((p) => p.providerId === 'apple.com');
+    await auth.reauthenticateWithPopup(user, apple ? new auth.OAuthProvider('apple.com') : new auth.GoogleAuthProvider());
   },
 
   // Delete the credential itself, then return to a fresh anonymous session so the app
@@ -252,10 +302,15 @@ export const FirebaseNet = {
     try {
       const { db } = await ensure();
       const queueRef = db.ref(_db, 'queue/mixed');
+      let offset = 0;
+      offset = await new Promise((done) => db.onValue(db.ref(_db, '.info/serverTimeOffset'),
+        (s) => done(s.val() || 0), { onlyOnce: true }));
       let joinedRoom = null;
       // Try to grab the oldest waiting room id.
       await db.runTransaction(queueRef, (cur) => {
-        if (cur && cur.roomId && cur.host !== _uid) { joinedRoom = cur.roomId; return null; } // claim it
+        joinedRoom = null;
+        const fresh = cur && Date.now() + offset - cur.ts < QUEUE_STALE_MS;
+        if (cur && cur.roomId && cur.host !== _uid && fresh) { joinedRoom = cur.roomId; return null; } // claim it
         return cur; // leave as-is; we'll create below
       });
       if (joinedRoom) return { roomId: joinedRoom, isLeader: false };
@@ -264,7 +319,8 @@ export const FirebaseNet = {
       const now = Date.now();
       await db.set(db.ref(_db, `rooms/${roomId}/meta`), { host: _uid, createdAt: now, state: 'lobby' });
       await db.set(db.ref(_db, `rooms/${roomId}/players/${_uid}`), { name: name || 'Player', score: 0, joinedAt: now });
-      await db.set(queueRef, { roomId, host: _uid, ts: now });
+      await db.set(queueRef, { roomId, host: _uid, ts: { '.sv': 'timestamp' } });
+      await holdQueue(db, queueRef, roomId);
       return { roomId, isLeader: true };
     } catch (e) {
       onError && onError(authHint(e));
@@ -303,6 +359,7 @@ export const FirebaseNet = {
 
   async leave(roomId) {
     if (!_fns) return;
+    await dropQueue();
     const { ref, remove } = _fns.db;
     try { await remove(ref(_db, `rooms/${roomId}/players/${_uid}`)); } catch { /* best effort */ }
   },
@@ -313,9 +370,15 @@ export const FirebaseNet = {
   async liveJoin(code, teamName, { onError } = {}) {
     try {
       const { db } = await ensure();
+      // The rules accept a team under any code, so a typo would wait forever.
+      if (!(await db.get(db.ref(_db, `live/${code}/meta`))).exists()) {
+        const missing = new Error('No game found for that code. Check the big screen.');
+        missing.shown = missing.message;
+        throw missing;
+      }
       await db.set(db.ref(_db, `live/${code}/teams/${_uid}`), { name: teamName || 'Team', joinedAt: Date.now() });
       return { code, uid: _uid };
-    } catch (e) { onError && onError(authHint(e)); throw e; }
+    } catch (e) { onError && onError(e.shown || authHint(e)); throw e; }
   },
   liveOnPub(code, cb) {
     const { ref, onValue } = _fns.db;

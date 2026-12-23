@@ -291,6 +291,9 @@ img, svg { max-width: 100%; }
 .opt.dim { opacity: .45; }
 .opt.correct, .opt.wrong { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .opt-mark { font-weight: 900; flex: none; }
+.btn-small { min-height: 44px; padding: 4px 14px; font: inherit; font-weight: 800; font-size: .85em; border: 2px solid var(--color-accent);
+  border-radius: 9px; background: transparent; color: var(--color-blue-text); cursor: pointer; }
+.qprompt[tabindex]:focus, main[tabindex]:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .reveal { margin-top: 16px; padding: 16px; background: var(--color-bg-deep); }
 .reveal-h { font-weight: 800; font-size: 1.125rem; margin-bottom: 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }

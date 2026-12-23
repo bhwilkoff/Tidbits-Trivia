@@ -3,9 +3,11 @@
 // JS persists the anonymous uid (IndexedDB), so the profile is stable across sessions.
 // Rating + streak logic is byte-identical to the Swift/Kotlin versions.
 import { FirebaseNet } from './firebase.js';
+import { allQuizzes } from './quizstore.js';
 
 const ESTABLISHED_AT = 15;
 const LS_KEY = 'tidbits.profile';
+const PENDING_KEY = 'tidbits.pending';   // games the cloud profile has not taken yet
 
 export const Identity = {
   profileId: null,
@@ -18,6 +20,8 @@ export const Identity = {
   // Signed-in users are keyed by their VERIFIED email (so Apple + Google share records);
   // anonymous users stay keyed by uid until they sign in.
   async bootstrap() {
+    if (!this._online) { this._online = () => this._reconnected(); globalThis.addEventListener?.('online', this._online); }
+    this._loaded = false;
     try { const c = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (c) { this.profile = c; this._emit(); } } catch {}
     try {
       const uid = await FirebaseNet.ensureUid();
@@ -37,36 +41,63 @@ export const Identity = {
         this.profileId = uid;
         const remote = await FirebaseNet.loadProfile(uid);
         this.profile = remote || this.profile || newProfile();
-        if (!remote) { try { await FirebaseNet.saveProfile(uid, this.profile); } catch {} }
+        if (!remote) { try { await FirebaseNet.saveProfile(uid, this.profile); readPending().length && writePending([]); } catch {} }
       }
+      this.profile = withPending(this.profile, this.profileId);
+      this._loaded = true;
       if (this.profileId) this._watch(this.profileId);
       this._save(); this._emit();
+      this._flush();
       this.loadFriends();   // L5 social graph: pull the private friends list (fire-and-forget)
     } catch {
       if (!this.profile) { this.profile = newProfile(); this._save(); this._emit(); }
     }
   },
 
+  async _reconnected() {
+    if (this._loaded) await this._flush(); else await this.bootstrap();
+  },
+
   // A finished solo game moves the rating + streak + stats.
   recordGame(correct, total, live = false) {
     if (!this.profile || total <= 0) return;
-    const p = this.profile;
-    p.rating = updatedRating(p.rating, correct / total, live ? 1.5 : 1.0);
-    p.streak = playedStreak(p.streak, today(), live);
-    p.stats.gamesPlayed++; p.stats.questionsAnswered += total; p.stats.correct += correct;
-    if (live) p.stats.liveNights++;
-    this._persist();
+    this._record({ correct, total, live, liveNight: live });
   },
 
   // A finished LIVE game — a live night keeps the streak (+freeze) and counts; MCQ
   // accuracy nudges the rating when available.
   recordLiveGame(correct, answered) {
     if (!this.profile) return;
-    const p = this.profile;
-    if (answered > 0) { p.rating = updatedRating(p.rating, correct / answered, 1.5); p.stats.questionsAnswered += answered; p.stats.correct += correct; }
-    p.streak = playedStreak(p.streak, today(), true);
-    p.stats.gamesPlayed++; p.stats.liveNights++;
-    this._persist();
+    this._record({ correct: answered > 0 ? correct : 0, total: Math.max(0, answered), live: true, liveNight: true });
+  },
+
+  // A game is queued as a change, not as a new total: applied to the server's copy it
+  // survives being offline, and another device's games survive it.
+  _record(game) {
+    const delta = { ...game, key: this.profileId, day: today(), id: Math.random().toString(36).slice(2, 10) };
+    this.profile = applyGame(this.profile, delta);
+    writePending([...readPending(), delta]);
+    this._save(); this._emit();
+    this._flush();
+  },
+
+  _flushing: null,
+  async _flush() {
+    if (this._flushing) await this._flushing;
+    const key = this.profileId;
+    const batch = readPending().filter((d) => !d.key || d.key === key);
+    if (!key || !this._loaded || !batch.length) return;
+    this._flushing = (async () => {
+      try {
+        const mine = this.profile;
+        const saved = await FirebaseNet.transactProfile(key, (cur) => (cur ? batch.reduce(applyGame, cur) : mine));
+        const done = new Set(batch.map((d) => d.id));
+        writePending(readPending().filter((d) => !done.has(d.id)));
+        if (saved && this.profileId === key) { this.profile = withPending(saved, key); this._save(); this._emit(); }
+      } catch { /* kept: the next launch or reconnect applies it */ }
+    })();
+    await this._flushing;
+    this._flushing = null;
   },
 
   // Wave E: write this player's cumulative per-venue season standing after a live night —
@@ -91,13 +122,13 @@ export const Identity = {
   rename(name) {
     if (!this.profile) return;
     const t = (name || '').trim().slice(0, 24); if (!t) return;
-    this.profile.name = t; this._persist();
+    this.profile.name = t; this._persist({ name: t });
   },
 
   // L4 cosmetics: re-roll the avatar seed → a new deterministic hue. Persists + syncs like rename.
   rerollAvatar() {
     if (!this.profile) return;
-    this.profile.avatarSeed = Math.random().toString(36).slice(2, 10); this._persist();
+    this.profile.avatarSeed = Math.random().toString(36).slice(2, 10); this._persist({ avatarSeed: this.profile.avatarSeed });
   },
 
   // Social graph (L5): a private "people I've played with / follow" list. Their standings come
@@ -162,6 +193,8 @@ export const Identity = {
     if (isDefaultName(this.profile.name) && res.displayName) this.profile.name = res.displayName.trim().slice(0, 24);   // (A) adopt provider name
     this.profileId = key;
     await FirebaseNet.saveProfile(key, this.profile);
+    writePending(readPending().filter((d) => d.key && d.key === key));
+    this._loaded = true;
     this._watch(key);
     this._save(); this._emit();
     return !!existing;
@@ -194,6 +227,21 @@ export const Identity = {
     const key = this.profileId;
     const authUid = this.authUid;
     const drop = async (path) => { try { await FirebaseNet.removePath(path); } catch {} };
+
+    // First, so that a refused or cancelled sign-in deletes nothing.
+    try { await FirebaseNet.reauthenticate(); }
+    catch (err) {
+      this.deleteError = 'Nothing was deleted. Sign in again with the same account to confirm, then retry.';
+      console.error('[Identity] reauthentication failed', err);
+      return false;
+    }
+
+    // Published quizzes are public and carry the name; only this credential can remove them.
+    if (authUid) {
+      const shared = new Set(allQuizzes().filter((q) => q.creatorID === authUid).map((q) => q.id));
+      try { for (const id of await FirebaseNet.publishedQuizIds(authUid)) shared.add(id); } catch {}
+      for (const id of shared) await drop(`quizzes/${id}`);
+    }
 
     if (key) {
       await drop(`players/${key}`);
@@ -237,7 +285,7 @@ export const Identity = {
   _resetLocalState() {
     this._friends = {};
     for (const k of ['tidbits.friends', 'tidbits.duels', 'tidbits.daily.results', 'tidbits.records',
-                     'tidbits.dailyboard.score', 'tidbits.dailyboard.marks', LS_KEY]) {
+                     'tidbits.dailyboard.score', 'tidbits.dailyboard.marks', PENDING_KEY, LS_KEY]) {
       try { localStorage.removeItem(k); } catch {}
     }
   },
@@ -254,9 +302,9 @@ export const Identity = {
     this._save(); this._emit();
   },
 
-  _persist() {
+  _persist(patch) {
     this._save(); this._emit();
-    if (this.profileId) FirebaseNet.saveProfile(this.profileId, this.profile).catch(() => {});
+    if (this.profileId) FirebaseNet.patchProfile(this.profileId, patch).catch(() => {});
   },
   _save() { try { localStorage.setItem(LS_KEY, JSON.stringify(this.profile)); } catch {} },
 };
@@ -273,6 +321,25 @@ function readLocal(key, fallback) {
 async function leaderboardIndex() {
   try { return await fetch('data/leaderboard/index.json', { cache: 'no-cache' }).then((r) => r.json()) || {}; }
   catch { return {}; }
+}
+
+function readPending() { return readLocal(PENDING_KEY, []); }
+function writePending(list) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(list.slice(-200))); } catch {} }
+function withPending(profile, key) {
+  return readPending().filter((d) => !d.key || d.key === key).reduce(applyGame, profile);
+}
+// One finished game applied to a profile, without changing the one passed in.
+export function applyGame(profile, d) {
+  const p = JSON.parse(JSON.stringify(profile));
+  if (d.total > 0) {
+    p.rating = updatedRating(p.rating, d.correct / d.total, d.live ? 1.5 : 1.0);
+    p.stats.questionsAnswered += d.total; p.stats.correct += d.correct;
+  }
+  // A game from before the last day already counted must not move the streak backward.
+  if (d.day >= (p.streak.lastPlayedDay || '')) p.streak = playedStreak(p.streak, d.day, d.liveNight);
+  p.stats.gamesPlayed++;
+  if (d.live) p.stats.liveNights++;
+  return p;
 }
 
 function newProfile() {

@@ -1,0 +1,40 @@
+# The web app as a keyboard, screen-reader, or offline player meets it.
+name: Web tests
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'css/**'
+      - 'js/**'
+      - 'tools/test_sw_shell.py'
+      - 'tools/test_web_a11y.py'
+      - '.github/workflows/web-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'css/**'
+      - 'js/**'
+      - 'tools/test_sw_shell.py'
+      - 'tools/test_web_a11y.py'
+      - '.github/workflows/web-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every imported module is in the offline shell
+        run: python3 tools/test_sw_shell.py
+      - name: Keyboard, announcements, and offline start in Chromium
+        run: |
+          pip install --quiet playwright
+          playwright install --with-deps chromium
+          python3 tools/test_web_a11y.py

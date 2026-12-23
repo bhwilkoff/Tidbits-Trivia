@@ -190,7 +190,7 @@ function wagerHTML() {
   return `<div class="live-wager">
     <div class="live-wager-label">YOUR WAGER</div>
     ${maxBet === 0 ? `<div class="live-sub">No points to wager yet.</div>`
-      : `<input id="live-wager-range" type="range" min="0" max="${maxBet}" step="1" value="${w}">
+      : `<input id="live-wager-range" aria-label="Your wager" aria-valuetext="${w} of ${maxBet} points" type="range" min="0" max="${maxBet}" step="1" value="${w}">
          <div class="live-wager-val"><span id="live-wager-num">${w}</span> of ${maxBet} pts</div>`}
   </div>`;
 }
@@ -212,9 +212,27 @@ function ensureLiveTimer() {
   _liveTimerInt = setInterval(tick, 500);
 }
 
+// What a screen reader hears when the room changes; said once per change.
+let _said = '';
+function sayRoom() {
+  const p = S.pub;
+  const region = document.getElementById('sr-live');
+  if (!region || !S.joined || !p) return;
+  const right = p.phase === 'reveal' && !p.poll && p.options ? p.options[p.answerIndex] : '';
+  const text = p.phase === 'reveal' ? `Answer revealed.${right ? ` It is ${right}.` : ''}`
+    : p.phase === 'question' ? (p.locked ? 'Answers locked.' : p.prompt || '') : '';
+  if (text && text !== _said) { _said = text; region.textContent = text; }
+}
+
 function draw() {
   if (!root) return;
+  sayRoom();
+  // innerHTML destroys the focused control; put focus back on its replacement.
+  const at = root.contains(document.activeElement) ? document.activeElement : null;
+  const attr = at && ['data-opt', 'data-mv', 'data-team', 'data-key', 'data-rmt'].find((a) => at.hasAttribute(a));
+  const key = at && (at.id ? `#${at.id}` : attr ? `[${attr}="${CSS.escape(at.getAttribute(attr))}"]` : null);
   root.innerHTML = S.remote ? remoteHTML() : (S.joined ? playHTML() : joinHTML());
+  if (key) root.querySelector(key)?.focus({ preventScroll: true });
   if (S.remote) {
     root.querySelector('#rmt-go')?.addEventListener('click', remotePair);
     root.querySelectorAll('[data-rmt]').forEach((b) =>
@@ -234,7 +252,7 @@ function draw() {
     catch { S.error = 'Joker didn’t send — try again.'; draw(); }
   };
   const wr = document.getElementById('live-wager-range');   // Wave A: wager slider
-  if (wr) wr.oninput = (e) => { S.wager = +e.target.value; const n = document.getElementById('live-wager-num'); if (n) n.textContent = e.target.value; };
+  if (wr) wr.oninput = (e) => { S.wager = +e.target.value; const n = document.getElementById('live-wager-num'); if (n) n.textContent = e.target.value; e.target.setAttribute('aria-valuetext', `${e.target.value} of ${e.target.max} points`); };
   if (!S.joined) {
     root.querySelector('#live-join')?.addEventListener('click', join);
     root.querySelector('#live-hostrmt')?.addEventListener('click', () => { S.remote = true; S.error = ''; draw(); });
@@ -265,6 +283,7 @@ function draw() {
   const p = S.pub;
   root.querySelector('#live-range')?.addEventListener('input', (e) => {
     S.local.num = +e.target.value;
+    e.target.setAttribute('aria-valuetext', `${S.local.num} ${p?.numeric?.unit || ''}`);
     const d = root.querySelector('#live-numval'); if (d) d.textContent = `${S.local.num}${p?.numeric?.unit ? ' ' + p.numeric.unit : ''}`;
   });
   root.querySelector('#live-text')?.addEventListener('input', (e) => { S.local.text = e.target.value; });
@@ -306,7 +325,9 @@ function remoteHTML() {
       <div class="live-badge">HOST REMOTE</div>
       <h1>Drive the night</h1>
       <p class="live-sub">Enter your room code and the PIN from your laptop.</p>
+      <label class="live-label" for="rmt-code">Room code</label>
       <input id="rmt-code" class="live-in live-codein" placeholder="CODE" maxlength="4" value="${esc(S.code)}" autocapitalize="characters" autocomplete="off">
+      <label class="live-label" for="rmt-pin">PIN</label>
       <input id="rmt-pin" class="live-in live-codein" placeholder="PIN" maxlength="6" inputmode="numeric" value="${esc(S.remotePin)}">
       ${S.error ? `<div class="live-err">${esc(S.error)}</div>` : ''}
       <button id="rmt-go" class="live-go">Pair</button>
@@ -379,7 +400,9 @@ function joinHTML() {
     <div class="live-badge">TIDBITS LIVE</div>
     <h1>Join the game</h1>
     <p class="live-sub">Enter the code on the big screen.</p>
+    <label class="live-label" for="live-code">Room code</label>
     <input id="live-code" class="live-in live-codein" placeholder="CODE" maxlength="4" value="${esc(S.code)}" autocapitalize="characters" autocomplete="off">
+    <label class="live-label" for="live-team">Team name</label>
     <input id="live-team" class="live-in" placeholder="Your team name" value="${esc(S.team)}" maxlength="24">
     ${(S.roomTeams || []).length ? `<div class="live-teams"><div class="live-teamshead">Already playing — tap to join your table</div>` +
       S.roomTeams.map(t => `<button class="live-teamchip" data-team="${esc(t.name)}">${esc(t.size > 1 ? `${t.name} · ${t.size}` : t.name)}</button>`).join('') +
@@ -538,14 +561,16 @@ function answerHTML(p, revealed) {
       const correct = revealed && !p.poll && p.answerIndex === i;
       const wrong = revealed && !p.poll && chosen && p.answerIndex !== i;
       const cls = ['live-opt', chosen ? 'chosen' : '', correct ? 'correct' : '', wrong ? 'wrong' : ''].join(' ');
-      return `<button class="${cls}" data-opt="${i}" ${locked ? 'disabled' : ''}><span class="live-optnum">${i + 1}</span>${esc(o)}</button>`;
+      const mark = correct ? '<span class="opt-mark" aria-hidden="true">✓</span><span class="sr-only">, the right answer</span>'
+        : wrong ? '<span class="opt-mark" aria-hidden="true">✕</span><span class="sr-only">, your answer</span>' : '';
+      return `<button class="${cls}" data-opt="${i}" ${locked ? 'disabled' : ''}><span class="live-optnum">${i + 1}</span>${esc(o)}${mark}</button>`;
     }).join('')}</div>`;
   }
   if (p.numeric) {
     const n = p.numeric;
     const val = L.num != null ? L.num : Math.round((n.min + n.max) / 2);
     return `<div class="live-num" id="live-numval">${val}${n.unit ? ' ' + esc(n.unit) : ''}</div>
-      <input id="live-range" class="live-range" type="range" min="${n.min}" max="${n.max}" step="${n.step || 1}" value="${val}" ${locked ? 'disabled' : ''}>${submit}`;
+      <input id="live-range" class="live-range" aria-label="Your guess" aria-valuetext="${val} ${esc(n.unit || '')}" type="range" min="${n.min}" max="${n.max}" step="${n.step || 1}" value="${val}" ${locked ? 'disabled' : ''}>${submit}`;
   }
   if (p.orderItems) {
     const order = L.order || p.orderItems.map((_, i) => i);
@@ -555,15 +580,15 @@ function answerHTML(p, revealed) {
   if (p.matchKeys && p.matchValues) {
     const pairs = L.pairs || p.matchKeys.map(() => -1);
     return `<div class="live-match">${p.matchKeys.map((k, i) =>
-      `<div class="live-mrow"><span>${esc(k)}</span><select class="live-sel" data-key="${i}" ${locked ? 'disabled' : ''}><option value="-1">Choose…</option>${p.matchValues.map((v, vi) => `<option value="${vi}" ${pairs[i] === vi ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`).join('')}</div>${submit}`;
+      `<div class="live-mrow"><span>${esc(k)}</span><select class="live-sel" aria-label="${esc(k)}" data-key="${i}" ${locked ? 'disabled' : ''}><option value="-1">Choose…</option>${p.matchValues.map((v, vi) => `<option value="${vi}" ${pairs[i] === vi ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`).join('')}</div>${submit}`;
   }
   if (p.enumTarget != null) {
     const items = L.enumItems || [];
     return `<p class="live-sub">Name as many as you can (${items.length}${p.enumTarget ? '/' + p.enumTarget : ''})</p>
       ${items.length ? `<div class="live-chips">${items.map(esc).join(' · ')}</div>` : ''}
-      ${locked ? '' : `<div class="live-addrow"><input id="live-enum" class="live-in" placeholder="Add one…"><button id="live-add" class="live-go">Add</button></div><button id="live-submit" class="live-go">Done</button>`}`;
+      ${locked ? '' : `<div class="live-addrow"><input id="live-enum" aria-label="Add one" class="live-in" placeholder="Add one…"><button id="live-add" class="live-go">Add</button></div><button id="live-submit" class="live-go">Done</button>`}`;
   }
-  return `<input id="live-text" class="live-in" placeholder="Type your answer" value="${esc(L.text || '')}" ${locked ? 'disabled' : ''}>${submit}`;
+  return `<input id="live-text" aria-label="Your answer" class="live-in" placeholder="Type your answer" value="${esc(L.text || '')}" ${locked ? 'disabled' : ''}>${submit}`;
 }
 
 // Decision 060 (pictures): the full picture from the room node, fetched once per
@@ -710,6 +735,7 @@ function injectStyles() {
   .live-boardcell{flex:1;text-align:center;padding:9px 0;border-radius:8px;background:var(--color-surface);color:var(--color-ink);border:2px solid var(--color-border);font:inherit;font-weight:900;min-height:44px}
   .live-boardcell.taken{opacity:.28;border-style:dashed}
   .live-boardfoot{text-align:center;font-weight:700;color:var(--color-ink-soft);margin-top:6px}
+  .live-label{display:block;text-align:left;font-weight:800;font-size:.8rem;color:var(--color-ink-soft);margin:6px 0 0}
   .live-teams{margin:6px 0 2px}
   .live-teamshead{font-size:.72rem;font-weight:800;color:var(--color-ink-soft);margin-bottom:6px}
   .live-teamchip{display:inline-block;margin:0 6px 6px 0;padding:7px 12px;min-height:44px;border-radius:999px;border:2.5px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:800;cursor:pointer;font-size:.85rem}

@@ -166,7 +166,13 @@ public class AdversarialShots
 
     [AvaloniaTheory]
     [MemberData(nameof(Sizes))]
-    public void Quick_match(int w, int h) => Shoot(new QuickMatchView(), "quickmatch", w, h);
+    public void Quick_match(int w, int h)
+    {
+        // The searching screen; without a view model the page is blank.
+        var client = new QuickMatchClient(new FirebaseRtdb(tokens: new MemoryTokenStore()));
+        var vm = new Tidbits.App.ViewModels.QuickMatchViewModel(client, Tidbits.App.Services.GameData.Shared.Value);
+        Shoot(new QuickMatchView { DataContext = vm }, "quickmatch", w, h);
+    }
 
     [AvaloniaTheory]
     [MemberData(nameof(Sizes))]

@@ -8,6 +8,8 @@ namespace Tidbits.HeadlessTests;
 /// `dotnet test` / CI stays offline-deterministic.
 public class RtdbLiveSmoke
 {
+    public static bool Enabled => Environment.GetEnvironmentVariable("TIDBITS_LIVE_SMOKE") == "1";
+
     [Fact]
     public async Task Anon_auth_put_get_delete_roundtrip()
     {

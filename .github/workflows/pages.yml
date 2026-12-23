@@ -36,6 +36,7 @@ on:
       - 'assets/**'
       - 'branding/**'
       - 'data/**'
+      - 'press/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -82,7 +83,7 @@ jobs:
           mkdir -p _site
           for item in index.html 404.html privacy.html terms.html support.html refunds.html \
                       manifest.json sw.js \
-                      robots.txt sitemap.xml CNAME .nojekyll css js assets branding data \
+                      robots.txt sitemap.xml CNAME .nojekyll css js assets branding data press \
                       .well-known; do
             [ -e "$item" ] && cp -r "$item" _site/
           done

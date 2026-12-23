@@ -22,7 +22,7 @@ jobs:
   aggregate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Aggregate Daily board → static JSON
         # --corpus recomputes the authoritative qids with the same pickDaily every client
         # uses (proven byte-identical by tools/daily-parity/run.sh).

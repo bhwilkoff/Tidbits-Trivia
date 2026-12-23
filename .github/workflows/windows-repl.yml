@@ -42,9 +42,9 @@ jobs:
       run:
         working-directory: windows
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -90,7 +90,7 @@ jobs:
       # and commit it when refreshing them.
       - name: Upload refreshed baselines
         if: ${{ inputs.update_baselines }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-baselines
           path: windows/Tidbits.HeadlessTests/Baselines/windows/*.png
@@ -98,7 +98,7 @@ jobs:
 
       - name: Upload artifacts (always — a FAILED run's PNGs are the diagnostic)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-repl-artifacts
           path: windows/artifacts/**/*.png

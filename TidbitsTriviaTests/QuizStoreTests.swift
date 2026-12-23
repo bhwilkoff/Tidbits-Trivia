@@ -1,7 +1,6 @@
 import Foundation
 import SwiftData
 import Testing
-@testable import TidbitsTriviaTests
 
 /// Local persistence is the source of truth for a player's own quizzes — they must
 /// work offline and before sign-in (docs/QUIZ-CONTRACT.md §4). These run against the

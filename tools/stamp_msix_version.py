@@ -19,9 +19,18 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 XCCONFIG = ROOT / "AppVersion.xcconfig"
-import os
-# Override per app: MSIX_PROJECT=windows/YourApp.App (dir holding the manifest + csproj)
-_PROJ = ROOT / os.environ.get("MSIX_PROJECT", "windows/AppName.App")
+
+
+def _project() -> pathlib.Path:
+    """The one windows/ folder holding a manifest. Found rather than named, so a
+    template sync cannot replace an app's folder with a placeholder."""
+    found = sorted(ROOT.glob("windows/*/AppxManifest.xml"))
+    if len(found) != 1:
+        sys.exit(f"expected one windows/*/AppxManifest.xml, found {len(found)}")
+    return found[0].parent
+
+
+_PROJ = _project()
 MANIFEST = _PROJ / "AppxManifest.xml"
 CSPROJ = _PROJ / (_PROJ.name + ".csproj")
 

@@ -2323,3 +2323,16 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - Package names, bundle IDs, and namespaces are identifiers and never change for this.
 - Test data uses an `example.com` address.
 - `.claude/skills/` is edited only in the template repository.
+
+## 070 — Game Center challenges are a challenge definition on the Classic leaderboard, routed by one activity
+
+*Date: 2026-12-23*
+
+**Rule**: A challenge is a definition in App Store Connect built on a leaderboard. "Play" reaches the app as a `GKGameActivity` through `GKGameActivityListener`. The app keeps submitting scores as usual and adds no challenge screens of its own. Both items are made by `tools/gc_challenges.py`.
+
+**Why**: The owner, 2026-12-23, chose "Adopt new challenges" over dropping them. Apple's iOS 26 model replaces `GKChallenge`, whose listener was the last compiler warning.
+
+**How to apply**:
+- A new challengeable mode needs a leaderboard, a challenge, and an activity, then a case in the listener.
+- tvOS leaves `GKGameActivityListener` out of `GKLocalPlayerListener`, so the listener declares both.
+- Every Apple root that can be on screen consumes `pendingChallengeMode`, and never interrupts a game or a hosted night.

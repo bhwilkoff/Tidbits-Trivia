@@ -19,7 +19,7 @@ All images live in `tools/branding/gamecenter/` (regenerate with
 - **9 achievements** reported from the shared `RecordsStore`.
 - **Dashboard** (Settings → "Leaderboards & Achievements") + **access point**
   (shown on menus, hidden in a game).
-- **Challenges**: the app registers a challenge listener and, when a player taps
+- **Challenges**: the app registers an activity listener and, when a player taps
   "Play" on a challenge, launches Classic. (Enable "challengeable" in ASC — §4.)
 
 All safe no-ops until a player authenticates.
@@ -120,26 +120,28 @@ Each localization also needs the **512×512 image** from the table above.
 
 ---
 
-## 4. Challenges (enable — no extra screens)
+## 4. Challenges (created by script, Decision 070)
 
-Game Center Challenges (iOS 26) let friends challenge each other to beat a
-leaderboard score or earn an achievement, async with a deadline. **The app code
-is done** (it listens for challenge events and launches Classic when a challenge
-is played). To turn it on:
+`tools/with_asc.sh /usr/bin/python3 tools/gc_challenges.py` creates what is
+missing and leaves the rest:
 
-- On each **leaderboard** and **achievement** in ASC, set it as
-  **challengeable / "Enable challenges"** (the toggle in the leaderboard/
-  achievement settings). That's the whole config — Apple's system UI handles
-  creating, sending, and tracking the challenges.
-- No separate "Challenges" section to fill out; it rides the boards/achievements
-  you already created above.
+| Item | ID | Built on |
+|---|---|---|
+| Challenge (repeatable) | `tidbits.challenge.classic` | leaderboard `tidbits.classic.high` |
+| Activity (the "Play" deep link) | `tidbits.activity.classic` | the same leaderboard |
+
+The app submits Classic scores as it always has; Game Center counts them toward
+a running challenge. "Play" arrives at `GameCenterManager` as the activity and
+starts Classic on iPhone, iPad, Apple TV, and Mac. New items go to review with
+an app version. Old per-leaderboard "challengeable" switches are not used.
 
 ---
 
-## 5. Activities — deferred (not now)
+## 5. Multiplayer activities — deferred (not now)
 
 Game Center "play together" **Activities** are a Game-Center-mediated multiplayer
-matchmaking surface. We're **skipping it for launch**: Tidbits' multiplayer is
+matchmaking surface (party codes, matchmaking; §4's one activity only deep-links Classic).
+We're **skipping it for launch**: Tidbits' multiplayer is
 the local **Bonjour buzzer** (offline-first) plus a planned **Supabase**
 cross-platform layer (Decision 020/023) — Activities would fork that story and is
 Apple-only (no web/Android reach). Revisit only if a Game-Center-native "find a

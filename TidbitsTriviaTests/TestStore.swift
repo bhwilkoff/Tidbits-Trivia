@@ -1,6 +1,5 @@
 import Foundation
 import SwiftData
-@testable import TidbitsTriviaTests
 
 /// An in-memory SwiftData stack for the store-backed tests.
 ///

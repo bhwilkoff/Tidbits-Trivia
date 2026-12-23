@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import TidbitsTriviaTests
 
 /// A saved quiz is the first user-authored object in Tidbits and it is shareable,
 /// so it outlives the app version that wrote it and must decode identically on six

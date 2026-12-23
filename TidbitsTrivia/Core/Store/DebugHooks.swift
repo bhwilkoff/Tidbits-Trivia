@@ -297,6 +297,14 @@ enum DebugHooks {
 
     /// TIDBITS_NO_GAMECENTER=1 → never call `GKLocalPlayer.authenticateHandler`, so GameKit's
     /// full-screen sign-in sheet can't cover the app during simulator screenshots.
+    static var dumpGameCenter: Bool {
+        ProcessInfo.processInfo.environment["TIDBITS_GC_DUMP"] == "1"
+    }
+
+    static var openChallenge: Bool {
+        ProcessInfo.processInfo.environment["TIDBITS_GC_CHALLENGE"] == "1"
+    }
+
     static var skipGameCenter: Bool {
         ProcessInfo.processInfo.environment["TIDBITS_NO_GAMECENTER"] == "1"
     }

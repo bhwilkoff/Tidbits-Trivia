@@ -43,7 +43,7 @@ public class LiveEventFileGoldenTest
         Assert.Equal(2, ev.Rounds[0].Count);
         Assert.Equal(1, ev.Rounds[1].Count);
         Assert.Equal(2, ev.QuestionsFor(0).Count);
-        Assert.Equal(1, ev.QuestionsFor(1).Count);
+        Assert.Single(ev.QuestionsFor(1));
 
         Assert.Equal("Read the first one slowly.", ev.RoundNotes[0]);
         Assert.Equal("", ev.RoundNotes[1]);
@@ -129,7 +129,7 @@ public class LiveEventFileGoldenTest
         var ev = LiveEventFile.Decode(GoldenJson());
         var trimmed = ev.WithQuestions(0, ev.QuestionsFor(0).Take(1).ToList());
         Assert.Equal(1, trimmed.Rounds[0].Count);
-        Assert.Equal(1, trimmed.QuestionsFor(0).Count);
+        Assert.Single(trimmed.QuestionsFor(0));
         // The other round is untouched.
         Assert.Equal(1, trimmed.Rounds[1].Count);
         Assert.Equal(ev.QuestionsFor(1).Select(q => q.Id), trimmed.QuestionsFor(1).Select(q => q.Id));

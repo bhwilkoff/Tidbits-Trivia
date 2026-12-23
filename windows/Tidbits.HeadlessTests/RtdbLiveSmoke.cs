@@ -11,7 +11,7 @@ public class RtdbLiveSmoke
     [Fact]
     public async Task Anon_auth_put_get_delete_roundtrip()
     {
-        if (Environment.GetEnvironmentVariable("TIDBITS_LIVE_SMOKE") != "1") return; // opt-in only
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("TIDBITS_LIVE_SMOKE") == "1", "set TIDBITS_LIVE_SMOKE=1");
 
         var db = new FirebaseRtdb(tokens: new MemoryTokenStore());
         var uid = await db.EnsureAuth();
@@ -37,7 +37,7 @@ public class RtdbLiveSmoke
     [Fact]
     public async Task Host_publish_client_join_submit_score_end_to_end()
     {
-        if (Environment.GetEnvironmentVariable("TIDBITS_LIVE_SMOKE") != "1") return;
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("TIDBITS_LIVE_SMOKE") == "1", "set TIDBITS_LIVE_SMOKE=1");
 
         var host = new LiveHostNet(new FirebaseRtdb(tokens: new MemoryTokenStore()));
         var code = await host.Open("E2E Test");

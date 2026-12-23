@@ -113,12 +113,12 @@ public class EntitlementStoreTests
     }
 
     [Fact]
-    public void NoStoreGateway_reports_unknown_and_unavailable()
+    public async Task NoStoreGateway_reports_unknown_and_unavailable()
     {
         var g = new NoStoreGateway();
-        Assert.Null(g.IsClubEntitledAsync().Result);             // unknown -> fail open
-        Assert.Empty(g.GetProductsAsync().Result);
-        Assert.Equal(StorePurchaseResult.Unavailable, g.PurchaseAsync("x").Result);
+        Assert.Null(await g.IsClubEntitledAsync());             // unknown -> fail open
+        Assert.Empty(await g.GetProductsAsync());
+        Assert.Equal(StorePurchaseResult.Unavailable, await g.PurchaseAsync("x"));
     }
 
     [Fact]

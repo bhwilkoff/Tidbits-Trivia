@@ -1064,7 +1064,7 @@ public partial class LiveView : UserControl
     private async System.Threading.Tasks.Task ShowLibraryPicker(int roundIndex)
     {
         var lib = GameData.Shared.Value.Library;
-        var search = new TextBox { Watermark = "Search your library", MinWidth = 320 };
+        var search = new TextBox { PlaceholderText = "Search your library", MinWidth = 320 };
         AutomationProperties.SetName(search, "Search library");
         var cats = new[] { (Id: "", Name: "Any category") }.Concat(TriviaCategory.All.Select(c => (Id: c.Id, Name: c.Name))).ToList();
         var catBox = new ComboBox { MinWidth = 160, ItemsSource = cats.Select(c => c.Name).ToList(), SelectedIndex = 0 };

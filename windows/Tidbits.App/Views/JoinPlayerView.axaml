@@ -12,9 +12,9 @@
             <StackPanel IsVisible="{Binding NotJoined}" Spacing="12">
                 <TextBlock Text="Join a game" FontSize="{DynamicResource Fs30}" FontWeight="Black"/>
                 <TextBlock Text="Enter the 4-letter code from the host's screen." FontSize="{DynamicResource Fs14}" Opacity="0.7"/>
-                <TextBox x:Name="CodeBox" Watermark="Code (e.g. 2NRE)" FontSize="{DynamicResource Fs18}" MaxLength="4" Padding="12"
+                <TextBox x:Name="CodeBox" PlaceholderText="Code (e.g. 2NRE)" FontSize="{DynamicResource Fs18}" MaxLength="4" Padding="12"
                          TextChanged="OnCodeChanged"/>
-                <TextBox x:Name="TeamBox" Watermark="Your team name" FontSize="{DynamicResource Fs16}" Padding="12"/>
+                <TextBox x:Name="TeamBox" PlaceholderText="Your team name" FontSize="{DynamicResource Fs16}" Padding="12"/>
                 <!-- G7: the tables already in the room. Without this a second phone
                      at a table has no way to know its table is here, types the name
                      slightly differently, and the table plays as two teams with a

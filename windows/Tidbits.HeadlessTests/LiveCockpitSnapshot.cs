@@ -17,7 +17,7 @@ public class LiveCockpitSnapshot
     [AvaloniaFact]
     public async Task Cockpit_renders_with_a_real_room()
     {
-        if (Environment.GetEnvironmentVariable("TIDBITS_LIVE_SMOKE") != "1") return;
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("TIDBITS_LIVE_SMOKE") == "1", "set TIDBITS_LIVE_SMOKE=1");
 
         var dir = Environment.GetEnvironmentVariable("TIDBITS_ARTIFACTS")
                   ?? Path.Combine(AppContext.BaseDirectory, "artifacts");

@@ -8,10 +8,10 @@
                 <TextBlock Text="Pass &amp; Play" FontSize="{DynamicResource Fs30}" FontWeight="Black"/>
                 <TextBlock Text="2–4 players, one device, the same questions. Hand off between turns."
                            FontSize="{DynamicResource Fs14}" Opacity="0.72" TextWrapping="Wrap"/>
-                <TextBox x:Name="P1" Watermark="Player 1" FontSize="{DynamicResource Fs16}" Padding="12"/>
-                <TextBox x:Name="P2" Watermark="Player 2" FontSize="{DynamicResource Fs16}" Padding="12"/>
-                <TextBox x:Name="P3" Watermark="Player 3 (optional)" FontSize="{DynamicResource Fs16}" Padding="12"/>
-                <TextBox x:Name="P4" Watermark="Player 4 (optional)" FontSize="{DynamicResource Fs16}" Padding="12"/>
+                <TextBox x:Name="P1" PlaceholderText="Player 1" FontSize="{DynamicResource Fs16}" Padding="12"/>
+                <TextBox x:Name="P2" PlaceholderText="Player 2" FontSize="{DynamicResource Fs16}" Padding="12"/>
+                <TextBox x:Name="P3" PlaceholderText="Player 3 (optional)" FontSize="{DynamicResource Fs16}" Padding="12"/>
+                <TextBox x:Name="P4" PlaceholderText="Player 4 (optional)" FontSize="{DynamicResource Fs16}" Padding="12"/>
                 <Button Content="Start" Click="OnStart" Classes="accent" Padding="26,12" FontWeight="Bold" HorizontalAlignment="Left"/>
                 <TextBlock x:Name="SetupError" IsVisible="False" Foreground="{DynamicResource TidbitsCoralText}" FontSize="{DynamicResource Fs13}"/>
             </StackPanel>

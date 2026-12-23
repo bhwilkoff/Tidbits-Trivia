@@ -749,7 +749,7 @@ public partial class PlayView : UserControl
         catPicker.ItemTemplate = new FuncDataTemplate<TriviaCategory>((c, _) => new TextBlock { Text = c?.Name ?? "" });
         catPicker.SelectedItem = SelectedCategory();
 
-        var nameBox = new TextBox { Watermark = "Name this mix (to save)", MaxLength = 40 };
+        var nameBox = new TextBox { PlaceholderText = "Name this mix (to save)", MaxLength = 40 };
 
         var content = new StackPanel
         {

@@ -77,7 +77,7 @@ public sealed class AvPlayer : IDisposable
         _sink = sink;
         if (sink is null)
         {
-            try { _clip.SetVideoFormat(null, 0, 0, 0); } catch { }
+            try { _clip.SetVideoFormat(null!, 0, 0, 0); } catch { }
             ReleaseFrameBuffer();
             return;
         }

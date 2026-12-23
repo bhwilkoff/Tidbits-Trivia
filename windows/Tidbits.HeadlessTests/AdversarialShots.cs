@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using System.Linq;
 using Tidbits.App.Views;
 using Tidbits.Core.Models;
 using Tidbits.Core.Networking;
@@ -38,8 +40,14 @@ public class AdversarialShots
         Dispatcher.UIThread.RunJobs();
         // A second pump: content that builds on Loaded is not on the glass yet.
         Dispatcher.UIThread.RunJobs();
+        AssertHasText(win, name);
         win.CaptureRenderedFrame()!.Save(Path.Combine(Dir(), $"{name}-{w}x{h}.png"));
     }
+
+    /// A surface with no words on it was shot without its data, and its picture proves nothing.
+    private static void AssertHasText(Window win, string name) =>
+        Assert.True(win.GetVisualDescendants().OfType<TextBlock>()
+            .Any(t => t.IsEffectivelyVisible && !string.IsNullOrWhiteSpace(t.Text)), $"{name} rendered no text");
 
     /// A night already on its first question. `Start()` is async and the Avalonia
     /// headless session runs the test ON the dispatcher thread, so blocking it

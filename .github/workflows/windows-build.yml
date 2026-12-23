@@ -38,7 +38,7 @@ jobs:
         run: dotnet restore Tidbits.slnx
 
       - name: Build (Release)
-        run: dotnet build Tidbits.slnx -c Release --no-restore
+        run: dotnet build Tidbits.slnx -c Release --no-restore -warnaserror
 
       - name: Headless snapshots (real Windows render)
         env:

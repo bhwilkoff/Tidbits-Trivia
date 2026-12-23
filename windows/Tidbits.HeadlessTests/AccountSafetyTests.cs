@@ -15,8 +15,8 @@ public class AccountSafetyTests
         public bool DatabaseDown;
         public (HttpStatusCode Status, string Body) Refresh = (HttpStatusCode.ServiceUnavailable, "down");
 
-        private string Jwt() => "h." + Convert.ToBase64String(Encoding.UTF8.GetBytes(
-            $$"""{"auth_time":1,"firebase":{"sign_in_provider":"{{provider}}"}}""")).TrimEnd('=') + ".s";
+        private string Jwt() => "h." + Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(
+            new { auth_time = 1, firebase = new { sign_in_provider = provider } })).TrimEnd('=') + ".s";
 
         private static HttpResponseMessage Reply(HttpStatusCode status, string body) =>
             new(status) { Content = new StringContent(body) };

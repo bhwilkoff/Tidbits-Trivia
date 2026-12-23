@@ -1,6 +1,5 @@
 import Testing
 import SwiftData
-@testable import TidbitsTriviaTests
 
 /// Weak-Spot Arena's whole claim is "these are questions YOU missed" — a round
 /// that quietly padded itself with questions the player never saw would break the

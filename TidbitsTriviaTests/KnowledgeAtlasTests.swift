@@ -1,6 +1,5 @@
 import Testing
 import SwiftData
-@testable import TidbitsTriviaTests
 
 /// The Atlas turns history into a claim about the player ("you are 63% in Film"),
 /// so a thin sample must NOT produce a confident-looking number — one lucky

@@ -1,7 +1,6 @@
 #if os(macOS)
 import Foundation
 import Testing
-@testable import TidbitsTriviaTests
 
 /// G1 buzz round — the first team to buzz answers out loud.
 ///

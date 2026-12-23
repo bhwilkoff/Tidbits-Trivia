@@ -1,6 +1,5 @@
 import Testing
 import SwiftData
-@testable import TidbitsTriviaTests
 
 /// Marathon's load-bearing claim is resumability: a 200-question run must
 /// survive a crash, a quit, and a cold relaunch and pick up exactly where it

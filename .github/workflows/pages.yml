@@ -70,7 +70,8 @@ jobs:
           changed=$(git diff --name-only HEAD~1 HEAD)
           hits=""
           for f in $shell_files; do
-            case "$changed" in *"$f"*) hits="$hits $f";; esac
+            # whole paths: press/index.html is not the shell's index.html
+            if grep -qxF "$f" <<<"$changed"; then hits="$hits $f"; fi
           done
           if [ -n "$hits" ] && ! git diff HEAD~1 HEAD -- sw.js | grep -q "^+const CACHE"; then
             echo "::error::Shell file(s) changed without bumping CACHE in sw.js:$hits — cached clients will keep the OLD copy. Bump 'const CACHE' in sw.js."

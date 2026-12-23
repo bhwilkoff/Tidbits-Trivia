@@ -33,6 +33,8 @@ def main():
         # No service worker and no Firebase: these checks are about this page alone.
         page = browser.new_page(service_workers="block")
         page.route("**/*gstatic.com/**", lambda r: r.abort())
+        # The first-run walkthrough is a modal dialog: everything behind it is inert.
+        page.add_init_script("localStorage.setItem('tidbits.onboarded', '1')")
         page.goto(base + "#/records")
         page.wait_for_load_state("networkidle")   # boot renders again once its data is in
         page.wait_for_selector("main")

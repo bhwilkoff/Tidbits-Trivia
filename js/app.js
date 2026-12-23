@@ -3045,7 +3045,7 @@ function linkWallBoardHTML() {
   const mistakesDots = Array.from({ length: 4 }, (_, i) =>
     `<span class="dot${i < (4 - lw.result.mistakes) ? ' on' : ''}"></span>`).join('');
   const solvedRows = lw.solved.map(linkWallGroupRowHTML).join('');
-  const tilesHTML = lw.remaining.map((t) => `<button type="button" class="linkwall-tile${lw.selected.includes(t) ? ' sel' : ''}" data-lw-tile="${h(t)}">${h(t)}</button>`).join('');
+  const tilesHTML = lw.remaining.map((t) => `<button type="button" class="linkwall-tile${lw.selected.includes(t) ? ' sel' : ''}" data-lw-tile="${h(t)}"><span style="--w:${Math.max(...String(t).split(/[\s\-–]+/).map((w) => w.length))}">${h(t)}</span></button>`).join('');
   const oneAway = lw.oneAway ? `<div class="linkwall-oneaway">${h(lw.oneAway)}</div>` : '';
   return `${linkWallBackHTML()}<h1 class="page-title">Link Wall</h1>
     <p class="muted">Find the four groups of four.</p>

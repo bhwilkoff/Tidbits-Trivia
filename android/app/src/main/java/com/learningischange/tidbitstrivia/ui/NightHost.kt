@@ -171,7 +171,7 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
         val base = answers.mapValues { liveScore(q, it.value, shuffledOrder, shuffledValues, 1) }
         val bonus = HashMap<String, Int>()
         if (speedBonus) {
-            answers.filter { base[it.key]!! > 0 }.entries.sortedBy { it.value.ts }
+            answers.filter { base[it.key]!! > 0 }.entries.sortedBy { it.value.rankedAt }
                 .forEachIndexed { rank, e -> if (rank < 3) bonus[e.key] = 3 - rank }
         }
         base.forEach { (uid, pts) ->

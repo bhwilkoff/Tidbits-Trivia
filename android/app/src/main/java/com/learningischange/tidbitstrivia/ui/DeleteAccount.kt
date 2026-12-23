@@ -13,6 +13,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.learningischange.tidbitstrivia.R
 import androidx.compose.ui.unit.dp
 import com.learningischange.tidbitstrivia.data.PlayerIdentity
 import com.learningischange.tidbitstrivia.data.Store
@@ -32,6 +35,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun DeleteAccountConfirm(store: Store, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val webClientId = stringResource(R.string.tidbits_web_client_id)
     var working by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf<String?>(null) }
     var done by remember { mutableStateOf(false) }
@@ -60,7 +65,7 @@ fun DeleteAccountConfirm(store: Store, onDone: () -> Unit) {
             else TextButton(colors = linkButtonColors(), onClick = {
                 working = true
                 scope.launch {
-                    val ok = PlayerIdentity.deleteAccount(store)
+                    val ok = PlayerIdentity.deleteAccount(store, context, webClientId)
                     working = false
                     if (ok) done = true else failed = PlayerIdentity.deleteError ?: "Please try again."
                 }

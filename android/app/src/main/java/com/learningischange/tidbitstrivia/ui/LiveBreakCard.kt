@@ -38,7 +38,7 @@ fun LiveBreakCard(breakUntil: Long?, skewMs: Long = 0) {
         mins == 1 -> "Back in a minute"
         else -> "Back in $mins minutes"
     }
-    val clock = if (mins != null && breakUntil != null)
+    val clock = if (mins != null)
         "back at " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(breakUntil)) else ""
     Column(
         Modifier.fillMaxWidth().padding(vertical = 26.dp),

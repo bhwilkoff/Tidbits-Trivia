@@ -16,6 +16,7 @@ import com.google.firebase.database.ServerValue
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
 import com.google.firebase.database.ValueEventListener
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlin.random.Random
 
@@ -30,18 +31,18 @@ import kotlin.random.Random
 object FirebaseNet {
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseDatabase.getInstance() }
-    var uid: String? = null; private set
+    /** Always the SDK's answer: a cached copy went stale on every sign-in and sign-out. */
+    val uid: String? get() = auth.currentUser?.uid
 
     private const val ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     private fun newCode() = (1..4).map { ALPHABET[Random.nextInt(ALPHABET.length)] }.joinToString("")
 
     /** Ensure an anonymous session; throws if the provider is disabled. */
     suspend fun ensureAuth(): String {
-        uid?.let { return it }
-        val result = auth.signInAnonymously().await()
-        val u = result.user!!.uid
-        uid = u
-        return u
+        // A restored session comes first. signInAnonymously() REPLACES a signed-in
+        // Google user, which signed people out on every cold start.
+        auth.currentUser?.let { return it.uid }
+        return auth.signInAnonymously().await().user!!.uid
     }
 
     // ---- Saved quizzes (docs/QUIZ-CONTRACT.md §4/§5) ----
@@ -55,7 +56,13 @@ object FirebaseNet {
         // representation of a format that already has four implementations.
         val map = com.learningischange.tidbitstrivia.data.jsonToMap(wireJson)
         db.getReference("quizzes/$id").setValue(map).await()
+        // A private index, so deleting the account reaches quizzes shared from other devices.
+        val me = uid ?: return
+        runCatching { db.getReference("playersPrivate/$me/quizzes/$id").setValue(true).await() }
     }
+
+    suspend fun publishedQuizIds(uid: String): List<String> =
+        db.getReference("playersPrivate/$uid/quizzes").get().await().children.mapNotNull { it.key }
 
     suspend fun loadQuizJson(id: String): String? {
         val snap = db.getReference("quizzes/$id").get().await()
@@ -65,24 +72,68 @@ object FirebaseNet {
 
     // ---- Portable player identity (players/{uid}) — see PlayerIdentity.kt ----
 
+    /** null means there is no profile. A read that FAILS throws, so it can never be
+     *  taken for an empty account and written over. */
     suspend fun loadProfile(uid: String): com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile? {
         val s = db.getReference("players/$uid").get().await()
-        if (!s.exists()) return null
-        fun i(c: com.google.firebase.database.DataSnapshot, k: String) = c.child(k).getValue(Long::class.java)?.toInt() ?: 0
-        val r = s.child("rating"); val st = s.child("streak"); val stat = s.child("stats")
+        return if (s.exists()) profileFrom(s.value) else null
+    }
+
+    private fun profileFrom(value: Any?): com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile? {
+        val s = value as? Map<*, *> ?: return null
+        val r = s["rating"] as? Map<*, *>; val st = s["streak"] as? Map<*, *>; val stat = s["stats"] as? Map<*, *>
+        fun i(m: Map<*, *>?, k: String) = (m?.get(k) as? Number)?.toInt() ?: 0
         return com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile(
-            name = s.child("name").getValue(String::class.java) ?: "",
-            createdAt = s.child("createdAt").getValue(Long::class.java) ?: 0L,
-            avatarSeed = s.child("avatarSeed").getValue(String::class.java) ?: "",
+            name = s["name"] as? String ?: "",
+            createdAt = (s["createdAt"] as? Number)?.toLong() ?: 0L,
+            avatarSeed = s["avatarSeed"] as? String ?: "",
             rating = com.learningischange.tidbitstrivia.data.PlayerIdentity.Rating(
-                r.child("value").getValue(Double::class.java) ?: 1000.0, i(r, "games"),
-                r.child("provisional").getValue(Boolean::class.java) ?: true),
+                (r?.get("value") as? Number)?.toDouble() ?: 1000.0, i(r, "games"),
+                r?.get("provisional") as? Boolean ?: true),
             streak = com.learningischange.tidbitstrivia.data.PlayerIdentity.Streak(
-                i(st, "current"), i(st, "longest"),
-                st.child("lastPlayedDay").getValue(String::class.java) ?: "", i(st, "freezes")),
+                i(st, "current"), i(st, "longest"), st?.get("lastPlayedDay") as? String ?: "", i(st, "freezes")),
             stats = com.learningischange.tidbitstrivia.data.PlayerIdentity.Stats(
                 i(stat, "gamesPlayed"), i(stat, "questionsAnswered"), i(stat, "correct"),
                 i(stat, "liveNights"), i(stat, "venuesVisited")))
+    }
+
+    private fun wire(p: com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile): Map<String, Any> = mapOf(
+        "name" to p.name, "createdAt" to p.createdAt, "avatarSeed" to p.avatarSeed,
+        "rating" to mapOf("value" to p.rating.value, "games" to p.rating.games, "provisional" to p.rating.provisional),
+        "streak" to mapOf("current" to p.streak.current, "longest" to p.streak.longest, "lastPlayedDay" to p.streak.lastPlayedDay, "freezes" to p.streak.freezes),
+        "stats" to mapOf("gamesPlayed" to p.stats.gamesPlayed, "questionsAnswered" to p.stats.questionsAnswered, "correct" to p.stats.correct, "liveNights" to p.stats.liveNights, "venuesVisited" to p.stats.venuesVisited))
+
+    /** Read-modify-write on the server's copy; returns what was committed. */
+    suspend fun transactProfile(
+        key: String,
+        change: (com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile?) -> com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile,
+    ): com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile? {
+        val done = kotlinx.coroutines.CompletableDeferred<com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile?>()
+        db.getReference("players/$key").runTransaction(object : Transaction.Handler {
+            override fun doTransaction(current: MutableData): Transaction.Result {
+                val next = wire(change(profileFrom(current.value)))
+                next.forEach { (k, v) -> current.child(k).value = v }
+                return Transaction.success(current)
+            }
+            override fun onComplete(error: DatabaseError?, committed: Boolean, snap: DataSnapshot?) {
+                if (error != null || !committed) done.completeExceptionally(error?.toException() ?: IllegalStateException("not saved"))
+                else done.complete(profileFrom(snap?.value))
+            }
+        }, false)
+        return done.await()
+    }
+
+    /** One field (rename, avatar): a whole-object write would undo another device's games. */
+    suspend fun patchProfile(key: String, patch: Map<String, Any>) {
+        db.getReference("players/$key").updateChildren(patch).await()
+    }
+
+    /** Runs [onConnected] each time the database connection comes back. */
+    fun onReconnect(onConnected: () -> Unit) {
+        db.getReference(".info/connected").addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snap: DataSnapshot) { if (snap.value == true) onConnected() }
+            override fun onCancelled(e: DatabaseError) {}
+        })
     }
 
     fun isSignedIn(): Boolean = auth.currentUser?.let { !it.isAnonymous } ?: false
@@ -107,9 +158,7 @@ object FirebaseNet {
      *  failed — a delete affordance that silently no-ops is the thing review rejects. */
     suspend fun deleteAuthUser(): String {
         auth.currentUser?.delete()?.await()
-        val u = auth.signInAnonymously().await().user!!.uid
-        uid = u
-        return u
+        return auth.signInAnonymously().await().user!!.uid
     }
 
     /** Push token registry (docs/PUSH-CONTRACT.md) — owner-only, keyed by the auth uid. */
@@ -251,9 +300,7 @@ object FirebaseNet {
 
     data class FederatedResult(val uid: String, val email: String?, val displayName: String?)
 
-    /** Google sign-in via Credential Manager → the Google Firebase account + its verified
-     *  email. Identity keys the shared profile by the email so Apple + Google converge. */
-    suspend fun signInGoogle(context: Context, webClientId: String): FederatedResult {
+    private suspend fun googleCredential(context: Context, webClientId: String): com.google.firebase.auth.AuthCredential {
         val option = GetGoogleIdOption.Builder()
             .setServerClientId(webClientId)
             .setFilterByAuthorizedAccounts(false)
@@ -261,17 +308,27 @@ object FirebaseNet {
         val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
         val response = CredentialManager.create(context).getCredential(context, request)
         val googleCred = GoogleIdTokenCredential.createFrom(response.credential.data)
-        val firebaseCred = GoogleAuthProvider.getCredential(googleCred.idToken, null)
+        return GoogleAuthProvider.getCredential(googleCred.idToken, null)
+    }
+
+    /** Google sign-in via Credential Manager → the Google Firebase account + its verified
+     *  email. Identity keys the shared profile by the email so Apple + Google converge. */
+    suspend fun signInGoogle(context: Context, webClientId: String): FederatedResult {
+        val firebaseCred = googleCredential(context, webClientId)
         val res = auth.signInWithCredential(firebaseCred).await()
         return FederatedResult(res.user!!.uid, res.user!!.email, res.user!!.displayName)
     }
 
     suspend fun saveProfile(uid: String, p: com.learningischange.tidbitstrivia.data.PlayerIdentity.Profile) {
-        db.getReference("players/$uid").setValue(mapOf(
-            "name" to p.name, "createdAt" to p.createdAt, "avatarSeed" to p.avatarSeed,
-            "rating" to mapOf("value" to p.rating.value, "games" to p.rating.games, "provisional" to p.rating.provisional),
-            "streak" to mapOf("current" to p.streak.current, "longest" to p.streak.longest, "lastPlayedDay" to p.streak.lastPlayedDay, "freezes" to p.streak.freezes),
-            "stats" to mapOf("gamesPlayed" to p.stats.gamesPlayed, "questionsAnswered" to p.stats.questionsAnswered, "correct" to p.stats.correct, "liveNights" to p.stats.liveNights, "venuesVisited" to p.stats.venuesVisited))).await()
+        db.getReference("players/$uid").setValue(wire(p)).await()
+    }
+
+    /** Firebase refuses to delete a Google account whose sign-in is not recent, so prove
+     *  it again BEFORE any record is removed. */
+    suspend fun reauthenticate(context: Context, webClientId: String) {
+        val user = auth.currentUser ?: return
+        if (user.isAnonymous) return
+        user.reauthenticate(googleCredential(context, webClientId)).await()
     }
 
     data class Match(val roomId: String, val isLeader: Boolean)
@@ -280,33 +337,80 @@ object FirebaseNet {
     suspend fun quickMatch(name: String): Match {
         val me = ensureAuth()
         val queueRef = db.getReference("queue/mixed")
-        val claimed = queueRef.claimOpenRoom(me)
+        val offset = runCatching {
+            (db.getReference(".info/serverTimeOffset").get().await().value as? Number)?.toLong()
+        }.getOrNull() ?: 0L
+        val claimed = queueRef.claimOpenRoom(me, System.currentTimeMillis() + offset)
         if (claimed != null) {
             db.getReference("rooms/$claimed/players/$me").setValue(mapOf("name" to name, "score" to 0L)).await()
             return Match(claimed, false)
         }
         val roomId = newCode()
         val now = System.currentTimeMillis()
+        dropQueue()
         db.getReference("rooms/$roomId/meta").setValue(mapOf("host" to me, "createdAt" to now, "state" to "lobby")).await()
         db.getReference("rooms/$roomId/players/$me").setValue(mapOf("name" to name, "score" to 0L)).await()
-        queueRef.setValue(mapOf("roomId" to roomId, "host" to me, "ts" to now)).await()
+        queueRef.setValue(mapOf("roomId" to roomId, "host" to me, "ts" to ServerValue.TIMESTAMP)).await()
+        holdQueue(queueRef, roomId)
         return Match(roomId, true)
     }
 
     /** Transaction: if an open room (advertised by someone else) is waiting, take
      *  it and clear the slot; return its id. Otherwise leave the queue untouched. */
-    private suspend fun DatabaseReference.claimOpenRoom(me: String): String? {
+    private suspend fun DatabaseReference.claimOpenRoom(me: String, now: Long): String? {
         var claimedId: String? = null
         val txn = runTransaction { current ->
             @Suppress("UNCHECKED_CAST")
             val v = current.value as? Map<String, Any?>
             val roomId = v?.get("roomId") as? String
             val host = v?.get("host") as? String
-            if (roomId != null && host != me) { claimedId = roomId; current.value = null }
+            val ts = (v?.get("ts") as? Number)?.toLong() ?: 0L
+            claimedId = null
+            if (roomId != null && host != me && now - ts < QUEUE_STALE_MS) { claimedId = roomId; current.value = null }
             Transaction.success(current)
         }
         return if (txn) claimedId else null
     }
+
+    // A waiting host refreshes its queue entry; one not refreshed for this long is abandoned.
+    private const val QUEUE_STALE_MS = 120_000L
+    private const val QUEUE_BEAT_MS = 45_000L
+    private var releaseQueue: ((Boolean) -> Unit)? = null
+
+    private fun holdQueue(queueRef: DatabaseReference, roomId: String) {
+        queueRef.onDisconnect().removeValue()
+        fun ifStillMine(change: (MutableData) -> Unit) = queueRef.runTransaction(object : Transaction.Handler {
+            override fun doTransaction(current: MutableData): Transaction.Result {
+                if ((current.value as? Map<*, *>)?.get("roomId") == roomId) change(current)
+                return Transaction.success(current)
+            }
+            override fun onComplete(e: DatabaseError?, committed: Boolean, snap: DataSnapshot?) {}
+        })
+        val beat = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+            while (true) {
+                kotlinx.coroutines.delay(QUEUE_BEAT_MS)
+                ifStillMine { it.child("ts").value = ServerValue.TIMESTAMP }
+            }
+        }
+        var listener: ValueEventListener? = null
+        val release = { remove: Boolean ->
+            beat.cancel()
+            listener?.let { queueRef.removeEventListener(it) }
+            queueRef.onDisconnect().cancel()
+            releaseQueue = null
+            if (remove) ifStillMine { it.value = null }
+        }
+        releaseQueue = release
+        // Claimed or replaced: the entry is no longer ours to refresh or remove.
+        listener = queueRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snap: DataSnapshot) {
+                if (snap.child("roomId").value != roomId) release(false)
+            }
+            override fun onCancelled(e: DatabaseError) {}
+        })
+    }
+
+    private fun dropQueue() { releaseQueue?.invoke(true) }
 
     suspend fun joinRoom(roomId: String, name: String): Match {
         val me = ensureAuth()
@@ -324,6 +428,7 @@ object FirebaseNet {
     }
 
     fun leave(roomId: String) {
+        dropQueue()
         val me = uid ?: return
         db.getReference("rooms/$roomId/players/$me").removeValue()
     }
@@ -445,7 +550,11 @@ object FirebaseNet {
         val choice: Int? = null, val text: String? = null, val number: Double? = null,
         val order: List<Int>? = null, val pairs: List<Int>? = null, val list: List<String>? = null,
         val ts: Long = 0,
-    )
+        /** Server arrival time. `ts` is the phone's clock, which must not decide the speed bonus. */
+        val sv: Long? = null,
+    ) {
+        val rankedAt: Long get() = sv ?: ts
+    }
     data class LiveMeta(val state: String, val venue: String, val createdAt: Long = 0L)
 
     /** True if a Mac host has opened `live/{code}` — the unified "Join a game"
@@ -670,6 +779,7 @@ object FirebaseNet {
                     pairs = c.child("pairs").children.mapNotNull { (it.value as? Number)?.toInt() }.ifEmpty { null },
                     list = c.child("list").children.mapNotNull { it.getValue(String::class.java) }.ifEmpty { null },
                     ts = (c.child("ts").value as? Number)?.toLong() ?: 0L,
+                    sv = (c.child("sv").value as? Number)?.toLong(),
                 )
             }.toMap())
         }

@@ -89,7 +89,11 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
                 ProfileId = key;
                 // A read that FAILS throws to the catch below; only a real absence creates.
                 var existing = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(key));
-                if (existing is not null) Profile = WithPending(existing, key);
+                if (existing is not null)
+                {
+                    Profile = WithPending(existing, key);
+                    await Swallow(db.ClaimEmailKey(key, email));
+                }
                 else await AdoptUidProfile(uid, key, email);
             }
             else
@@ -383,7 +387,7 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
 
     private static async Task Swallow(Task t)
     {
-        try { await t; } catch { /* best-effort: never strand the player mid-deletion */ }
+        try { await t; } catch { /* best effort: the caller carries on */ }
     }
 
     /// The shared tail of ANY federated sign-in (Google or Apple): re-key the profile onto

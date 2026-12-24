@@ -116,6 +116,7 @@ final class PlayerIdentityStore {
                 // A read that FAILS throws to the catch below; only a real absence creates.
                 if let existing = try await db.get(PlayerIdentity.publicPath(key), as: PlayerIdentity.Profile.self) {
                     profile = withPending(existing, key)
+                    try? await db.claimEmailKey(key, email: email)
                 } else {                                        // migrate an older uid-keyed profile
                     let older = try await db.get(PlayerIdentity.publicPath(uid), as: PlayerIdentity.Profile.self)
                     let base = older.map { withPending($0, key) } ?? profile ?? Self.newProfile(name: Self.suggestedName())

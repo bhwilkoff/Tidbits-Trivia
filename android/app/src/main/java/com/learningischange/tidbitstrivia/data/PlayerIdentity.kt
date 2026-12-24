@@ -175,8 +175,10 @@ object PlayerIdentity {
                     val key = accountKey(email)
                     profileId = key
                     val remote = FirebaseNet.loadProfile(key)
-                    if (remote != null) profile = withPending(remote, key)
-                    else {                                          // migrate an older uid-keyed profile
+                    if (remote != null) {
+                        profile = withPending(remote, key)
+                        runCatching { FirebaseNet.setEmailOwner(key, email) }
+                    } else {                                        // migrate an older uid-keyed profile
                         val base = FirebaseNet.loadProfile(uid) ?: newProfile()
                         runCatching { FirebaseNet.setEmailOwner(key, email) }
                         runCatching { FirebaseNet.saveProfile(key, base) }

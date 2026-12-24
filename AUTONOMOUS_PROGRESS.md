@@ -109,3 +109,7 @@ duo-device-testing for the options.
       Pixel, Android TV, Windows box, web
 - [ ] Apple TV and Mac versions have Game Center switched on (check once the
       1.10.1 versions exist)
+- [x] Current main (bef1d159) smoke set on iPad and iPhone 12: 12 of 12, screens
+      looked at (2026-12-24, 8:14 AM). Paywall still says Ranked Seasons until #46
+- [ ] iPad/iPhone: play a full round, and offline play then sync (#30)
+

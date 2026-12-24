@@ -33,8 +33,8 @@ from devharness import Grader, ocr, qa_dir, sh   # noqa: E402
 # Physical devices, by friendly name. `devicectl list devices` prints these
 # UUIDs; they are stable per pairing, not per build.
 DEVICES = {
-    "ipad":   "AC5377E9-6053-51DE-8E65-D88A4E9345FA",   # iPad Pro 12.9 (5th gen)
-    "iphone": "B4E756E2-CBFA-5F63-8CEE-21D226637AF7",   # iPhone 12
+    "ipad":   "00008103-0019388E3CF1001E",   # iPad Pro 12.9 (5th gen)
+    "iphone": "00008101-000339320188801E",   # iPhone 12
 }
 BUNDLE = "com.learningischange.tidbitstrivia"
 PROCESS_MATCH = "TidbitsTrivia.app/TidbitsTrivia"

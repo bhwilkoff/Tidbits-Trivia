@@ -70,7 +70,7 @@ def reachable(dev):
             return ("PowerState" in r.stdout, r.stdout.strip()[:60] or "no response")
         if dev in ("ipad", "iphone"):
             r = sh([DEVCTL, "list", "devices"], timeout=90)
-            uuid = {"ipad": "AC5377E9", "iphone": "B4E756E2"}[dev]
+            uuid = {"ipad": "00008103-0019388E3CF1001E", "iphone": "00008101-000339320188801E"}[dev]
             line = next((l for l in r.stdout.splitlines() if uuid in l), "")
             return ("available" in line or "connected" in line, line.strip()[:60] or "not listed")
         if dev in ("pixel", "firetv", "androidtv"):

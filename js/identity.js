@@ -29,21 +29,19 @@ export const Identity = {
       if (FirebaseNet.isSignedIn() && email) {
         const key = await accountKey(email);
         this.profileId = key;
-        let remote = await FirebaseNet.loadProfile(key);
-        if (!remote) {                                  // migrate an older uid-keyed profile
-          const base = (await FirebaseNet.loadProfile(uid)) || this.profile || newProfile();
+        const remote = await FirebaseNet.loadProfile(key);
+        if (remote) this.profile = withPending(remote, key);
+        else {                                          // migrate an older uid-keyed profile
+          const older = await FirebaseNet.loadProfile(uid);
           await FirebaseNet.setEmailOwner(key, email);
-          await FirebaseNet.saveProfile(key, base);
-          remote = base;
+          await this._seed(key, older);
         }
-        this.profile = remote;
       } else {
         this.profileId = uid;
         const remote = await FirebaseNet.loadProfile(uid);
-        this.profile = remote || this.profile || newProfile();
-        if (!remote) { try { await FirebaseNet.saveProfile(uid, this.profile); readPending().length && writePending([]); } catch {} }
+        if (remote) this.profile = withPending(remote, uid);
+        else { try { await this._seed(uid, null); } catch {} }
       }
-      this.profile = withPending(this.profile, this.profileId);
       this._loaded = true;
       if (this.profileId) this._watch(this.profileId);
       this._save(); this._emit();
@@ -52,6 +50,14 @@ export const Identity = {
     } catch {
       if (!this.profile) { this.profile = newProfile(); this._save(); this._emit(); }
     }
+  },
+
+  // Creates the cloud profile. The one cached here already counts the queued games, so
+  // they are not applied to it again; an older cloud copy still needs them.
+  async _seed(key, older) {
+    this.profile = older ? withPending(older, key) : (this.profile || newProfile());
+    await FirebaseNet.saveProfile(key, this.profile);
+    writePending(readPending().filter((d) => d.key && d.key !== key));
   },
 
   async _reconnected() {
@@ -83,11 +89,13 @@ export const Identity = {
 
   _flushing: null,
   async _flush() {
-    if (this._flushing) await this._flushing;
+    // One at a time: two waiters that both read the queue would count the same games twice.
+    while (this._flushing) await this._flushing;
     const key = this.profileId;
-    const batch = readPending().filter((d) => !d.key || d.key === key);
-    if (!key || !this._loaded || !batch.length) return;
-    this._flushing = (async () => {
+    if (!key || !this._loaded) return;
+    this._flushing = oneTab(async () => {
+      const batch = readPending().filter((d) => !d.key || d.key === key);
+      if (!batch.length) return;
       try {
         const mine = this.profile;
         const saved = await FirebaseNet.transactProfile(key, (cur) => (cur ? batch.reduce(applyGame, cur) : mine));
@@ -95,9 +103,8 @@ export const Identity = {
         writePending(readPending().filter((d) => !done.has(d.id)));
         if (saved && this.profileId === key) { this.profile = withPending(saved, key); this._save(); this._emit(); }
       } catch { /* kept: the next launch or reconnect applies it */ }
-    })();
+    }).finally(() => { this._flushing = null; });
     await this._flushing;
-    this._flushing = null;
   },
 
   // Wave E: write this player's cumulative per-venue season standing after a live night —
@@ -222,7 +229,7 @@ export const Identity = {
   // refuse still leaves an orphan row nobody can read, but a credential that survives is
   // an account that was not deleted, so THAT failure is surfaced.
   deleteError: null,
-  async deleteAccount() {
+  async deleteAccount(confirmed = () => true) {
     this.deleteError = null;
     const key = this.profileId;
     const authUid = this.authUid;
@@ -235,6 +242,7 @@ export const Identity = {
       console.error('[Identity] reauthentication failed', err);
       return false;
     }
+    if (!confirmed()) return null;
 
     // Published quizzes are public and carry the name; only this credential can remove them.
     if (authUid) {
@@ -323,6 +331,10 @@ async function leaderboardIndex() {
   catch { return {}; }
 }
 
+// Tabs share the queue, so only one of them may apply it at a time.
+function oneTab(work) {
+  return globalThis.navigator?.locks ? navigator.locks.request('tidbits.pending', work) : work();
+}
 function readPending() { return readLocal(PENDING_KEY, []); }
 function writePending(list) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(list.slice(-200))); } catch {} }
 function withPending(profile, key) {

@@ -306,10 +306,16 @@ function bindProfile() {
     catch (e) { console.error('[identity] sign-out error', e); alert('Sign-out didn’t complete. Please try again.'); }
   });
   app.querySelector('[data-delete-account]')?.addEventListener('click', async (ev) => {
-    if (!confirm('Delete your account?\n\nYour profile, rating, streak, saved records and leaderboard entries are permanently removed. This cannot be undone.')) return;
     const btn = ev.currentTarget;
-    btn.disabled = true; btn.textContent = 'Deleting…';
-    const ok = await Identity.deleteAccount();
+    btn.disabled = true;
+    // The sign-in window has to open straight from this tap, or the browser blocks it, so
+    // the question comes after it.
+    const ok = await Identity.deleteAccount(() => {
+      const sure = confirm('Delete your account?\n\nYour profile, rating, streak, saved records and leaderboard entries are permanently removed. This cannot be undone.');
+      if (sure) btn.textContent = 'Deleting…';
+      return sure;
+    });
+    if (ok === null) { btn.disabled = false; return; }
     Entitlement.clearOnSignOut();
     render();
     // A failed delete must SAY so — a silent no-op is the thing App Review rejects.

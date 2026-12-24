@@ -82,6 +82,11 @@ native platform — every `tidbits://…` has an `https://…` twin
   UA's `inset: 0 + margin: auto`, and the global `* { margin: 0 }` reset
   silently kills it, pinning the popup to the top-left corner (the
   2026-07-03 "popups appear in the corner" bug).
+- **§3.7a Every dialog** gets a 44px close button in a sticky header and
+  closes on a backdrop click (`dressDialogs`, `app.js`). A destructive
+  step asks with `confirmDialog`: the safe answer has focus.
+- **§3.8 Buttons:** `.btn` is neutral. `.btn-primary` (coral) marks the one
+  main action of a screen or dialog; Cancel and Close are `.btn-quiet`.
 
 ### The joker on the web joiner (rule R-JOIN-2, 2026-09-10)
 

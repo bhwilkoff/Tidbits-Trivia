@@ -12,17 +12,20 @@ export const SITE_URL = 'https://tidbitstrivia.com';
 // exist; until then the buttons show an honest "billing setup in progress" state.
 // The Worker webhook (workers/tidbits-auth) then writes the entitlement on purchase.
 export const CLUB = {
-  pitch: "Ranked seasons, a map of everything you know, and a library of every fact you've learned.",
-  pillars: [
-    ['🏆', 'Ranked Seasons', 'A calendar-driven climb — and your live pub nights count too.'],
-    ['🗺️', 'Knowledge Atlas', 'A map of what you actually know, by domain, over time.'],
-    ['📚', 'Story Archive', "Every fact you've learned, kept forever and searchable."],
-    ['🧭', 'Expeditions', 'Multi-week campaigns that turn a session game into a pursuit.'],
+  pitch: 'A map of everything you know, a library of every fact you\'ve learned, and new ways to test yourself.',
+  // The member page and the paywall are both built from this list.
+  features: [
+    { id: 'linkwall', icon: 'grid', title: 'Link Wall', blurb: 'Today\'s board — 16 facts, 4 hidden groups.', href: '#/linkwall', group: 'Play' },
+    { id: 'weakspot', icon: 'target', title: 'Weak-Spot Arena', blurb: 'A round built entirely from the questions you\'ve missed.', group: 'Play' },
+    { id: 'marathon', icon: 'flag', title: 'Marathon', blurb: '200 questions, graded by domain. Stop and resume anytime.', group: 'Play' },
+    { id: 'expeditions', icon: 'compass', title: 'Expeditions', blurb: 'Multi-week campaigns through one domain.', href: '#/expeditions', group: 'Play' },
+    { id: 'archive', icon: 'book', title: 'Story Archive', blurb: 'Every fact you\'ve learned, kept forever and searchable.', href: '#/archive', group: 'Your record' },
+    { id: 'atlas', icon: 'map', title: 'Knowledge Atlas', blurb: 'What you actually know, by domain, over time.', href: '#/atlas', group: 'Your record' },
   ],
   plans: [
     { id: 'lifetime', name: 'Founding Member', price: '$79.99', tag: 'Lifetime · first 90 days only', accent: '#FF5C5C', checkout: 'https://tidbits.lemonsqueezy.com/checkout/buy/e8aee436-dc74-4282-b1be-51c5bd522087' },
-    { id: 'annual',   name: 'Tidbits Club',    price: '$29.99', tag: 'per year · best value',        accent: '#2D5BFF', checkout: 'https://tidbits.lemonsqueezy.com/checkout/buy/305f4620-1ff3-41f6-b01b-2f91b45d144a' },
-    { id: 'monthly',  name: 'Tidbits Club',    price: '$3.99',  tag: 'per month',                    accent: '#2D5BFF', checkout: 'https://tidbits.lemonsqueezy.com/checkout/buy/74455f45-b5c7-430b-aee2-574888769189' },
+    { id: 'annual',   name: 'Yearly',          price: '$29.99', tag: 'per year · best value',        accent: '#2D5BFF', checkout: 'https://tidbits.lemonsqueezy.com/checkout/buy/305f4620-1ff3-41f6-b01b-2f91b45d144a' },
+    { id: 'monthly',  name: 'Monthly',         price: '$3.99',  tag: 'per month',                    accent: '#2D5BFF', checkout: 'https://tidbits.lemonsqueezy.com/checkout/buy/74455f45-b5c7-430b-aee2-574888769189' },
   ],
 };
 
@@ -332,8 +335,12 @@ export const Store = {
 // stays framework-free of any single game-mode's UI concerns.
 export function answerTextOf(q) {
   if (!q) return '';
-  if (q.options && q.correctIndex != null) return q.options[q.correctIndex];
   if (q.closest) { const n = Math.round(q.closest.answer); return q.closest.unit ? `${n} ${q.closest.unit}` : String(n); }
+  if (q.accepted) return q.accepted[0] || '';
+  if (q.ordering) return q.ordering.join(' → ');
+  if (q.matching) return q.matching.keys.map((k, i) => `${k} = ${q.matching.values[i]}`).join(', ');
+  if (q.enumerate) return q.enumerate.groups.map((g) => g[0]).join(', ');
+  if (q.options && q.correctIndex != null) return q.options[q.correctIndex] ?? '';
   return '';
 }
 

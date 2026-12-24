@@ -101,10 +101,11 @@ duo-device-testing for the options.
 - [x] Release notes drafted: `docs/release-notes/1.10.1.md`
 - [ ] Another session's pull requests #41, #42, #44-#47 merged or left out
       (theirs to merge; do not push to them)
-- [ ] Challenge "Play" starts a Classic round (Xcode Game Progress Manager, iPad)
-- [ ] Owner: challenge, activity, and weekly board in 1.10.1 or later (ask after
-      the test); if in, move the weekly reset to Monday and add them with
-      `tools/gc_submit.py`
+- [x] Owner (2026-12-24): the challenge, activity, and weekly board wait for a
+      later version. 1.10.1 submits the 2 boards and 9 achievements only
+- [ ] Later version: test "Play" (needs a person at Xcode: File > New > GameKit
+      bundle, then Debug > GameKit > Manage Game Progress), move the weekly
+      reset to Monday, then `tools/gc_submit.py`
 - [ ] Main on real devices after those merges: iPad, iPhone 12, Apple TV, Mac,
       Pixel, Android TV, Windows box, web
 - [ ] Apple TV and Mac versions have Game Center switched on (check once the

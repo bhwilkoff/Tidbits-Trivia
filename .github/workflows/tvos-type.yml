@@ -1,0 +1,25 @@
+# The TV type floor reads Swift as text, so it needs no Mac. It was a step of the Apple job.
+name: TV type floor
+
+on:
+  push:
+    branches: [main]
+    paths: ['TidbitsTrivia/tvOS/**', 'tools/test_tvos_type.py', '.github/workflows/tvos-type.yml']
+  pull_request:
+    paths: ['TidbitsTrivia/tvOS/**', 'tools/test_tvos_type.py', '.github/workflows/tvos-type.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tvos-type-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  type:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/test_tvos_type.py

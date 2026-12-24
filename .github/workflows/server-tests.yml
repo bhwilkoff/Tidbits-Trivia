@@ -1,0 +1,62 @@
+# The code nobody's device runs: the purchase webhook, the database rules, the hourly
+# boards, and the cron's Daily picker.
+name: Server tests
+
+on:
+  pull_request:
+    paths:
+      - 'workers/**'
+      - 'database.rules.json'
+      - 'tools/aggregate_*.py'
+      - 'tools/test_aggregators.py'
+      - 'tools/send_reminders.py'
+      - 'tools/test_send_reminders.py'
+      - 'tools/test_database_rules.mjs'
+      - 'tools/daily-parity/**'
+      - 'js/engine.js'
+      - 'assets/corpus.json'
+      - '.github/workflows/server-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'workers/**'
+      - 'database.rules.json'
+      - 'tools/aggregate_*.py'
+      - 'tools/test_aggregators.py'
+      - 'tools/send_reminders.py'
+      - 'tools/test_send_reminders.py'
+      - 'tools/test_database_rules.mjs'
+      - 'tools/daily-parity/**'
+      - 'js/engine.js'
+      - 'assets/corpus.json'
+      - '.github/workflows/server-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - name: Purchase webhook
+        run: cd workers/tidbits-auth && npm test
+      - name: Hourly boards
+        run: python3 tools/test_aggregators.py
+      - name: Reminders
+        run: python3 tools/test_send_reminders.py
+      - name: The cron picks the same Daily as the web
+        run: |
+          cp js/engine.js "$RUNNER_TEMP/engine.mjs"
+          node tools/daily-parity/web_pick.mjs "$RUNNER_TEMP/engine.mjs" assets/corpus.json "$RUNNER_TEMP/web.txt"
+          python3 tools/daily-parity/cron_pick.py assets/corpus.json "$RUNNER_TEMP/cron.txt"
+          diff "$RUNNER_TEMP/web.txt" "$RUNNER_TEMP/cron.txt"
+      - name: Database rules
+        run: >-
+          npx --yes firebase-tools@14 emulators:exec --only database --project demo-tidbits
+          'node --test tools/test_database_rules.mjs'

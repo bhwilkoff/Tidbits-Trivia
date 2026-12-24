@@ -57,23 +57,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with: { fetch-depth: 2 }
+        with: { fetch-depth: 0 }
 
       # sw.js serves the shell CACHE-FIRST, so a changed stylesheet or script is
       # invisible to anyone who has ever loaded the site until CACHE is bumped —
       # the deploy goes green and users keep the old file. That is how the >=720px
       # header-alignment fix "deployed" and changed nothing on screen.
       - name: Shell changed => sw.js CACHE must be bumped
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          git rev-parse HEAD~1 >/dev/null 2>&1 || { echo "no parent commit; skipping"; exit 0; }
+          # The whole push, not only its last commit; a manual run has no `before`.
+          base=$BEFORE
+          git cat-file -e "${base:-none}^{commit}" 2>/dev/null || base=HEAD~1
+          git rev-parse "$base" >/dev/null 2>&1 || { echo "no parent commit; skipping"; exit 0; }
           shell_files=$(sed -n "/^const SHELL/,/];/p" sw.js | grep -oE "[A-Za-z0-9_./-]+\.(css|js|json|html)" | sort -u)
-          changed=$(git diff --name-only HEAD~1 HEAD)
+          changed=$(git diff --name-only "$base" HEAD)
           hits=""
           for f in $shell_files; do
             # whole paths: press/index.html is not the shell's index.html
             if grep -qxF "$f" <<<"$changed"; then hits="$hits $f"; fi
           done
-          if [ -n "$hits" ] && ! git diff HEAD~1 HEAD -- sw.js | grep -q "^+const CACHE"; then
+          if [ -n "$hits" ] && ! git diff "$base" HEAD -- sw.js | grep -q "^+const CACHE"; then
             echo "::error::Shell file(s) changed without bumping CACHE in sw.js:$hits — cached clients will keep the OLD copy. Bump 'const CACHE' in sw.js."
             exit 1
           fi

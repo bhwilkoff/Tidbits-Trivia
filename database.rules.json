@@ -90,13 +90,13 @@
     "players": {
       "$key": {
         ".read": "auth != null",
-        ".write": "auth != null && (auth.uid === $key || (auth.token.email_verified === true && root.child('emailOwners').child($key).val() === auth.token.email))",
+        ".write": "auth != null && (auth.uid === $key || (auth.token.email_verified === true && $key.matches(/^[0-9a-f]{64}$/) && root.child('emailOwners').child($key).val() === auth.token.email))",
         ".validate": "newData.hasChildren(['name','createdAt'])"
       }
     },
     "emailOwners": {
       "$key": {
-        ".write": "auth != null && auth.token.email_verified === true && ((newData.exists() && newData.val() === auth.token.email && (!data.exists() || data.val() === auth.token.email)) || (!newData.exists() && data.val() === auth.token.email))"
+        ".write": "auth != null && auth.token.email_verified === true && ((newData.exists() && $key.matches(/^[0-9a-f]{64}$/) && newData.val() === auth.token.email && (!data.exists() || data.val() === auth.token.email)) || (!newData.exists() && data.val() === auth.token.email))"
       }
     },
     "dailyBoard": {
@@ -104,14 +104,14 @@
       "$day": {
         "$uid": {
           ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.hasChildren(['name','score','correct','marks','at']) && newData.child('marks').isString() && newData.child('marks').val().length === 7 && newData.child('correct').isNumber() && newData.child('correct').val() >= 0 && newData.child('correct').val() <= 7"
+          ".validate": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['name','score','correct','marks','at']) && newData.child('name').isString() && newData.child('name').val().length <= 64 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 2800 && newData.child('marks').isString() && newData.child('marks').val().length === 7 && newData.child('correct').isNumber() && newData.child('correct').val() >= 0 && newData.child('correct').val() <= 7"
         }
       }
     },
     "dailyLog": {
       "$key": {
-        ".read": "auth != null && (auth.uid === $key || (auth.token.email_verified === true && root.child('emailOwners').child($key).val() === auth.token.email))",
-        ".write": "auth != null && (auth.uid === $key || (auth.token.email_verified === true && root.child('emailOwners').child($key).val() === auth.token.email))"
+        ".read": "auth != null && (auth.uid === $key || (auth.token.email_verified === true && $key.matches(/^[0-9a-f]{64}$/) && root.child('emailOwners').child($key).val() === auth.token.email))",
+        ".write": "auth != null && (auth.uid === $key || (auth.token.email_verified === true && $key.matches(/^[0-9a-f]{64}$/) && root.child('emailOwners').child($key).val() === auth.token.email))"
       }
     },
     "playersPrivate": {
@@ -138,7 +138,7 @@
         "$venue": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
-            ".validate": "newData.hasChildren(['name','score'])"
+            ".validate": "newData.hasChildren(['name','score']) && newData.child('name').isString() && newData.child('name').val().length <= 64 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 10000000 && (!newData.child('nights').exists() || newData.child('nights').isNumber())"
           }
         }
       }
@@ -165,7 +165,7 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$duelId": {
-          ".write": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.child('from').val() === auth.uid) || (auth.uid === $uid && !newData.exists()))",
           ".validate": "newData.hasChildren(['from','at'])"
         }
       }

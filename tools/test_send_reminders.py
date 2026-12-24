@@ -24,8 +24,9 @@ DAY = 86400
 
 
 class Fake:
-    def __init__(self, tokens, dead):
+    def __init__(self, tokens, dead, refuse=None):
         self.db = {"pushTokens": tokens}
+        self.refuse = refuse   # (status, body) for every send: our key or payload is wrong
         self.dead = set(dead)
         self.sends = []
 
@@ -36,6 +37,8 @@ class Fake:
         if u.hostname == "fcm.googleapis.com":
             token = json.loads(req.data)["message"]["token"]
             self.sends.append(token)
+            if self.refuse:
+                raise urllib.error.HTTPError(req.full_url, self.refuse[0], "no", {}, io.BytesIO(self.refuse[1]))
             if token in self.dead:
                 raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(
                     b'{"error":{"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}'))
@@ -99,6 +102,21 @@ def main():
 
     # A token that works clears its record.
     assert not (fake.db.get("pushFailures") or {}).get("gone"), fake.db.get("pushFailures")
+    # Our fault (bad key, bad payload): the run goes red, and no device is written off.
+    for status, body in ((403, b"{}"), (400, b'{"error":{"status":"INVALID_ARGUMENT","message":"Invalid value at message"}}')):
+        fake = Fake({"a": {"android": "one"}}, dead=(), refuse=(status, body))
+        try:
+            run(fake, t0)
+        except SystemExit as e:
+            assert "android" in str(e), e
+        else:
+            raise AssertionError(f"every send answered {status} and the run stayed green")
+        record = (fake.db.get("pushFailures") or {}).get("a", {}).get("android")
+        assert not (record and record["permanent"]), record
+    # A busy push service is not our fault: with one device to send to, it must not go red.
+    fake = Fake({"a": {"android": "one"}}, dead=(), refuse=(503, b"{}"))
+    run(fake, t0)
+    assert fake.db["pushFailures"]["a"]["android"]["reason"] == "fcm 503"
     print("send_reminders: a failed token waits 1, 7, 30 days, stops at the cap, and a new token reopens it")
 
 

@@ -61,7 +61,9 @@ export async function writeEntitlement(env, key, decision) {
   const base = `${env.FIREBASE_DB_URL.replace(/\/$/, '')}/entitlements/${key}.json?access_token=${token}`;
 
   const getResp = await fetch(base);
-  const existing = getResp.ok ? await getResp.json() : null;
+  // A failed read is not "no record": merging onto null would erase a lifetime grant.
+  if (!getResp.ok) throw new Error(`rtdb read ${getResp.status}`);
+  const existing = await getResp.json();
 
   const merged = applyDecision(existing, decision, Date.now());
   const putResp = await fetch(base, {

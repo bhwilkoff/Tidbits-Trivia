@@ -81,6 +81,7 @@ struct LiveRemoteTests {
         for i in 1...RemoteGate.tries {
             #expect(!gate.admits(cmd(i, "next", "00000\(i)"), pin: "123456", lastExecutedID: 0, now: start))
         }
+        #expect(!gate.admits(cmd(999, "next", ""), pin: "", lastExecutedID: 0, now: start.addingTimeInterval(1)))   // remote switched off
         #expect(!gate.admits(cmd(9, "next"), pin: "123456", lastExecutedID: 0, now: start.addingTimeInterval(59)))
         // The refused press stays refused; the next one runs.
         #expect(!gate.admits(cmd(9, "next"), pin: "123456", lastExecutedID: 0, now: start.addingTimeInterval(61)))

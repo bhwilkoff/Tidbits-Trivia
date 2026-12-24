@@ -76,6 +76,7 @@ public class LiveRemoteTest
         var start = new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc);
         for (int i = 1; i <= RemoteGate.Tries; i++)
             Assert.False(gate.Admits(Cmd(i, "next", $"00000{i}"), "123456", 0, start));
+        Assert.False(gate.Admits(Cmd(999, "next", ""), "", 0, start.AddSeconds(1)));   // remote switched off
         Assert.False(gate.Admits(Cmd(9, "next"), "123456", 0, start.AddSeconds(59)));
         // The refused press stays refused; the next one runs.
         Assert.False(gate.Admits(Cmd(9, "next"), "123456", 0, start.AddSeconds(61)));

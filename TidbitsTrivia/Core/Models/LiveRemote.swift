@@ -42,7 +42,7 @@ struct RemoteGate {
     mutating func admits(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> Bool {
         if now < restingUntil, !paired.contains(cmd.from ?? "") {
             // Refused for good: a dropped stream must not run it once the rest is over.
-            if cmd.pin == pin { refusedID = max(refusedID, cmd.id) }
+            if !pin.isEmpty, cmd.pin == pin { refusedID = max(refusedID, cmd.id) }
             return false
         }
         if !pin.isEmpty, cmd.pin != pin {

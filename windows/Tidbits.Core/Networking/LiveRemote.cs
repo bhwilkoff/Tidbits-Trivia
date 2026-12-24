@@ -38,7 +38,7 @@ public sealed class RemoteGate
         if (now < _restingUntil && !_paired.Contains(cmd.From ?? ""))
         {
             // Refused for good: a dropped stream must not run it once the rest is over.
-            if (cmd.Pin == pin) _refusedId = Math.Max(_refusedId, cmd.Id);
+            if (!string.IsNullOrEmpty(pin) && cmd.Pin == pin) _refusedId = Math.Max(_refusedId, cmd.Id);
             return false;
         }
         if (!string.IsNullOrEmpty(pin) && cmd.Pin != pin)

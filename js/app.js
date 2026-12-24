@@ -39,11 +39,39 @@ function currentTab() {
 }
 window.addEventListener('hashchange', render);
 
+// The app routes on the hash, so the skip link moves focus itself.
+document.querySelector('.skip-link')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const target = app.querySelector('main') || app;
+  target.tabIndex = -1;
+  target.focus();
+});
+
+// One polite region outside #app: a re-render replaces everything inside it.
+function announce(text) {
+  const region = document.getElementById('sr-live');
+  if (!region) return;
+  region.textContent = '';
+  setTimeout(() => { region.textContent = text; }, 50);
+}
+
+// Toggles are drawn with .on / .sel; say the same thing to a screen reader.
+const TOGGLES = '[data-astatus],[data-adomain],[data-cmode],[data-ccat],[data-preset],[data-mkey],[data-stake],[data-lw-tile]';
+function markPressed(root) {
+  root.querySelectorAll(TOGGLES).forEach((b) => {
+    const on = String(b.classList.contains('on') || b.classList.contains('sel'));
+    if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
+  });
+}
+new MutationObserver(() => markPressed(document.body))
+  .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+
 // L2: sync the daily log across devices when signed in — done-today + the archive follow
 // the identity. pushLocal on sign-in so anon plays aren't lost; then pull the union.
 async function syncDailyLog(pushLocal = false) {
   if (!Identity.signedIn) return;
   const remote = await Identity.fetchDailyLog();   // read first — the account is authoritative
+  if (!remote) return;
   // Push only days the account doesn't already have — an established daily score is never
   // overwritten, so replaying a day while logged out can't beat it.
   if (pushLocal) { for (const [day, score] of Object.entries(Store.allDaily())) { if (remote[day] == null) Identity.syncDailyScore(day, score); } }
@@ -236,7 +264,7 @@ function viewProfile() {
   return `${back}
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 18px">
       <button data-shuffle aria-label="Shuffle your avatar color" title="Shuffle your color" style="width:5.5rem;height:5.5rem;border-radius:999px;background:hsl(${hue} 55% 72%);border:3px solid var(--color-border);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:2rem;color:var(--ink-fixed);cursor:pointer;padding:0">${h(initialsOf(p.name))}</button>
-      <button data-rename aria-label="Rename: ${h(p.name)}" style="background:none;border:none;cursor:pointer;font:inherit;font-size:1.6rem;font-weight:900;color:var(--color-ink)">${h(p.name)} <span aria-hidden="true" style="font-size:1rem">✎</span></button>
+      <button data-rename aria-label="Rename: ${h(p.name)}" style="background:none;border:none;cursor:pointer;font:inherit;font-size:1.6rem;font-weight:900;color:var(--color-ink);min-height:44px;padding:4px 10px">${h(p.name)} <span aria-hidden="true" style="font-size:1rem">✎</span></button>
       <div class="muted" style="font-size:.75rem">Tap your avatar to shuffle its color</div>
     </div>
     ${line('TIDBITS RATING', r.provisional ? `Provisional · ${r.games}/15 games` : `${r.games} games rated`, Math.round(r.value))}
@@ -278,11 +306,17 @@ function bindProfile() {
     catch (e) { console.error('[identity] sign-out error', e); alert('Sign-out didn’t complete. Please try again.'); }
   });
   app.querySelector('[data-delete-account]')?.addEventListener('click', async (ev) => {
-    if (!confirm('Delete your account?\n\nYour profile, rating, streak, saved records and leaderboard entries are permanently removed. This cannot be undone.')) return;
     const btn = ev.currentTarget;
-    btn.disabled = true; btn.textContent = 'Deleting…';
-    const ok = await Identity.deleteAccount();
-    Entitlement.clearOnSignOut();
+    btn.disabled = true;
+    // The sign-in window has to open straight from this tap, or the browser blocks it, so
+    // the question comes after it.
+    const ok = await Identity.deleteAccount(() => {
+      const sure = confirm('Delete your account?\n\nYour profile, rating, streak, saved records and leaderboard entries are permanently removed. This cannot be undone.');
+      if (sure) btn.textContent = 'Deleting…';
+      return sure;
+    });
+    if (ok === null) { btn.disabled = false; return; }
+    if (ok) Entitlement.clearOnSignOut();   // a refused delete leaves a member signed in, and a member
     render();
     // A failed delete must SAY so — a silent no-op is the thing App Review rejects.
     if (!ok) alert(Identity.deleteError || 'Couldn’t delete your account. Please try again.');
@@ -1775,7 +1809,7 @@ async function loadLeaderboard() {
         `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--color-surface);${f.me ? 'outline:2px solid var(--color-accent);outline-offset:-2px' : ''}">
            <span style="font-weight:900;min-width:1.75rem;color:var(--color-ink-soft)">${i + 1}</span>
            <span style="flex:1;font-weight:700">${e(f.name)}</span>
-           ${f.uid ? `<button data-challenge="${e(f.uid)}" data-cname="${e(f.name)}" style="padding:4px 12px;font-weight:800;border:2px solid var(--color-accent);border-radius:9px;background:transparent;color:var(--color-blue-text);cursor:pointer;font-size:.85em">Duel</button>` : ''}
+           ${f.uid ? `<button data-challenge="${e(f.uid)}" data-cname="${e(f.name)}" class="btn-small" aria-label="Duel ${e(f.name)}">Duel</button>` : ''}
            <span style="font-weight:900;font-variant-numeric:tabular-nums">${f.score === null ? '—' : f.score | 0}</span></div>`).join('') + `</div>`;
     }
     html += `<h2 class="section-header">${e(seasonDisplay(season))} · Overall</h2>${table(overall)}`;
@@ -1837,7 +1871,7 @@ async function loadDuels() {
   const statusOf = (d) => {
     if (d.myDone && d.oppDone) {
       const res = d.myScore > d.oppScore ? `<b style="color:var(--color-coral-text)">Won ${d.myScore}–${d.oppScore}</b>` : d.myScore < d.oppScore ? `Lost ${d.myScore}–${d.oppScore}` : `Tied ${d.myScore}–${d.oppScore}`;
-      return `${res}${d.oppUid ? ` <button data-rematch="${e(d.oppUid)}" data-rname="${e(d.oppName)}" style="margin-left:8px;padding:4px 12px;font-weight:800;border:2px solid var(--color-accent);border-radius:9px;background:transparent;color:var(--color-blue-text);cursor:pointer;font-size:.85em">Rematch</button>` : ''}`;
+      return `${res}${d.oppUid ? ` <button data-rematch="${e(d.oppUid)}" data-rname="${e(d.oppName)}" class="btn-small" aria-label="Rematch ${e(d.oppName)}" style="margin-left:8px">Rematch</button>` : ''}`;
     }
     if (d.myDone) return `<span class="muted">Waiting on ${e(d.oppName)}</span>`;
     return `<button data-duel-play="${e(d.id)}" class="btn btn-primary" style="padding:6px 14px">Your turn</button>`;
@@ -2658,8 +2692,9 @@ function renderGame() {
   // session's local (resumed-slice) index.
   const progress = game.mode.id === 'marathon' ? `${game._marathonOffset + game.index + 1} / ${game._marathonOffset + game.questions.length}`
     : fixedCount ? `${game.index + 1} / ${game.questions.length}` : `#${game.index + 1}`;
+  const focused = focusKey(document.activeElement);
   app.innerHTML = `
-    <div class="game two-col">
+    <main class="game two-col">
       <div class="hud">
         <button class="x" data-quit aria-label="Quit game">✕</button>
         <span class="pill streak ${game.streak >= 2 ? 'hot' : ''}">${ICON.flame} ${game.streak}</span>
@@ -2688,12 +2723,12 @@ function renderGame() {
         </div>
       </div>
       ${game.phase === 'reveal' ? `<button class="btn btn-ink btn-full" data-next>${isLast() ? 'See Results' : 'Next'}</button>` : ''}
-    </div>`;
+    </main>`;
   $('[data-quit]').addEventListener('click', quitGame);
   if (game.phase === 'playing' && !lockAnswers) app.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => game.submit(+b.dataset.opt)));
   app.querySelectorAll('[data-stake]').forEach((b) => b.addEventListener('click', () => game.setStake(+b.dataset.stake)));
   const slider = $('#closest-slider');
-  if (slider) slider.addEventListener('input', () => { game.setGuess(+slider.value); const v = $('#closest-val'); if (v) v.textContent = closestFmtVal(+slider.value, game.current.closest); });
+  if (slider) slider.addEventListener('input', () => { game.setGuess(+slider.value); const v = $('#closest-val'); if (v) v.textContent = closestFmtVal(+slider.value, game.current.closest); slider.setAttribute('aria-valuetext', closestFmtVal(+slider.value, game.current.closest)); });
   const lock = $('[data-lock]'); if (lock) lock.addEventListener('click', () => game.submitGuess());
   app.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => game.moveOrderItem(+b.dataset.i, b.dataset.move === 'up')));
   const sub = $('[data-submit-order]'); if (sub) sub.addEventListener('click', () => game.submitOrder());
@@ -2709,6 +2744,40 @@ function renderGame() {
   const ed = $('[data-done-enum]'); if (ed) ed.addEventListener('click', () => game.finishEnum());
   if (game.phase === 'reveal') $('[data-next]').addEventListener('click', () => game.advance());
   updateClock();
+  restoreFocus(q, focused);
+}
+
+// Each render replaces the buttons, which would drop a keyboard player to the top of the page.
+const FOCUS_ATTRS = ['data-opt', 'data-stake', 'data-move', 'data-mkey', 'data-mval', 'data-quit', 'data-next'];
+function focusKey(el) {
+  if (!el || !app.contains(el)) return null;
+  const attr = FOCUS_ATTRS.find((a) => el.hasAttribute(a));
+  if (!attr) return el.id ? `#${el.id}` : null;
+  const row = el.hasAttribute('data-i') ? `[data-i="${el.getAttribute('data-i')}"]` : '';
+  return `[${attr}="${el.getAttribute(attr)}"]${row}`;
+}
+let shownQuestion = null, saidReveal = null;
+function restoreFocus(q, key) {
+  const next = game.phase === 'reveal' && app.querySelector('[data-next]');
+  const fresh = shownQuestion !== q;
+  shownQuestion = q;
+  if (next) {
+    if (saidReveal !== q) {
+      saidReveal = q;
+      const right = q.options?.[q.correctIndex];
+      announce(`${game.answered.at(-1)?.correct ? 'Correct.' : 'Now you know.'}${right ? ` The answer is ${right}.` : ''}`);
+      next.focus({ preventScroll: true });
+    } else if (key) app.querySelector(key)?.focus({ preventScroll: true });
+    return;
+  }
+  if (app.contains(document.activeElement) && document.activeElement !== app) return;   // a text field took it
+  // A used-up choice is disabled after the render; stay in the same group.
+  const group = key?.startsWith('[') ? `${key.slice(0, key.indexOf('='))}]` : null;
+  const same = !fresh && key && (app.querySelector(`${key}:not([disabled])`) || (group && app.querySelector(`${group}:not([disabled])`)));
+  const target = same || app.querySelector('.qprompt');
+  if (!target) return;
+  if (!same) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
 }
 function isLast() { return game.mode.id !== 'timeAttack' && game.mode.id !== 'survival' && game.index + 1 >= game.questions.length; }
 
@@ -2724,7 +2793,7 @@ function enumeratePanel(spec) {
   const chips = (game.enumNamed || []).map((n) => `<span class="enum-chip">${h(n)}</span>`).join('');
   return `<div class="enum-wrap">
     <div class="enum-head"><span class="enum-count">${game.enumFilled.size} / ${spec.groups.length}</span>${live ? '<button class="enum-done" data-done-enum>Done</button>' : ''}</div>
-    ${live ? `<div class="type-wrap"><input id="enum-input" class="type-input${game.enumLastHit ? ' enum-hit' : ''}" type="text" placeholder="Name one…" autocomplete="off" autocapitalize="words"><button class="btn type-submit" data-submit-enum>Add</button></div>` : ''}
+    ${live ? `<div class="type-wrap"><input id="enum-input" aria-label="Name one" class="type-input${game.enumLastHit ? ' enum-hit' : ''}" type="text" placeholder="Name one…" autocomplete="off" autocapitalize="words"><button class="btn type-submit" data-submit-enum>Add</button></div>` : ''}
     ${chips ? `<div class="enum-grid">${chips}</div>` : ''}
   </div>`;
 }
@@ -2732,7 +2801,7 @@ function enumeratePanel(spec) {
 function typeAnswerPanel() {
   const live = game.phase === 'playing';
   return `<div class="type-wrap">
-    <input id="type-input" class="type-input" type="text" placeholder="Type your answer…" autocomplete="off" autocapitalize="words" value="${h(game.typedText || '')}" ${live ? '' : 'disabled'}>
+    <input id="type-input" aria-label="Your answer" class="type-input" type="text" placeholder="Type your answer…" autocomplete="off" autocapitalize="words" value="${h(game.typedText || '')}" ${live ? '' : 'disabled'}>
     ${live ? '<button class="btn btn-full type-submit" data-submit-type>Submit</button>' : ''}
   </div>`;
 }
@@ -2765,7 +2834,7 @@ function closestPanel(s) {
   const live = game.phase === 'playing';
   return `<div class="card closest-card">
     <div class="closest-val" id="closest-val">${h(closestFmtVal(game.currentGuess, s))}</div>
-    <input type="range" id="closest-slider" min="${s.min}" max="${s.max}" step="${s.step}" value="${game.currentGuess}" ${live ? '' : 'disabled'}>
+    <input type="range" id="closest-slider" aria-label="Your guess" aria-valuetext="${h(closestFmtVal(game.currentGuess, s))}" min="${s.min}" max="${s.max}" step="${s.step}" value="${game.currentGuess}" ${live ? '' : 'disabled'}>
     <div class="closest-ends muted"><span>${h(closestFmtVal(s.min, s))}</span><span>${h(closestFmtVal(s.max, s))}</span></div>
     ${live ? '<button class="btn btn-full closest-lock" data-lock>Lock In</button>' : ''}
   </div>`;
@@ -3374,6 +3443,7 @@ async function shareResult(s, grid) {
 }
 function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  announce(msg);
   setTimeout(() => t.remove(), 1800);
 }
 
@@ -3599,7 +3669,9 @@ function drawHost() {
       const wrong = NH.revealed && chosen && !correct;
       const cls = ['nh-opt', chosen ? 'chosen' : '', correct ? 'correct' : '', wrong ? 'wrong' : ''].join(' ');
       const dis = (!NH.hostPlays || NH.revealed || NH.hostChoice != null) ? 'disabled' : '';
-      return `<button class="${cls}" data-nhopt="${i}" ${dis}><span class="nh-optn">${i + 1}</span>${h(o)}</button>`;
+      const mark = correct ? '<span class="opt-mark" aria-hidden="true">✓</span><span class="sr-only">, the right answer</span>'
+        : wrong ? '<span class="opt-mark" aria-hidden="true">✕</span><span class="sr-only">, your answer</span>' : '';
+      return `<button class="${cls}" data-nhopt="${i}" ${dis}><span class="nh-optn">${i + 1}</span>${h(o)}${mark}</button>`;
     }).join('');
     body = `<div class="nh-opts">${opts}</div>`;
   } else {

@@ -1,8 +1,10 @@
 // Tidbits service worker — offline app shell + corpus, with fresh updates.
 // Bump CACHE on every deploy that changes shell/code so the SW re-installs.
-const CACHE = 'tidbits-v146';
+const CACHE = 'tidbits-v148';
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'js/theme.js',
+  'js/bots.js', 'js/duels.js', 'js/entitlement.js', 'js/firebase.js', 'js/firebase-config.js',
+  'js/live.js', 'js/liverecap.js', 'js/push.js',
   'js/app.js',
   'js/quiz.js',
   'js/quizstore.js', 'js/api.js', 'js/engine.js', 'js/store.js', 'js/identity.js',
@@ -30,10 +32,17 @@ self.addEventListener('fetch', (e) => {
   if (dynamic && url.origin === location.origin) {
     e.respondWith(
       fetch(e.request).then((resp) => {
-        const copy = resp.clone();
-        caches.open(CACHE).then((c) => c.put(e.request, copy));
+        // A 404 or 503 during a deploy must not replace the good offline copy.
+        if (resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
         return resp;
-      }).catch(() => caches.match(e.request).then((hit) => hit || caches.match('index.html')))
+      }).catch(() => caches.match(e.request).then((hit) => {
+        // HTML stands in for a page only: served as a module it fails the whole import graph.
+        if (hit) return hit;
+        return e.request.mode === 'navigate' ? caches.match('index.html') : Response.error();
+      }))
     );
     return;
   }

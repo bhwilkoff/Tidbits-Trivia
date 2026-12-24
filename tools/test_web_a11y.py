@@ -62,6 +62,20 @@ def check_delete(page):
     assert page.evaluate("window.steps") == ["sign-in", "confirm"], page.evaluate("window.steps")
     expect(button).to_be_enabled()
 
+    # A cancelled sign-in window deletes nothing, so it must not take Club away either.
+    page.evaluate("""async () => {
+        const { FirebaseNet } = await import('/js/firebase.js');
+        const { Entitlement } = await import('/js/entitlement.js');
+        window.alert = () => {};
+        window.steps = [];
+        FirebaseNet.reauthenticate = async () => { window.steps.push('sign-in'); throw new Error('closed'); };
+        Entitlement._set(true);
+    }""")
+    page.locator("[data-delete-account]").click()
+    page.wait_for_timeout(200)
+    after = page.evaluate("[window.steps, localStorage.getItem('tidbits.entitlement.isClub')]")
+    assert after == [["sign-in"], "1"], f"a cancelled deletion left {after}"
+
 
 def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))

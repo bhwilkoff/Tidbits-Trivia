@@ -316,7 +316,7 @@ function bindProfile() {
       return sure;
     });
     if (ok === null) { btn.disabled = false; return; }
-    Entitlement.clearOnSignOut();
+    if (ok) Entitlement.clearOnSignOut();   // a refused delete leaves a member signed in, and a member
     render();
     // A failed delete must SAY so — a silent no-op is the thing App Review rejects.
     if (!ok) alert(Identity.deleteError || 'Couldn’t delete your account. Please try again.');

@@ -189,6 +189,8 @@ export const Identity = {
     if (!res.email) {                                            // no email (rare) — uid-keyed fallback
       this.profileId = res.uid;
       await FirebaseNet.saveProfile(res.uid, local);
+      writePending(readPending().filter((d) => d.key && d.key === res.uid));   // the rest is counted in `local`
+      this._loaded = true;
       this._watch(res.uid);
       this._save(); this._emit();
       return false;

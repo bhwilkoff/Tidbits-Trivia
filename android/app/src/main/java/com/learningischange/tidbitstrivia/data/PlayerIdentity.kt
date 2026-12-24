@@ -303,13 +303,13 @@ object PlayerIdentity {
      *  AUTH uid (like standings). Free — sign-in not required. `marks` is the 7-char hit
      *  string, aligned to the shared pickDaily order by the caller (which has the answers),
      *  so per-question accuracy is comparable across players. */
-    fun submitDailyBoard(marks: String, score: Int, correct: Int, ms: Long) {
+    fun submitDailyBoard(day: String, marks: String, score: Int, correct: Int, ms: Long) {
         val name = profile?.name ?: "Player"
         val seed = profile?.avatarSeed ?: ""
         scope.launch {
             val uid = FirebaseNet.uid() ?: return@launch
             runCatching {
-                FirebaseNet.setDailyBoard(dayKey(), uid, mapOf(
+                FirebaseNet.setDailyBoard(day, uid, mapOf(
                     "name" to name, "avatarSeed" to seed,
                     "score" to score.toLong(), "correct" to correct.toLong(),
                     "marks" to marks, "ms" to ms, "at" to System.currentTimeMillis()))

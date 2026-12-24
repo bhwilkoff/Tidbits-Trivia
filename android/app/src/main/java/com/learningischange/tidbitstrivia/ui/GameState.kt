@@ -640,6 +640,7 @@ class GameState(
         phase = GamePhase.FINISHED
         if (!recorded) {
             recorded = true
+            if (answered.isEmpty() && skipped.isNotEmpty() && mode != Mode.DAILY) return   // every picture skipped: no game to record
             // Marathon writes NO GameRecord/miss/seen-story/identity update — a single
             // session's slice of a multi-session run would misreport lifetime stats
             // (deliberate; mirrors the Apple/web reference). It writes its own permanent
@@ -658,7 +659,7 @@ class GameState(
                     val correctById = answered.associate { it.q.id to it.correct }
                     val marks = qids.joinToString("") { if (correctById[it] == true) "1" else "0" }
                     val ms = (answered.sumOf { it.taken } * 1000).toLong()
-                    com.learningischange.tidbitstrivia.data.PlayerIdentity.submitDailyBoard(marks, score, correctCount, ms)
+                    com.learningischange.tidbitstrivia.data.PlayerIdentity.submitDailyBoard(dk, marks, score, correctCount, ms)
                 }
             }
             // Only TODAY'S daily feeds the streak — archive catch-ups don't (R-DAILY-1).

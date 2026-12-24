@@ -82,7 +82,22 @@ struct LiveRemoteTests {
             #expect(!gate.admits(cmd(i, "next", "00000\(i)"), pin: "123456", lastExecutedID: 0, now: start))
         }
         #expect(!gate.admits(cmd(9, "next"), pin: "123456", lastExecutedID: 0, now: start.addingTimeInterval(59)))
-        #expect(gate.admits(cmd(9, "next"), pin: "123456", lastExecutedID: 0, now: start.addingTimeInterval(61)))
+        // The refused press stays refused; the next one runs.
+        #expect(!gate.admits(cmd(9, "next"), pin: "123456", lastExecutedID: 0, now: start.addingTimeInterval(61)))
+        #expect(gate.admits(cmd(10, "next"), pin: "123456", lastExecutedID: 0, now: start.addingTimeInterval(62)))
+    }
+
+    @Test("someone else's wrong PINs do not stop a phone that is already paired")
+    func gateKeepsPairedPhone() {
+        var gate = RemoteGate()
+        let now = Date(timeIntervalSince1970: 1_000)
+        func host(_ id: Int) -> RemoteCommand { RemoteCommand(id: id, verb: "next", pin: "123456", from: "host") }
+        #expect(gate.admits(host(1), pin: "123456", lastExecutedID: 0, now: now))
+        for i in 1...RemoteGate.tries {
+            #expect(!gate.admits(RemoteCommand(id: i, verb: "next", pin: "00000\(i)", from: "guest"), pin: "123456", lastExecutedID: 1, now: now))
+        }
+        #expect(!gate.admits(RemoteCommand(id: 2, verb: "next", pin: "123456", from: "guest"), pin: "123456", lastExecutedID: 1, now: now))
+        #expect(gate.admits(host(3), pin: "123456", lastExecutedID: 1, now: now))
     }
 
     @Test("a host who mistypes, or whose stream re-reads one bad command, is not locked out")

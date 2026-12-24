@@ -77,7 +77,21 @@ public class LiveRemoteTest
         for (int i = 1; i <= RemoteGate.Tries; i++)
             Assert.False(gate.Admits(Cmd(i, "next", $"00000{i}"), "123456", 0, start));
         Assert.False(gate.Admits(Cmd(9, "next"), "123456", 0, start.AddSeconds(59)));
-        Assert.True(gate.Admits(Cmd(9, "next"), "123456", 0, start.AddSeconds(61)));
+        // The refused press stays refused; the next one runs.
+        Assert.False(gate.Admits(Cmd(9, "next"), "123456", 0, start.AddSeconds(61)));
+        Assert.True(gate.Admits(Cmd(10, "next"), "123456", 0, start.AddSeconds(62)));
+    }
+
+    [Fact]
+    public void Someone_elses_wrong_pins_do_not_stop_a_phone_that_is_already_paired()
+    {
+        var gate = new RemoteGate();
+        var now = new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc);
+        Assert.True(gate.Admits(Cmd(1, "next") with { From = "host" }, "123456", 0, now));
+        for (int i = 1; i <= RemoteGate.Tries; i++)
+            Assert.False(gate.Admits(Cmd(i, "next", $"00000{i}") with { From = "guest" }, "123456", 1, now));
+        Assert.False(gate.Admits(Cmd(2, "next") with { From = "guest" }, "123456", 1, now));
+        Assert.True(gate.Admits(Cmd(3, "next") with { From = "host" }, "123456", 1, now));
     }
 
     [Fact]

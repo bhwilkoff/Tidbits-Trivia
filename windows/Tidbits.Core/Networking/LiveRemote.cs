@@ -15,10 +15,13 @@ public sealed record RemoteCommand
     [JsonPropertyName("id")] public int Id { get; init; }          // monotonic within a room
     [JsonPropertyName("verb")] public string Verb { get; init; } = "";
     [JsonPropertyName("pin")] public string Pin { get; init; } = "";
+    /// The sending phone's uid, checked by the database rules. Older phones send none.
+    [JsonPropertyName("from")] public string? From { get; init; }
 }
 
-/// The host's memory of wrong PINs. Five in a row and the remote rests for a minute; the
-/// laptop's own controls are never affected. The C# mirror of Swift `RemoteGate`.
+/// The host's memory of wrong PINs. Five in a row and it takes no new remote for a minute.
+/// A phone that has already given the right PIN keeps working, and so does the laptop.
+/// The C# mirror of Swift `RemoteGate`.
 public sealed class RemoteGate
 {
     public const int Tries = 5;
@@ -26,11 +29,18 @@ public sealed class RemoteGate
     private int _wrong;
     private DateTime _restingUntil = DateTime.MinValue;
     private RemoteCommand? _last;
+    private readonly HashSet<string> _paired = [];
+    private int _refusedId;
 
     /// Should the host run this command, given when it arrived?
     public bool Admits(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now)
     {
-        if (now < _restingUntil) return false;
+        if (now < _restingUntil && !_paired.Contains(cmd.From ?? ""))
+        {
+            // Refused for good: a dropped stream must not run it once the rest is over.
+            if (cmd.Pin == pin) _refusedId = Math.Max(_refusedId, cmd.Id);
+            return false;
+        }
         if (!string.IsNullOrEmpty(pin) && cmd.Pin != pin)
         {
             // A dropped stream reads the same command again; that is not another try.
@@ -39,7 +49,8 @@ public sealed class RemoteGate
             if (_wrong >= Tries) { _restingUntil = now + Rest; _wrong = 0; }
             return false;
         }
-        if (!LiveRemote.Accepted(cmd, pin, lastExecutedId)) return false;
+        if (!LiveRemote.Accepted(cmd, pin, Math.Max(lastExecutedId, _refusedId))) return false;
+        if (!string.IsNullOrEmpty(cmd.From)) _paired.Add(cmd.From);
         _wrong = 0;
         return true;
     }

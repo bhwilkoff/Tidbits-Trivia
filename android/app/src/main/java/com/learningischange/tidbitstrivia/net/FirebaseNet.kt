@@ -455,6 +455,7 @@ object FirebaseNet {
     }
 
     suspend fun setMeta(roomId: String, patch: Map<String, Any?>) {
+        if (patch["state"] == "playing") dropQueue()   // a friend who joined by code never claimed it
         db.getReference("rooms/$roomId/meta").updateChildren(patch).await()
     }
 
@@ -650,7 +651,7 @@ object FirebaseNet {
         db.getReference("live/$code/control/id").get().await().getValue(Long::class.java)?.toInt() ?: 0
     /** G6: the phone remote's one write — the host READS and decides; never `pub`. */
     suspend fun liveRemoteSend(code: String, id: Int, verb: String, pin: String) {
-        db.getReference("live/$code/control").setValue(mapOf("id" to id, "verb" to verb, "pin" to pin)).await()
+        db.getReference("live/$code/control").setValue(mapOf("id" to id, "verb" to verb, "pin" to pin, "from" to ensureAuth())).await()
     }
 
     fun liveOnPub(code: String, cb: (LivePub?) -> Unit): () -> Unit =

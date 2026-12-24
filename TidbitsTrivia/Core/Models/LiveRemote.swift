@@ -23,20 +23,28 @@ nonisolated struct RemoteCommand: Codable, Equatable, Sendable {
     var id: Int          // monotonic within a room
     var verb: String
     var pin: String
+    /// The sending phone's uid, checked by the database rules. Older phones send none.
+    var from: String? = nil
 }
 
-/// The host's memory of wrong PINs. Five in a row and the remote rests for a minute; the
-/// laptop's own controls are never affected.
+/// The host's memory of wrong PINs. Five in a row and it takes no new remote for a minute.
+/// A phone that has already given the right PIN keeps working, and so does the laptop.
 struct RemoteGate {
     static let tries = 5
     static let rest: TimeInterval = 60
     private var wrong = 0
     private var restingUntil = Date.distantPast
     private var last: RemoteCommand?
+    private var paired: Set<String> = []
+    private var refusedID = 0
 
     /// Should the host run this command, given when it arrived?
     mutating func admits(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> Bool {
-        guard now >= restingUntil else { return false }
+        if now < restingUntil, !paired.contains(cmd.from ?? "") {
+            // Refused for good: a dropped stream must not run it once the rest is over.
+            if cmd.pin == pin { refusedID = max(refusedID, cmd.id) }
+            return false
+        }
         if !pin.isEmpty, cmd.pin != pin {
             // A dropped stream reads the same command again; that is not another try.
             if cmd != last { wrong += 1 }
@@ -44,7 +52,8 @@ struct RemoteGate {
             if wrong >= Self.tries { restingUntil = now.addingTimeInterval(Self.rest); wrong = 0 }
             return false
         }
-        guard LiveRemote.accepted(cmd, pin: pin, lastExecutedID: lastExecutedID) else { return false }
+        guard LiveRemote.accepted(cmd, pin: pin, lastExecutedID: max(lastExecutedID, refusedID)) else { return false }
+        if let from = cmd.from, !from.isEmpty { paired.insert(from) }
         wrong = 0
         return true
     }

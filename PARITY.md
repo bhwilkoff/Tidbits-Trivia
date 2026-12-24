@@ -462,7 +462,7 @@ Done on Android and Android TV: End the night confirmation, Quit this round conf
 
 ## Accounts, the phone remote, and source links, 2026-12-24
 
-Same on Apple, Android, Windows, and web: a signed-in player claims their email key through the Worker (Decision 072), and a source link opens only when it is an https page. Mac and Windows hosts: five wrong PINs rest the phone remote for a minute; the host's own controls keep working.
+Same on Apple, Android, Windows, and web: a signed-in player claims their email key through the Worker (Decision 072), and a source link opens only when it is an https page. Mac and Windows hosts: after five wrong PINs, no new phone remote is taken for a minute; one already paired keeps working.
 
 ## Maintenance protocol
 

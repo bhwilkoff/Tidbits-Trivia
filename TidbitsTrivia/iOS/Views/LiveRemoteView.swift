@@ -160,7 +160,7 @@ struct LiveRemoteView: View {
     private func send(_ verb: String) async {
         remoteID += 1
         do {
-            try await db.put("\(LiveRoom.path(code))/control", RemoteCommand(id: remoteID, verb: verb, pin: pin))
+            try await db.put("\(LiveRoom.path(code))/control", RemoteCommand(id: remoteID, verb: verb, pin: pin, from: try await db.ensureAuth()))
             note = nil
         } catch {
             // The command did not land, so do NOT keep the id: reusing it next press is

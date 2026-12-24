@@ -7,7 +7,7 @@ every ID, and which image goes where. **IDs must match
 
 All images live in `tools/branding/gamecenter/` (regenerate with
 `tools/branding/make_leaderboard.py` + `make_achievements.py`). Every image is
-**512×512, RGB, no transparency** — exactly Apple's spec.
+**1024×1024, RGB, no transparency**, which Apple requires since 2026.
 
 ---
 
@@ -15,7 +15,9 @@ All images live in `tools/branding/gamecenter/` (regenerate with
 
 - Entitlement `com.apple.developer.game-center`.
 - Authentication at launch, and it **presents the sign-in sheet** when needed.
-- **Leaderboards** submitted on game-end (classic high + daily streak).
+- **Leaderboards** submitted on game-end (classic all-time and weekly, daily
+  streak). Only a standard Classic round counts: saved quizzes, expedition
+  stages, and story replays never post.
 - **9 achievements** reported from the shared `RecordsStore`.
 - **Dashboard** (Settings → "Leaderboards & Achievements") + **access point**
   (shown on menus, hidden in a game).
@@ -75,10 +77,17 @@ idempotent — it skips anything already present — so a re-run after a partial
 failure is safe. Verified: the nine `vendorIdentifier`s read back from the API
 match the nine ids the shipped app reports, exactly.
 
-**Images are NOT attached.** Game Center art goes through a three-step
-reserve/upload/commit asset flow the script doesn't implement; the achievements are
-valid and submittable without it, and `branding/gamecenter/` holds the 512×512
-files for whoever adds them.
+`tools/gc_assets.py` keeps every leaderboard's and achievement's text and art
+matching this repository (images uploaded 2026-12-23).
+
+### Review (the part that was missed until 2026-12-23)
+
+`asc_release.py` submits only the app version, so for months no leaderboard or
+achievement ever reached App Review and players saw none. An app's **first**
+achievements must travel with a Game Center app version. `tools/gc_submit.py
+<vendor id>...` adds items to the iOS draft submission; the next iOS ship reuses
+that draft and adds the version. **Check the draft before shipping:** 2 boards
+and 9 achievements are in it now. New Game Center items need the same step.
 
 ### The original spec (kept — it is what the script encodes)
 
@@ -109,7 +118,7 @@ step, then an English localization. **Points total = 285** (Apple's cap is 1000)
 | `tidbits.ach.century` | `Centurion` | `Answer 100 questions correctly.` | `100 correct answers and counting.` |
 | `tidbits.ach.streak7` | `On a Roll` | `Keep a 7-day daily streak.` | `Seven days in a row.` |
 | `tidbits.ach.streak30` | `Devoted` | `Keep a 30-day daily streak.` | `Thirty days in a row — devoted.` |
-| `tidbits.ach.fullpie` | `Renaissance` | `Earn a knowledge wedge in all seven domains.` | `A full pie — mastery across every domain.` |
+| `tidbits.ach.fullpie` | `Renaissance` | `Earn a knowledge wedge in all eight domains.` | `A full pie — mastery across every domain.` |
 | `tidbits.ach.sharp` | `Sharpshooter` | `Win a Stake round where every confidence chip lands.` | `Perfectly calibrated — every chip landed.` |
 | `tidbits.ach.explorer` | `Explorer` | `Play ten different game modes.` | `Ten modes explored.` |
 | `tidbits.ach.scholar` | `Scholar` | `Answer 1,000 questions correctly.` | `1,000 correct — a true scholar.` |

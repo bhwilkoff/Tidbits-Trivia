@@ -6,10 +6,7 @@ nine achievements x (create + localize + image) of identical form-filling. The A
 does it in one pass and, unlike the console, is idempotent: anything already there
 is left alone and reported, so a re-run after a partial failure is safe.
 
-Images are NOT uploaded here — Game Center achievement art goes through a
-three-step reserve/upload/commit asset flow, and the achievements are valid and
-submittable without it. `branding/gamecenter/` holds the 512x512 files for
-whoever adds them.
+Images and later text changes go through tools/gc_assets.py.
 
     (the key comes from the environment or the login Keychain: tools/asc_key.py)
     python3 tools/gc_achievements.py            # create what's missing
@@ -37,7 +34,7 @@ ACHIEVEMENTS = [
     ("tidbits.ach.streak30", "Devoted", 50, "Devoted",
      "Keep a 30-day daily streak.", "Thirty days in a row — devoted."),
     ("tidbits.ach.fullpie", "Renaissance", 50, "Renaissance",
-     "Earn a knowledge wedge in all seven domains.", "A full pie — mastery across every domain."),
+     "Earn a knowledge wedge in all eight domains.", "A full pie — mastery across every domain."),
     ("tidbits.ach.sharp", "Sharpshooter", 25, "Sharpshooter",
      "Win a Stake round where every confidence chip lands.", "Perfectly calibrated — every chip landed."),
     ("tidbits.ach.explorer", "Explorer", 25, "Explorer",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Game Center achievement images — the EXACT Tidbits app icon, with the coral
-period dot swapped for a per-achievement coral mark. 512x512 RGB, no alpha."""
+period dot swapped for a per-achievement coral mark. 1024x1024 RGB, no alpha."""
 import math
 from PIL import Image, ImageDraw, ImageFont
 
@@ -68,9 +68,9 @@ SPEC=[("ach-firstgame",m_sparkle,1.6),("ach-perfect",m_check,1.6),("ach-century"
       ("ach-sharp",m_target,1.6),("ach-explorer",m_arrow,1.7),("ach-scholar",m_book,1.6)]
 imgs=[]
 for name,mark,msz in SPEC:
-    img=render(512*4,mark,msz).resize((512,512),Image.LANCZOS).convert("RGB")
+    img=render(1024*2,mark,msz).resize((1024,1024),Image.LANCZOS).convert("RGB")
     img.save(f"tools/branding/gamecenter/{name}.png"); imgs.append(img); print("wrote",name)
 # montage 3x3 for verification
-M=Image.new("RGB",(512*3,512*3),(255,255,255))
-for i,im in enumerate(imgs): M.paste(im,((i%3)*512,(i//3)*512))
+M=Image.new("RGB",(1024*3,1024*3),(255,255,255))
+for i,im in enumerate(imgs): M.paste(im,((i%3)*1024,(i//3)*1024))
 M.resize((900,900)).save("/tmp/ach_montage.png"); print("montage /tmp/ach_montage.png")

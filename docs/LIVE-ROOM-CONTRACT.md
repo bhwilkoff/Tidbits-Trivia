@@ -38,7 +38,7 @@ no confusable chars) shown on the big screen for players to enter.
 | `scores/{uid}` | host | integer — a team's running score (host owns scoring) |
 | `teams/{uid}` | that player | `{ name, joinedAt: ms }` |
 | `jokers/{uid}` | that player | `{ round: Int (0-based), ts? }` — A2.14: the round this table doubles; the host locks a round's picks when its first question goes out |
-| `answers/{qid}/{uid}` | that player | `{ choice?, text?, number?, order?:[Int], pairs?:[Int], list?:[String], ts }` |
+| `answers/{qid}/{uid}` | that player | `{ choice?, text?, number?, order?:[Int], pairs?:[Int], list?:[String], ts, sv }` |
 | `control` | any player (the host's phone remote, G6) | `{ id, verb, pin }` — the host READS and decides; never writes `pub` |
 | `media/{id}` | host, ONCE per room | `{ kind: "audio"\|"video", mime, bytes, b64 }` — Decision 060; `bytes` ≤ 3,000,000, `b64` ≤ 4,200,000 chars (rules-validated) |
 
@@ -157,6 +157,9 @@ absent otherwise, so an older client never sees it. A table answers by writing
   First `meta` write (room creation) is allowed because `!data.exists()`.
 - **Players own** their `teams/{uid}` and `answers/{qid}/{uid}` — write gated on
   `auth.uid === $uid`.
+- **An answer is taken only for the question in play**: `pub/qid` is its `{qid}`,
+  `pub/phase` is `question`, `pub/locked` is not true, and `sv` is the server's
+  own timestamp. Only the host's own answer may omit `sv`.
 - **Host owns `media/{id}`** (same gate as `pub`), and the rules VALIDATE the
   cap — a node over 3 MB raw / 4.2M base64 chars is refused server-side, so a
   host build with a wrong cap cannot push the room over the free tier.

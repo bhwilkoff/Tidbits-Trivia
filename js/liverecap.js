@@ -2,6 +2,30 @@
 // node alone. Mirrors Swift LiveRecapBook: one entry per revealed question, the
 // score before it was asked and after it was scored; "nailed" is decided by the
 // SCORE — the host is the scorer, and a typed answer accepted by hand counts.
+import { webLink } from './quiz.js';
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+
+// The host's frame as a joiner may draw it. A room can be opened by anyone, so its
+// counts are held to numbers and its link to a web page before they reach the page.
+export function cleanPub(p) {
+  if (!p || typeof p !== 'object') return p;
+  const out = { ...p };
+  for (const k of ['round', 'qNum', 'qTotal', 'points', 'deadline', 'breakUntil', 'now', 'enumTarget']) {
+    if (k in out && !isNum(out[k])) delete out[k];
+  }
+  const n = out.numeric;
+  if (n && !(isNum(n.min) && isNum(n.max) && (n.step == null || isNum(n.step)))) delete out.numeric;
+  if (out.board && typeof out.board === 'object') {
+    const b = out.board;
+    out.board = { ...b, remaining: isNum(b.remaining) ? b.remaining : 0, points: isNum(b.points) ? b.points : 0,
+      tiers: (Array.isArray(b.tiers) ? b.tiers : []).filter(isNum) };
+  }
+  if (Array.isArray(out.jokerRounds)) out.jokerRounds = out.jokerRounds.filter((x) => x && isNum(x.index));
+  if (out.source && typeof out.source === 'object') out.source = { ...out.source, url: webLink(out.source.url) || null };
+  return out;
+}
+
 export function newRecap() { return { entries: [], openQid: null, scoreAtQuestion: 0 }; }
 
 function close(book, score) {

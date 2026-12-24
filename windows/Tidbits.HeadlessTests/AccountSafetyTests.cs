@@ -96,4 +96,15 @@ public class AccountSafetyTests
         Assert.Empty(server.Writes);
         Assert.StartsWith("Nothing was deleted", account.DeleteError);
     }
+
+    [Fact]
+    public async Task An_old_sign_in_erases_nothing_when_no_token_is_loaded_yet()
+    {
+        var server = new FakeFirebase("google.com");
+        var (db, tokens) = Client(server);
+        var account = new AccountIdentity(db, tokens);   // launched offline: nothing has signed in
+
+        Assert.False(await account.DeleteAccount());
+        Assert.Empty(server.Writes);
+    }
 }

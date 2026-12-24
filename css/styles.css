@@ -124,7 +124,8 @@ img, svg { max-width: 100%; }
    A card filled with a pop keeps its fill in both modes, so its content resolves
    the on-pop colour, not the themed ink (which turns cream in dark: 1.2:1 on yellow).
    Secondary text inside an island is the same colour; weight carries the hierarchy. */
-.on-coral, .banner.hero, .banner.night-banner-cta, .btn, .opt.wrong, .pill.streak.hot,
+.btn { background: var(--color-surface); color: var(--color-ink); }
+.on-coral, .banner.hero, .banner.night-banner-cta, .btn-primary, .opt.wrong, .pill.streak.hot,
 .resume-chip, .live-worth, .traj.down, .ans-seal.no {
   background: var(--color-primary); color: var(--on-coral);
   --color-ink: var(--on-coral); --color-ink-soft: var(--on-coral);
@@ -288,6 +289,8 @@ img, svg { max-width: 100%; }
   padding: 16px; min-height: 44px; border-radius: 14px; background: var(--color-surface); border: 2.5px solid var(--color-border);
   overflow-wrap: break-word; }
 .opt:disabled { cursor: default; }
+.opts:not(.revealed) .opt:disabled { opacity: .45; }
+.stake-card.needed { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .opt.dim { opacity: .45; }
 .opt.correct, .opt.wrong { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .opt-mark { font-weight: 900; flex: none; }
@@ -525,6 +528,9 @@ img, svg { max-width: 100%; }
      `* { margin: 0 }` reset kills that and pins it top-left. Restore it. */
   margin: auto; }
 .night-dlg::backdrop { background: var(--color-scrim); }
+/* The close button stays in view however far the dialog scrolls. */
+.dlg-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; padding: 10px 12px 0; background: var(--color-sheet); }
+.dlg-head + .night-form { padding-top: 6px; }
 .night-form { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .night-form h2 { margin: 0; overflow-wrap: break-word; }
 .night-presets { display: flex; flex-direction: column; gap: 10px; }
@@ -698,3 +704,19 @@ svg[viewBox="0 0 16 16"] { width: 1em; height: 1em; flex: none; }
 /* A3.14: the room is on a break — the phone says so instead of a stale question */
 .live-breakcard { text-align: center; padding: 34px 18px; }
 .live-breakhead { font-size: 2.125rem; font-weight: 900; line-height: 1.1; margin-bottom: 8px; }
+
+/* ---- Targets of at least 44px (WEB-DESIGN §9.4); the text keeps its size ---- */
+.tap-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 4px; color: var(--color-blue-text); font-weight: 700; }
+.banner.daily.done { cursor: default; }
+.daily-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.daily-actions .btn { font-size: 0.9375rem; padding: 8px 14px; }
+.story-wrap { position: relative; margin-bottom: 10px; }
+.story-wrap .story-card { width: 100%; }
+.story-wrap .story-meta { padding-right: 40px; }
+.story-wrap .fav-star { position: absolute; top: 6px; right: 6px; z-index: 1; background: none; border: none; font-family: inherit; }
+.toast-action { font: inherit; font-weight: 900; margin-left: 12px; min-height: 44px; min-width: 44px; background: none; border: none; color: inherit; text-decoration: underline; cursor: pointer; }
+.saved-set { flex-wrap: wrap; }
+.saved-err { flex-basis: 100%; padding: 0 16px 12px; }
+.input[aria-invalid="true"] { border-color: var(--color-coral-text); }
+/* On the yellow Daily card the buttons stay paper and ink in both themes. */
+.daily-actions .btn { background: var(--paper-fixed); color: var(--ink-fixed); }

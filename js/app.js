@@ -31,12 +31,59 @@ const popText = (c) => (popName(c) ? `var(--color-${popName(c)}-text)` : 'var(--
 const app = $('#app');
 let game = null;
 
+// One rule for every dialog: a close button that stays in view, and a backdrop click closes.
+function dressDialogs() {
+  document.querySelectorAll('dialog.night-dlg').forEach((dlg) => {
+    if (dlg.querySelector(':scope > .dlg-head')) return;
+    const head = document.createElement('div');
+    head.className = 'dlg-head';
+    head.innerHTML = '<button type="button" class="x" data-dlg-x aria-label="Close">✕</button>';
+    head.firstChild.addEventListener('click', () => dlg.close());
+    dlg.prepend(head);
+  });
+}
+let pressedOutside = false;
+const outside = (e) => {
+  if (!(e.target instanceof HTMLDialogElement)) return false;
+  const r = e.target.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+document.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+document.addEventListener('click', (e) => { if (pressedOutside && outside(e)) e.target.close(); pressedOutside = false; });
+
+/** A destructive question in a native dialog. The safe answer has focus; Esc, X and the backdrop keep. */
+function confirmDialog({ title, body = '', keep, go }) {
+  document.getElementById('confirm-dlg')?.remove();
+  const dlg = document.createElement('dialog');
+  dlg.id = 'confirm-dlg';
+  dlg.className = 'night-dlg';
+  dlg.setAttribute('aria-labelledby', 'confirm-title');
+  dlg.innerHTML = `<div class="night-form"><h2 id="confirm-title">${h(title)}</h2>
+    ${body ? `<p class="muted">${h(body)}</p>` : ''}
+    <div class="night-actions">
+      <button type="button" class="btn btn-quiet" data-keep-going autofocus>${h(keep)}</button>
+      <button type="button" class="btn btn-primary" data-confirm-go>${h(go)}</button>
+    </div></div>`;
+  document.body.appendChild(dlg);
+  dressDialogs();
+  return new Promise((done) => {
+    dlg.addEventListener('close', () => { dlg.remove(); done(dlg.returnValue === 'go'); });
+    dlg.querySelector('[data-keep-going]').addEventListener('click', () => dlg.close(''));
+    dlg.querySelector('[data-confirm-go]').addEventListener('click', () => dlg.close('go'));
+    dlg.returnValue = '';
+    dlg.showModal();
+  });
+}
+
 // ---------------- Router (hash → tab) ----------------
 const TABS = ['play', 'create', 'records'];
+const RECORDS_PAGES = ['leaderboard', 'duels', 'archive', 'atlas'];
 function currentTab() {
   const t = (location.hash.replace('#/', '') || 'play').split('?')[0];
+  if (RECORDS_PAGES.includes(t.split('/')[0])) return 'records';
   return TABS.includes(t) ? t : 'play';
 }
+const RETURN_TO = 'tidbits.afterSignIn';
 window.addEventListener('hashchange', render);
 
 // The app routes on the hash, so the skip link moves focus itself.
@@ -63,7 +110,7 @@ function markPressed(root) {
     if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
   });
 }
-new MutationObserver(() => markPressed(document.body))
+new MutationObserver(() => { dressDialogs(); markPressed(document.body); })
   .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 
 // L2: sync the daily log across devices when signed in — done-today + the archive follow
@@ -139,6 +186,14 @@ async function boot() {
 
 // ---------------- Top-level render ----------------
 function render() {
+  if (game) {
+    if (!game._resultsShown) {       // a LIVE game owns the screen
+      if (location.hash !== '#/game') { history.pushState(null, '', '#/game'); requestQuit(); }   // Back asks
+      return;
+    }
+    game = null;                     // results yield to URL navigation (F-013)
+  }
+  if (location.hash === '#/game') history.replaceState(null, '', '#/play');   // nothing to resume by URL
   // A shared quiz: #/quiz/<id>. The web is the canonical link target on EVERY
   // platform (QUIZ-CONTRACT §5), so this has to work for someone who has never
   // opened the app before -- no account, no install.
@@ -150,10 +205,6 @@ function render() {
   // Tidbits Live player: #/live or #/live/CODE — a self-managing overlay.
   if (location.hash.startsWith('#/live')) { openLive(location.hash.split('/')[2] || ''); return; }
   closeLive(); // idempotent teardown when the hash leaves #/live
-  if (game) {
-    if (!game._resultsShown) return; // a LIVE game owns the screen
-    game = null;                     // results yield to URL navigation (F-013)
-  }
   if (location.hash.startsWith('#/profile')) {
     app.innerHTML = `<main class="main">${viewProfile()}</main>`;
     bindProfile(); document.title = 'Tidbits Trivia'; return;
@@ -329,7 +380,8 @@ function bindProfile() {
     try {
       const merged = await Identity.signIn(b.dataset.signin);
       syncDailyLog(true);   // push anon daily plays, pull the cross-device union
-      render();
+      const back = sessionStorage.getItem(RETURN_TO); sessionStorage.removeItem(RETURN_TO);
+      if (back) location.hash = back; else render();
       if (merged) setTimeout(() => alert('Welcome back — we combined your two profiles, so nothing was lost.'), 50);
     } catch (e) {
       if (row) row.style.opacity = '1';
@@ -435,7 +487,7 @@ function viewHome() {
         <button type="button" class="night-preset" data-quickmatch><b>${ICON.globe} Quick Match</b><span class="muted">Find another player online — same questions, best score wins</span></button>
         <h3 class="section">Play a CPU opponent now</h3>
         ${botRows()}
-        <div class="night-actions"><button type="button" class="btn" data-mp-close>Close</button></div>
+        <div class="night-actions"><button type="button" class="btn btn-quiet" data-mp-close>Close</button></div>
       </div>
     </dialog>
     <dialog id="night-dlg" class="night-dlg">
@@ -452,8 +504,8 @@ function viewHome() {
           <select id="night-cat">${CATEGORIES.map((c) => `<option value="${c.id}">${h(c.name)}</option>`).join('')}</select>
         </label>
         <div class="night-actions">
-          <button type="button" class="btn" data-night-cancel>Cancel</button>
-          <button type="button" class="btn" data-night-start>Play solo</button>
+          <button type="button" class="btn btn-quiet" data-night-cancel>Cancel</button>
+          <button type="button" class="btn btn-quiet" data-night-start>Play solo</button>
           <button type="button" class="btn btn-primary" data-night-host>Host for others</button>
         </div>
       </div>
@@ -465,7 +517,7 @@ function viewHome() {
         <div class="daily-list">
           ${dailyArchiveRows()}
         </div>
-        <div class="night-actions"><button type="button" class="btn" data-daily-close>Close</button></div>
+        <div class="night-actions"><button type="button" class="btn btn-quiet" data-daily-close>Close</button></div>
       </div>
     </dialog>
     <dialog id="customize-dlg" class="night-dlg">
@@ -482,7 +534,7 @@ function viewHome() {
         <p class="muted" id="cust-cat-note" hidden></p>
         <div id="cust-presets"></div>
         <div class="night-actions">
-          <button type="button" class="btn" data-cust-save>Save preset</button>
+          <button type="button" class="btn btn-quiet" data-cust-save>Save preset</button>
           <button type="button" class="btn btn-primary" data-cust-start>Start</button>
         </div>
       </div>
@@ -514,13 +566,15 @@ function dailyBanner() {
   const day = Identity.profile?.streak?.current || 0;
   const flame = day >= 2 ? `🔥 ${day}-day streak` : '';
   if (score == null) {
-    const sub = flame ? `${flame} — play today's 7 to keep it going` : '7 questions. Everyone gets the same set. Start your streak.';
+    const run = dailyRun(dayKey());
+    const sub = run ? `Continue, ${Math.min(run.answers.length + 1, run.total)} of ${run.total}`
+      : flame ? `${flame} — play today's 7 to keep it going` : '7 questions. Everyone gets the same set. Start your streak.';
     return `<button class="banner card daily" data-daily><div><div class="banner-title">${ICON.sun} DAILY TIDBIT</div>
       <div class="muted">${sub}</div></div><span class="chev">›</span></button>`;
   }
-  return `<button class="banner card daily" data-daily><div><div class="banner-title">${ICON.check} DAILY TIDBIT</div>
+  return `<div class="banner card daily done"><div><div class="banner-title">${ICON.check} DAILY TIDBIT</div>
     <div class="muted">Done for today — you scored ${score}.${flame ? ` ${flame} kept alive.` : ''} New set tomorrow.</div>
-    <div class="muted"><u data-daily-board>See how the world did</u> · <u>Play previous days</u></div></div><span class="chev">›</span></button>`;
+    <div class="daily-actions"><button type="button" class="btn btn-quiet" data-daily-board>World results</button><button type="button" class="btn btn-quiet" data-daily>Previous days</button></div></div></div>`;
 }
 
 
@@ -565,6 +619,12 @@ function openMarathon() {
 // Resume the in-progress run if one exists (unless `startOver`), else start a
 // fresh one. Loads only the REMAINING questions — the HUD adds the run's
 // currentIndex back in so the player always sees their true position out of 200.
+async function askStartOver() {
+  const run = Marathon.inProgress();
+  if (run && !(await confirmDialog({ title: 'Start over?', body: `You’ll lose question ${run.currentIndex + 1} of ${run.ids.length}.`,
+    keep: 'Keep going', go: 'Start over' }))) return;
+  startMarathonRound(true);
+}
 function startMarathonRound(startOver) {
   const allIds = Corpus.questions.map((q) => q.id);
   const run = startOver ? Marathon.startNew(allIds) : (Marathon.inProgress() || Marathon.startNew(allIds));
@@ -851,16 +911,15 @@ function archiveResultsHTML() {
 
 function archiveCardHTML(s) {
   const q = s.q, cat = catById(q.categoryID || 'mixed');
-  return `<button type="button" class="card pad rec-tap story-card" data-story="${h(q.id)}" style="margin-bottom:10px">
+  return `<div class="story-wrap"><button type="button" class="card pad rec-tap story-card" data-story="${h(q.id)}">
     <div class="story-meta">
       <span class="lvl" style="background:${catColor(cat)};color:${popOn(catColor(cat))}">${h(cat.name)}</span>
       <span class="muted">${relTime(s.last)}</span>
       <span class="ans-seal ${s.everCorrect ? 'ok' : 'no'}" style="margin-left:auto">${s.everCorrect ? '✓' : '✕'}</span>
-      <span class="fav-star${s.fav ? ' on' : ''}" data-fav="${h(q.id)}" title="Favorite">${s.fav ? '★' : '☆'}</span>
     </div>
     <b>${h(q.prompt)}</b>
     <div class="ans">Answer: ${h(answerTextOf(q))}</div>
-  </button>`;
+  </button><button type="button" class="fav-star${s.fav ? ' on' : ''}" data-fav="${h(q.id)}" aria-label="Favorite" aria-pressed="${!!s.fav}">${s.fav ? '★' : '☆'}</button></div>`;
 }
 
 function bindArchive() {
@@ -890,11 +949,11 @@ function bindArchive() {
 }
 function bindArchiveResults() {
   const el = $('#archive-results'); if (!el) return;
-  el.querySelectorAll('[data-fav]').forEach((star) => star.addEventListener('click', (e) => {
-    e.stopPropagation();
+  el.querySelectorAll('[data-fav]').forEach((star) => star.addEventListener('click', () => {
     StoryArchive.toggleFavorite(star.dataset.fav);
     el.innerHTML = archiveResultsHTML();
     bindArchiveResults();
+    el.querySelector(`[data-fav="${CSS.escape(star.dataset.fav)}"]`)?.focus();
   }));
   el.querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => openStoryDetail(b.dataset.story)));
 }
@@ -967,7 +1026,7 @@ function bindMarathon() {
   if (!Entitlement.isClub) return;
   $('[data-marathon-start]')?.addEventListener('click', () => startMarathonRound(false));
   $('[data-marathon-resume]')?.addEventListener('click', () => startMarathonRound(false));
-  $('[data-marathon-startover]')?.addEventListener('click', () => startMarathonRound(true));
+  $('[data-marathon-startover]')?.addEventListener('click', askStartOver);
   app.querySelectorAll('[data-marathon-detail]').forEach((b) => b.addEventListener('click', () => openMarathonScoreDetail(Marathon.history()[+b.dataset.marathonDetail])));
 }
 
@@ -1079,7 +1138,7 @@ function appsPromo() {
       <h2 class="section">Get Tidbits everywhere</h2>
       <p class="muted">Same trivia, native on every screen — play online here anytime.</p>
       <div class="store-row">${APP_STORES.map(card).join('')}</div>
-      <p class="apps-foot muted"><a href="/support.html">Support</a> · <a href="/privacy.html">Privacy</a> · <a href="/refunds.html">Refunds</a> · tidbitstrivia.com</p>
+      <p class="apps-foot muted"><a href="/support.html" class="tap-link">Support</a> · <a href="/privacy.html" class="tap-link">Privacy</a> · <a href="/refunds.html" class="tap-link">Refunds</a> · tidbitstrivia.com</p>
     </section>`;
 }
 
@@ -1183,7 +1242,7 @@ function bindHome() {
     else startGame('daily', catById('mixed'));
   });
   $('[data-daily-close]').addEventListener('click', () => dailyDlg.close());
-  $('[data-daily-board]')?.addEventListener('click', (ev) => { ev.stopPropagation(); location.hash = '#/dailyboard'; });
+  $('[data-daily-board]')?.addEventListener('click', () => { location.hash = '#/dailyboard'; });
   // Online Multiplayer (Decision 038): v0 = Play vs CPU; Quick Match = honest v1 slot.
   const mpDlg = $('#mp-dlg');
   $('[data-multiplayer]').addEventListener('click', () => mpDlg.showModal());
@@ -1251,12 +1310,13 @@ function bindHome() {
 // ---------------- Create ----------------
 function viewCreate() {
   const sugg = ['The Solar System', 'Ancient Rome', 'Jazz', 'Volcanoes', 'The Olympics', 'Marie Curie'];
-  const saved = allQuizzes();
+  const saved = allQuizzes().filter((q) => !pendingDeletes.has(q.id));
   return `
     <h1 class="page-title">Create a quiz</h1>
-    <p class="muted">Pick any subject. We'll pull a varied set — different kinds of questions across categories — from the corpus and Wikipedia.</p>
+    <p class="muted">Pick any subject. We'll pull a varied set — different kinds of questions across categories — from Tidbits and Wikipedia.</p>
     <div class="card pad">
-      <input id="topic" class="input" placeholder="e.g. The Renaissance" autocomplete="off">
+      <input id="topic" class="input" placeholder="e.g. The Renaissance" autocomplete="off" aria-describedby="topic-hint">
+      <div id="topic-hint" class="error" hidden>Enter a topic</div>
       <label class="muted" for="create-mode" style="display:block;margin:10px 0 4px">Play it as</label>
       <select id="create-mode" class="input">${PLAYABLE_MODES.map((m) => `<option value="${m}">${h(MODE_LABELS[m])}</option>`).join('')}</select>
       <button id="gen" class="btn btn-grape btn-full">Generate Quiz</button>
@@ -1270,6 +1330,7 @@ function viewCreate() {
         <button class="saved-play" data-play-quiz="${h(q.id)}"><b>${h(q.title)}</b><span class="muted">${q.entries.length} questions · saved ${new Date(q.createdAt).toLocaleDateString()}</span></button>
         <button class="saved-share icon-btn" data-share-quiz="${h(q.id)}" aria-label="Share quiz">↗</button>
         <button class="saved-del icon-btn" data-del-quiz="${h(q.id)}" aria-label="Delete quiz">✕</button>
+        <p class="error saved-err" role="alert" hidden></p>
       </div>`).join('')}</div>`
       : `<p class="muted">Quizzes you make are saved here automatically, ready to replay.</p>`}`;
 }
@@ -1301,8 +1362,11 @@ async function buildCreateSet(topic) {
 
 function bindCreate() {
   const run = async () => {
-    const topic = $('#topic').value.trim();
-    if (topic.length < 2) return;
+    const field = $('#topic'), topic = field.value.trim();
+    if (topic.length < 2) {
+      field.setAttribute('aria-invalid', 'true'); $('#topic-hint').hidden = false; field.focus();
+      return;
+    }
     const err = $('#create-err'); err.hidden = true;
     const btn = $('#gen'); btn.textContent = 'Building your quiz…'; btn.disabled = true;
     try {
@@ -1318,6 +1382,7 @@ function bindCreate() {
     btn.textContent = 'Generate Quiz'; btn.disabled = false;
   };
   $('#gen').addEventListener('click', run);
+  $('#topic').addEventListener('input', (e) => { e.target.removeAttribute('aria-invalid'); $('#topic-hint').hidden = true; });
   $('#topic').addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
   app.querySelectorAll('[data-sugg]').forEach((b) =>
     b.addEventListener('click', () => { $('#topic').value = b.dataset.sugg; run(); }));
@@ -1328,7 +1393,7 @@ function bindCreate() {
       // lacks), so say so rather than silently padding it with other questions.
       const r = resolveForPlay(quiz);
       if (!r.isPlayable) {
-        const err = $('#create-err');
+        const err = b.closest('.saved-set').querySelector('.saved-err');
         err.textContent = `This quiz needs questions your version doesn't have yet. Try creating it again from “${quiz.topic}”.`;
         err.hidden = false;
         return;
@@ -1342,7 +1407,7 @@ function bindCreate() {
       const quiz = getQuiz(b.dataset.shareQuiz); if (quiz) shareQuiz(quiz, b);
     }));
   app.querySelectorAll('[data-del-quiz]').forEach((b) =>
-    b.addEventListener('click', () => { deleteQuiz(b.dataset.delQuiz); render(); }));
+    b.addEventListener('click', () => removeQuiz(b.dataset.delQuiz)));
 }
 
 
@@ -1544,21 +1609,18 @@ async function openSharedQuiz(id) {
 // Share a quiz: publish it, then hand over the link. Web Share where available,
 // clipboard otherwise — the same fallback chain the rest of the app uses.
 async function shareQuiz(quiz, btn) {
-  const label = btn.textContent;
-  btn.textContent = 'Sharing…'; btn.disabled = true;
+  btn.disabled = true;
+  const busy = toast('Sharing…', { ms: 15000 });
   try {
     const url = await publishQuiz(quiz);
     const text = `${quiz.title} — a Tidbits quiz`;
-    if (navigator.share) { await navigator.share({ title: quiz.title, text, url }); }
-    else { await navigator.clipboard.writeText(url); }
-    btn.textContent = navigator.share ? label : 'Link copied ✓';
+    if (navigator.share) { await navigator.share({ title: quiz.title, text, url }); busy.remove(); }
+    else { await navigator.clipboard.writeText(url); busy.remove(); toast('Link copied'); }
   } catch (e) {
-    // A share that silently does nothing is worse than one that admits it failed.
-    btn.textContent = 'Couldn\u2019t share — try again';
-    console.warn('[Tidbits] share failed', e);
+    busy.remove();
+    if (e?.name !== 'AbortError') { toast('Couldn’t share. Try again.', { ms: 4000 }); console.warn('[Tidbits] share failed', e); }
   }
   btn.disabled = false;
-  setTimeout(() => { btn.textContent = label; }, 2500);
 }
 
 // ---- Saved quizzes ----
@@ -1612,6 +1674,18 @@ const OnlineMatch = {
     } catch (e) { /* onError already rendered */ }
   },
 
+  /** Joining by a friend's code. The room was already found by the joiner. */
+  async joinByCode(code, name) {
+    render();
+    renderLoading('Joining the match…');
+    try {
+      await FirebaseNet.joinRoom(code, name);
+      this.name = name; this.roomId = code; this.isLeader = false;
+      this._listen();
+      this.renderLobby();
+    } catch (e) { console.warn('[online] join failed', e); this._fail('Couldn’t join that match. Check your connection.'); }
+  },
+
   _listen() {
     this.unsubRoster = FirebaseNet.onRoster(this.roomId, (p) => {
       this.players = p || {};
@@ -1648,13 +1722,21 @@ const OnlineMatch = {
     if (done && this.isLeader) FirebaseNet.setMeta(this.roomId, { state: 'finished' }).catch(() => {});
   },
 
-  leave() {
+  leave({ stay = false } = {}) {
+    clearTimeout(this._lonely); this._lonely = null; this.askCPU = false;
     if (this.unsubRoster) this.unsubRoster();
     if (this.unsubMeta) this.unsubMeta();
     if (this.roomId) FirebaseNet.leave(this.roomId);
     this.roomId = null; this.isLeader = false; this.players = {}; this.meta = {};
     if (game) { clearInterval(game.timer); game = null; }
-    render();
+    if (!stay) leaveGameRoute();
+  },
+
+  async share() {
+    const url = `${SITE_URL}/#/live/${this.roomId}`;
+    try { if (navigator.share) { await navigator.share({ title: 'Tidbits Trivia match', url }); return; } }
+    catch (e) { if (e?.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); }
   },
 
   _roster() {
@@ -1665,11 +1747,18 @@ const OnlineMatch = {
   renderLobby() {
     const roster = this._roster();
     const enough = roster.length >= 2;
+    // Alone for 30 seconds, offer something else to do.
+    if (enough) { clearTimeout(this._lonely); this._lonely = null; this.askCPU = false; }
+    else if (!this._lonely) this._lonely = setTimeout(() => {
+      this.askCPU = true;
+      if (this.roomId && !game && (!this.meta.state || this.meta.state === 'lobby')) this.renderLobby();
+    }, 30000);
     app.innerHTML = `<div class="online-lobby">
       <h1 class="page-title">Online Match</h1>
       <p class="muted">${enough ? 'Ready when you are.' : 'Waiting for another player to join…'}</p>
       <div class="card pad"><div class="muted">ROOM CODE</div><div class="big-sm">${h(this.roomId)}</div>
-        <p class="muted">Share this code for a friend to join, or wait for a random opponent.</p></div>
+        <button type="button" class="btn btn-quiet btn-full" data-share-room>Share invite link</button></div>
+      ${this.askCPU && !enough ? `<div class="night-actions"><button type="button" class="btn btn-quiet" data-wait>Keep waiting</button><button type="button" class="btn btn-primary" data-cpu>Play the CPU</button></div>` : ''}
       <h2 class="section">${roster.length} in the room</h2>
       ${roster.map((r) => `<div class="card row"><b>${h(r.name || 'Player')}${r.me ? ' (you)' : ''}</b></div>`).join('')}
       ${this.isLeader ? `<button class="btn btn-primary btn-full" data-start ${enough ? '' : 'disabled'}>Start the Match</button>`
@@ -1678,6 +1767,9 @@ const OnlineMatch = {
     </div>`;
     const st = $('[data-start]'); if (st) st.addEventListener('click', () => this._startAsLeader());
     $('[data-leave]').addEventListener('click', () => this.leave());
+    $('[data-share-room]').addEventListener('click', () => this.share());
+    $('[data-wait]')?.addEventListener('click', () => { clearTimeout(this._lonely); this._lonely = null; this.askCPU = false; this.renderLobby(); });
+    $('[data-cpu]')?.addEventListener('click', () => { this.leave({ stay: true }); startGame('classic', catById('mixed'), { versusBot: houseBot(recentAccuracy()).id }); });
   },
 
   renderStandings() {
@@ -1692,7 +1784,7 @@ const OnlineMatch = {
       <button class="btn btn-primary btn-full" data-again>New Match</button>
       <button class="btn btn-text btn-full" data-done>Done</button>
     </div>`;
-    $('[data-again]').addEventListener('click', () => { this.leave(); OnlineMatch.start(); });
+    $('[data-again]').addEventListener('click', () => { this.leave({ stay: true }); OnlineMatch.start(); });
     $('[data-done]').addEventListener('click', () => this.leave());
   },
 
@@ -1722,7 +1814,7 @@ function settingsSection() {
     <div class="card setting-card" role="group" aria-labelledby="appearance-h"><b id="appearance-h">Appearance</b>
       <div class="muted">System follows your device. Pick Light or Dark to keep Tidbits one way.</div>
       ${segControl('appearance', 'Appearance', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], appearance)}</div>
-    <label class="card row review-toggle"><span><b>Relaxed timer</b><div class="muted">Twice the time on every question in solo games, for big text, a screen reader, or just a slower pace. The extra time never adds points. The Daily, Time Attack, CPU, online and duel matches, and live games keep their clocks.</div></span>
+    <label class="card row review-toggle"><span><b>Relaxed timer</b><div class="muted">More time on timed rounds</div></span>
       <input type="checkbox" id="relaxed-toggle" ${relaxedTimer() ? 'checked' : ''}></label>
     <label class="card row review-toggle"><span><b>Review questions</b><div class="muted">Re-ask questions you've missed, spaced out, so they stick. Off = only new questions.</div></span>
       <input type="checkbox" id="review-toggle" ${on ? 'checked' : ''}></label>
@@ -1777,13 +1869,13 @@ async function loadLeaderboard() {
   if (!body) return;
   const e = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const myUid = Identity.authUid;   // Wave E: defendable titles — mark the champion + your own row
-  const table = (rows) => (!rows || !rows.length)
+  const table = (rows, finished = false) => (!rows || !rows.length)
     ? `<p class="body" style="opacity:.55">No standings yet.</p>`
     : `<div style="display:flex;flex-direction:column;gap:6px;margin:8px 0 20px">` + rows.slice(0, 25).map((r, i) => {
         const me = !!(r.uid && r.uid === myUid);
         return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--color-surface);${me ? 'outline:2px solid var(--color-accent);outline-offset:-2px' : ''}">
            <span style="font-weight:900;width:28px;opacity:${i === 0 ? 1 : 0.5}">${i + 1}</span>
-           <span style="flex:1;font-weight:700">${e(r.name || 'Player')}${me ? ' <b style="font-size:.7em;color:var(--color-blue-text)">YOU</b>' : ''}${i === 0 ? ' <b style="font-size:.7em;color:var(--color-coral-text)">CHAMPION</b>' : ''}</span>
+           <span style="flex:1;font-weight:700">${e(r.name || 'Player')}${me ? ' <b style="font-size:.7em;color:var(--color-blue-text)">YOU</b>' : ''}${i === 0 && finished ? ' <b style="font-size:.7em;color:var(--color-coral-text)">CHAMPION</b>' : ''}</span>
            <span style="font-weight:900;font-variant-numeric:tabular-nums">${r.score | 0}</span>
          </div>`;
       }).join('') + `</div>`;
@@ -1793,6 +1885,7 @@ async function loadLeaderboard() {
     const seasons = Object.keys(index || {}).sort().reverse();
     if (!seasons.length) { body.innerHTML = emptyLeaderboard(); return; }
     const season = seasons[0];
+    const past = season < seasonMeta().key;   // no score yet this quarter
     const overall = await fetch(`${base}/${season}/_overall.json`).then((r) => r.json()).catch(() => []);
     const sm = seasonMeta();   // L3 seasons: the fresh-start banner
     let html = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--color-primary);color:var(--on-coral);margin:6px 0 16px;flex-wrap:wrap">
@@ -1812,10 +1905,14 @@ async function loadLeaderboard() {
            ${f.uid ? `<button data-challenge="${e(f.uid)}" data-cname="${e(f.name)}" class="btn-small" aria-label="Duel ${e(f.name)}">Duel</button>` : ''}
            <span style="font-weight:900;font-variant-numeric:tabular-nums">${f.score === null ? '—' : f.score | 0}</span></div>`).join('') + `</div>`;
     }
-    html += `<h2 class="section-header">${e(seasonDisplay(season))} · Overall</h2>${table(overall)}`;
+    if (past) {
+      html += `<div class="card pad" style="margin-bottom:8px"><p class="body-strong">No Q${sm.key.slice(-1)} scores yet</p>
+        <a href="#/play" class="btn btn-primary btn-full" style="text-align:center;text-decoration:none">Play a round</a></div>`;
+    }
+    html += `<h2 class="section-header">${past ? `Last season, ${e(seasonDisplay(season))}` : `${e(seasonDisplay(season))} · Overall`}</h2>${table(overall, past)}`;
     for (const venue of (index[season] || [])) {
       const rows = await fetch(`${base}/${season}/${encodeURIComponent(venue)}.json`).then((r) => r.json()).catch(() => []);
-      html += `<h2 class="section-header">${e(venue)}</h2>${table(rows)}`;
+      html += `<h2 class="section-header">${e(venue)}</h2>${table(rows, past)}`;
     }
     body.innerHTML = html;
     body.querySelectorAll('[data-challenge]').forEach((b) => b.addEventListener('click', () => challengeFriend(b.dataset.challenge, b.dataset.cname)));   // L5 duels
@@ -1862,7 +1959,11 @@ function viewDuels() {
 async function loadDuels() {
   const body = document.getElementById('duels-body');
   if (!body) return;
-  if (!Identity.signedIn) { body.innerHTML = `<p class="body" style="opacity:.7">Sign in to challenge friends and track your duels.</p>`; return; }
+  if (!Identity.signedIn) {
+    body.innerHTML = `<button type="button" class="btn btn-primary btn-full" data-duel-signin>Sign in</button>`;
+    body.querySelector('[data-duel-signin]').addEventListener('click', () => { sessionStorage.setItem(RETURN_TO, '#/duels'); location.hash = '#/profile'; });
+    return;
+  }
   const e = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const [inbox, mine] = await Promise.all([Duels.inbox(), Duels.mine()]);
   const inRow = (v) => `<div class="card pad" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
@@ -1883,14 +1984,16 @@ async function loadDuels() {
   body.innerHTML =
     (pending.length ? `<h2 class="section">Challenges for you</h2>${pending.map(inRow).join('')}` : '') +
     (mine.length ? `<h2 class="section">Your duels</h2>${mine.map(myRow).join('')}` : '') +
-    (!pending.length && !mine.length ? `<p class="body" style="opacity:.7">No duels yet. Add friends from a live night, then tap Challenge on the Leaderboard.</p>` : '');
+    (!pending.length && !mine.length ? `<p class="body" style="opacity:.7">No duels yet. Add friends from a live night, then tap Duel on the Leaderboard.</p>` : '');
   body.querySelectorAll('[data-duel-play]').forEach((b) => b.addEventListener('click', () => playDuel(b.dataset.duelPlay)));
   body.querySelectorAll('[data-rematch]').forEach((b) => b.addEventListener('click', async () => { await challengeFriend(b.dataset.rematch, b.dataset.rname); loadDuels(); }));
 }
 
+const recordsLinks = () => `<a href="#/leaderboard" class="card pad" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-bottom:14px">${ICON.globe}<span style="flex:1;font-weight:700">Leaderboard</span><span class="chev">›</span></a>
+    <a href="#/duels" class="card pad" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-bottom:14px"><span style="flex:1;font-weight:700">Duels</span><span class="chev">›</span></a>`;
 function viewRecords() {
   const recs = Store.records();
-  if (!recs.length) return `<h1 class="page-title">Records</h1>${profileCard()}<div class="empty card pad"><p>No games yet.</p><p class="muted">Play a round and your scores, streaks, and facts to review show up here.</p></div>${settingsSection()}`;
+  if (!recs.length) return `<h1 class="page-title">Records</h1>${profileCard()}${recordsLinks()}<div class="empty card pad"><p>No games yet.</p><p class="muted">Play a round and your scores, streaks, and facts to review show up here.</p></div>${settingsSection()}`;
   const lt = Store.lifetime(), st = Store.streak();
   const bests = Object.values(MODES).map((m) => ({ m, best: Store.bestScore(m.id) })).filter((x) => x.best > 0);
   const review = Store.reviewEnabled() ? Store.dueReview(8) : [];
@@ -1898,8 +2001,7 @@ function viewRecords() {
     <h1 class="page-title">Records</h1>
     <div class="cols"><div class="col">
     ${profileCard()}
-    <a href="#/leaderboard" class="card pad" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-bottom:14px">${ICON.globe}<span style="flex:1;font-weight:700">Leaderboard</span><span class="chev">›</span></a>
-    <a href="#/duels" class="card pad" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-bottom:14px"><span style="flex:1;font-weight:700">Duels</span><span class="chev">›</span></a>
+    ${recordsLinks()}
     <div class="banner card daily"><div><div class="muted">DAY STREAK</div><div class="big">${(n => `${n} day${n === 1 ? '' : 's'}`)(Identity.profile?.streak?.current || 0)}</div></div><div class="muted">best ${Identity.profile?.streak?.longest || 0} 🔥</div></div>
     <div class="stat-row">
       ${statBox(lt.games, 'Games', 'var(--color-grape)')}${statBox(lt.acc + '%', 'Accuracy', 'var(--color-accent)')}${statBox(lt.correct, 'Correct', 'var(--color-mint)')}
@@ -1916,7 +2018,7 @@ function viewRecords() {
     <p class="muted">Tap a mode to scroll your previous attempts.</p>
     ${bests.map((x) => `<button class="card row rec-tap" data-best="${x.m.id}"><span><b>${h(x.m.title)}</b><span class="muted"> · ${recs.filter((r) => r.mode === x.m.id).length} played</span></span><span class="big-sm">${x.best} ›</span></button>`).join('') || '<p class="muted">Play a mode to set a best.</p>'}
     ${review.length ? `<h2 class="section">Facts to review</h2><p class="muted">We slip these back into future games.</p>
-      ${review.map((q) => `<div class="card pad review-card"><b>${h(q.prompt)}</b><div class="ans">Answer: ${h(q.options[q.correctIndex])}</div></div>`).join('')}` : ''}
+      ${review.map((q) => `<div class="card pad review-card"><b>${h(q.prompt)}</b><div class="ans">Answer: ${h(answerTextOf(q))}</div></div>`).join('')}` : ''}
     ${settingsSection()}
     </div></div>`;
 }
@@ -2069,7 +2171,7 @@ function openBests(modeId) {
 function showRecordsSheet(bodyHTML) {
   let dlg = document.getElementById('rec-dlg');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'rec-dlg'; dlg.className = 'night-dlg'; document.body.appendChild(dlg); }
-  dlg.innerHTML = `<div class="night-form rec-sheet">${bodyHTML}<div class="night-actions"><button type="button" class="btn" data-rec-close>Done</button></div></div>`;
+  dlg.innerHTML = `<div class="night-form rec-sheet">${bodyHTML}<div class="night-actions"><button type="button" class="btn btn-quiet" data-rec-close>Done</button></div></div>`;
   dlg.querySelector('[data-rec-close]').addEventListener('click', () => dlg.close());
   dlg.querySelectorAll('[data-recap]').forEach((b) => b.addEventListener('click', () => { dlg.close(); openRecap(Store.records()[+b.dataset.recap]); }));
   dlg.showModal();
@@ -2237,8 +2339,40 @@ class Game {
     }
     Store.markSeen(this.questions.map((q) => q.id));
     if (!this.questions.length) { this.phase = 'error'; return; }
+    if (this.mode.id === 'daily' && this._restoreDaily()) return;
     if (this.mode.globalClock) this.globalDeadline = Date.now() + this.mode.globalClock * 1000;
     this._begin();
+  }
+  _saveDaily() {
+    if (this.mode.id !== 'daily') return;
+    localStorage.setItem(DAILY_RUN, JSON.stringify({
+      day: this.dailyDay || dayKey(), total: this.questions.length, score: this.score, streak: this.streak, maxStreak: this.maxStreak,
+      answers: this.answered.map((a) => ({ qid: a.q.id, chosen: a.chosen, correct: a.correct, taken: a.taken })),
+    }));
+  }
+  /** Returns true when a saved run took over: it resumed at the next question, or finished. */
+  _restoreDaily() {
+    const run = dailyRun(this.dailyDay || dayKey());
+    if (!run) return false;
+    const byId = new Map(this.questions.map((q) => [q.id, q]));
+    if (!run.answers.every((a) => byId.has(a.qid))) return false;
+    this.answered = run.answers.map((a) => ({ q: byId.get(a.qid), chosen: a.chosen, correct: a.correct, taken: a.taken }));
+    Object.assign(this, { score: run.score, streak: run.streak, maxStreak: run.maxStreak, index: this.answered.length });
+    if (this.index >= this.questions.length) { this.index = this.questions.length - 1; this._end(); }
+    else this._begin();
+    return true;
+  }
+  pause() {
+    if (this.phase !== 'playing' || this._online || this._duelId) return;   // a shared clock keeps running
+    this._pausedAt = Date.now(); clearInterval(this.timer);
+  }
+  resume() {
+    if (!this._pausedAt) return;
+    const gap = Date.now() - this._pausedAt; this._pausedAt = null;
+    if (this.phase !== 'playing') return;
+    this.qStart += gap; if (this.globalDeadline) this.globalDeadline += gap;
+    clearInterval(this.timer);
+    this.timer = setInterval(() => this._tick(), 100);
   }
   _weave(fresh, review) {
     const ids = new Set(fresh.map((q) => q.id));
@@ -2497,6 +2631,7 @@ class Game {
   }
   submit(choice) {
     if (this.phase !== 'playing') return;
+    if (choice !== null && !isChoice(this.current)) return;
     // Stake: a chip must be committed before a manual answer (a timeout, choice === null, still resolves).
     if (this.mode.id === 'stake' && this.currentStake === 0 && choice !== null) return;
     clearInterval(this.timer);
@@ -2559,9 +2694,9 @@ class Game {
   }
   _persist() {
     const correct = this.answered.filter((a) => a.correct).length;
-    if (this.mode.id === 'daily') { const dk = this.dailyDay || dayKey(); Store.recordDaily(dk, this.score); Identity.syncDailyScore(dk, this.score); }
+    if (this.mode.id === 'daily') { localStorage.removeItem(DAILY_RUN); const dk = this.dailyDay || dayKey(); Store.recordDaily(dk, this.score); Identity.syncDailyScore(dk, this.score); }
     // Only TODAY'S daily feeds the streak — archive catch-ups don't (R-DAILY-1).
-    const answers = this.answered.map((a) => ({ qid: a.q.id, prompt: a.q.prompt, cat: a.q.categoryID, correct: !!a.correct, answer: a.q.options[a.q.correctIndex] || (a.q.closest ? closestFmtVal(a.q.closest.answer, a.q.closest) : '') }));
+    const answers = this.answered.map((a) => ({ qid: a.q.id, prompt: a.q.prompt, cat: a.q.categoryID, correct: !!a.correct, answer: a.q.closest ? closestFmtVal(a.q.closest.answer, a.q.closest) : answerTextOf(a.q) }));
     Store.addRecord({ mode: this.mode.id, categoryID: this.category.id, score: this.score, correct, total: this.answered.length, maxStreak: this.maxStreak, date: dayKey(), at: Date.now(), answers },
       (this.dailyDay || dayKey()) === dayKey());
     Store.recordMisses(this.answered);
@@ -2585,12 +2720,40 @@ class Game {
 
 async function startGame(mode, category, opts) {
   game = new Game(mode, category, opts);
+  if (location.hash !== '#/game') {
+    if (/^#\/(daily$|daily\/|night|game)/.test(location.hash)) history.replaceState(null, '', '#/play');   // a deep link quits to Home
+    history.pushState(null, '', '#/game');
+  }
   renderLoading('Pulling fresh tidbits…');
   await game.load();
-  if (game.phase === 'error') renderGameError();
+  if (game?.phase === 'error') renderGameError();
 }
 
-function quitGame() { if (game && game._online) { OnlineMatch.leave(); return; } if (game) clearInterval(game.timer); game = null; render(); }
+/** Give up the game's history entry; the page it started from renders itself. */
+function leaveGameRoute() { if (location.hash === '#/game') history.back(); else render(); }
+function quitGame() {
+  if (game && game._online) { OnlineMatch.leave(); return; }
+  if (game) clearInterval(game.timer);
+  game = null;
+  leaveGameRoute();
+}
+/** The X and the browser's Back: ask once there is something to lose. */
+async function requestQuit() {
+  const g = game;
+  if (!g || g._resultsShown || !g.answered.length) { quitGame(); return; }
+  if (document.getElementById('confirm-dlg')?.open) return;
+  g.pause();
+  const quit = await confirmDialog({ title: 'Quit this round?', keep: 'Keep playing', go: 'Quit' });
+  if (game !== g) return;
+  if (quit) quitGame(); else g.resume();
+}
+
+// The Daily is played once (R-DAILY-1), so every answer is saved and a return picks up there.
+const DAILY_RUN = 'tidbits.daily.run';
+function dailyRun(day) {
+  try { const r = JSON.parse(localStorage.getItem(DAILY_RUN) || 'null'); return r && r.day === day && r.answers?.length ? r : null; }
+  catch { return null; }
+}
 
 // ---------------- Game render ----------------
 // The beat between rounds of a Trivia Night — what's coming and how many
@@ -2608,7 +2771,7 @@ function renderRoundIntro() {
       <button class="btn btn-text btn-full" data-quit>Quit the night</button>
     </div>`;
   $('[data-start-round]').addEventListener('click', () => game.startRound());
-  $('[data-quit]').addEventListener('click', quitGame);
+  $('[data-quit]').addEventListener('click', requestQuit);
 }
 
 // Live online standings during a match (Decision 040): you vs each opponent.
@@ -2655,7 +2818,7 @@ function renderGame() {
   // Stake: answers are locked until a confidence chip is committed.
   const staking = game.mode.id === 'stake';
   const lockAnswers = game.phase === 'reveal' || (staking && game.currentStake === 0);
-  const opts = q.options.map((o, i) => {
+  const opts = !isChoice(q) ? '' : q.options.map((o, i) => {
     let cls = 'opt';
     if (game.phase === 'reveal') {
       if (i === q.correctIndex) cls += ' correct';
@@ -2682,6 +2845,7 @@ function renderGame() {
   // stage this round belongs to (mirrors the Weak-Spot reason caption).
   const expeditionLine = (game._expeditionId != null)
     ? `${Expeditions.named(game._expeditionId)?.title || ''} · Stage ${game._expeditionStageIndex + 1}` : null;
+  if (game.phase === 'reveal') game._saveDaily();
   if (game.versus && game.phase === 'reveal') game.versus.commit(q, game.index, game.mode.perQuestion ?? 30);
   if (game._online && game.phase === 'reveal') game._online.reportProgress(game.score, false);
   const reveal = game.phase === 'reveal' ? revealCard(q) + (game.versus ? versusRevealCard() : '') : '';
@@ -2718,13 +2882,13 @@ function renderGame() {
         ${match}
         ${typeP}
         ${enumP}
-        <div class="opts">${opts}</div>
+        ${isChoice(q) ? `<div class="opts${game.phase === 'reveal' ? ' revealed' : ''}">${opts}</div>` : ''}
         ${reveal}
         </div>
       </div>
-      ${game.phase === 'reveal' ? `<button class="btn btn-ink btn-full" data-next>${isLast() ? 'See Results' : 'Next'}</button>` : ''}
+      ${game.phase === 'reveal' ? `<button class="btn btn-ink btn-full" data-next>${isLast() ? 'See results' : 'Next'}</button>` : ''}
     </main>`;
-  $('[data-quit]').addEventListener('click', quitGame);
+  $('[data-quit]').addEventListener('click', requestQuit);
   if (game.phase === 'playing' && !lockAnswers) app.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => game.submit(+b.dataset.opt)));
   app.querySelectorAll('[data-stake]').forEach((b) => b.addEventListener('click', () => game.setStake(+b.dataset.stake)));
   const slider = $('#closest-slider');
@@ -2764,7 +2928,7 @@ function restoreFocus(q, key) {
   if (next) {
     if (saidReveal !== q) {
       saidReveal = q;
-      const right = q.options?.[q.correctIndex];
+      const right = answerTextOf(q);
       announce(`${game.answered.at(-1)?.correct ? 'Correct.' : 'Now you know.'}${right ? ` The answer is ${right}.` : ''}`);
       next.focus({ preventScroll: true });
     } else if (key) app.querySelector(key)?.focus({ preventScroll: true });
@@ -2779,7 +2943,11 @@ function restoreFocus(q, key) {
   if (!same) target.tabIndex = -1;
   target.focus({ preventScroll: true });
 }
-function isLast() { return game.mode.id !== 'timeAttack' && game.mode.id !== 'survival' && game.index + 1 >= game.questions.length; }
+function isLast() {
+  if (game.mode.id === 'survival' && game.answered.length && !game.answered.at(-1).correct) return true;
+  if ((game._globalRemaining() ?? 1) <= 0) return true;
+  return game.index + 1 >= game.questions.length;
+}
 
 // Trivia Night round banner — "ROUND 2 OF 5 · PICTURE ROUND" with round dots.
 function nightBanner() {
@@ -2817,7 +2985,7 @@ function matchingPanel(m) {
     const used = game.matchAssign.includes(j);
     return `<button class="match-chip" data-mval="${j}" ${(!live || used) ? 'disabled' : ''}>${h(v)}</button>`;
   }).join('');
-  return `<div class="match-wrap"><div class="match-keys">${keys}</div><div class="match-vals">${vals}</div>${live ? '<button class="btn btn-full match-submit" data-submit-match>Submit</button>' : ''}</div>`;
+  return `<div class="match-wrap"><div class="match-keys">${keys}</div><div class="match-vals">${vals}</div>${live ? '<button class="btn btn-primary btn-full match-submit" data-submit-match>Submit</button>' : ''}</div>`;
 }
 // Ordering (Q4): rows with up/down + Submit; partial credit by inversions.
 function orderingPanel() {
@@ -2857,7 +3025,7 @@ function stakeSelector() {
     return `<button class="stake-chip${sel}" data-stake="${t.value}"${off ? ' disabled' : ''}>
       <span class="stake-label">${h(t.label)}</span><span class="stake-meta">+${t.value} · ${t.remaining} left</span></button>`;
   }).join('');
-  return `<div class="card stake-card"><div class="stake-head">${head}</div><div class="stake-chips">${chips}</div></div>`;
+  return `<div class="card stake-card${game.currentStake === 0 ? ' needed' : ''}"><div class="stake-head">${head}</div><div class="stake-chips">${chips}</div></div>`;
 }
 function revealCard(q) {
   const correct = game.answered.at(-1)?.correct;
@@ -2866,7 +3034,7 @@ function revealCard(q) {
   const orderTag = q.ordering ? `<span class="stake-earned${game.lastOrderPoints > 0 ? ' hit' : ''}">+${game.lastOrderPoints}</span>` : '';
   const matchTag = q.matching ? `<span class="stake-earned${game.lastMatchPoints > 0 ? ' hit' : ''}">+${game.lastMatchPoints}</span>` : '';
   const closeLine = q.closest ? `<p class="muted">You said ${h(closestFmtVal(game.currentGuess, q.closest))} · actual ${h(closestFmtVal(q.closest.answer, q.closest))} · off by ${Math.abs(Math.round(game.currentGuess - q.closest.answer))}</p>` : '';
-  const typeLine = q.accepted ? `<p class="ans">Answer: ${h(q.options[q.correctIndex])}</p>` : '';
+  const typeLine = q.accepted || q.ordering || q.matching ? `<p class="ans">Answer: ${h(answerTextOf(q))}</p>` : '';
   let enumBlock = '';
   if (q.enumerate) {
     const named = new Set(game.enumNamed);
@@ -2884,7 +3052,7 @@ function updateClock() {
   const secs = $('#clk-secs'); if (secs) secs.textContent = Math.ceil(game.remaining) + 's';
 }
 function renderGameError() {
-  app.innerHTML = `<div class="center-screen"><h2>No questions yet</h2><p class="muted">We couldn't reach Wikipedia and the corpus is empty.</p><button class="btn btn-primary" data-back>Back</button></div>`;
+  app.innerHTML = `<div class="center-screen"><h2>No questions yet</h2><p class="muted">We couldn't load any questions. Check your connection and try again.</p><button class="btn btn-primary" data-back>Back</button></div>`;
   $('[data-back]').addEventListener('click', quitGame);
 }
 
@@ -2946,8 +3114,8 @@ function renderResults() {
       <div class="card pad grid-card"><div class="emoji">${grid}</div><div class="muted">Spoiler-free — safe to share</div></div>
       ${streakMoment()}
       </div><div class="col">
-      ${missed.length ? `<h2 class="section">Tidbits to remember</h2>${missed.map((a) => `<div class="card pad"><b>${h(a.q.prompt)}</b><div class="ans">Answer: ${h(a.q.options[a.q.correctIndex])}</div><p class="muted">${h(a.q.explanation)}</p></div>`).join('')}` : ''}
-      ${nailed.length ? `<h2 class="section">Tough ones you nailed</h2>${nailed.map((a, i) => `<div class="card pad"><b>${h(a.q.prompt)}</b><div class="ans">You got it: ${h(a.q.options[a.q.correctIndex] || '')}</div><button class="btn btn-text" data-hdyk="${i}" style="padding:6px 0;color:var(--color-blue-text);text-align:left">How did you know that? · Share ›</button></div>`).join('')}` : ''}
+      ${missed.length ? `<h2 class="section">Tidbits to remember</h2>${missed.map((a) => `<div class="card pad"><b>${h(a.q.prompt)}</b><div class="ans">Answer: ${h(answerTextOf(a.q))}</div><p class="muted">${h(a.q.explanation)}</p></div>`).join('')}` : ''}
+      ${nailed.length ? `<h2 class="section">Tough ones you nailed</h2>${nailed.map((a, i) => `<div class="card pad"><b>${h(a.q.prompt)}</b><div class="ans">You got it: ${h(answerTextOf(a.q))}</div><button class="btn btn-text" data-hdyk="${i}" style="padding:6px 0;color:var(--color-blue-text);text-align:left">How did you know that? · Share ›</button></div>`).join('')}` : ''}
       </div>
       <div class="col-foot results-actions">
       <button class="btn btn-blue btn-full" data-share>Share Score</button>
@@ -3013,8 +3181,7 @@ async function submitDailyBoardResult(s) {
   const ms = Math.round(s.answered.reduce((t, a) => t + (a.taken || 0), 0) * 1000);
   const p = Identity.profile || {};
   const row = { name: p.name || 'Player', avatarSeed: p.avatarSeed || '', score: s.score, correct, marks, ms, at: Date.now() };
-  localStorage.setItem('tidbits.dailyboard.score', String(s.score));
-  localStorage.setItem('tidbits.dailyboard.marks', marks);
+  localStorage.setItem(BOARD_RESULT, JSON.stringify({ day, score: s.score, marks }));
   try { await FirebaseNet.submitDailyBoard(day, row); } catch { /* offline: the board loads on reconnect */ }
   const results = document.querySelector('.results');
   if (results) {
@@ -3025,7 +3192,7 @@ async function submitDailyBoardResult(s) {
       <button class="btn btn-blue" data-db-board>See the global board ›</button>`;
     const col = results.querySelector('.col') || results; col.insertBefore(card, col.children[1] || null);
     // A finished game still owns render(); clear it so the board route can take over.
-    card.querySelector('[data-db-board]').addEventListener('click', () => { game = null; renderDailyBoard(); });
+    card.querySelector('[data-db-board]').addEventListener('click', () => { game = null; location.replace('#/dailyboard'); });
   }
 }
 
@@ -3273,8 +3440,8 @@ function clubDoorCard() {
     <span style="flex:1">
       <b>Tidbits Club</b>
       <span class="muted" style="display:block;font-size:.9em">${club
-        ? 'Your six Club features, all in one place.'
-        : 'Six optional extras for getting better. Everything else in Tidbits is free.'}</span>
+        ? `Your ${CLUB.features.length} Club features, all in one place.`
+        : `${CLUB.features.length} optional extras for getting better. Everything else in Tidbits is free.`}</span>
     </span><span class="chev">›</span></a>`;
 }
 
@@ -3311,27 +3478,28 @@ function clubHub() {
   const marathonSub = run ? `Question ${run.currentIndex + 1} of ${run.total} — resume where you left off.`
     : (runs.length ? `${Math.round((runs[0].correct / runs[0].total) * 100)}% on your last run. Start another.`
                    : '200 questions, graded by domain. Stop and resume anytime.');
+  const live = { marathon: marathonSub, archive: storyHubSubtitle() };
+  const row = (f) => (f.href ? clubHubRow(f.href, ICON[f.icon], f.title, live[f.id] || f.blurb)
+                             : clubHubLaunchRow(f.id, ICON[f.icon], f.title, live[f.id] || f.blurb));
+  const group = (g) => CLUB.features.filter((f) => f.group === g).map(row).join('');
   return `<div style="max-width:640px;margin:0 auto;padding:8px 0">
+    <a href="#/play" class="back-link">‹ Play</a>
     <div class="card pad" style="--tint:var(--color-mint);margin-bottom:16px">
       <h1 class="view-heading">You're a member</h1>
       <p class="muted">Everything below is yours. The rest of Tidbits stays free for everyone.</p>
     </div>
     <h2 class="section">Play</h2>
-    ${clubHubRow('#/linkwall', ICON.grid, 'Link Wall', "Today's board — 16 facts, 4 hidden groups.")}
-    ${clubHubLaunchRow('weakspot', ICON.target, 'Weak-Spot Arena', 'A round built entirely from the questions you\'ve missed.')}
-    ${clubHubLaunchRow('marathon', ICON.flag, 'Marathon', marathonSub)}
-    ${clubHubRow('#/expeditions', ICON.compass, 'Expeditions', 'Multi-week campaigns through one domain.')}
+    ${group('Play')}
     <h2 class="section">Your record</h2>
-    ${clubHubRow('#/archive', ICON.book, 'Story Archive', storyHubSubtitle())}
-    ${clubHubRow('#/atlas', ICON.map, 'Knowledge Atlas', 'What you actually know, by domain, over time.')}
+    ${group('Your record')}
     ${clubHubRow('#/marathon', ICON.flame, 'Marathon History', runs.length ? `${runs.length} run${runs.length === 1 ? '' : 's'} on record.` : 'Your finished runs, kept forever.')}
     <dialog id="marathon-dlg" class="night-dlg">
       <div class="night-form">
         <h2>Marathon in progress</h2>
         <p class="muted">${marathonResumeMessage()}</p>
         <div class="night-actions">
-          <button type="button" class="btn" data-marathon-cancel>Cancel</button>
-          <button type="button" class="btn" data-marathon-startover>Start Over</button>
+          <button type="button" class="btn btn-quiet" data-marathon-cancel>Cancel</button>
+          <button type="button" class="btn btn-quiet" data-marathon-startover>Start Over</button>
           <button type="button" class="btn btn-primary" data-marathon-resume>Resume</button>
         </div>
       </div>
@@ -3341,10 +3509,10 @@ function clubHub() {
 
 function viewClub() {
   if (Entitlement.isClub) return clubHub();   // R-CLUB-1: members get the hub, not a receipt
-  const pillars = CLUB.pillars.map(([icon, title, blurb]) =>
-    `<div style="display:flex;gap:12px;align-items:flex-start;padding:8px 0">
-       <div style="font-size:1.4em;width:1.6em;text-align:center">${icon}</div>
-       <div><div style="font-weight:800">${h(title)}</div><div class="muted" style="font-size:.9em">${h(blurb)}</div></div>
+  const pillars = CLUB.features.map((f) =>
+    `<div style="display:flex;gap:12px;align-items:flex-start;padding:8px 0" data-feature="${f.id}">
+       <div style="width:1.6em;display:flex;justify-content:center;padding-top:3px">${ICON[f.icon]}</div>
+       <div><div style="font-weight:800">${h(f.title)}</div><div class="muted" style="font-size:.9em">${h(f.blurb)}</div></div>
      </div>`).join('');
   const plans = CLUB.plans.map((p) => {
     const ready = !!p.checkout;
@@ -3356,6 +3524,7 @@ function viewClub() {
   const billingNote = CLUB.plans.some((p) => p.checkout) ? '' :
     `<p class="muted" style="text-align:center;font-size:.85em">Secure checkout is being set up — plans go live shortly.</p>`;
   return `<div style="max-width:640px;margin:0 auto;padding:8px 0">
+    <a href="#/play" class="back-link">‹ Play</a>
     <div class="card pad" style="text-align:center;--tint:var(--color-accent);margin-bottom:16px">
       <div style="font-size:2.2em">⭐️</div>
       <h1 class="view-heading">Get better, not just play more</h1>
@@ -3365,9 +3534,9 @@ function viewClub() {
     <div class="card pad" style="margin-bottom:16px">${pillars}</div>
     ${plans}
     ${billingNote}
-    <p class="muted" style="text-align:center;font-size:.85em;margin-top:12px">Bought Tidbits Club already? <a href="#/profile" style="color:var(--color-blue-text);font-weight:700">Sign in with the same email</a> — it's already yours.</p>
+    <p class="muted" style="text-align:center;font-size:.85em;margin-top:12px">Bought Tidbits Club already? <a href="#/profile" class="tap-link">Sign in with the same email</a> — it's already yours.</p>
     <p class="muted" style="text-align:center;font-size:.78em;margin-top:16px;line-height:1.5">Tidbits Club Monthly and Yearly are auto-renewing subscriptions at the prices shown. Each renews automatically at the end of its period unless you cancel first; cancel anytime from your purchase-confirmation email. Founding Member is a one-time purchase for lifetime access — it does not renew.</p>
-    <p class="muted" style="text-align:center;font-size:.8em;margin-top:8px"><a href="/terms.html" style="color:var(--color-blue-text);font-weight:700">Terms of Use</a> · <a href="/privacy.html" style="color:var(--color-blue-text);font-weight:700">Privacy Policy</a> · <a href="/refunds.html" style="color:var(--color-blue-text);font-weight:700">Refunds</a></p>
+    <p class="muted" style="text-align:center;font-size:.8em;margin-top:8px"><a href="/terms.html" class="tap-link">Terms of Use</a> · <a href="/privacy.html" class="tap-link">Privacy Policy</a> · <a href="/refunds.html" class="tap-link">Refunds</a></p>
   </div>`;
 }
 function bindClub() {
@@ -3384,28 +3553,35 @@ function bindClub() {
   if (dlg) {
     app.querySelector('[data-marathon-cancel]').addEventListener('click', () => dlg.close());
     app.querySelector('[data-marathon-resume]').addEventListener('click', () => { dlg.close(); startMarathonRound(false); });
-    app.querySelector('[data-marathon-startover]').addEventListener('click', () => { dlg.close(); startMarathonRound(true); });
+    app.querySelector('[data-marathon-startover]').addEventListener('click', () => { dlg.close(); askStartOver(); });
   }
 }
 
+const BOARD_RESULT = 'tidbits.dailyboard.result';
 async function renderDailyBoard() {
   const day = dayKey();
-  const myScore = Number(localStorage.getItem('tidbits.dailyboard.score') || 0);
-  app.innerHTML = `<div class="results"><div class="card scorecard" style="--tint:var(--color-accent)">
+  let mine = null;
+  try { mine = JSON.parse(localStorage.getItem(BOARD_RESULT) || 'null'); } catch { /* unreadable */ }
+  if (mine?.day !== day) mine = null;
+  const myScore = mine ? mine.score : Store.dailyScore(day);   // played on another device: a score, no marks
+  app.innerHTML = `<div class="results">${myScore == null
+    ? '<button type="button" class="btn btn-primary btn-full" data-play-daily>Play today’s Daily</button>'
+    : `<div class="card scorecard" style="--tint:var(--color-accent)">
     <div class="muted">DAILY · ${h(day)}</div><div class="huge">${myScore}</div>
-    <div class="muted">everyone played the same set today</div></div>
+    <div class="muted">everyone played the same set today</div></div>`}
     <div id="db-board" class="card pad">Loading today’s field…</div>
     <button class="btn btn-text btn-full" data-done>Done</button></div>`;
   $('[data-done]')?.addEventListener('click', () => { location.hash = '#/play'; });
+  $('[data-play-daily]')?.addEventListener('click', () => startGame('daily', catById('mixed')));
   const board = $('#db-board');
   const data = await DailyBoard.results(day);
   if (!data || !data.n) {
-    board.innerHTML = `<b>You’re among the first today.</b>
-      <div class="muted" style="margin-top:6px">The global board refreshes every hour — check back to see where you landed.</div>`;
+    board.innerHTML = myScore == null ? '<b>No scores yet today.</b>'
+      : '<b>You’re among the first today.</b><div class="muted" style="margin-top:6px">Check back to see where you landed.</div>';
     return;
   }
-  const pct = DailyBoard.percentile(data.hist, myScore);
-  const marks = (localStorage.getItem('tidbits.dailyboard.marks') || '').padEnd(7, '?');
+  const pct = myScore == null ? null : DailyBoard.percentile(data.hist, myScore);
+  const marks = (mine?.marks || '').padEnd(7, '?');
   const perQ = (data.perQ || []).map((rate, i) => {
     const mine = marks[i] === '1' ? '🟢' : marks[i] === '0' ? '🔴' : '⚫️';
     return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0">
@@ -3419,13 +3595,14 @@ async function renderDailyBoard() {
       <span style="font-weight:900;font-variant-numeric:tabular-nums">${r.score | 0}</span></div>`).join('');
   board.innerHTML = `${pct == null ? '' : `<div style="text-align:center;margin-bottom:10px"><span class="huge" style="font-size:2.2em">${pct}%</span><div class="muted">you beat ${pct}% of ${data.n.toLocaleString()} players today</div></div>`}
     <h2 class="section">How the world did</h2>${perQ}
-    <h2 class="section">Today’s top</h2><div style="display:flex;flex-direction:column;gap:6px">${top}</div>`;
+    <h2 class="section">Today’s top</h2><div style="display:flex;flex-direction:column;gap:6px">${top}</div>
+    ${data.updated ? `<p class="muted">Updated ${h(data.updated)}</p>` : ''}`;
 }
 
 // L5 (charter): a hard answer you knew → invite the story + a conversation, not a passive move-on.
 async function shareHDYK(a) {
   if (!a) return;
-  const answer = a.q.options[a.q.correctIndex] || '';
+  const answer = answerTextOf(a.q);
   const text = `I knew "${a.q.prompt}" on Tidbits Trivia — it's ${answer}. How did YOU know that? 🧠\n${itemURL(a.q.id)}`;
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch {}
   try { await navigator.clipboard.writeText(text); toast('Copied — go start a conversation!'); } catch { toast('Share failed'); }
@@ -3441,10 +3618,30 @@ async function shareResult(s, grid) {
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch {}
   try { await navigator.clipboard.writeText(text); toast('Copied to clipboard!'); } catch { toast('Copy failed'); }
 }
-function toast(msg) {
+function toast(msg, { action, onAction, ms = 1800 } = {}) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-action'; b.textContent = action;
+    b.addEventListener('click', () => { t.remove(); onAction(); });
+    t.appendChild(b);
+  }
   announce(msg);
-  setTimeout(() => t.remove(), 1800);
+  setTimeout(() => t.remove(), ms);
+  return t;
+}
+
+// A deleted quiz is only hidden until the Undo toast goes; then it is deleted for good.
+const pendingDeletes = new Map();
+function finishDelete(id) { clearTimeout(pendingDeletes.get(id)); pendingDeletes.delete(id); deleteQuiz(id); }
+window.addEventListener('pagehide', () => [...pendingDeletes.keys()].forEach(finishDelete));
+function removeQuiz(id) {
+  const quiz = getQuiz(id); if (!quiz) return;
+  pendingDeletes.set(id, setTimeout(() => finishDelete(id), 6000));
+  render();
+  toast(`Deleted ${quiz.title}`, { action: 'Undo', ms: 6000, onAction: () => {
+    clearTimeout(pendingDeletes.get(id)); pendingDeletes.delete(id); render();
+  } });
 }
 
 // ---- Trivia Night HOST (web) ----------------------------------------------
@@ -3468,29 +3665,55 @@ function applyProjectorTheme() {
 }
 
 async function openNightHost(plan, cat) {
-  Object.assign(NH, { code: '', error: '', questions: [], index: 0, revealed: false, stage: 'lobby',
+  Object.assign(NH, { code: '', error: '', questions: [], index: 0, revealed: false, stage: 'lobby', opening: false,
     teams: {}, scores: {}, answers: {}, hostChoice: null, plan, cat, unsubs: [], ansUnsub: null,
     shuffledOrder: [], shuffledValues: [], speedBonus: false, locked: false });
   nhInjectStyles();
-  if (!nhRoot) { nhRoot = document.createElement('div'); nhRoot.className = 'nh-ov'; document.body.appendChild(nhRoot); }
-  applyProjectorTheme();
-  drawHost();
-  try { const g = new Game('barTrivia', cat, { nightPlan: plan }); await g.load(); NH.questions = g.questions || []; }
-  catch (e) {
-    // Log the cause. A bare `catch {}` here meant the host overlay said
-    // "Couldn't build the night." and NOTHING anywhere said why — not the console,
-    // not an unhandled rejection, nothing. The failure was undiagnosable from
-    // outside the function, which is the one thing an error path must never be.
-    console.error('openNightHost: could not build the night', e);
-    NH.error = 'Couldn’t build the night.'; drawHost(); return;
+  if (!nhRoot) {
+    nhRoot = document.createElement('div'); nhRoot.className = 'nh-ov'; document.body.appendChild(nhRoot);
+    document.addEventListener('keydown', nhEscape);
   }
+  applyProjectorTheme();
+  await nhOpenRoom();
+}
+
+/** Build the night and open its room. Also what "Try again" calls. */
+async function nhOpenRoom() {
+  if (NH.opening || !nhRoot) return;
+  const root = nhRoot;
+  NH.opening = true; NH.error = ''; drawHost();
+  if (!NH.questions.length) {
+    try { const g = new Game('barTrivia', NH.cat, { nightPlan: NH.plan }); await g.load(); NH.questions = g.questions || []; }
+    catch (e) { console.error('openNightHost: could not build the night', e); }
+    if (!NH.questions.length) { NH.opening = false; NH.error = 'Couldn’t build the night.'; drawHost(); return; }
+  }
+  const open = FirebaseNet.liveHostOpen('Trivia Night', { onError: (m) => { NH.error = m; } });
+  let timer;
   try {
-    const r = await FirebaseNet.liveHostOpen('Trivia Night', { onError: (m) => { NH.error = m; } });
-    NH.code = r.code;
+    const r = await Promise.race([open, new Promise((_, no) => { timer = setTimeout(() => no(new Error('timeout')), 8000); })]);
+    if (nhRoot !== root) { FirebaseNet.liveClose(r.code).catch(() => {}); return; }
+    NH.code = r.code; NH.error = '';
     NH.unsubs.push(FirebaseNet.liveOnTeams(NH.code, (t) => { NH.teams = t || {}; drawHost(); }));
     NH.unsubs.push(FirebaseNet.liveOnScores(NH.code, (s) => { NH.scores = s || {}; drawHost(); }));
-  } catch { if (!NH.error) NH.error = 'Couldn’t open a room. Check your connection.'; }
-  drawHost();
+  } catch {
+    open.then((r) => FirebaseNet.liveClose(r.code)).catch(() => {});   // a late room is nobody's
+    if (!NH.error) NH.error = 'Couldn’t open a room. Check your connection.';
+  }
+  clearTimeout(timer);
+  NH.opening = false; drawHost();
+}
+
+/** Closing ends the night for everyone, so ask once anyone has joined or a question has been shown. */
+async function askCloseNightHost() {
+  const atStake = NH.stage === 'playing' || (NH.stage === 'lobby' && Object.keys(NH.teams).length > 0);
+  if (atStake && !(await confirmDialog({ title: 'End the night?', body: 'This ends the night for everyone.',
+    keep: 'Keep playing', go: 'End the night' }))) return;
+  closeNightHost();
+}
+function nhEscape(e) {
+  if (e.key !== 'Escape' || !nhRoot || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  askCloseNightHost();
 }
 
 function closeNightHost() {
@@ -3498,10 +3721,11 @@ function closeNightHost() {
   if (NH.ansUnsub) { try { NH.ansUnsub(); } catch {} NH.ansUnsub = null; }
   if (NH.code) FirebaseNet.liveClose(NH.code).catch(() => {});
   if (nhRoot) { nhRoot.remove(); nhRoot = null; }
-  NH.code = ''; NH.stage = 'lobby';
+  document.removeEventListener('keydown', nhEscape);
+  NH.code = ''; NH.stage = 'lobby'; NH.opening = false;
 }
 
-function nhIsMCQ(q) { return !q.closest && !q.ordering && !q.matching && !q.accepted && !q.enumerate; }
+function isChoice(q) { return !q.accepted && !q.ordering && !q.matching && !q.closest && !q.enumerate; }
 function nhShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function nhPrepare() {
   const q = NH.questions[NH.index];
@@ -3518,7 +3742,7 @@ function nhPub() {
   const p = { round: ri + 1, roundTitle: NIGHT.roundTitle[kind] || kind || '', qid: `r${ri}q${NH.index}`,
     qNum: inRound.indexOf(q) + 1, qTotal: inRound.length, phase: NH.revealed ? 'reveal' : 'question',
     prompt: q.prompt, format: kind || 'classic' };
-  if (nhIsMCQ(q)) { p.options = q.options; if (NH.revealed) p.answerIndex = q.correctIndex; }
+  if (isChoice(q)) { p.options = q.options; if (NH.revealed) p.answerIndex = q.correctIndex; }
   if (q.image) p.imageURL = q.image;
   if (q.closest) p.numeric = { min: q.closest.min, max: q.closest.max, step: q.closest.step, unit: q.closest.unit };
   if (q.ordering) p.orderItems = NH.shuffledOrder;
@@ -3635,20 +3859,23 @@ function drawHost() {
     nhRoot.innerHTML = `<div class="nh-card">
       <button class="nh-x" id="nh-x" aria-label="Close">✕</button>
       <div class="nh-badge">TRIVIA NIGHT</div>
-      <p class="muted">Players join at</p>
+      ${NH.code ? `<p class="muted">Players join at</p>
       <a class="nh-link" href="${SITE_URL}/live/${NH.code}" target="_blank" rel="noopener">tidbitstrivia.com/live</a>
-      <div class="nh-code">${NH.code || '····'}</div>
+      <div class="nh-code">${NH.code}</div>` : ''}
       ${NH.error ? `<div class="nh-err">${h(NH.error)}</div>` : ''}
       ${standings}
       <label class="nh-toggle"><input type="checkbox" id="nh-plays" ${NH.hostPlays ? 'checked' : ''}> I'll play too</label>
       ${NH.hostPlays ? `<input class="nh-in" id="nh-name" placeholder="Your name" value="${h(NH.hostName)}">` : ''}
       <label class="nh-toggle"><input type="checkbox" id="nh-speed" ${NH.speedBonus ? 'checked' : ''}> Speed bonus (fastest +3/+2/+1)</label>
       <div class="nh-theme">${segControl('nh-theme', 'Big screen', [['dark', 'Dark'], ['light', 'Light']], projectorTheme(), true)}</div>
-      <button class="btn btn-primary" id="nh-start" ${NH.code ? '' : 'disabled'}>${NH.code ? 'Start the Night' : 'Opening room…'}</button>
+      ${NH.code ? '<button class="btn btn-primary" id="nh-start">Start the Night</button>'
+        : NH.opening ? '<button class="btn btn-primary" id="nh-start" disabled>Opening room…</button>'
+        : '<button class="btn btn-primary" id="nh-retry">Try again</button>'}
       <p class="muted">You run the questions; everyone answers on their own device.</p>
     </div>`;
-    nhRoot.querySelector('#nh-x').addEventListener('click', closeNightHost);
-    nhRoot.querySelector('#nh-start').addEventListener('click', nhStart);
+    nhRoot.querySelector('#nh-x').addEventListener('click', askCloseNightHost);
+    nhRoot.querySelector('#nh-retry')?.addEventListener('click', nhOpenRoom);
+    nhRoot.querySelector('#nh-start')?.addEventListener('click', nhStart);
     nhRoot.querySelector('#nh-plays').addEventListener('change', (e) => { NH.hostPlays = e.target.checked; drawHost(); });
     nhRoot.querySelector('#nh-speed')?.addEventListener('change', (e) => { NH.speedBonus = e.target.checked; });
     nhRoot.querySelectorAll('input[name="nh-theme"]').forEach((r) => r.addEventListener('change', () => {
@@ -3662,7 +3889,7 @@ function drawHost() {
   const q = NH.questions[NH.index];
   const img = p.imageURL ? `<img class="nh-img" src="${h(p.imageURL)}" alt="">` : '';
   let body;
-  if (nhIsMCQ(q)) {
+  if (isChoice(q)) {
     const opts = (p.options || []).map((o, i) => {
       const chosen = NH.hostChoice === i;
       const correct = NH.revealed && i === q.correctIndex;
@@ -3690,7 +3917,7 @@ function drawHost() {
       : `${NH.locked ? '' : '<button class="btn" id="nh-lock">Lock</button> '}<button class="btn btn-primary" id="nh-reveal">Reveal</button>`}</div>
     ${standings}
   </div>`;
-  nhRoot.querySelector('#nh-x').addEventListener('click', closeNightHost);
+  nhRoot.querySelector('#nh-x').addEventListener('click', askCloseNightHost);
   const lk = nhRoot.querySelector('#nh-lock'); if (lk) lk.addEventListener('click', nhLock);
   const rv = nhRoot.querySelector('#nh-reveal'); if (rv) rv.addEventListener('click', nhReveal);
   const nx = nhRoot.querySelector('#nh-next'); if (nx) nx.addEventListener('click', nhNext);

@@ -52,7 +52,27 @@ async function loadRoomTeams(code) {
   try {
     S.roomTeams = rosterTeams(await FirebaseNet.liveTeams(code));
   } catch { S.roomTeams = []; }
-  draw();
+  drawTeams();
+}
+
+function teamsHTML() {
+  if (!(S.roomTeams || []).length) return '';
+  return `<div class="live-teams"><div class="live-teamshead">Already playing — tap to join your table</div>` +
+    S.roomTeams.map(t => `<button class="live-teamchip" data-team="${esc(t.name)}">${esc(t.size > 1 ? `${t.name} · ${t.size}` : t.name)}</button>`).join('') +
+    `</div>`;
+}
+// Only the list is redrawn, so the field being typed in keeps its text, focus and cursor.
+function drawTeams() {
+  const box = root?.querySelector('#live-teambox');
+  if (!box) return;
+  box.innerHTML = teamsHTML();
+  // Tapping a team fills in the LEADER's spelling, which is what keeps the
+  // table one row instead of two near-identical ones.
+  box.querySelectorAll('[data-team]').forEach((b) => b.addEventListener('click', () => {
+    S.team = b.dataset.team;
+    const f = document.getElementById('live-team');
+    if (f) f.value = S.team;
+  }));
 }
 
 // L5: read the room roster once at night-end and stash the co-players (uid + name + venue),
@@ -100,7 +120,13 @@ export function closeLive() {
   if (S.code && S.joined) FirebaseNet.liveLeave(S.code).catch(() => {});
   if (root) { root.remove(); root = null; }
   Object.assign(S, { joined: false, joining: false, pub: null, meta: null, score: 0, submittedQid: null, chosen: null, error: '' });
+  resetRemote();
 }
+function resetRemote() {
+  remoteUnsub?.(); remoteUnsub = null;
+  Object.assign(S, { remote: false, remotePaired: false, pairing: false, remotePin: '', remoteNote: '', sending: null });
+}
+let remoteUnsub = null;
 
 async function join() {
   const team = (document.getElementById('live-team')?.value || '').trim();
@@ -131,7 +157,7 @@ async function join() {
     }));   // a late score at the wrap still settles the last question
     unsubs.push(FirebaseNet.liveOnPub(code, (p) => {
       p = cleanPub(p);
-      if (p && p.qid !== S.pub?.qid) { S.submittedQid = null; S.chosen = null; S.local = {}; S.blurred = false; }   // Wave C: reset focus flag
+      if (p && p.qid !== S.pub?.qid) { S.submittedQid = null; S.chosen = null; S.local = {}; S.blurred = false; S.error = ''; }   // Wave C: reset focus flag
       // Tick 33: speak in the HOST's clock. Every deadline on the wire is absolute, so a
       // browser whose clock is off counts down to the wrong moment.
       if (p && typeof p.now === 'number') S.skewMS = p.now - Date.now();
@@ -145,6 +171,11 @@ async function join() {
     }));
     draw();
   } catch (e) {
+    const match = e.shown ? await FirebaseNet.roomMeta(code).catch(() => null) : null;
+    if (match && window.OnlineMatch) {
+      if (match.state && match.state !== 'lobby') S.error = 'That match has already started.';
+      else { history.replaceState(null, '', '#/play'); closeLive(); window.OnlineMatch.joinByCode(code, team); return; }
+    }
     S.joining = false;
     if (!S.error) S.error = 'Couldn’t join. Check the code and your connection.';
     draw();
@@ -155,7 +186,7 @@ async function submitAns(fields) {
   if (!S.pub || S.pub.phase !== 'question' || S.submittedQid === S.pub.qid || S.pub.locked) return;
   if (S.pub.wager) fields = { ...fields, wager: Math.max(0, Math.min(S.wager || 0, S.score || 0)) };   // Wave A: attach the stake
   if (S.blurred) fields = { ...fields, blurred: true };   // Wave C: flag mid-question tab-switch
-  S.submittedQid = S.pub.qid; draw();
+  S.submittedQid = S.pub.qid; S.error = ''; draw();
   try { await FirebaseNet.liveSubmit(S.code, S.pub.qid, fields); }
   catch { S.submittedQid = null; S.chosen = null; S.error = 'Answer didn’t send — tap again.'; draw(); }
 }
@@ -239,6 +270,8 @@ function draw() {
     root.querySelectorAll('[data-rmt]').forEach((b) =>
       b.addEventListener('click', () => remoteSend(b.dataset.rmt)));
     root.querySelector('#live-x')?.addEventListener('click', () => { location.hash = '#/play'; });
+    root.querySelector('#rmt-join')?.addEventListener('click', () => { resetRemote(); S.error = ''; draw(); });
+    root.querySelector('#rmt-stop')?.addEventListener('click', () => { resetRemote(); S.error = ''; draw(); });
     return;
   }
   if (document.getElementById('live-timer')) ensureLiveTimer();
@@ -263,15 +296,10 @@ function draw() {
       // screen BEFORE the player commits to a name.
       S.code = e.target.value;
       if (e.target.value.length === 4) loadRoomTeams(e.target.value);
-      else if ((S.roomTeams || []).length) { S.roomTeams = []; draw(); }
+      else if ((S.roomTeams || []).length) { S.roomTeams = []; drawTeams(); }
     });
-    // Tapping a team fills in the LEADER's spelling, which is what keeps the
-    // table one row instead of two near-identical ones.
-    root.querySelectorAll('[data-team]').forEach((b) => b.addEventListener('click', () => {
-      S.team = b.dataset.team;
-      const f = document.getElementById('live-team');
-      if (f) f.value = S.team;
-    }));
+    root.querySelector('#live-team')?.addEventListener('input', (e) => { S.team = e.target.value; });
+    drawTeams();
   }
   root.querySelector('#live-x')?.addEventListener('click', () => { location.hash = '#/play'; });
   root.querySelectorAll('[data-nailed]').forEach((b) => b.addEventListener('click', () => shareNailed(Number(b.dataset.nailed))));
@@ -287,7 +315,7 @@ function draw() {
     e.target.setAttribute('aria-valuetext', `${S.local.num} ${p?.numeric?.unit || ''}`);
     const d = root.querySelector('#live-numval'); if (d) d.textContent = `${S.local.num}${p?.numeric?.unit ? ' ' + p.numeric.unit : ''}`;
   });
-  root.querySelector('#live-text')?.addEventListener('input', (e) => { S.local.text = e.target.value; });
+  root.querySelector('#live-text')?.addEventListener('input', (e) => { S.local.text = e.target.value; syncSubmit(); });
   root.querySelectorAll('.live-mv').forEach((b) => b.addEventListener('click', () => {
     const [pos, dir] = b.dataset.mv.split(':').map(Number);
     const order = S.local.order || (p.orderItems || []).map((_, i) => i);
@@ -296,7 +324,7 @@ function draw() {
   }));
   root.querySelectorAll('.live-sel').forEach((sel) => sel.addEventListener('change', (e) => {
     const i = +sel.dataset.key; const pairs = S.local.pairs || (p.matchKeys || []).map(() => -1);
-    pairs[i] = +e.target.value; S.local.pairs = pairs;
+    pairs[i] = +e.target.value; S.local.pairs = pairs; syncSubmit();
   }));
   root.querySelector('#live-add')?.addEventListener('click', () => {
     const t = (root.querySelector('#live-enum')?.value || '').trim();
@@ -330,53 +358,69 @@ function remoteHTML() {
       <input id="rmt-code" class="live-in live-codein" placeholder="CODE" maxlength="4" value="${esc(S.code)}" autocapitalize="characters" autocomplete="off">
       <label class="live-label" for="rmt-pin">PIN</label>
       <input id="rmt-pin" class="live-in live-codein" placeholder="PIN" maxlength="6" inputmode="numeric" value="${esc(S.remotePin)}">
-      ${S.error ? `<div class="live-err">${esc(S.error)}</div>` : ''}
-      <button id="rmt-go" class="live-go">Pair</button>
+      ${S.error ? `<div class="live-err" role="alert">${esc(S.error)}</div>` : ''}
+      <button id="rmt-go" class="live-go" ${S.pairing ? 'disabled' : ''}>${S.pairing ? 'Pairing…' : 'Pair'}</button>
+      <button id="rmt-join" class="live-hostrmt">Join as a player</button>
       <p class="live-sub" style="margin-top:14px">The PIN is on the host screen, not the projector — the room code alone cannot drive the show.</p>
     </div>`;
   }
   const p = S.pub || {};
   return `<div class="live-play">
-    <div class="live-round">REMOTE · ${esc(S.code)}${p.round ? ` · ROUND ${p.round}` : ''}</div>
+    <div class="live-head"><div class="live-round">REMOTE · ${esc(S.code)}${p.round ? ` · ROUND ${p.round}` : ''}</div>
+      <button id="live-x" class="live-x" aria-label="Close">✕</button></div>
     <div class="live-q">${esc(p.prompt || 'Waiting for the host…')}</div>
     ${p.phase === 'reveal' && p.options && typeof p.answerIndex === 'number'
       ? `<div class="live-rmtanswer">Answer: ${esc(p.options[p.answerIndex] || '')}</div>` : ''}
     <div class="live-rmtgrid">
-      <button class="live-rmtbtn" data-rmt="reveal">Reveal</button>
-      <button class="live-rmtbtn" data-rmt="next">Next</button>
-      <button class="live-rmtbtn" data-rmt="skip">Skip</button>
-      <button class="live-rmtbtn" data-rmt="scores">Scores</button>
+      ${['reveal', 'next', 'skip', 'scores'].map((v) => `<button class="live-rmtbtn${S.sending === v ? ' sending' : ''}" data-rmt="${v}" aria-pressed="${S.sending === v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}
     </div>
-    ${S.remoteNote ? `<div class="live-sub">${esc(S.remoteNote)}</div>` : ''}
+    ${S.remoteNote ? `<div class="live-sub" role="status">${esc(S.remoteNote)}</div>` : ''}
+    <button id="rmt-stop" class="live-hostrmt">Stop controlling</button>
   </div>`;
 }
 
+const within = (ms, work) => {
+  let t;
+  return Promise.race([work, new Promise((_, no) => { t = setTimeout(() => no(new Error('timeout')), ms); })]).finally(() => clearTimeout(t));
+};
+
 async function remotePair() {
+  if (S.pairing) return;
   const code = (document.getElementById('rmt-code')?.value || '').trim().toUpperCase();
   const pin = (document.getElementById('rmt-pin')?.value || '').trim();
+  S.code = code; S.remotePin = pin;
   if (code.length < 4) { S.error = 'Enter the 4-letter room code.'; return draw(); }
   if (pin.length < 6) { S.error = 'Enter the 6-digit PIN from your laptop.'; return draw(); }
-  S.code = code; S.remotePin = pin; S.error = '';
-  // Resume from the HOST's counter. A fresh remote that started at 1 would be
-  // refused forever once the host had run anything.
-  S.remoteId = await FirebaseNet.liveRemoteLastId(code);
-  S.remotePaired = true;
-  FirebaseNet.liveOnPub(code, (p) => { p = cleanPub(p); if (p && typeof p.now === 'number') S.skewMS = p.now - Date.now(); S.pub = p; draw(); });
+  S.error = ''; S.pairing = true; draw();
+  try {
+    if (!(await within(8000, FirebaseNet.liveExists(code)))) throw new Error('no room');
+    // Resume from the HOST's counter. A fresh remote that started at 1 would be
+    // refused forever once the host had run anything.
+    S.remoteId = await within(8000, FirebaseNet.liveRemoteLastId(code));
+  } catch {
+    if (!S.remote) return;
+    S.pairing = false; S.error = 'Couldn’t reach the room. Try again.'; return draw();
+  }
+  if (!S.remote) return;   // closed while we waited
+  S.pairing = false; S.remotePaired = true;
+  remoteUnsub = FirebaseNet.liveOnPub(code, (p) => { p = cleanPub(p); if (p && typeof p.now === 'number') S.skewMS = p.now - Date.now(); S.pub = p; draw(); });
   draw();
 }
 
 async function remoteSend(verb) {
+  if (S.sending) return;
   S.remoteId = (S.remoteId || 0) + 1;
+  S.sending = verb; S.remoteNote = ''; draw();
   try {
-    await FirebaseNet.liveRemoteSend(S.code, { id: S.remoteId, verb, pin: S.remotePin });
-    S.remoteNote = '';
+    await within(8000, FirebaseNet.liveRemoteSend(S.code, { id: S.remoteId, verb, pin: S.remotePin }));
+    S.remoteNote = 'Sent';
   } catch {
     // The command did not land, so do NOT keep the id: reusing it next press is
     // correct, and advancing it would leave a gap the host silently skips past.
     S.remoteId -= 1;
     S.remoteNote = 'That did not send — try again.';
   }
-  draw();
+  S.sending = null; draw();
 }
 
 // A3.14 — the twin of Swift/C# `LiveBreak`: whole minutes rounded UP (a host who says
@@ -405,9 +449,7 @@ function joinHTML() {
     <input id="live-code" class="live-in live-codein" placeholder="CODE" maxlength="4" value="${esc(S.code)}" autocapitalize="characters" autocomplete="off">
     <label class="live-label" for="live-team">Team name</label>
     <input id="live-team" class="live-in" placeholder="Your team name" value="${esc(S.team)}" maxlength="24">
-    ${(S.roomTeams || []).length ? `<div class="live-teams"><div class="live-teamshead">Already playing — tap to join your table</div>` +
-      S.roomTeams.map(t => `<button class="live-teamchip" data-team="${esc(t.name)}">${esc(t.size > 1 ? `${t.name} · ${t.size}` : t.name)}</button>`).join('') +
-      `</div>` : ''}
+    <div id="live-teambox"></div>
     ${S.error ? `<div class="live-err">${esc(S.error)}</div>` : ''}
     <button id="live-join" class="live-go" ${S.joining ? 'disabled' : ''}>${S.joining ? 'Joining…' : 'Join'}</button>
     <button id="live-hostrmt" class="live-hostrmt">I'm the host — use this phone as a remote</button>
@@ -516,6 +558,7 @@ function playHTML() {
     ${!revealed && p.deadline ? `<div id="live-timer" data-dl="${p.deadline}" style="font-size:1.875rem;font-weight:900;text-align:center;margin:6px 0;font-variant-numeric:tabular-nums"></div>` : ''}
     ${!revealed && p.wager ? wagerHTML() : ''}
     ${jokerHTML(p)}
+    ${S.error ? `<div class="live-err" role="alert">${esc(S.error)}</div>` : ''}
     ${answerHTML(p, revealed)}
     ${status}
     ${revealed && p.story ? `<div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--color-surface);line-height:1.5;color:var(--color-ink)">${esc(p.story)}</div>` : ''}
@@ -523,6 +566,23 @@ function playHTML() {
       ? `<a class="live-source" href="${esc(p.source.url)}" target="_blank" rel="noopener">Learn more on Wikipedia · ${esc(p.source.title)} ↗</a>`
       : `<div class="live-source">From Wikipedia · ${esc(p.source.title)}</div>`) : ''}
   </div>`;
+}
+
+/** What is still needed before Submit can send, or '' when it can. */
+function missing(p) {
+  if (p.numeric || p.orderItems) return '';
+  if (p.matchKeys) {
+    const left = p.matchKeys.length - (S.local.pairs || []).filter((v) => v >= 0).length;
+    return left ? `Match ${left} more` : '';
+  }
+  if (p.enumTarget != null) return (S.local.enumItems || []).length ? '' : 'Add at least one';
+  return (S.local.text || '').trim() ? '' : 'Type an answer';
+}
+function syncSubmit() {
+  const b = root?.querySelector('#live-submit');
+  if (!b || !S.pub) return;
+  const gap = missing(S.pub);
+  b.disabled = !!gap; b.textContent = gap || 'Submit';
 }
 
 /** The right answer input for the question type. The host scores each on reveal. */
@@ -555,7 +615,8 @@ function answerHTML(p, revealed) {
       : '<button id="live-buzz" class="live-buzz">BUZZ</button>';
   }
   const L = S.local;
-  const submit = locked ? '' : '<button id="live-submit" class="live-go">Submit</button>';
+  const gap = missing(p);
+  const submit = locked ? '' : `<button id="live-submit" class="live-go" ${gap ? 'disabled' : ''}>${gap || 'Submit'}</button>`;
   if (p.options) {
     return `<div class="live-opts">${p.options.map((o, i) => {
       const chosen = S.chosen === i;
@@ -710,7 +771,8 @@ function injectStyles() {
   .live-in{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;font:inherit;font-size:1.1rem;border:2.5px solid var(--color-border);border-radius:14px;background:var(--color-surface);font-weight:700;color:var(--color-ink)}
   .live-codein{text-align:center;letter-spacing:.4em;font-size:1.6rem;font-weight:900;font-family:ui-monospace,monospace}
   .live-go{margin-top:12px;width:100%;padding:15px;font:inherit;font-size:1.1rem;font-weight:900;color:var(--on-coral);background:var(--color-primary);border:2.5px solid var(--color-border);border-radius:16px;box-shadow:4px 4px 0 var(--color-shadow);cursor:pointer}
-  .live-go:disabled{opacity:.6}
+  .live-go:disabled{opacity:.6;cursor:default}
+  .live-rmtbtn.sending{transform:translate(4px,4px);box-shadow:none;opacity:.7}
   .live-err{color:var(--color-coral-text);font-weight:700;margin:6px 0}
   .live-x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:999px;border:2.5px solid var(--color-border);background:var(--color-surface);font-weight:900;cursor:pointer;color:var(--color-ink)}
   .live-wager{margin:10px 0;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--color-primary) 14%,var(--tint-base))}

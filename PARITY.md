@@ -442,6 +442,16 @@ iPad/tablet/desktop second, phones rarely).
 
 ---
 
+## Design audit, 2026-12-24 (web)
+
+Web: typed shapes show no option buttons; every dialog closes by X or backdrop;
+quitting asks and the Daily resumes; ending a hosted night asks; an online match
+code can be joined; live sends that fail say so; Club lists one set of six
+features. Android, Apple and Windows follow in their own pull requests. Not done
+on any platform: the host does not yet acknowledge the phone remote's PIN.
+
+---
+
 ## Maintenance protocol
 
 When you ship a feature:

@@ -21,7 +21,7 @@ export const ID_LENGTH = 10;
 // weakSpot) would silently ignore the very questions the quiz exists to preserve.
 export const PLAYABLE_MODES = ['mix', 'classic', 'timeAttack', 'survival', 'stake'];
 export const MODE_LABELS = {
-  mix: 'Mixed shapes', classic: 'Classic', timeAttack: 'Time Attack',
+  mix: 'Mixed question types', classic: 'Classic', timeAttack: 'Time Attack',
   survival: 'Survival', stake: 'Stake',
 };
 

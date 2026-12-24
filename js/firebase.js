@@ -343,6 +343,17 @@ export const FirebaseNet = {
     return { roomId, isLeader: false };
   },
 
+  /** The meta of an online match room, or null when no match has that code. */
+  async roomMeta(roomId) {
+    const { db } = await ensure();
+    const snap = await db.get(db.ref(_db, `rooms/${roomId}/meta`));
+    return snap.exists() ? snap.val() : null;
+  },
+  async liveExists(code) {
+    const { db } = await ensure();
+    return (await db.get(db.ref(_db, `live/${code}/meta`))).exists();
+  },
+
   // Live roster (players node). Returns an unsubscribe fn.
   onRoster(roomId, cb) {
     const { ref, onValue } = _fns.db;

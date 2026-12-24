@@ -629,7 +629,11 @@ export const DailyBoard = {
   async results(dayKey) {
     try {
       const r = await fetch(`data/dailyboard/${dayKey}.json`, { cache: 'no-cache' });
-      return r.ok ? await r.json() : null;
+      if (!r.ok) return null;
+      const data = await r.json();
+      const at = new Date(r.headers.get('last-modified') || NaN);
+      if (!Number.isNaN(at.getTime())) data.updated = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      return data;
     } catch { return null; }
   },
 

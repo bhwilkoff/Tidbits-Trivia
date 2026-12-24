@@ -185,6 +185,7 @@ fun VersusScreen(botId: String, store: Store, onDone: () -> Unit) {
             if (game.lastCorrect) haptics.correct() else haptics.wrong()
         }
     }
+    QuitGuard(game, onQuit = onDone)
     when (game.phase) {
         GamePhase.LOADING -> androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
         GamePhase.ERROR -> androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), Alignment.Center) {

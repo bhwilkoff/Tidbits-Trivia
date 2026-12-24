@@ -442,6 +442,10 @@ iPad/tablet/desktop second, phones rarely).
 
 ---
 
+## Design audit, 2026-12-24 (Android)
+
+Done on Android and Android TV: End the night confirmation, Quit this round confirmation, Daily resume ("Continue, 3 of 7"), joining an online match by code with a share link and a CPU offer after 30 seconds, a fixed picture frame with Retry and Skip, TV overscan and no focus scale on wide rows, host lobby opening/failed/open states, one Club feature list for the paywall and member page, Marathon "Start over" confirmation, and plain wording. Apple and Windows follow in their own pull requests.
+
 ## Maintenance protocol
 
 When you ship a feature:

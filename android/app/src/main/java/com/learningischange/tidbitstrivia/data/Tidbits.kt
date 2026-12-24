@@ -2132,6 +2132,42 @@ class Store(context: Context) {
         val o = JSONObject(prefs.getString("daily_results", "{}") ?: "{}")
         return o.keys().asSequence().associateWith { o.getInt(it) }
     }
+    data class DailyAnswer(val id: String, val chosen: Int?, val correct: Boolean, val taken: Double)
+    data class DailyRun(val answers: List<DailyAnswer>, val skipped: List<String>, val score: Int, val streak: Int, val maxStreak: Int)
+
+    private fun dailyRuns() = JSONObject(prefs.getString("daily_runs", "{}") ?: "{}")
+
+    /** An unfinished Daily, saved after every answer (R-DAILY-1). */
+    fun dailyRun(day: String): DailyRun? {
+        val o = dailyRuns().optJSONObject(day) ?: return null
+        val a = o.getJSONArray("answers")
+        val s = o.getJSONArray("skipped")
+        return DailyRun(
+            (0 until a.length()).map { i ->
+                val x = a.getJSONObject(i)
+                DailyAnswer(x.getString("id"), if (x.has("chosen")) x.getInt("chosen") else null, x.getBoolean("correct"), x.getDouble("taken"))
+            },
+            (0 until s.length()).map { s.getString(it) },
+            o.getInt("score"), o.getInt("streak"), o.getInt("maxStreak"),
+        )
+    }
+
+    fun saveDailyRun(day: String, run: DailyRun) {
+        val answers = org.json.JSONArray()
+        run.answers.forEach { x ->
+            answers.put(JSONObject().put("id", x.id).put("chosen", x.chosen).put("correct", x.correct).put("taken", x.taken))
+        }
+        val o = dailyRuns().put(day, JSONObject().put("answers", answers).put("skipped", org.json.JSONArray(run.skipped))
+            .put("score", run.score).put("streak", run.streak).put("maxStreak", run.maxStreak))
+        prefs.edit().putString("daily_runs", o.toString()).apply()
+    }
+
+    fun clearDailyRun(day: String) {
+        val o = dailyRuns()
+        o.remove(day)
+        prefs.edit().putString("daily_runs", o.toString()).apply()
+    }
+
     fun recordDaily(day: String, score: Int) {
         val o = JSONObject(prefs.getString("daily_results", "{}") ?: "{}")
         if (o.has(day)) return

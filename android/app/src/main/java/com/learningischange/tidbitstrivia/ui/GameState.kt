@@ -113,7 +113,13 @@ class GameState(
     var enumNamed by mutableStateOf<List<String>>(emptyList())
     var enumLastHit by mutableStateOf(false)
 
-    var questions: List<Question> = emptyList(); private set
+    // State, because a skipped question changes the list under the same index.
+    var questions: List<Question> by mutableStateOf(emptyList()); private set
+    // Reasons the clock is stopped: the quit dialog, a picture still loading.
+    private val holds = mutableSetOf<String>()
+    private var heldAt = 0L
+    private val skipped = mutableSetOf<String>()
+    private val runDay by lazy { dailyDay ?: dayKey() }
     private var budget = 30.0
     private var standardBudget = 30.0
     private var qStart = 0L
@@ -121,6 +127,52 @@ class GameState(
     private var recorded = false
 
     val current: Question? get() = questions.getOrNull(index)
+
+    fun hold(reason: String) {
+        if (holds.isEmpty()) heldAt = now()
+        holds.add(reason)
+    }
+
+    fun release(reason: String) {
+        if (!holds.remove(reason) || holds.isNotEmpty()) return
+        val held = now() - heldAt
+        qStart += held
+        globalDeadline = globalDeadline?.plus(held)
+    }
+
+    /** A question that can't be shown leaves the round; it is not counted wrong. */
+    fun skipQuestion() {
+        if (phase != GamePhase.PLAYING) return
+        val q = current ?: return
+        if (currentStake != 0) {
+            stakeTiers = stakeTiers.map { it.copy() }.also { t -> t.firstOrNull { it.value == currentStake }?.let { it.remaining++ } }
+            currentStake = 0
+        }
+        release("picture")
+        questions = questions.toMutableList().also { it.removeAt(index) }
+        skipped.add(q.id)
+        saveDaily()
+        if (index >= questions.size) end() else begin()
+    }
+
+    /** R-DAILY-1: a Daily left half way resumes at the next question with the same score. */
+    private fun restoreDaily() {
+        val run = store.dailyRun(runDay) ?: return
+        skipped.addAll(run.skipped)
+        questions = questions.filterNot { it.id in skipped }
+        val byId = questions.associateBy { it.id }
+        run.answers.forEach { a -> byId[a.id]?.let { answered.add(Answered(it, a.chosen, a.correct, a.taken)) } }
+        score = run.score; streak = run.streak; maxStreak = run.maxStreak
+        index = answered.size
+    }
+
+    private fun saveDaily() {
+        if (mode != Mode.DAILY || hostPaced) return
+        store.saveDailyRun(runDay, Store.DailyRun(
+            answered.map { Store.DailyAnswer(it.q.id, it.chosen, it.correct, it.taken) },
+            skipped.toList(), score, streak, maxStreak,
+        ))
+    }
     val correctCount: Int get() = answered.count { it.correct }
     val isLast: Boolean get() = mode != Mode.TIME_ATTACK && mode != Mode.SURVIVAL && index + 1 >= questions.size
     val progressLabel: String get() = when {
@@ -179,7 +231,9 @@ class GameState(
         questions = if (mode.count == 99 || mode == Mode.BAR_TRIVIA) qs else qs.take(mode.count)
         // (MIX already built to exactly its count above.)
         store.markSeen(questions.map { it.id })
+        if (mode == Mode.DAILY) restoreDaily()
         if (questions.isEmpty()) { phase = GamePhase.ERROR; return }
+        if (mode == Mode.DAILY && index >= questions.size) { end(); return }
         if (mode.globalClock != null) globalDeadline = now() + mode.globalClock * 1000L
         begin()
     }
@@ -338,6 +392,7 @@ class GameState(
     private fun reset() {
         index = 0; score = 0; streak = 0; maxStreak = 0; chosen = null
         answered.clear(); globalDeadline = null; recorded = false
+        holds.clear(); skipped.clear()
         stakeTiers = if (mode == Mode.STAKE) STAKE_BUDGET else emptyList()
         currentStake = 0
     }
@@ -383,6 +438,9 @@ class GameState(
         // A shared or global clock (Time Attack, a hosted night) is never relaxed.
         budget = if (relaxed && global == null && !hostPaced) standardBudget * 2 else standardBudget
         remaining = budget
+        // The clock waits for the picture. The screen releases it on load, or after 5 seconds.
+        release("picture")
+        if (current?.imageUrl != null && !hostPaced) hold("picture")
     }
 
     private fun globalRemaining(): Double? {
@@ -391,7 +449,7 @@ class GameState(
     }
 
     fun tick() {
-        if (phase != GamePhase.PLAYING || awaitingReveal) return
+        if (phase != GamePhase.PLAYING || awaitingReveal || holds.isNotEmpty()) return
         val g = globalRemaining()
         if (g != null) { remaining = g; if (g <= 0) end() }
         else { remaining = max(0.0, budget - (now() - qStart) / 1000.0); if (remaining <= 0) { val c = current; when { c?.closest != null -> submitGuess(); c?.ordering != null -> submitOrder(); c?.matching != null -> submitMatch(); c?.accepted != null -> submitText(); c?.enumerate != null -> finishEnum(); else -> submit(null) } } }
@@ -590,7 +648,7 @@ class GameState(
             // many sessions it took to finish, not just this one.
             if (mode == Mode.MARATHON) return
             if (mode == Mode.DAILY) {
-                val dk = dailyDay ?: dayKey(); store.recordDaily(dk, score); com.learningischange.tidbitstrivia.data.PlayerIdentity.syncDailyScore(dk, score)
+                val dk = runDay; store.recordDaily(dk, score); store.clearDailyRun(dk); com.learningischange.tidbitstrivia.data.PlayerIdentity.syncDailyScore(dk, score)
                 // Contribute to the global Daily board (today only) — an Android player is
                 // ranked worldwide. marks are aligned to the shared pickDaily order (by qid,
                 // not play order) so per-question accuracy is comparable. Board-VIEWING UI is
@@ -619,6 +677,8 @@ class GameState(
     // Self-paced: reveal immediately. Host-paced (networked night): lock + report,
     // then hold on a "waiting for the host" beat until releaseReveal().
     private fun finishAnswer() {
+        release("picture")
+        saveDaily()
         if (hostPaced) { awaitingReveal = true; onLocalAnswer?.invoke(score, lastCorrect) }
         else phase = GamePhase.REVEAL
     }

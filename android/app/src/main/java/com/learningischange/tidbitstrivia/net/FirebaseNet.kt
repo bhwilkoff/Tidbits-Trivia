@@ -428,6 +428,14 @@ object FirebaseNet {
         return Match(roomId, false)
     }
 
+    /** The state of an online match room, or null when no match has that code. */
+    suspend fun roomState(roomId: String): String? {
+        ensureAuth()
+        val meta = db.getReference("rooms/$roomId/meta").get().await()
+        if (!meta.exists()) return null
+        return meta.child("state").getValue(String::class.java) ?: "lobby"
+    }
+
     suspend fun setMeta(roomId: String, patch: Map<String, Any?>) {
         db.getReference("rooms/$roomId/meta").updateChildren(patch).await()
     }

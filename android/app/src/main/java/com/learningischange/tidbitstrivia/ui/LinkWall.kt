@@ -181,7 +181,7 @@ private fun LinkWallPaywall(onClub: () -> Unit) {
 @Composable
 private fun LinkWallUnavailable() {
     ChunkyCard { Column(Modifier.padding(20.dp)) {
-        Text("Couldn't build today's board from the corpus. Try again tomorrow.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+        Text("Couldn't build today's board. Try again tomorrow.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
     } }
 }
 

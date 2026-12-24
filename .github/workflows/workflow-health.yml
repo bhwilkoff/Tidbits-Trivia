@@ -1,0 +1,24 @@
+name: Workflow health
+
+# Daily: what each workflow last produced, and one issue for a failure that shows green.
+# The audit lives in the template (docs/maintaining/REUSABLE-WORKFLOWS.md there).
+on:
+  schedule:
+    - cron: '13 7 * * *'      # daily, off the hour so it does not pile onto :00
+  workflow_dispatch:
+    inputs:
+      lookback_hours:
+        description: 'How far back to judge'
+        required: false
+        default: '36'
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-workflow-health.yml@main
+    with:
+      lookback_hours: ${{ github.event.inputs.lookback_hours || '36' }}

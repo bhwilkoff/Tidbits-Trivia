@@ -26,7 +26,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.*
@@ -515,7 +520,7 @@ private fun HomeScreen(
                     Text("JOIN A GAME", fontWeight = FontWeight.Black, fontSize = 20.sp, color = popTitle)
                     Text("Enter the host's 4-letter code, or scan the QR on the big screen.", color = popBody, fontSize = 13.sp)
                 }
-                Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
             }
         }
 
@@ -538,7 +543,7 @@ private fun HomeScreen(
                         Text(if (dayStreak >= 2) "🔥 $dayStreak-day streak — play today's 7 to keep it going" else "7 questions. Everyone gets the same set. Start your streak.", color = Ink.copy(alpha = 0.75f), fontSize = 13.sp)
                     }
                 }
-                Icon(Icons.Filled.KeyboardArrowRight, null, tint = Ink)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Ink)
             }
         }
 
@@ -551,7 +556,7 @@ private fun HomeScreen(
                     Text("TRIVIA NIGHT", fontWeight = FontWeight.Black, fontSize = 20.sp, color = popTitle)
                     Text("Host or join a night of mixed rounds.", color = popBody, fontSize = 13.sp)
                 }
-                Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
             }
         }
 
@@ -607,7 +612,7 @@ private fun ClubDoorCard(isClub: Boolean, modifier: Modifier = Modifier, onClick
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 )
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         }
     }
 }
@@ -654,7 +659,7 @@ private fun ClubHubScreen(
             if (round.questions.size >= WeakSpotArena.PLAYABLE_FLOOR) onPlayWeakSpot(round.questions, round.reasons)
             else showWeakSpotEmpty = true
         }
-        ClubHubRow(Icons.Filled.DirectionsRun, "Marathon", marathonHubSubtitle(run, history), Pops.blue) {
+        ClubHubRow(Icons.AutoMirrored.Filled.DirectionsRun, "Marathon", marathonHubSubtitle(run, history), Pops.blue) {
             if (run != null) showMarathonChoice = true else onPlayMarathon()
         }
         ClubHubRow(Icons.Filled.Map, "Expeditions", "Multi-week campaigns through one domain.", Pops.grape, onExpeditions)
@@ -664,7 +669,7 @@ private fun ClubHubScreen(
         ClubHubRow(Icons.Filled.Book, "Story Archive",
             if (stories == 0) "Every story you unlock, kept here forever."
             else "$stories stor${if (stories == 1) "y" else "ies"} collected — searchable, forever.", Pops.blue, onArchive)
-        ClubHubRow(Icons.Filled.ShowChart, "Knowledge Atlas", "What you actually know, by domain, over time.", Pops.mint, onAtlas)
+        ClubHubRow(Icons.AutoMirrored.Filled.ShowChart, "Knowledge Atlas", "What you actually know, by domain, over time.", Pops.mint, onAtlas)
         ClubHubRow(Icons.Filled.EmojiEvents, "Marathon History",
             if (history.isEmpty()) "Your finished runs, kept forever."
             else "${history.size} run${if (history.size == 1) "" else "s"} on record.", Pops.yellow, onMarathonHistory)
@@ -701,7 +706,7 @@ private fun ClubHubRow(icon: ImageVector, title: String, subtitle: String, tint:
                 Text(title, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         }
     }
 }
@@ -744,7 +749,7 @@ private fun WeakSpotCard(isClub: Boolean, previewLine: String?, onClick: () -> U
                 }
                 Text(subtitle, color = popBody, fontSize = 13.sp)
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
         }
     }
 }
@@ -775,7 +780,7 @@ private fun MarathonCard(isClub: Boolean, run: MarathonRun?, subtitle: String, o
                 }
                 Text(subtitle, color = popBody, fontSize = 13.sp)
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
         }
     }
 }
@@ -804,7 +809,7 @@ private fun LinkWallCard(isClub: Boolean, onClick: () -> Unit) {
                 }
                 Text(subtitle, color = popBody, fontSize = 13.sp)
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
         }
     }
 }
@@ -838,7 +843,7 @@ private fun ExpeditionsCard(store: Store, isClub: Boolean, onClick: () -> Unit) 
                 }
                 Text(subtitle, color = popBody, fontSize = 13.sp)
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
         }
     }
 }
@@ -867,7 +872,7 @@ private fun StoryArchiveCard(store: Store, isClub: Boolean, onClick: () -> Unit)
                 }
                 Text(subtitle, color = popBody, fontSize = 13.sp)
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
         }
     }
 }
@@ -899,7 +904,7 @@ private fun KnowledgeAtlasCard(store: Store, isClub: Boolean, onClick: () -> Uni
                 }
                 Text(subtitle, color = popBody, fontSize = 13.sp)
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
         }
     }
 }
@@ -979,7 +984,7 @@ private fun NightRow(icon: ImageVector, title: String, sub: String) {
             Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = popBody)
             Text(sub, fontSize = 13.sp, color = popBody)
         }
-        Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
     }
 }
 
@@ -2394,7 +2399,7 @@ private fun MarathonHistoryCard(store: Store, isClub: Boolean, onClick: () -> Un
                 }
                 Text(subtitle, color = popBody, fontSize = 13.sp)
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = popTitle)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = popTitle)
         }
     }
 }
@@ -2632,7 +2637,7 @@ private fun AtlasDomainRow(entry: KnowledgeAtlas.DomainAtlasEntry, onClick: () -
                         val up = delta >= 0
                         Surface(shape = RoundedCornerShape(999.dp), color = if (up) Pops.mint else Pops.coral, border = BorderStroke(2.dp, Edge)) {
                             Row(Modifier.padding(horizontal = 7.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(if (up) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown, null, tint = InkFixed, modifier = Modifier.size(12.dp))
+                                Icon(if (up) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown, null, tint = InkFixed, modifier = Modifier.size(12.dp))
                                 Text("${(kotlin.math.abs(delta) * 100).roundToInt()}", color = InkFixed, fontWeight = FontWeight.Black, fontSize = 11.sp)
                             }
                         }
@@ -2724,7 +2729,7 @@ private fun ExpeditionRow(expedition: Expedition, progress: ExpeditionProgress?,
                 Text(expedition.title.uppercase(), fontWeight = FontWeight.Black, fontSize = 18.sp, color = onAccent(col))
                 Text(subtitle, fontSize = 13.sp, color = onAccent(col).copy(alpha = 0.85f))
             }
-            Icon(Icons.Filled.KeyboardArrowRight, null, tint = onAccent(col))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = onAccent(col))
         }
     }
 }

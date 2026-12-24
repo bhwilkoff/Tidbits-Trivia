@@ -111,7 +111,6 @@ private fun unwrap(e: JsonElement): Any? = when (e) {
         e.content.toLongOrNull() != null -> e.content.toLong()
         else -> e.content.toDoubleOrNull() ?: e.content
     }
-    else -> null
 }
 
 /** The Map/List tree RTDB returns -> contract JSON. */

@@ -26,6 +26,7 @@ class AppNameApplication : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         container = AppContainer(Store(this))
         Duels.init(this)   // L5: persist tracked duel ids across process death
+        com.learningischange.tidbitstrivia.data.PlayerIdentity.init(this)   // cached profile + unsent games
         JsonQuestionSet.init(this)   // shape sets load on first use, not at boot
         QuizStore.init(this)   // saved quizzes: local is the source of truth (QUIZ-CONTRACT §4)
         Entitlement.init(this)   // Club gate: cached last-known-good survives process death

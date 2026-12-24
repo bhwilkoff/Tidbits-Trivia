@@ -7,6 +7,10 @@ import com.learningischange.tidbitstrivia.net.FirebaseNet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,9 +70,102 @@ object PlayerIdentity {
     /// Bumped after the daily log syncs, so the daily card/lock recompose off the fresh data.
     var dailyLogRev: Int by mutableStateOf(0); private set
 
+    /** One finished game, kept until the cloud profile has taken it. */
+    data class Game(val id: String, val key: String?, val day: String, val correct: Int, val total: Int,
+                    val live: Boolean, val liveNight: Boolean)
+
+    private var prefs: android.content.SharedPreferences? = null
+    private var pending: List<Game> = emptyList()
+    private var loaded = false            // the cloud profile was read cleanly
+    private var watching = false
+    private val flushing = Mutex()
+
+    /** Called from Application.onCreate, before anything reads the profile. */
+    fun init(context: android.content.Context) {
+        val p = context.applicationContext.getSharedPreferences("tidbits.identity", android.content.Context.MODE_PRIVATE)
+        prefs = p
+        pending = runCatching { gamesFrom(p.getString("pending", "[]")!!) }.getOrDefault(emptyList())
+        profile = runCatching { profileFrom(p.getString("profile", null)!!) }.getOrNull()
+    }
+
+    private fun save() {
+        val edit = prefs?.edit() ?: return
+        edit.putString("pending", JSONArray(pending.takeLast(200).map {
+            JSONObject().put("id", it.id).put("key", it.key).put("day", it.day).put("correct", it.correct)
+                .put("total", it.total).put("live", it.live).put("liveNight", it.liveNight)
+        }).toString())
+        profile?.let { edit.putString("profile", profileJson(it)) }
+        edit.apply()
+    }
+
+    private fun gamesFrom(json: String): List<Game> = JSONArray(json).let { a ->
+        (0 until a.length()).map { a.getJSONObject(it) }.map {
+            Game(it.getString("id"), if (it.has("key")) it.getString("key") else null, it.getString("day"),
+                 it.getInt("correct"), it.getInt("total"), it.getBoolean("live"), it.getBoolean("liveNight"))
+        }
+    }
+
+    private fun profileJson(p: Profile): String = JSONObject()
+        .put("name", p.name).put("createdAt", p.createdAt).put("avatarSeed", p.avatarSeed)
+        .put("value", p.rating.value).put("games", p.rating.games).put("provisional", p.rating.provisional)
+        .put("current", p.streak.current).put("longest", p.streak.longest)
+        .put("lastPlayedDay", p.streak.lastPlayedDay).put("freezes", p.streak.freezes)
+        .put("gamesPlayed", p.stats.gamesPlayed).put("questionsAnswered", p.stats.questionsAnswered)
+        .put("correct", p.stats.correct).put("liveNights", p.stats.liveNights)
+        .put("venuesVisited", p.stats.venuesVisited).toString()
+
+    private fun profileFrom(json: String): Profile = JSONObject(json).let { o ->
+        Profile(o.getString("name"), o.getLong("createdAt"), o.getString("avatarSeed"),
+            Rating(o.getDouble("value"), o.getInt("games"), o.getBoolean("provisional")),
+            Streak(o.getInt("current"), o.getInt("longest"), o.getString("lastPlayedDay"), o.getInt("freezes")),
+            Stats(o.getInt("gamesPlayed"), o.getInt("questionsAnswered"), o.getInt("correct"),
+                  o.getInt("liveNights"), o.getInt("venuesVisited")))
+    }
+
+    /** One game applied to a profile, the server's or the local one. */
+    fun applyGame(p: Profile, g: Game): Profile = p.copy(
+        rating = if (g.total > 0) updatedRating(p.rating, g.correct.toDouble() / g.total, if (g.live) 1.5 else 1.0) else p.rating,
+        // A game from before the last day already counted must not move the streak backward.
+        streak = if (g.day >= p.streak.lastPlayedDay) playedStreak(p.streak, g.day, g.liveNight) else p.streak,
+        stats = p.stats.copy(
+            gamesPlayed = p.stats.gamesPlayed + 1,
+            questionsAnswered = p.stats.questionsAnswered + g.total,
+            correct = p.stats.correct + g.correct,
+            liveNights = p.stats.liveNights + if (g.live) 1 else 0))
+
+    private fun mine(g: Game, key: String) = g.key == null || g.key == key
+    private fun withPending(p: Profile, key: String) = pending.filter { mine(it, key) }.fold(p, ::applyGame)
+
+    private fun record(correct: Int, total: Int, live: Boolean, liveNight: Boolean) {
+        val p = profile ?: return
+        val game = Game(java.util.UUID.randomUUID().toString(), profileId, today(), correct, total, live, liveNight)
+        profile = applyGame(p, game)
+        pending = pending + game
+        save()
+        scope.launch { flush() }
+    }
+
+    private suspend fun flush() = flushing.withLock {
+        val key = profileId ?: return@withLock
+        val local = profile ?: return@withLock
+        val batch = pending.filter { mine(it, key) }
+        if (!loaded || batch.isEmpty()) return@withLock
+        val saved = runCatching {
+            FirebaseNet.transactProfile(key) { cur -> if (cur == null) local else batch.fold(cur, ::applyGame) }
+        }.getOrNull() ?: return@withLock   // kept: the next launch or reconnect applies it
+        pending = pending - batch.toSet()
+        if (profileId == key) profile = withPending(saved, key)
+        save()
+    }
+
     /** Ensure identity: stable anon uid → load/create players/{uid}. Local-first: shows a
      *  profile immediately, persists best-effort (works offline / before rules deploy). */
     fun bootstrap() {
+        if (!watching) {
+            watching = true
+            runCatching { FirebaseNet.onReconnect { if (loaded) scope.launch { flush() } else if (profileId != null) bootstrap() } }
+        }
+        loaded = false
         scope.launch {
             try {
                 val uid = FirebaseNet.ensureAuth()
@@ -78,7 +175,7 @@ object PlayerIdentity {
                     val key = accountKey(email)
                     profileId = key
                     val remote = FirebaseNet.loadProfile(key)
-                    if (remote != null) profile = remote
+                    if (remote != null) profile = withPending(remote, key)
                     else {                                          // migrate an older uid-keyed profile
                         val base = FirebaseNet.loadProfile(uid) ?: newProfile()
                         runCatching { FirebaseNet.setEmailOwner(key, email) }
@@ -88,48 +185,36 @@ object PlayerIdentity {
                 } else {                                            // anonymous → key by uid
                     signedIn = false
                     profileId = uid
-                    profile = FirebaseNet.loadProfile(uid) ?: newProfile().also {
-                        runCatching { FirebaseNet.saveProfile(uid, it) }
+                    val remote = FirebaseNet.loadProfile(uid)
+                    if (remote != null) profile = withPending(remote, uid)
+                    else {
+                        val fresh = profile ?: newProfile()
+                        profile = fresh
+                        pending = pending.filterNot { mine(it, uid) }   // already counted in `fresh`
+                        runCatching { FirebaseNet.saveProfile(uid, fresh) }
                     }
                 }
+                loaded = true
+                save()
                 profileId?.let { watch(it) }                    // (B) live name sync
+                flush()
             } catch (e: Exception) {
-                if (profile == null) profile = newProfile()   // offline / no auth → local profile
+                // Offline: show the cached profile and write nothing until a clean read.
+                if (profile == null) profile = newProfile()
             }
         }
     }
 
-    /** Feed a finished game into the profile (rating + streak + stats), persist best-effort. */
+    /** Feed a finished game into the profile (rating + streak + stats). */
     fun recordGame(correct: Int, total: Int, live: Boolean = false) {
-        val p = profile ?: return; val uid = profileId ?: return
         if (total <= 0) return
-        val np = p.copy(
-            rating = updatedRating(p.rating, correct.toDouble() / total, if (live) 1.5 else 1.0),
-            streak = playedStreak(p.streak, today(), live),
-            stats = p.stats.copy(
-                gamesPlayed = p.stats.gamesPlayed + 1,
-                questionsAnswered = p.stats.questionsAnswered + total,
-                correct = p.stats.correct + correct,
-                liveNights = p.stats.liveNights + if (live) 1 else 0))
-        profile = np
-        scope.launch { runCatching { FirebaseNet.saveProfile(uid, np) } }
+        record(correct, total, live, live)
     }
 
     /** A finished LIVE game — advances the cross-context streak (a live night, +freeze),
      *  counts the night, nudges the rating from MCQ accuracy when available. */
     fun recordLiveGame(correct: Int, answered: Int) {
-        val p = profile ?: return; val uid = profileId ?: return
-        val rating = if (answered > 0) updatedRating(p.rating, correct.toDouble() / answered, 1.5) else p.rating
-        val np = p.copy(
-            rating = rating,
-            streak = playedStreak(p.streak, today(), true),
-            stats = p.stats.copy(
-                gamesPlayed = p.stats.gamesPlayed + 1,
-                questionsAnswered = p.stats.questionsAnswered + (if (answered > 0) answered else 0),
-                correct = p.stats.correct + (if (answered > 0) correct else 0),
-                liveNights = p.stats.liveNights + 1))
-        profile = np
-        scope.launch { runCatching { FirebaseNet.saveProfile(uid, np) } }
+        record(if (answered > 0) correct else 0, maxOf(answered, 0), live = true, liveNight = true)
     }
 
     /** Wave E: write this player's cumulative per-venue season standing after a live night —
@@ -184,6 +269,9 @@ object PlayerIdentity {
         if (isDefaultName(merged.name) && !dn.isNullOrEmpty()) merged = merged.copy(name = dn.take(24))   // (A) adopt provider name
         profile = merged
         profileId = key
+        pending = emptyList()   // counted in `merged`
+        loaded = true
+        save()
         runCatching { FirebaseNet.saveProfile(key, merged) }
         signedIn = true
         watch(key)   // (B) live name sync
@@ -231,7 +319,8 @@ object PlayerIdentity {
     suspend fun syncDailyLog(store: Store, pushLocal: Boolean = false) {
         if (!signedIn) return
         val key = profileId ?: return
-        val remote = runCatching { FirebaseNet.loadDailyLog(key) }.getOrNull() ?: emptyMap()
+        // A failed read is not an empty account: pushing then would overwrite its scores.
+        val remote = runCatching { FirebaseNet.loadDailyLog(key) }.getOrNull() ?: return
         // Push only days the account doesn't already have — an established daily score is
         // never overwritten, so replaying a day while logged out can't beat it.
         if (pushLocal) store.allDaily().forEach { (day, score) ->
@@ -253,9 +342,18 @@ object PlayerIdentity {
     suspend fun signOut() {
         Entitlement.clearOnSignOut()   // next person on this device isn't you — drop cached Club
         val uid = FirebaseNet.signOutUser()
-        profileId = uid
-        profile = FirebaseNet.loadProfile(uid) ?: newProfile().also { runCatching { FirebaseNet.saveProfile(uid, it) } }
         signedIn = false
+        profileId = uid
+        val fresh = newProfile()
+        profile = fresh                                         // never the old account's totals
+        loaded = false
+        val read = runCatching { FirebaseNet.loadProfile(uid) }
+        read.getOrNull()?.let { profile = it }
+        if (read.isSuccess) {
+            loaded = true
+            if (read.getOrNull() == null) runCatching { FirebaseNet.saveProfile(uid, fresh) }
+        }
+        save()
         watch(uid)                                              // (B) re-point to the fresh anon
     }
 
@@ -290,11 +388,26 @@ object PlayerIdentity {
      *  The node deletes are best-effort; the credential delete is not. An orphaned node
      *  nobody can read is untidy, but a credential that survives is an account that was not
      *  deleted, so only THAT failure is reported. */
-    suspend fun deleteAccount(store: Store): Boolean {
+    suspend fun deleteAccount(store: Store, context: android.content.Context, webClientId: String): Boolean {
         deleteError = null
         val key = profileId
         val authUid = FirebaseNet.uid()
         suspend fun drop(path: String) { runCatching { FirebaseNet.removePath(path) } }
+
+        // First, so that a refused or cancelled sign-in deletes nothing.
+        try { FirebaseNet.reauthenticate(context, webClientId) }
+        catch (e: Exception) {
+            deleteError = "Nothing was deleted. Sign in again with the same account to confirm, then retry."
+            android.util.Log.e("Identity", "reauthentication failed", e)
+            return false
+        }
+
+        // Published quizzes are public and carry the name; only this credential can remove them.
+        if (authUid != null) {
+            val shared = QuizStore.all().filter { it.creatorId == authUid }.map { it.id }.toMutableSet()
+            runCatching { shared += FirebaseNet.publishedQuizIds(authUid) }
+            shared.forEach { drop("quizzes/$it") }
+        }
 
         if (key != null) {
             drop("players/$key"); drop("dailyLog/$key"); drop("emailOwners/$key")
@@ -334,6 +447,8 @@ object PlayerIdentity {
         Entitlement.clearOnSignOut()
         signedIn = false
         friends = emptyList()
+        pending = emptyList()
+        prefs?.edit()?.clear()?.apply()
         Duels.clearLocal()
         store.clearAccountData()
     }
@@ -355,15 +470,16 @@ object PlayerIdentity {
     fun rename(name: String) {
         val p = profile ?: return; val uid = profileId ?: return
         val t = name.trim().take(24); if (t.isEmpty()) return
-        val np = p.copy(name = t); profile = np
-        scope.launch { runCatching { FirebaseNet.saveProfile(uid, np) } }
+        profile = p.copy(name = t); save()
+        scope.launch { runCatching { FirebaseNet.patchProfile(uid, mapOf("name" to t)) } }
     }
 
     /** L4 cosmetics: re-roll the avatar seed -> a new deterministic color. Persists + syncs like rename. */
     fun rerollAvatar() {
         val p = profile ?: return; val uid = profileId ?: return
-        val np = p.copy(avatarSeed = java.util.UUID.randomUUID().toString().take(8).lowercase()); profile = np
-        scope.launch { runCatching { FirebaseNet.saveProfile(uid, np) } }
+        val seed = java.util.UUID.randomUUID().toString().take(8).lowercase()
+        profile = p.copy(avatarSeed = seed); save()
+        scope.launch { runCatching { FirebaseNet.patchProfile(uid, mapOf("avatarSeed" to seed)) } }
     }
 
     // --- Social graph (L5): a private "people I've played with" list ---

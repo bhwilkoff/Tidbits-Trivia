@@ -216,3 +216,8 @@ All are the app icon with the period swapped for the mark — 512×512 RGB, no a
   in Sandbox/TestFlight it works before release.
 - Android has **no Game Center** (Google Play Games is the future analog) — these
   are Apple-only in `PARITY.md`.
+
+**Not in 1.10.1 (owner, 2026-12-24):** the weekly board, challenge, and activity
+wait until a challenge is seen working. The app already sends weekly scores,
+which go nowhere until that board is approved.
+

@@ -307,13 +307,22 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
             DeleteError = $"Nothing was deleted. Check your connection and try again. {e.Message}";
             return false;
         }
-        var key = ProfileId;
-        var authUid = db.Uid;
 
         // Firebase refuses to delete an old sign-in, and only after every record was gone.
         if (!db.IsAnonymous() && !(db.SinceSignIn() < TimeSpan.FromMinutes(5)))
         {
             DeleteError = "Nothing was deleted. To confirm it is you, sign out, sign in again, then delete your account.";
+            return false;
+        }
+
+        // Launched offline, no profile was ever read: without its key the profile and daily
+        // log would outlive an account the player was told is gone.
+        if (ProfileId is null) await Bootstrap();
+        var key = ProfileId;
+        var authUid = db.Uid;
+        if (key is null)
+        {
+            DeleteError = "Nothing was deleted. Check your connection and try again.";
             return false;
         }
 

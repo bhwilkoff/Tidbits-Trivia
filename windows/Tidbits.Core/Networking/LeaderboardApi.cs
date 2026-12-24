@@ -53,6 +53,13 @@ public static class LeaderboardApi
         }
     }
 
+    /// {season: [venue, ...]} for every season: the full search space for one player's standings.
+    public static async Task<IReadOnlyDictionary<string, List<string>>> IndexAsync(HttpClient http, string baseUrl = BaseUrl)
+    {
+        try { return await GetJson<Dictionary<string, List<string>>>(http, $"{baseUrl}/index.json") ?? new(); }
+        catch { return new Dictionary<string, List<string>>(); }
+    }
+
     private static async Task<T?> GetJson<T>(HttpClient http, string url)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);

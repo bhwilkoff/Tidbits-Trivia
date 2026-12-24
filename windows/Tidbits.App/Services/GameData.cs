@@ -79,9 +79,8 @@ public sealed class GameData
         {
             var paths = Daily.Days.Select(day => $"dailyBoard/{day}/{uid}").ToList();
             using var http = new System.Net.Http.HttpClient();
-            var boards = await Tidbits.Core.Networking.LeaderboardApi.LoadAsync(http);
-            if (boards.Season is { } season)
-                paths.AddRange(boards.Venues.Select(v => Tidbits.Core.Networking.PlayerIdentity.StandingPath(season, v.Name, uid)));
+            foreach (var (season, venues) in await Tidbits.Core.Networking.LeaderboardApi.IndexAsync(http))
+                paths.AddRange(venues.Select(v => Tidbits.Core.Networking.PlayerIdentity.StandingPath(season, v, uid)));
             // A duel record is SHARED with the opponent: drop only my own slot, never theirs.
             foreach (var id in Duels.Ids)
                 paths.AddRange(new[] { $"duels/{id}/players/{uid}", $"duelInbox/{uid}/{id}" });

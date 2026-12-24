@@ -109,7 +109,7 @@ data class SavedQuiz(
             "timeAttack" -> "Time Attack"
             "survival" -> "Survival"
             "stake" -> "Stake"
-            else -> "Mixed shapes"
+            else -> "Mixed question types"
         }
 
         /** An unknown mode from a newer build must still PLAY rather than refuse —

@@ -64,7 +64,7 @@ fun LiveRemoteScreen(initialCode: String, onDone: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.control).padding(20.dp).then(tvOverscan()),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.control).screenPadding(20.dp),
            verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (!paired) {
             Text("Drive the night", fontSize = 28.sp, fontWeight = FontWeight.Black)

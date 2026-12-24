@@ -1,0 +1,44 @@
+{
+ "_": "Tidbits Trivia's Pulse reading (docs/PRODUCT-PULSE.md in the template). Credentials never go in this file.",
+ "product": {
+  "name": "Tidbits Trivia",
+  "site": "https://tidbitstrivia.com",
+  "timezone": "America/Denver",
+  "repo": "bhwilkoff/Tidbits-Trivia",
+  "ownerLogins": [
+   "bhwilkoff"
+  ],
+  "deployWorkflow": ""
+ },
+ "apple": {
+  "appStoreId": "6782202277",
+  "platforms": [
+   "TV_OS",
+   "IOS",
+   "MAC_OS"
+  ]
+ },
+ "play": {
+  "package": "com.tidbitstrivia.app",
+  "stackMarker": "com.tidbitstrivia.app"
+ },
+ "mentions": {
+  "strict": [
+   "tidbitstrivia.com",
+   "tidbitstrivia"
+  ],
+  "loose": "tidbits trivia",
+  "corroborate": [
+   "apple tv",
+   "app store",
+   "google play",
+   "quiz",
+   "game"
+  ],
+  "query": "tidbitstrivia"
+ },
+ "search": {
+  "site": "",
+  "pagePattern": ""
+ }
+}

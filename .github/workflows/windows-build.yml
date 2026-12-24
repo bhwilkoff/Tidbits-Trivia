@@ -21,6 +21,11 @@ on:
       - 'tools/live-event/**'
       - '.github/workflows/windows-build.yml'
 
+# A newer push replaces the run of the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     runs-on: windows-latest

@@ -14,10 +14,14 @@
 on "Play"); MSIX version check fixed here and in the template; web Link Wall
 tiles fit their words (#20, live); Android Link Wall drops columns rather than
 split a word (#22, seen on the Pixel 8a at 100% and 125%).
-**Unverified:** sending and playing a challenge. The leaderboard had never been
-linked; now it is (weekly board, owner's choice 2026-12-23), and the create
-screen says "Cannot Connect". Retest after Apple catches up
-(`docs/GAME-CENTER-SETUP.md` §4, which also lists what review needs).
+**Game Center was never live:** nothing had been submitted to App Review.
+2 boards and 9 achievements now sit in an iOS draft submission that the 1.10.1
+ship will send (`docs/GAME-CENTER-SETUP.md`, "Review"). Owner: keep three
+boards (2026-12-23).
+
+**Unverified:** sending and playing a challenge (create screen says "Cannot
+Connect"). The weekly board, challenge, and activity are not in the draft yet.
+Next: test "Play" with Xcode's Game Progress Manager, which needs no friends.
 
 ## Next version (owner rulings, 2026-12-16)
 

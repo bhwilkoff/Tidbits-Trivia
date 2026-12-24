@@ -1,6 +1,6 @@
 // Tidbits service worker — offline app shell + corpus, with fresh updates.
 // Bump CACHE on every deploy that changes shell/code so the SW re-installs.
-const CACHE = 'tidbits-v145';
+const CACHE = 'tidbits-v147';
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'js/theme.js',
   'js/bots.js', 'js/duels.js', 'js/entitlement.js', 'js/firebase.js', 'js/firebase-config.js',

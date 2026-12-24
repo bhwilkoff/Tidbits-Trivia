@@ -62,10 +62,34 @@ function inlineRow(q) {
           q.difficulty, q.explanation, q.sourceTitle, q.sourceURL || ''];
 }
 
+// A link that arrived in someone else's data is opened only if it is a web page.
+export function webLink(url) {
+  if (typeof url !== 'string') return '';
+  try { return new URL(url).protocol === 'https:' ? url : ''; } catch { return ''; }
+}
+
+// A number that arrived in someone else's data. Pages print scores without escaping.
+export function count(v) {
+  return typeof v === 'number' && Number.isFinite(v) ? v : 0;
+}
+
+// Players as other people wrote them: every score is a number.
+export function cleanPlayers(players) {
+  return Object.fromEntries(Object.entries(players || {}).filter(([, p]) => p && typeof p === 'object')
+    .map(([uid, p]) => [uid, { ...p, score: count(p.score) }]));
+}
+
+// A Closest Call range from another player's question, or null if it is not one.
+export function cleanClosest(c) {
+  if (!c || typeof c !== 'object') return null;
+  if (![c.min, c.max, c.step, c.answer, c.tolerance].every((v) => typeof v === 'number' && Number.isFinite(v))) return null;
+  return { ...c, unit: typeof c.unit === 'string' ? c.unit : '' };
+}
+
 function questionFromRow(r) {
   return {
     id: r[0], prompt: r[1], options: r[2], correctIndex: r[3], categoryID: r[4],
-    difficulty: r[5], explanation: r[6], sourceTitle: r[7], sourceURL: r[8] || '',
+    difficulty: r[5], explanation: r[6], sourceTitle: r[7], sourceURL: webLink(r[8]),
     templateID: (r[0] || '').split(':')[0] || 'live',
   };
 }

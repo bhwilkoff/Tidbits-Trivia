@@ -20,6 +20,9 @@ final class GameEngine {
 
     // Configuration
     private(set) var mode: GameMode = .classic
+    /// A round someone else chose the questions for (a saved quiz, an
+    /// expedition stage, a replayed story). It never posts to a leaderboard.
+    private(set) var curated = false
     private(set) var category: TriviaCategory = .named("mixed")
     /// Which calendar day this Daily is for (nil for every other mode) — the
     /// archive plays past days; the recorder keys the result to THIS day.
@@ -202,6 +205,7 @@ final class GameEngine {
         phase = .loading
         triedLoad = true
         reset(sharedClock: sharedClock)
+        curated = true
         self.weakSpotReasons = reasons
         self.questions = questions
         QuestionProvider.shared.markSeen(questions.map(\.id))
@@ -237,6 +241,7 @@ final class GameEngine {
     private func reset(sharedClock: Bool = false) {
         relaxed = !sharedClock && relaxedTimerSetting()
         nightPlan = nil
+        curated = false
         hostPaced = false; awaitingReveal = false
         index = 0; score = 0; streak = 0; maxStreak = 0
         answered = []; lastAnswer = nil; chosenIndex = nil; globalDeadline = nil
@@ -753,7 +758,7 @@ final class GameEngine {
         return GameSummary(
             mode: mode, category: category, score: score,
             correct: correct, total: answered.count, maxStreak: maxStreak,
-            answered: answered, stakeOutcomes: stakeOutcomes, dailyDay: dailyDay)
+            answered: answered, stakeOutcomes: stakeOutcomes, dailyDay: dailyDay, curated: curated)
     }
 }
 
@@ -786,6 +791,7 @@ struct GameSummary: Sendable {
     /// The calendar day a Daily run was for (nil for other modes) — past-day
     /// archive plays record to their own day and never touch the streak.
     var dailyDay: String? = nil
+    var curated: Bool = false
 
     var accuracy: Double { total == 0 ? 0 : Double(correct) / Double(total) }
     var missed: [AnsweredQuestion] { answered.filter { !$0.isCorrect } }

@@ -423,3 +423,10 @@ package identity, so the gateway refuses anyway and the payload would be dead we
   on real Windows**. Everything above verifies the layers underneath that gap; the purchase
   itself is an owner check after the update goes live.
 
+
+## What's new
+
+`msstore publish` keeps the previous version's text. Pass it to the workflow and
+`tools/store_release_notes.py` sets it and commits (first used 1.10.1):
+
+    gh workflow run windows-store.yml -f submit=true -f commit=true -f release_notes="..."

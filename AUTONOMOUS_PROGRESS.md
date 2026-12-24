@@ -112,8 +112,11 @@ duo-device-testing for the options.
 - [ ] Offline play then sync (#30): not tested; the harness cannot switch a
       device's network
 - [ ] #42 (Windows "see how the world did") is open; not in 1.10.1 unless merged
-- [ ] Apple TV and Mac versions have Game Center switched on (check once the
-      1.10.1 versions exist)
+- [x] Apple TV and Mac 1.10.1 versions have Game Center switched on
+- [x] Shipped 2026-12-24 (owner's "ship"): App Store iPhone/iPad (12 items),
+      Apple TV, Mac all waiting for review; Play production 1.10.1 (131);
+      Microsoft Store submitted
+- [ ] Watch the reviews until all five are live
 - [ ] Later version: test challenge "Play" (needs a person at Xcode), move the
       weekly reset to Monday, then `tools/gc_submit.py`
 - [ ] `tools/web_run.py`: use `agentweb.py` with a real 375 px viewport

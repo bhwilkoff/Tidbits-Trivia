@@ -7,14 +7,14 @@
 > `docs/ROADMAP.md`, `docs/DATA-CONTRACT.md`. Detailed per-round history is in
 > `ARCHIVE.md`.
 
-## Current state (2026-12-24) — 1.10.0 is live; 1.10.1 (170) being readied
+## Current state (2026-12-24) — 1.10.1 submitted to every store
 
-Waiting for the owner's "ship". #52 is on main and every platform passed its
-smoke set on it (`AUTONOMOUS_PROGRESS.md`, "1.10.1 readiness loop"). Release
-notes: `docs/release-notes/1.10.1.md`. Game Center: 2 boards and 9 achievements
-go with 1.10.1; the challenge, activity, and weekly board wait (owner,
-2026-12-24). #52's questions, Daily resume, and friend match code seen on
-devices. Not tested: offline play then sync.
+Owner said "ship". iPhone/iPad (with the 2 Game Center boards and 9
+achievements), Apple TV, and Mac 1.10.1 (170) are waiting for Apple's review and
+release on approval. Play production has 1.10.1 (131). The Microsoft Store
+submission is processing. Next: watch until all five are live. Not tested
+before shipping: offline play then sync. Challenge, activity, and weekly board
+wait for a later version.
 
 ## Earlier state (2026-12-23)
 

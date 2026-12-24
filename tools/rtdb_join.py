@@ -59,7 +59,7 @@ def main():
         pub = http("GET", f"{base}/pub.json{q}") or {}
         qid = pub.get("qid") or pub.get("questionId") or "q0"
         http("PUT", f"{base}/answers/{qid}/{uid}.json{q}",
-             {"choice": args.answer, "ts": int(time.time() * 1000)})
+             {"choice": args.answer, "ts": int(time.time() * 1000), "sv": {".sv": "timestamp"}})
         print(f"[join] answered choice={args.answer} for {qid}")
 
     deadline = time.time() + args.stay

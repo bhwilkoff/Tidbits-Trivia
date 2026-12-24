@@ -21,6 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import multiplayer_run as mr  # noqa: E402
 
 
+STAMP = {'.sv': 'timestamp'}   # the server writes the arrival time
+
+
 def anon():
     d = mr.http('POST', f'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={mr.API_KEY}',
                 {'returnSecureToken': True})
@@ -50,7 +53,7 @@ def main() -> int:
             {'qid': 'r0q0', 'phase': 'question', 'prompt': 'Q?'})
     for tok, uid, name in ((a_tok, a_uid, 'Table A'), (b_tok, b_uid, 'Table B')):
         mr.http('PUT', f'{mr.DB}/live/{code}/teams/{uid}.json?auth={tok}', {'name': name, 'joinedAt': now})
-    mr.http('PUT', f'{mr.DB}/live/{code}/answers/r0q0/{a_uid}.json?auth={a_tok}', {'text': 'A secret guess', 'ts': 1})
+    mr.http('PUT', f'{mr.DB}/live/{code}/answers/r0q0/{a_uid}.json?auth={a_tok}', {'text': 'A secret guess', 'ts': 1, 'sv': STAMP})
     mr.http('PUT', f'{mr.DB}/live/{code}/control.json?auth={a_tok}', {'id': 3, 'verb': 'reveal', 'pin': '246810'})
 
     # A2.14: a table's joker is its own, like its answers; the host reads them all and
@@ -84,7 +87,10 @@ def main() -> int:
         ("a table reads scores",                      True,  allowed('GET', '/scores', b_tok)),
         ("a table reads media",                       True,  allowed('GET', '/media', b_tok)),
         # Writes stay where they were.
-        ("a table writes its OWN answer",             True,  allowed('PUT', f'/answers/r0q0/{b_uid}', b_tok, {'text': 'B', 'ts': 2})),
+        ("a table writes its OWN answer",             True,  allowed('PUT', f'/answers/r0q0/{b_uid}', b_tok, {'text': 'B', 'ts': 2, 'sv': STAMP})),
+        ("a table picks its own arrival time",        False, allowed('PUT', f'/answers/r0q0/{b_uid}', b_tok, {'text': 'B', 'ts': 1, 'sv': 1})),
+        ("a table answers with no server stamp",      False, allowed('PUT', f'/answers/r0q0/{b_uid}', b_tok, {'text': 'B', 'ts': 1})),
+        ("a table answers a question not in play",    False, allowed('PUT', f'/answers/r0q1/{b_uid}', b_tok, {'text': 'B', 'ts': 2, 'sv': STAMP})),
         ("a table overwrites ANOTHER table's answer", False, allowed('PUT', f'/answers/r0q0/{a_uid}', b_tok, {'text': 'x', 'ts': 3})),
         ("a table writes control (the remote path)",  True,  allowed('PUT', '/control', b_tok, {'id': 4, 'verb': 'next', 'pin': '000000'})),
         ("a table overwrites pub",                    False, allowed('PUT', '/pub', b_tok, {'qid': 'x', 'phase': 'reveal'})),

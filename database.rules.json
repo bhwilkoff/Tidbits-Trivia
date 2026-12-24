@@ -55,7 +55,8 @@
         "answers": {
           "$qid": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && root.child('live').child($code).child('pub/qid').val() === $qid && root.child('live').child($code).child('pub/phase').val() === 'question' && root.child('live').child($code).child('pub/locked').val() !== true",
+              ".validate": "newData.child('sv').val() === now || (!newData.child('sv').exists() && root.child('live').child($code).child('meta/host').val() === auth.uid)",
               ".read": "auth != null && auth.uid === $uid"
             }
           },

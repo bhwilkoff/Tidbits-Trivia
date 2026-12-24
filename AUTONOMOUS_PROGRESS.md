@@ -104,10 +104,13 @@ duo-device-testing for the options.
       iPad 6/6, iPhone 12 6/6, Apple TV 5/5 (a full Daily and Classic round),
       Pixel 8a 6/6, Android TV 5/5, Windows 8 scenarios, Mac 4 tabs, web 6
       routes at 375 px. #57 changed no app code
-- [ ] New in #52 and not yet seen on a device: the quit question, the
-      close-the-night question, a half-played Daily resuming, the Android match
-      code
-- [ ] iPad/iPhone: play a full round, and offline play then sync (#30)
+- [x] New in #52, seen on devices: the quit question (Pixel, Apple TV; only
+      once there is an answer to lose), the close-the-night question (Apple TV),
+      a half-played Daily resuming (Pixel), a friend match code (Pixel to
+      Android TV, same first question on both)
+- [x] Full round on iPad and iPhone 12
+- [ ] Offline play then sync (#30): not tested; the harness cannot switch a
+      device's network
 - [ ] #42 (Windows "see how the world did") is open; not in 1.10.1 unless merged
 - [ ] Apple TV and Mac versions have Game Center switched on (check once the
       1.10.1 versions exist)

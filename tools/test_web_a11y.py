@@ -23,6 +23,46 @@ def focused(page, selector):
     return page.evaluate("s => !!document.activeElement?.closest(s)", selector)
 
 
+def check_queue(page):
+    """Games finished while a save is in flight reach the cloud profile once each."""
+    got = page.evaluate("""async () => {
+        const { Identity } = await import('/js/identity.js');
+        const { FirebaseNet } = await import('/js/firebase.js');
+        const blank = () => ({ name: 'Ann', createdAt: 1, rating: { value: 1200, games: 0, provisional: true },
+            streak: { current: 0, longest: 0, freezes: 0 },
+            stats: { gamesPlayed: 0, questionsAnswered: 0, correct: 0, liveNights: 0 } });
+        let cloud = blank(), release;
+        const gate = new Promise((done) => { release = done; });
+        FirebaseNet.transactProfile = async (key, change) => { await gate; cloud = change(cloud); return cloud; };
+        localStorage.removeItem('tidbits.pending');
+        Object.assign(Identity, { profile: blank(), profileId: 'u1', _loaded: true });
+        for (let i = 0; i < 3; i++) Identity.recordGame(5, 7);
+        release();
+        for (let i = 0; i < 20 && localStorage.getItem('tidbits.pending') !== '[]'; i++) await new Promise((r) => setTimeout(r, 50));
+        await new Promise((r) => setTimeout(r, 200));
+        return [cloud.stats.gamesPlayed, Identity.profile.stats.gamesPlayed];
+    }""")
+    assert got == [3, 3], f"three games were counted as {got} (cloud, device)"
+
+
+def check_delete(page):
+    """The sign-in window opens from the tap itself; saying no afterward deletes nothing."""
+    page.evaluate("""async () => {
+        const { FirebaseNet } = await import('/js/firebase.js');
+        window.steps = [];
+        FirebaseNet.reauthenticate = async () => { window.steps.push('sign-in'); };
+        FirebaseNet.removePath = async () => { window.steps.push('remove'); };
+        FirebaseNet.deleteAuthUser = async () => { window.steps.push('delete'); return 'u2'; };
+        window.confirm = () => { window.steps.push('confirm'); return false; };
+    }""")
+    page.goto(page.url.split("#")[0] + "#/profile")
+    button = page.locator("[data-delete-account]")
+    button.click()
+    page.wait_for_timeout(200)
+    assert page.evaluate("window.steps") == ["sign-in", "confirm"], page.evaluate("window.steps")
+    expect(button).to_be_enabled()
+
+
 def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -56,6 +96,16 @@ def main():
         page.keyboard.press("Enter")
         page.locator("[data-next]").wait_for(state="detached")
         assert focused(page, ".game"), "focus is lost on the next question"
+        page.close()
+
+        # The queue of finished games, and deleting an account, with Firebase stubbed out.
+        page = browser.new_page(service_workers="block")
+        page.route("**/*gstatic.com/**", lambda r: r.abort())
+        page.add_init_script("localStorage.setItem('tidbits.onboarded', '1')")
+        page.goto(base + "#/records")
+        page.wait_for_load_state("networkidle")
+        check_queue(page)
+        check_delete(page)
         page.close()
 
         # A first visit, then offline: the whole import graph has to come from the cache.

@@ -5,8 +5,9 @@
 # Worker fires ONCE per Apple sign-in on Windows, so it is a rounding error against that.
 # NOTE the free quota is per ACCOUNT, shared with the other Workers on this account.
 #
-# No secrets, no bindings, no KV, no state — deliberately. The Worker only reshapes a
-# redirect, so there is nothing here worth stealing and nothing to rotate.
+# It also takes the Club purchase webhook, settles who owns an email key, and every 15
+# minutes removes email keys that do not match. Those three use the Worker secrets named
+# in src/admin.js. No KV, no other state.
 
 name = "tidbits-auth"
 main = "src/index.js"
@@ -17,5 +18,8 @@ compatibility_date = "2026-04-08"
 # can't be an IP address or localhost"). No custom domain or DNS needed.
 workers_dev = true
 
-# Deliberately NOT set: no [vars], no [[kv_namespaces]], no secrets. If a future change
-# wants any of those, that is a signal the bounce is doing too much — keep it dumb.
+[vars]
+FIREBASE_PROJECT_ID = "tidbits-trivia-f2ddb"
+
+[triggers]
+crons = ["*/15 * * * *"]

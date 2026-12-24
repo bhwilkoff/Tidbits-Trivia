@@ -95,7 +95,7 @@ content is worse than one that admits it is incomplete.
 
 Field names are terse because this object rides in share URLs and RTDB. **Do not
 rename them.** Additive evolution only — a v1 reader must ignore unknown keys, and a
-v2 writer must keep every v1 key meaningful.
+v2 writer must keep every v1 key meaningful. A new key needs a line in `database.rules.json` first.
 
 `bn` is denormalised on purpose: a shared quiz should say who made it without a second
 network read, and it is a snapshot — renaming your profile does not rewrite quizzes
@@ -137,11 +137,11 @@ saving. A quiz you never share never leaves your account bucket.
 ### Rules
 
 ```jsonc
-"quizzes": {
+"quizzes": {                                              // full text: database.rules.json
   "$id": {
     ".read": true,                                        // a share link must open for anyone
-    ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid)",
-    ".validate": "newData.hasChildren(['v','id','t','by','at','qs'])"
+    ".write": "… only under your own uid: `by` is the signed-in player, before and after",
+    ".validate": "… the id matches its path, only the fields in §2, texts are capped, at most 200 questions"
   }
 }
 ```

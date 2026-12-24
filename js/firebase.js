@@ -8,6 +8,7 @@
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { cleanPlayers, count } from './quiz.js';
 
+const CLAIM_URL = 'https://tidbits-auth.benwilkoff.workers.dev/identity/claim';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2';
 let _app, _db, _auth, _uid, _fns;
 
@@ -273,8 +274,14 @@ export const FirebaseNet = {
 
   // Ownership proof for the email-keyed profile: emailOwners/{key} = the verified email.
   // The players/{key} write rule requires this to match auth.token.email.
+  // The Worker proves the email first, so a wrong entry never locks its owner out; the
+  // direct write covers a Worker that cannot be reached.
   async setEmailOwner(accountKey, email) {
     const { db } = await ensure();
+    try {
+      const body = await _auth.currentUser.getIdToken();
+      if ((await fetch(CLAIM_URL, { method: 'POST', body, signal: AbortSignal.timeout(6000) })).ok) return;
+    } catch { /* fall through */ }
     await db.set(db.ref(_db, `emailOwners/${accountKey}`), email);
   },
 
@@ -367,6 +374,7 @@ export const FirebaseNet = {
     return onValue(ref(_db, `rooms/${roomId}/meta`), (snap) => cb(snap.val() || {}));
   },
   async setMeta(roomId, patch) {
+    if (patch.state === 'playing') await dropQueue();   // a friend who joined by code never claimed it
     const { ref, update } = _fns.db;
     await update(ref(_db, `rooms/${roomId}/meta`), patch);
   },
@@ -456,7 +464,7 @@ export const FirebaseNet = {
   /// question 4 while the host reads question 5.
   async liveRemoteSend(code, cmd) {
     const { db } = await ensure();
-    await db.set(db.ref(_db, `live/${code}/control`), cmd);
+    await db.set(db.ref(_db, `live/${code}/control`), { ...cmd, from: _uid });
   },
   /// G6: the host's last executed command id, so a reconnecting remote resumes
   /// from the HOST's counter instead of restarting at 1 (which the host would

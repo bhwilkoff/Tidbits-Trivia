@@ -31,10 +31,19 @@ is why `control/id` can be readable while `control` is not.
 | `duels/$id` | **the two named players only** | the node carries the question set *with its answers* |
 | `playersPrivate/$uid`, `pushTokens/$uid`, `dailyLog/$key` | owner only | private by construction |
 | `entitlements/$key` | verified owner only | purchase state |
-| `emailOwners/$key` | **nobody** | no `.read` at all; rules still evaluate it server-side, so email addresses never leave |
+| `emailOwners/$key` | **nobody** | no `.read` at all; rules still evaluate it server-side, so email addresses never leave. The Worker settles who owns a key (Decision 072) |
 | `players/$key` | any signed-in player | the portable public profile — name, avatar, rating |
 | `dailyBoard`, `standings`, `quizzes/$id` | public | leaderboards and shared-quiz links, public by design |
 | `rooms/$roomId`, `queue` | any signed-in player | a player must read a Quick Match room *before* deciding to join it |
+
+## Writes that belong to one person
+
+| Root | Rule |
+|---|---|
+| `rooms/$roomId/meta` | its host only; a code whose room is over a day old can be used again |
+| `quizzes/$id` | created and changed only under the author's own uid, with every text capped and at most 200 questions |
+
+`node --test tools/test_database_rules.mjs` holds these against the emulator.
 
 ## What the rules cannot fix, and why that is still safe
 

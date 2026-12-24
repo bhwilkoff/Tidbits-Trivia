@@ -32,7 +32,7 @@ features are built.** That is the work.
   `entitlement.isClub` (web) / `EntitlementStore.IsClub` (Windows). Already wired.
 - **Pre-launch there are no real purchases**, so every feature is verified behind a
   **debug entitlement override**: `TIDBITS_CLUB=1` (Apple env / `SIMCTL_CHILD_`),
-  `?club=1` or `localStorage.tidbitsClubDebug` (web), a BuildConfig/DEBUG flag
+  `?club=1` or `localStorage.tidbitsClubDebug` (web, on localhost only), a BuildConfig/DEBUG flag
   (Android), an env/DEBUG flag (Windows). Add the override to each platform's
   entitlement store the first time a feature needs it (once, then reused).
 - **A gated feature always renders a real preview + an honest "what you get" panel

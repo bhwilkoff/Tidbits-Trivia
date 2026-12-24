@@ -299,6 +299,14 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
     public async Task<bool> DeleteAccount()
     {
         DeleteError = null;
+        // The check below reads the token, so there has to be one: with none loaded, a
+        // Google sign-in read as anonymous and was erased.
+        try { await db.EnsureAuth(); }
+        catch (Exception e)
+        {
+            DeleteError = $"Nothing was deleted. Check your connection and try again. {e.Message}";
+            return false;
+        }
         var key = ProfileId;
         var authUid = db.Uid;
 

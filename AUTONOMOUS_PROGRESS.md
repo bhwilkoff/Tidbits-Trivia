@@ -113,3 +113,11 @@ duo-device-testing for the options.
       looked at (2026-12-24, 8:14 AM). Paywall still says Ranked Seasons until #46
 - [ ] iPad/iPhone: play a full round, and offline play then sync (#30)
 
+- [x] Current main on the Pixel 8a: smoke 6 of 6, screens looked at (2026-12-24)
+- [x] Web: live routes pass. The three "clipped text" flags are false: at a true
+      375 px (served locally) nothing overflows
+- [ ] `tools/web_run.py`: use the agents' browser (`agentweb.py`) with a real
+      375 px viewport; it now launches the owner's Chrome, which cannot lay out
+      below 500 px
+- [ ] Owner: `agentweb.py allow-network` so the agents' browser can reach the
+      live site

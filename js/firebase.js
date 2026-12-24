@@ -374,6 +374,7 @@ export const FirebaseNet = {
     return onValue(ref(_db, `rooms/${roomId}/meta`), (snap) => cb(snap.val() || {}));
   },
   async setMeta(roomId, patch) {
+    if (patch.state === 'playing') await dropQueue();   // a friend who joined by code never claimed it
     const { ref, update } = _fns.db;
     await update(ref(_db, `rooms/${roomId}/meta`), patch);
   },
@@ -463,7 +464,7 @@ export const FirebaseNet = {
   /// question 4 while the host reads question 5.
   async liveRemoteSend(code, cmd) {
     const { db } = await ensure();
-    await db.set(db.ref(_db, `live/${code}/control`), cmd);
+    await db.set(db.ref(_db, `live/${code}/control`), { ...cmd, from: _uid });
   },
   /// G6: the host's last executed command id, so a reconnecting remote resumes
   /// from the HOST's counter instead of restarting at 1 (which the host would

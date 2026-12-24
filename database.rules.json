@@ -77,7 +77,7 @@
             ".read": "auth != null"
           },
           "$other": {
-            ".validate": "$other === 'verb' || $other === 'pin'"
+            ".validate": "$other === 'verb' || $other === 'pin' || ($other === 'from' && newData.val() === auth.uid)"
           }
         },
         "jokers": {

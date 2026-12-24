@@ -140,6 +140,8 @@ test('a quiz is shared under your own name, once, and at a sane size', async () 
 test('a phone remote command is small and complete', async () => {
   const send = (body) => call('PUT', 'live/ABCD/control', token('ann'), body);
   assert.equal(await send({ id: 1, verb: 'next', pin: '123456' }), true);
+  assert.equal(await send({ id: 1, verb: 'next', pin: '123456', from: 'ann' }), true);
+  assert.equal(await send({ id: 1, verb: 'next', pin: '123456', from: 'bob' }), false);
   assert.equal(await send({ id: 1, verb: 'next' }), false);
   assert.equal(await send({ id: 1, verb: 'next', pin: '123456', extra: 'x' }), false);
   assert.equal(await send({ id: 1, verb: 'x'.repeat(17), pin: '123456' }), false);

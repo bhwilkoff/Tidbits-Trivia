@@ -96,33 +96,25 @@ duo-device-testing for the options.
 - [x] Release tool reuses the iOS draft that holds the Game Center items
       (read in `asc_release.py submit()`); draft still has 11 items
 - [x] Server side current: database rules match the repository; Worker deployed
-      2026-12-23 9:04 PM
-- [x] Main green: Apple, Android, web, secrets (cf7665bc); Windows on its PR
-- [x] Release notes drafted: `docs/release-notes/1.10.1.md`
-- [ ] Another session's pull requests #41, #42, #44-#47 merged or left out
-      (theirs to merge; do not push to them)
+- [x] Release notes drafted, including #52: `docs/release-notes/1.10.1.md`
+- [x] #52 merged (#41, #45, #46, #47 in one); main green
 - [x] Owner (2026-12-24): the challenge, activity, and weekly board wait for a
       later version. 1.10.1 submits the 2 boards and 9 achievements only
-- [ ] Later version: test "Play" (needs a person at Xcode: File > New > GameKit
-      bundle, then Debug > GameKit > Manage Game Progress), move the weekly
-      reset to Monday, then `tools/gc_submit.py`
-- [ ] Main on real devices after those merges: iPad, iPhone 12, Apple TV, Mac,
-      Pixel, Android TV, Windows box, web
+- [x] Main with #52 on real devices, screens looked at (2026-12-24 afternoon):
+      iPad 6/6, iPhone 12 6/6, Apple TV 5/5 (a full Daily and Classic round),
+      Pixel 8a 6/6, Android TV 5/5, Windows 8 scenarios, Mac 4 tabs, web 6
+      routes at 375 px. #57 changed no app code
+- [ ] New in #52 and not yet seen on a device: the quit question, the
+      close-the-night question, a half-played Daily resuming, the Android match
+      code
+- [ ] iPad/iPhone: play a full round, and offline play then sync (#30)
+- [ ] #42 (Windows "see how the world did") is open; not in 1.10.1 unless merged
 - [ ] Apple TV and Mac versions have Game Center switched on (check once the
       1.10.1 versions exist)
-- [x] Current main (bef1d159) smoke set on iPad and iPhone 12: 12 of 12, screens
-      looked at (2026-12-24, 8:14 AM). Paywall still says Ranked Seasons until #46
-- [ ] iPad/iPhone: play a full round, and offline play then sync (#30)
-
-- [x] Current main on the Pixel 8a: smoke 6 of 6, screens looked at (2026-12-24)
-- [x] Web: live routes pass. The three "clipped text" flags are false: at a true
-      375 px (served locally) nothing overflows
-- [ ] `tools/web_run.py`: use the agents' browser (`agentweb.py`) with a real
-      375 px viewport; it now launches the owner's Chrome, which cannot lay out
-      below 500 px
-- [ ] Owner: `agentweb.py allow-network` so the agents' browser can reach the
-      live site
-- [x] Current main on Android TV (smoke 5 of 5) and the Windows box (8 of 8
-      scenarios, fresh publish); screens looked at, apps closed (2026-12-24).
-      Windows needs `TIDBITS_WIN_HOST` set and takes its own lease
-- [ ] Current main on Apple TV and the Mac
+- [ ] Later version: test challenge "Play" (needs a person at Xcode), move the
+      weekly reset to Monday, then `tools/gc_submit.py`
+- [ ] `tools/web_run.py`: use `agentweb.py` with a real 375 px viewport
+- [ ] `tools/mac_run.py` raises the app over the owner's windows; move it to
+      `macjob.py` and `macwin`
+- [ ] Windows "club" scenario passes on the Home screen; make it check the
+      Club door

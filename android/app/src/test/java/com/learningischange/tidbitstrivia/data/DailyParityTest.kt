@@ -27,6 +27,17 @@ class DailyParityTest {
         requireNotNull(dir) { "repo root not found above ${File("").absolutePath}" }
     }
 
+    /**
+     * The goldens below call the balanced pick directly, so they stayed green while
+     * the app's own Daily called the other one. Corpus needs Android's SQLite, so
+     * this reads which pick it calls.
+     */
+    @Test fun theAppsDailyUsesTheBalancedPick() {
+        val source = File(repo, "android/app/src/main/java/com/learningischange/tidbitstrivia/data/Tidbits.kt").readText()
+        val daily = source.substringAfter("fun daily(dayKey: String, count: Int)").substringBefore("query(")
+        assertTrue("Corpus.daily must use pickDailyBalancedIds", daily.contains("pickDailyBalancedIds(ids, cats,"))
+    }
+
     @Test fun writeGoldenPicks() {
         // The repo-root copy, not the app's asset: Android now ships corpus.sqlite (the same
         // rows in the same order) so the app never holds the corpus in RAM. The daily rank is

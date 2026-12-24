@@ -121,6 +121,15 @@ public sealed class CorpusDatabase
                    .ToList();
     }
 
+    /// THE Daily set for a day (Decision 050), in board order. The one place it is
+    /// picked: the game and the board's marks must index the same seven.
+    public IReadOnlyList<string> DailyIds(string day, string categoryId, int count)
+    {
+        var rows = OrderedIdsWithCategory(categoryId);
+        return Engine.DailyPick.PickBalanced(
+            rows.Select(r => r.Id).ToList(), rows.Select(r => r.Category).ToList(), day, categoryId, count);
+    }
+
     /// Fetch specific questions by id, returned in the SAME order as `ids`.
     /// <summary>Look up one question by ID — a saved quiz's refs resolve here.</summary>
     public Question? Question(string id) => _byId.TryGetValue(id, out var q) ? q : null;

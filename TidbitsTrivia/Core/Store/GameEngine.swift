@@ -758,7 +758,8 @@ final class GameEngine {
         return GameSummary(
             mode: mode, category: category, score: score,
             correct: correct, total: answered.count, maxStreak: maxStreak,
-            answered: answered, stakeOutcomes: stakeOutcomes, dailyDay: dailyDay, curated: curated)
+            answered: answered, stakeOutcomes: stakeOutcomes,
+            dailyDay: GameSummary.archiveDay(dailyDay, today: QuestionProvider.dayKey()), curated: curated)
     }
 }
 
@@ -788,9 +789,15 @@ struct GameSummary: Sendable {
     let maxStreak: Int
     let answered: [AnsweredQuestion]
     var stakeOutcomes: [Int: StakeOutcome] = [:]
-    /// The calendar day a Daily run was for (nil for other modes) — past-day
-    /// archive plays record to their own day and never touch the streak.
+    /// The PAST day a Daily archive run was for; nil for today's Daily and every
+    /// other mode. Archive plays record to their own day and never touch the streak.
     var dailyDay: String? = nil
+
+    /// The engine always knows which day it dealt; the summary carries it only when
+    /// that day is not today, which is what the global board and its invite test for.
+    static func archiveDay(_ day: String?, today: String) -> String? {
+        day == today ? nil : day
+    }
     var curated: Bool = false
 
     var accuracy: Double { total == 0 ? 0 : Double(correct) / Double(total) }

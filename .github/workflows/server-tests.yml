@@ -9,6 +9,8 @@ on:
       - 'database.rules.json'
       - 'tools/aggregate_*.py'
       - 'tools/test_aggregators.py'
+      - 'tools/send_reminders.py'
+      - 'tools/test_send_reminders.py'
       - 'tools/test_database_rules.mjs'
       - 'tools/daily-parity/**'
       - 'js/engine.js'
@@ -21,6 +23,8 @@ on:
       - 'database.rules.json'
       - 'tools/aggregate_*.py'
       - 'tools/test_aggregators.py'
+      - 'tools/send_reminders.py'
+      - 'tools/test_send_reminders.py'
       - 'tools/test_database_rules.mjs'
       - 'tools/daily-parity/**'
       - 'js/engine.js'
@@ -44,6 +48,8 @@ jobs:
         run: cd workers/tidbits-auth && npm test
       - name: Hourly boards
         run: python3 tools/test_aggregators.py
+      - name: Reminders
+        run: python3 tools/test_send_reminders.py
       - name: The cron picks the same Daily as the web
         run: |
           cp js/engine.js "$RUNNER_TEMP/engine.mjs"

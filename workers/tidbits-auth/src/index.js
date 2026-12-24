@@ -1,6 +1,7 @@
 import { parseState, loopbackUrl } from './state.js';
 import { emailToKey, verifySignature, mapEvent } from './entitlements.js';
-import { adminConfigured, writeEntitlement } from './admin.js';
+import { adminConfigured, writeEntitlement, writeEmailOwner, sweepEmailOwners } from './admin.js';
+import { verifyIdToken, verifiedEmail } from './identity.js';
 
 /**
  * tidbits-auth — the HTTPS bounce that makes "Sign in with Apple" possible on Windows.
@@ -38,11 +39,41 @@ export default {
     switch (url.pathname) {
       case '/apple/callback':       return appleCallback(request);
       case '/entitlements/webhook': return entitlementsWebhook(request, env);
+      case '/identity/claim':       return claimEmail(request, env);
       case '/health':               return new Response('ok', { headers: { 'cache-control': 'no-store' } });
       default:                      return new Response('Not found', { status: 404 });
     }
   },
+
+  async scheduled(_event, env) {
+    if (!adminConfigured(env)) return;
+    const removed = await sweepEmailOwners(env);
+    if (removed) console.log(`email owners: ${removed} removed`);
+  },
 };
+
+const CORS = { 'access-control-allow-origin': '*', 'cache-control': 'no-store' };
+
+/**
+ * A signed-in player claims their email key. The body is their Firebase ID token and nothing
+ * else: the email and the key both come from the verified token, never from the caller.
+ */
+async function claimEmail(request, env) {
+  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: CORS });
+  if (!adminConfigured(env)) return new Response('not configured', { status: 503, headers: CORS });
+  try {
+    const token = (await request.text()).slice(0, 8192);
+    const claims = await verifyIdToken(token, env.FIREBASE_PROJECT_ID);
+    if (!claims) return new Response('bad token', { status: 401, headers: CORS });
+    const email = verifiedEmail(claims);
+    if (!email) return new Response('no verified email', { status: 403, headers: CORS });
+    await writeEmailOwner(env, await emailToKey(email), email);
+    return new Response('ok', { headers: CORS });
+  } catch (e) {
+    console.error('claim failed', e.message);
+    return new Response('try again', { status: 503, headers: CORS });
+  }
+}
 
 /**
  * The Merchant-of-Record purchase webhook (MONETIZATION §7). Verifies the MoR signature,

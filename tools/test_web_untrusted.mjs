@@ -64,3 +64,15 @@ test('a Closest Call from another player is a range of numbers or nothing', () =
   assert.equal(cleanClosest({ ...good, max: '"><script>' }), null);
   assert.equal(cleanClosest(undefined), null);
 });
+
+test('the Club testing switch works on a local server and nowhere else', async () => {
+  globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+  const { forceClub } = await import('../js/entitlement.js');
+  const on = { getItem: () => '1' }, off = { getItem: () => null };
+  assert.equal(forceClub({ hostname: 'localhost', search: '?club=1' }, off), true);
+  assert.equal(forceClub({ hostname: '127.0.0.1', search: '' }, on), true);
+  assert.equal(forceClub({ hostname: 'localhost', search: '' }, off), false);
+  for (const hostname of ['tidbitstrivia.com', 'www.tidbitstrivia.com', 'localhost.example.com']) {
+    assert.equal(forceClub({ hostname, search: '?club=1' }, on), false, hostname);
+  }
+});

@@ -21,15 +21,12 @@ function grantsClub(ent) {
   return Date.now() < Number(ent.until);
 }
 
-// Pre-launch there are no real purchases, so every Club feature is verified behind
-// a debug override — mirror of Apple's TIDBITS_CLUB=1 (docs/CLUB-FEATURES-BUILD.md
-// gating convention): `?club=1` in the URL, or localStorage.tidbitsClubDebug = '1'.
-function forceClub() {
-  try {
-    if (new URLSearchParams(location.search).get('club') === '1') return true;
-  } catch {}
-  try { if (localStorage.getItem(DEBUG_KEY) === '1') return true; } catch {}
-  return false;
+// For testing Club screens on a local server only: `?club=1`, or
+// localStorage.tidbitsClubDebug = '1'. Neither does anything on the live site.
+const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
+export function forceClub(at = globalThis.location, store) {
+  if (!LOCAL.includes(at?.hostname)) return false;
+  try { return new URLSearchParams(at.search).get('club') === '1' || (store || globalThis.localStorage).getItem(DEBUG_KEY) === '1'; } catch { return false; }
 }
 
 export const Entitlement = {

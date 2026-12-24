@@ -2353,3 +2353,14 @@ wrote a board row or showed the invite. Both sets of goldens were green througho
 **Rule:** a determinism test goes through what the app calls, not only the function
 it should call. A summary carries a Daily date only for a past day.
 
+## 072 — The Worker settles who owns an email key
+
+*Date: 2026-12-24*
+
+**Rule**: A client claims its email key by sending its Firebase ID token to `POST /identity/claim` on the `tidbits-auth` Worker, and writes `emailOwners` itself only when the Worker did not record it. The Worker takes the email from the verified token, computes the key, and writes as admin.
+
+**Why**: The key is a hash of the email, and database rules have no hash function, so a server checks that the two match.
+
+**How to apply**:
+- The Worker's timer keeps `emailOwners` to entries whose key matches their email.
+- Every client claims at sign-in and again at each signed-in launch.

@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'js/quiz.js'
+      - 'js/entitlement.js'
       - 'js/liverecap.js'
       - 'tools/test_web_untrusted.mjs'
       - '.github/workflows/web-untrusted.yml'

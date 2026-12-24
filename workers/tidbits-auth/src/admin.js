@@ -9,7 +9,7 @@
 //   FIREBASE_SA_PRIVATE_KEY   its PKCS#8 PEM private key
 //   FIREBASE_DB_URL           https://<project>-default-rtdb.firebaseio.com
 
-import { applyDecision } from './entitlements.js';
+import { applyDecision, emailToKey } from './entitlements.js';
 import { falseOwners } from './identity.js';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -76,7 +76,10 @@ export async function writeEntitlement(env, key, decision) {
   return merged;
 }
 
-const SWEEP_WINDOW = 200;   // owners checked per run, inside the free plan's CPU allowance
+// Bounds for one run of the timer: the free plan allows 50 requests.
+const SWEEP_WINDOW = 200;
+const SWEEP_EMAILS = 10;
+const SWEEP_ONE_BY_ONE = 10;
 
 const ownersBase = (env) => `${env.FIREBASE_DB_URL.replace(/\/$/, '')}/emailOwners`;
 
@@ -89,24 +92,50 @@ export async function writeEmailOwner(env, key, email) {
   if (!resp.ok) throw new Error(`rtdb write ${resp.status}`);
 }
 
-/** Remove owners that do not match their key, checking a window that starts at a random
- *  key and wraps, so no entry can hide behind others. Returns how many were removed. */
-export async function sweepEmailOwners(env, start = crypto.randomUUID().slice(0, 8)) {
+/**
+ * Remove owners that do not match their key; returns how many. Each run checks a window
+ * from a random key. One email has one right key, so a wrong entry leads to every other
+ * entry under the same email, wherever it sits.
+ */
+export async function sweepEmailOwners(env, start = randomKey()) {
   const token = await accessToken(env);
-  const read = async (range) => {
-    const q = new URLSearchParams({ orderBy: '"$key"', limitToFirst: SWEEP_WINDOW, access_token: token, ...range });
-    const resp = await fetch(`${ownersBase(env)}.json?${q}`);
+  const at = (path, query = {}) => `${ownersBase(env)}${path}.json?${new URLSearchParams({ access_token: token, ...query })}`;
+  const read = async (query) => {
+    const resp = await fetch(at('', query));
     if (!resp.ok) throw new Error(`rtdb read ${resp.status}`);
     return (await resp.json()) || {};
   };
-  let owners = await read({ startAt: `"${start}"` });
-  if (Object.keys(owners).length < SWEEP_WINDOW) owners = { ...owners, ...(await read({})) };
-  const wrong = await falseOwners(owners);
-  if (!wrong.length) return 0;
-  const resp = await fetch(`${ownersBase(env)}.json?access_token=${token}`, {
-    method: 'PATCH', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(Object.fromEntries(wrong.map((key) => [key, null]))),
-  });
-  if (!resp.ok) throw new Error(`rtdb delete ${resp.status}`);
-  return wrong.length;
+
+  const window = await read({ orderBy: '"$key"', startAt: JSON.stringify(start), limitToFirst: SWEEP_WINDOW });
+  const room = SWEEP_WINDOW - Object.keys(window).length;
+  if (room > 0) Object.assign(window, await read({ orderBy: '"$key"', limitToFirst: room }));
+
+  const wrong = new Map((await falseOwners(window)).map((key) => [key, window[key]]));
+  for (const email of [...new Set(wrong.values())].slice(0, SWEEP_EMAILS)) {
+    const right = await emailToKey(String(email));
+    for (const key of Object.keys(await read({ orderBy: '"$value"', equalTo: JSON.stringify(email) }))) {
+      if (key !== right) wrong.set(key, email);
+    }
+  }
+  if (!wrong.size) return 0;
+
+  if (wrong.size > SWEEP_ONE_BY_ONE) {
+    const resp = await fetch(at(''), {
+      method: 'PATCH', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries([...wrong.keys()].map((key) => [key, null]))),
+    });
+    if (!resp.ok) throw new Error(`rtdb delete ${resp.status}`);
+    return wrong.size;
+  }
+  let removed = 0;
+  for (const [key, email] of wrong) {
+    const cur = await fetch(at(`/${key}`), { headers: { 'X-Firebase-ETag': 'true' } });
+    if (!cur.ok || (await cur.json()) !== email) continue;
+    // if-match: the real owner may have claimed it since the read.
+    const del = await fetch(at(`/${key}`), { method: 'DELETE', headers: { 'if-match': cur.headers.get('ETag') } });
+    if (del.ok) removed += 1;
+  }
+  return removed;
 }
+
+const randomKey = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');

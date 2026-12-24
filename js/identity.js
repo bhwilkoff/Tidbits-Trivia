@@ -32,8 +32,7 @@ export const Identity = {
         const remote = await FirebaseNet.loadProfile(key);
         if (remote) {
           this.profile = withPending(remote, key);
-          this._emit();
-          await FirebaseNet.setEmailOwner(key, email).catch(() => {});
+          FirebaseNet.setEmailOwner(key, email).then(() => this._flush()).catch(() => {});
         } else {                                        // migrate an older uid-keyed profile
           const older = await FirebaseNet.loadProfile(uid);
           await FirebaseNet.setEmailOwner(key, email);

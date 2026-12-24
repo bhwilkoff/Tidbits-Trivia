@@ -23,21 +23,32 @@ async function idToken(claims = {}, { signer = google, alg = 'RS256' } = {}) {
 // A stand-in database holding only emailOwners.
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
-async function backend(owners) {
+async function backend(owners, claimsBeforeDelete = []) {
   const jwk = { ...(await crypto.subtle.exportKey('jwk', google.publicKey)), kid: 'k1' };
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(url);
     if (u.pathname.includes('/jwk/')) return Response.json({ keys: [jwk] });
     if (u.host === 'oauth2.googleapis.com') return Response.json({ access_token: 't' });
     const key = u.pathname.match(/^\/emailOwners\/(.+)\.json$/)?.[1];
-    if (key) { owners[key] = JSON.parse(init.body); return Response.json(owners[key]); }
+    if (key && init.method === 'PUT') { owners[key] = JSON.parse(init.body); return Response.json(owners[key]); }
+    if (key && init.method === 'DELETE') {
+      if (init.headers['if-match'] !== `e:${owners[key]}`) return new Response('', { status: 412 });
+      delete owners[key];
+      return Response.json(null);
+    }
+    if (key) {
+      const resp = Response.json(owners[key] ?? null, { headers: { ETag: `e:${owners[key]}` } });
+      claimsBeforeDelete.forEach(([k, v]) => { owners[k] = v; });
+      return resp;
+    }
     if (init.method === 'PATCH') {
       for (const [k, v] of Object.entries(JSON.parse(init.body))) if (v === null) delete owners[k]; else owners[k] = v;
       return Response.json({});
     }
-    const from = JSON.parse(u.searchParams.get('startAt') || '""');
-    return Response.json(Object.fromEntries(Object.entries(owners).sort(([x], [y]) => (x < y ? -1 : 1))
-      .filter(([k]) => k >= from).slice(0, Number(u.searchParams.get('limitToFirst')))));
+    const q = (name) => JSON.parse(u.searchParams.get(name) || 'null');
+    const rows = Object.entries(owners).sort(([x], [y]) => (x < y ? -1 : 1));
+    if (q('orderBy') === '$value') return Response.json(Object.fromEntries(rows.filter(([, v]) => v === q('equalTo'))));
+    return Response.json(Object.fromEntries(rows.filter(([k]) => k >= (q('startAt') || '')).slice(0, q('limitToFirst'))));
   };
   return owners;
 }
@@ -80,8 +91,17 @@ test('the timer removes only keys that are not their email', async () => {
 
 test('junk entries cannot hide a false one from the timer', async () => {
   const key = await emailToKey('ann@example.com');
-  const junk = Array.from({ length: 1000 }, (_, i) => [`0000${String(i).padStart(4, '0')}`, 'mallory@example.com']);
-  const owners = await backend({ ...Object.fromEntries(junk), [key]: 'mallory@example.com' });
-  await sweepEmailOwners(env, key.slice(0, 2));
-  assert.equal(owners[key], undefined);
+  const mallory = await emailToKey('mallory@example.com');
+  // Packed right in front of the key, so every window that would reach it fills up first.
+  const junk = Array.from({ length: 1000 }, (_, i) => [`${key.slice(0, 6)}${String(i).padStart(4, '0')}`, 'mallory@example.com']);
+  const owners = await backend({ ...Object.fromEntries(junk), [key]: 'mallory@example.com', [mallory]: 'mallory@example.com' });
+  await sweepEmailOwners(env, key.slice(0, 6));
+  assert.deepEqual(owners, { [mallory]: 'mallory@example.com' });
+});
+
+test('the timer never removes a claim the real owner has just made', async () => {
+  const key = await emailToKey('ann@example.com');
+  const owners = await backend({ [key]: 'mallory@example.com' }, [[key, 'ann@example.com']]);
+  await sweepEmailOwners(env);
+  assert.deepEqual(owners, { [key]: 'ann@example.com' });
 });

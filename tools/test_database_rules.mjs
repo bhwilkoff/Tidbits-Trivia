@@ -146,3 +146,15 @@ test('a phone remote command is small and complete', async () => {
   assert.equal(await send({ id: 1, verb: 'next', pin: '123456', extra: 'x' }), false);
   assert.equal(await send({ id: 1, verb: 'x'.repeat(17), pin: '123456' }), false);
 });
+
+test("the Worker's timer can find every key one email holds", async () => {
+  await call('PUT', `emailOwners/${key('dee@example.com')}`, 'owner', 'dee@example.com');
+  await call('PUT', `emailOwners/${'0'.repeat(64)}`, 'owner', 'dee@example.com');
+  const find = async (query) => {
+    const res = await fetch(`http://${HOST}/emailOwners.json?ns=${NS}&${new URLSearchParams(query)}`, { headers: { authorization: 'Bearer owner' } });
+    assert.ok(res.ok, `${res.status} ${await res.clone().text()}`);
+    return Object.keys(await res.json()).length;
+  };
+  assert.equal(await find({ orderBy: '"$value"', equalTo: '"dee@example.com"' }), 2);
+  assert.equal(await find({ orderBy: '"$key"', startAt: `"${'0'.repeat(64)}"`, limitToFirst: 1 }), 1);
+});

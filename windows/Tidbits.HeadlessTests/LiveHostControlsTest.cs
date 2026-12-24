@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using System.IO;
 using System.Threading.Tasks;
 using Tidbits.App.Services;
@@ -96,7 +97,7 @@ public class LiveHostControlsTest
         Assert.False(vm.HasRevealStory);
     }
 
-    [Fact]
+    [AvaloniaFact]   // reads theme brushes, which only the UI thread may touch
     public void Venue_branding_flows_to_the_view_model()
     {
         var host = NewHost();

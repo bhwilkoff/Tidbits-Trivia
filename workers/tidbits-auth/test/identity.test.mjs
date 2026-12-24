@@ -1,6 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { emailToKey } from '../src/entitlements.js';
+import { sweepEmailOwners } from '../src/admin.js';
 import worker from '../src/index.js';
 
 const PROJECT = 'demo';
@@ -29,14 +30,14 @@ async function backend(owners) {
     if (u.pathname.includes('/jwk/')) return Response.json({ keys: [jwk] });
     if (u.host === 'oauth2.googleapis.com') return Response.json({ access_token: 't' });
     const key = u.pathname.match(/^\/emailOwners\/(.+)\.json$/)?.[1];
-    if (!key) return Response.json(owners);
-    if (init.method === 'PUT') { owners[key] = JSON.parse(init.body); return Response.json(owners[key]); }
-    if (init.method === 'DELETE') {
-      if (init.headers['if-match'] !== `e:${owners[key]}`) return new Response('', { status: 412 });
-      delete owners[key];
-      return Response.json(null);
+    if (key) { owners[key] = JSON.parse(init.body); return Response.json(owners[key]); }
+    if (init.method === 'PATCH') {
+      for (const [k, v] of Object.entries(JSON.parse(init.body))) if (v === null) delete owners[k]; else owners[k] = v;
+      return Response.json({});
     }
-    return Response.json(owners[key] ?? null, { headers: { ETag: `e:${owners[key]}` } });
+    const from = JSON.parse(u.searchParams.get('startAt') || '""');
+    return Response.json(Object.fromEntries(Object.entries(owners).sort(([x], [y]) => (x < y ? -1 : 1))
+      .filter(([k]) => k >= from).slice(0, Number(u.searchParams.get('limitToFirst')))));
   };
   return owners;
 }
@@ -75,4 +76,12 @@ test('the timer removes only keys that are not their email', async () => {
   const owners = await backend({ [ann]: 'Ann@example.com', [bob]: 'mallory@example.com', short: 'x@example.com' });
   await worker.scheduled({}, env);
   assert.deepEqual(owners, { [ann]: 'Ann@example.com' });
+});
+
+test('junk entries cannot hide a false one from the timer', async () => {
+  const key = await emailToKey('ann@example.com');
+  const junk = Array.from({ length: 1000 }, (_, i) => [`0000${String(i).padStart(4, '0')}`, 'mallory@example.com']);
+  const owners = await backend({ ...Object.fromEntries(junk), [key]: 'mallory@example.com' });
+  await sweepEmailOwners(env, key.slice(0, 2));
+  assert.equal(owners[key], undefined);
 });

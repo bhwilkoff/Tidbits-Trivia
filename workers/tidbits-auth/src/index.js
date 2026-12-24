@@ -47,8 +47,8 @@ export default {
 
   async scheduled(_event, env) {
     if (!adminConfigured(env)) return;
-    const { found, removed } = await sweepEmailOwners(env);
-    if (found) console.log(`email owners: ${found} did not match, ${removed} removed`);
+    const removed = await sweepEmailOwners(env);
+    if (removed) console.log(`email owners: ${removed} removed`);
   },
 };
 

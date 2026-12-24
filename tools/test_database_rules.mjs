@@ -100,6 +100,8 @@ test('a stranger cannot take over an online match room, and an abandoned one can
   const meta = (tok, body) => call('PUT', 'rooms/ABCD/meta', tok, body);
   const ann = token('ann'), bob = token('bob');
   assert.equal(await meta(bob, { host: 'ann', createdAt: Date.now(), state: 'lobby' }), false);
+  assert.equal(await meta(ann, { host: 'ann', createdAt: Date.now() * 2, state: 'lobby' }), false);
+  assert.equal(await meta(ann, { host: 'ann', createdAt: 'never', state: 'lobby' }), false);
   assert.equal(await meta(ann, { host: 'ann', createdAt: Date.now(), state: 'lobby' }), true);
   assert.equal(await call('PATCH', 'rooms/ABCD/meta', ann, { state: 'playing', questions: '[]' }), true);
   assert.equal(await call('PUT', 'rooms/ABCD/players/bob', bob, { name: 'Bob', score: 0 }), true);
@@ -124,7 +126,7 @@ test('a quiz is shared under your own name, once, and at a sane size', async () 
   assert.equal(await put(bob, 'k7m3qp9x2s', quiz('k7m3qp9x2s', 'ann')), false);
   assert.equal(await put(ann, 'k7m3qp9x2t', quiz('other', 'ann')), false);
   const refused = [
-    { t: 'x'.repeat(501) }, { extra: { deep: 'x' } }, { qs: ['x'.repeat(301)] },
+    { t: 'x'.repeat(501) }, { extra: 1 }, { qs: 'x'.repeat(9999) }, { qs: [['1', 'p', [], 0, 'c', 1, '', '', '', 'tenth']] }, { qs: ['x'.repeat(301)] },
     { qs: Array(201).fill('src:desc:Q1') }, { qs: [['id', 'x'.repeat(4001)]] },
     { qs: [['id', 'p', ['x'.repeat(1001)]]] }, { qs: [['id', 'p', [['deep']]]] },
   ];
@@ -139,5 +141,6 @@ test('a phone remote command is small and complete', async () => {
   const send = (body) => call('PUT', 'live/ABCD/control', token('ann'), body);
   assert.equal(await send({ id: 1, verb: 'next', pin: '123456' }), true);
   assert.equal(await send({ id: 1, verb: 'next' }), false);
+  assert.equal(await send({ id: 1, verb: 'next', pin: '123456', extra: 'x' }), false);
   assert.equal(await send({ id: 1, verb: 'x'.repeat(17), pin: '123456' }), false);
 });

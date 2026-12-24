@@ -76,7 +76,7 @@ export async function writeEntitlement(env, key, decision) {
   return merged;
 }
 
-const SWEEP_MAX = 15;   // two requests each, inside the free plan's 50 per run
+const SWEEP_WINDOW = 200;   // owners checked per run, inside the free plan's CPU allowance
 
 const ownersBase = (env) => `${env.FIREBASE_DB_URL.replace(/\/$/, '')}/emailOwners`;
 
@@ -89,20 +89,24 @@ export async function writeEmailOwner(env, key, email) {
   if (!resp.ok) throw new Error(`rtdb write ${resp.status}`);
 }
 
-/** Remove owners that do not match their key. Returns how many were found and removed. */
-export async function sweepEmailOwners(env) {
+/** Remove owners that do not match their key, checking a window that starts at a random
+ *  key and wraps, so no entry can hide behind others. Returns how many were removed. */
+export async function sweepEmailOwners(env, start = crypto.randomUUID().slice(0, 8)) {
   const token = await accessToken(env);
-  const all = await fetch(`${ownersBase(env)}.json?access_token=${token}`);
-  if (!all.ok) throw new Error(`rtdb read ${all.status}`);
-  const wrong = await falseOwners(await all.json());
-  let removed = 0;
-  for (const key of wrong.slice(0, SWEEP_MAX)) {
-    const url = `${ownersBase(env)}/${encodeURIComponent(key)}.json?access_token=${token}`;
-    const cur = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
-    if (!cur.ok || !(await falseOwners({ [key]: await cur.json() })).length) continue;
-    // if-match: the real owner may have claimed it since the read.
-    const del = await fetch(url, { method: 'DELETE', headers: { 'if-match': cur.headers.get('ETag') } });
-    if (del.ok) removed += 1;
-  }
-  return { found: wrong.length, removed };
+  const read = async (range) => {
+    const q = new URLSearchParams({ orderBy: '"$key"', limitToFirst: SWEEP_WINDOW, access_token: token, ...range });
+    const resp = await fetch(`${ownersBase(env)}.json?${q}`);
+    if (!resp.ok) throw new Error(`rtdb read ${resp.status}`);
+    return (await resp.json()) || {};
+  };
+  let owners = await read({ startAt: `"${start}"` });
+  if (Object.keys(owners).length < SWEEP_WINDOW) owners = { ...owners, ...(await read({})) };
+  const wrong = await falseOwners(owners);
+  if (!wrong.length) return 0;
+  const resp = await fetch(`${ownersBase(env)}.json?access_token=${token}`, {
+    method: 'PATCH', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(Object.fromEntries(wrong.map((key) => [key, null]))),
+  });
+  if (!resp.ok) throw new Error(`rtdb delete ${resp.status}`);
+  return wrong.length;
 }

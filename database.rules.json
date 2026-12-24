@@ -13,7 +13,7 @@
         ".read": "auth != null",
         "meta": {
           ".write": "auth != null && $roomId.length >= 4 && $roomId.length <= 8 && newData.child('host').val() === auth.uid && (!data.exists() || data.child('host').val() === auth.uid || data.child('createdAt').val() < now - 86400000)",
-          ".validate": "newData.hasChildren(['host','createdAt'])"
+          ".validate": "newData.child('createdAt').isNumber() && newData.child('createdAt').val() < now + 86400000 && newData.hasChildren(['host','createdAt'])"
         },
         "players": {
           "$uid": {
@@ -75,6 +75,9 @@
           ".read": "auth != null && root.child('live').child($code).child('meta/host').val() === auth.uid",
           "id": {
             ".read": "auth != null"
+          },
+          "$other": {
+            ".validate": "$other === 'verb' || $other === 'pin'"
           }
         },
         "jokers": {
@@ -161,10 +164,11 @@
         ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || newData.child('by').val() === auth.uid)",
         ".validate": "$id.length <= 32 && newData.child('id').val() === $id && newData.hasChildren(['v','id','t','by','at','qs'])",
         "qs": {
+          ".validate": "newData.hasChildren()",
           "$i": {
             ".validate": "$i.matches(/^1?[0-9]?[0-9]$/) && (newData.hasChildren() || (newData.isString() && newData.val().length <= 300))",
             "$f": {
-              ".validate": "$f.length <= 4 && (newData.hasChildren() || newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 4000))",
+              ".validate": "$f.matches(/^[0-8is]$/) && (newData.hasChildren() || newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 4000))",
               "$o": {
                 ".validate": "$o.matches(/^[0-9]$/) && newData.isString() && newData.val().length <= 1000"
               }
@@ -172,7 +176,7 @@
           }
         },
         "$field": {
-          ".validate": "$field.length <= 32 && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 500))"
+          ".validate": "$field.matches(/^(v|id|t|tp|by|bn|at|m)$/) && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 500))"
         }
       }
     },

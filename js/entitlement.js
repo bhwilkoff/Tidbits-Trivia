@@ -24,9 +24,9 @@ function grantsClub(ent) {
 // For testing Club screens on a local server only: `?club=1`, or
 // localStorage.tidbitsClubDebug = '1'. Neither does anything on the live site.
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
-export function forceClub(at = globalThis.location, store = globalThis.localStorage) {
+export function forceClub(at = globalThis.location, store) {
   if (!LOCAL.includes(at?.hostname)) return false;
-  try { return new URLSearchParams(at.search).get('club') === '1' || store.getItem(DEBUG_KEY) === '1'; } catch { return false; }
+  try { return new URLSearchParams(at.search).get('club') === '1' || (store || globalThis.localStorage).getItem(DEBUG_KEY) === '1'; } catch { return false; }
 }
 
 export const Entitlement = {

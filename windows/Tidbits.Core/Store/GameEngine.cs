@@ -672,6 +672,9 @@ public sealed class GameEngine : ObservableObject
     {
         Mode = Mode, Category = Category, Score = Score,
         Correct = Answered.Count(a => a.IsCorrect), Total = Answered.Count, MaxStreak = MaxStreak,
-        Answered = Answered.ToList(), StakeOutcomes = new Dictionary<int, StakeOutcome>(StakeOutcomes), DailyDay = DailyDay,
+        Answered = Answered.ToList(), StakeOutcomes = new Dictionary<int, StakeOutcome>(StakeOutcomes),
+        // Null for TODAY's Daily: a summary carries a day only for an archive catch-up,
+        // which is what the global board and its invite test for.
+        DailyDay = DailyDay == QuestionProvider.DayKey() ? null : DailyDay,
     };
 }

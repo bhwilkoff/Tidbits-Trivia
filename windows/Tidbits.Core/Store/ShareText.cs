@@ -35,8 +35,8 @@ public static class ShareText
     public static string Compose(GameSummary s, int dayStreak = 0)
     {
         int acc = (int)Math.Round(s.Accuracy * 100);
-        string header = s.DailyDay is { } day
-            ? $"🧠 Tidbits Daily — {day}"
+        string header = s.Mode == GameMode.Daily
+            ? $"🧠 Tidbits Daily — {s.DailyDay ?? QuestionProvider.DayKey()}"
             : $"🧠 Tidbits — {s.Mode.Title()}";
         int filled = (int)Math.Round(acc * 7.0 / 100.0);
         string meter = new string('▰', filled) + new string('▱', 7 - filled);

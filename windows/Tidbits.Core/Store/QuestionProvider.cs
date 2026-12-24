@@ -217,7 +217,7 @@ public sealed class QuestionProvider
         var ids = _src.Corpus.OrderedIds(category.Id);
         var count = GameMode.Daily.QuestionCount();
         if (ids.Count < count) return await LiveQuestions("On this day", category, count);
-        var picked = DailyPick.Pick(ids, day, category.Id, count);
+        var picked = _src.Corpus.DailyIds(day, category.Id, count);
         return _src.Corpus.Questions(picked);
     }
 

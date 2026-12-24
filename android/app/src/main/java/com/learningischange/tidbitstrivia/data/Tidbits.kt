@@ -294,6 +294,7 @@ object Scoring {
 object Corpus {
     private var db: android.database.sqlite.SQLiteDatabase? = null
     private var ids: List<String> = emptyList()
+    private var cats: List<String> = emptyList()   // index-aligned to ids, for the Daily
     var loaded = false; private set
     val count get() = ids.size
 
@@ -333,8 +334,12 @@ object Corpus {
             )
         }
         db = opened
-        ids = opened.rawQuery("SELECT id FROM questions", null).use { c ->
-            ArrayList<String>(c.count).apply { while (c.moveToNext()) add(c.getString(0)) }
+        opened.rawQuery("SELECT id, category_id FROM questions", null).use { c ->
+            val i = ArrayList<String>(c.count)
+            val k = ArrayList<String>(c.count)
+            while (c.moveToNext()) { i.add(c.getString(0)); k.add(c.getString(1)) }
+            ids = i
+            cats = k
         }
         loaded = true
         android.util.Log.d("Corpus", "opened ${ids.size} questions")
@@ -824,9 +829,9 @@ object Corpus {
     }
 
     fun daily(dayKey: String, count: Int): List<Question> {
-        // Canonical hash-rank selection (Decision 037) — the SAME 7 on every
-        // platform (mirrors DailyPick.swift + engine.js pickDaily exactly).
-        val picked = pickDailyIds(ids, dayKey, "mixed", count)
+        // The one Daily pick (Decision 050): the SAME 7 on every platform, spread
+        // across categories. pickDailyIds is the Link Wall's utility, not this.
+        val picked = pickDailyBalancedIds(ids, cats, dayKey, "mixed", count)
         if (picked.isEmpty()) return emptyList()
         val rows = query(
             "SELECT $COLS FROM questions WHERE id IN (${picked.joinToString(",") { "?" }})",

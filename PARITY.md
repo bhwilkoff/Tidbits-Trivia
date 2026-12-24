@@ -442,6 +442,10 @@ iPad/tablet/desktop second, phones rarely).
 
 ---
 
+## Design audit, 2026-12-24 (Apple)
+
+Done on iPhone, iPad, Apple TV, and Mac: End the night confirmation, Quit this round confirmation, Daily resume ("Continue, 3 of 7"), one Club feature list for the paywalls and member pages, and plain wording. iPhone and Apple TV: host lobby opening, failed, and open states. Apple TV: a failed live answer says so. Windows follows in its own pull request.
+
 ## Maintenance protocol
 
 When you ship a feature:

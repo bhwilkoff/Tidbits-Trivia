@@ -699,6 +699,7 @@ private struct DailyCard: View {
     let action: () -> Void
     @Environment(PlayerIdentityStore.self) private var identity
     private var dayStreak: Int { identity.profile?.streak.current ?? 0 }
+    @AppStorage(DailyRun.key) private var dailyRuns = Data()
 
     var body: some View {
         Button(action: action) {
@@ -719,6 +720,10 @@ private struct DailyCard: View {
                             .font(Tidbits.TypeRamp.l5)
                             .foregroundStyle(Tidbits.Palette.ink)
                             .underline()
+                    } else if let resume = DailyRun.continueLabel(dailyRuns, day: QuestionProvider.dayKey()) {
+                        Text(resume)
+                            .font(Tidbits.TypeRamp.l5)
+                            .foregroundStyle(Tidbits.Palette.ink)
                     } else {
                         Text(dayStreak >= 2 ? "🔥 \(dayStreak)-day streak — play today's 7 to keep it going" : "7 questions. Everyone gets the same set. Start your streak.")
                             .font(Tidbits.TypeRamp.l5)

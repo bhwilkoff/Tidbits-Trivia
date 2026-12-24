@@ -45,14 +45,14 @@ struct ClubHubView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     memberBanner
                     section("Play") {
-                        row("square.grid.3x3.fill", "Link Wall", linkWallSubtitle, Tidbits.Palette.mint, onOpenLinkWall)
-                        row("target", "Weak-Spot Arena", weakSpotSubtitle, Tidbits.Palette.coral, onStartWeakSpot)
-                        row("figure.run", "Marathon", marathonSubtitle, Tidbits.Palette.blue, onStartMarathon)
-                        row("map.fill", "Expeditions", expeditionSubtitle, Tidbits.Palette.grape) { showExpeditions = true }
+                        row(ClubFeature.linkWall.symbol, ClubFeature.linkWall.title, linkWallSubtitle, Tidbits.Palette.mint, onOpenLinkWall)
+                        row(ClubFeature.weakSpot.symbol, ClubFeature.weakSpot.title, weakSpotSubtitle, Tidbits.Palette.coral, onStartWeakSpot)
+                        row(ClubFeature.marathon.symbol, ClubFeature.marathon.title, marathonSubtitle, Tidbits.Palette.blue, onStartMarathon)
+                        row(ClubFeature.expeditions.symbol, ClubFeature.expeditions.title, expeditionSubtitle, Tidbits.Palette.grape) { showExpeditions = true }
                     }
                     section("Your record") {
-                        row("books.vertical.fill", "Story Archive", storySubtitle, Tidbits.Palette.blue) { showStoryArchive = true }
-                        row("chart.xyaxis.line", "Knowledge Atlas", atlasSubtitle, Tidbits.Palette.mint) { showAtlas = true }
+                        row(ClubFeature.storyArchive.symbol, ClubFeature.storyArchive.title, storySubtitle, Tidbits.Palette.blue) { showStoryArchive = true }
+                        row(ClubFeature.atlas.symbol, ClubFeature.atlas.title, atlasSubtitle, Tidbits.Palette.mint) { showAtlas = true }
                         row("trophy.fill", "Marathon History", historySubtitle, Tidbits.Palette.yellow) { showMarathonHistory = true }
                     }
                 }

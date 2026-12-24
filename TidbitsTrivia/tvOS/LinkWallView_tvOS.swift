@@ -128,7 +128,7 @@ struct LinkWallView_tvOS: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Link Wall isn't ready")
                 .font(.system(size: 40, weight: .black, design: .rounded)).foregroundStyle(.white)
-            Text("Couldn't build today's board from the corpus. Try again tomorrow.")
+            Text("Couldn't build today's board. Try again tomorrow.")
                 .font(.system(size: 29, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }

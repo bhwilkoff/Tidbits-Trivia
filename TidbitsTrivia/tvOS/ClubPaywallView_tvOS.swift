@@ -25,13 +25,7 @@ struct ClubPaywallView_tvOS: View {
 
     private enum PWFocus: Hashable { case plan(Int), restore, retry }
 
-    // The pitch (§4a "The pitch, in one sentence") — play + keep. Kept verbatim from iOS.
-    private let pillars: [(String, String, String)] = [
-        ("trophy.fill",        "Ranked Seasons",  "A calendar-driven climb — and it counts your live pub nights too."),
-        ("map.fill",           "Knowledge Atlas", "A map of what you actually know, by domain, over time."),
-        ("books.vertical.fill","Story Archive",   "Every fact you've learned, kept forever and searchable."),
-        ("figure.run",         "Expeditions",     "Multi-week campaigns that turn a session game into a pursuit."),
-    ]
+    private let pillars = ClubFeature.allCases
 
     var body: some View {
         ZStack {
@@ -67,7 +61,7 @@ struct ClubPaywallView_tvOS: View {
                 Image(systemName: "star.circle.fill").font(.system(size: 60, weight: .black)).foregroundStyle(.white)
                 Text("Get better, not just play more")
                     .font(.system(size: 44, weight: .black, design: .rounded)).foregroundStyle(.white)
-                Text("Ranked seasons, a map of everything you know, and a library of every fact you've learned.")
+                Text("A map of everything you know, a library of every fact you've learned, and new ways to test yourself.")
                     .font(.system(size: 27, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.9))
                 Text("The whole game stays free. Club is the layer on top.")
                     .font(.system(size: 23, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.75))
@@ -88,12 +82,12 @@ struct ClubPaywallView_tvOS: View {
     private var pillarList: some View {
         TVRecordsCard(dark: true) {
             VStack(alignment: .leading, spacing: 24) {
-                ForEach(pillars, id: \.1) { icon, title, blurb in
+                ForEach(pillars) { pillar in
                     HStack(alignment: .top, spacing: 20) {
-                        Image(systemName: icon).font(.system(size: 30, weight: .bold)).foregroundStyle(Tidbits.Palette.blue).frame(width: 40)
+                        Image(systemName: pillar.symbol).font(.system(size: 30, weight: .bold)).foregroundStyle(Tidbits.Palette.blue).frame(width: 40)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(title).font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.text)
-                            Text(blurb).font(.system(size: 24, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                            Text(pillar.title).font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.text)
+                            Text(pillar.blurb).font(.system(size: 24, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                         }
                     }
                 }

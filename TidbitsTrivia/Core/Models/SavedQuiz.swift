@@ -323,7 +323,7 @@ nonisolated extension SavedQuiz {
     /// Human label for a picker row.
     static func modeLabel(_ m: GameMode) -> String {
         switch m {
-        case .mix: "Mixed shapes"
+        case .mix: "Mixed question types"
         case .classic: "Classic"
         case .timeAttack: "Time Attack"
         case .survival: "Survival"

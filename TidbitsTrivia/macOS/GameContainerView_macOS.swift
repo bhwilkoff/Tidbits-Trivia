@@ -213,7 +213,7 @@ struct GameContainerView_macOS: View {
         ContentUnavailableView {
             Label("No questions yet", systemImage: "wifi.slash")
         } description: {
-            Text("We couldn't reach Wikipedia and the corpus came up empty. Check your connection and try again.")
+            Text("We couldn't reach Wikipedia, and no questions are saved on this device. Check your connection and try again.")
         } actions: {
             Button("Try Again") { Task { await game.start(mode: request.mode, category: request.category) } }
                 .buttonStyle(ChunkyButtonStyle())

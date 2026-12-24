@@ -17,6 +17,8 @@ struct GameView_macOS: View {
 
     @FocusState private var typeFieldFocused: Bool
 
+    @State private var confirmQuit = false
+
     var body: some View {
         VStack(spacing: 0) {
             hud
@@ -67,13 +69,14 @@ struct GameView_macOS: View {
         }
         .background(Tidbits.Palette.bg)
         .navigationTitle(game.mode.title)
+        .quitRoundAlert(isPresented: $confirmQuit, game: game, onQuit: onQuit)
     }
 
     // MARK: HUD
 
     private var hud: some View {
         HStack(spacing: 14) {
-            Button(action: onQuit) {
+            Button(action: { if game.quitNeedsConfirm { confirmQuit = true } else { onQuit() } }) {
                 Image(systemName: "xmark").font(.system(size: 14, weight: .bold))
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(Tidbits.Palette.surface))

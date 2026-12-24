@@ -121,3 +121,7 @@ duo-device-testing for the options.
       below 500 px
 - [ ] Owner: `agentweb.py allow-network` so the agents' browser can reach the
       live site
+- [x] Current main on Android TV (smoke 5 of 5) and the Windows box (8 of 8
+      scenarios, fresh publish); screens looked at, apps closed (2026-12-24).
+      Windows needs `TIDBITS_WIN_HOST` set and takes its own lease
+- [ ] Current main on Apple TV and the Mac

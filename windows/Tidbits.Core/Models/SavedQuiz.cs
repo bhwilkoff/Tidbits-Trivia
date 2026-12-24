@@ -104,7 +104,7 @@ public sealed class SavedQuiz
         GameMode.TimeAttack => "Time Attack",
         GameMode.Survival => "Survival",
         GameMode.Stake => "Stake",
-        _ => "Mixed shapes",
+        _ => "Mixed question types",
     };
 
     /// The stored `m` as a GameMode. An unknown mode from a newer build must still

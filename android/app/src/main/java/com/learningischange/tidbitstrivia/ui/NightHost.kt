@@ -3,6 +3,7 @@ package com.learningischange.tidbitstrivia.ui
 import android.graphics.Bitmap
 import com.learningischange.tidbitstrivia.ui.theme.*
 import android.graphics.Color as AColor
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -90,6 +90,8 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
     var speedBonus by remember { mutableStateOf(false) }
     var hostChoice by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var attempt by remember { mutableStateOf(0) }
+    var confirmEnd by remember { mutableStateOf(false) }
     var ansUnsub by remember { mutableStateOf<(() -> Unit)?>(null) }
     // Per-question shuffles, fixed once so publish + reveal agree (ordering/matching).
     var shuffledOrder by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -138,13 +140,16 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
         ansUnsub = FirebaseNet.liveOnAnswers(code, qid()) { answers = it }
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(attempt) {
+        error = null
         val unsubs = mutableListOf<() -> Unit>()
         val job = scope.launch {
             try {
                 questions = buildNightQuestions(rounds, category.id, emptySet())
-                code = FirebaseNet.liveHostOpen("Trivia Night",
-                    forceCode = ScreenshotHooks.forcedLiveCode)
+                // Offline, a database write never returns, so give the room a deadline.
+                code = kotlinx.coroutines.withTimeout(15_000) {
+                    FirebaseNet.liveHostOpen("Trivia Night", forceCode = ScreenshotHooks.forcedLiveCode)
+                }
                 unsubs += FirebaseNet.liveOnTeams(code) { teams = it }
                 unsubs += FirebaseNet.liveOnScores(code) { scores = it }
             } catch (e: Exception) { error = "Couldn't open a room. Check your connection." }
@@ -201,6 +206,14 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
     val ink = MaterialTheme.colorScheme.onSurface
     val soft = ink.copy(alpha = 0.6f)
 
+    // Leaving closes the room for everyone, so ask once anyone is in it or a question is up.
+    BackHandler(enabled = stage == "playing" || (stage == "lobby" && teams.isNotEmpty())) { confirmEnd = true }
+    if (confirmEnd) ConfirmDialog(
+        title = "End the night?", message = "This ends the night for everyone.",
+        keep = "Keep playing", confirm = "End the night",
+        onKeep = { confirmEnd = false }, onConfirm = { confirmEnd = false; onDone() },
+    )
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         when (stage) {
             "ended" -> {
@@ -220,16 +233,15 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
             }
             "lobby" -> {
                 Text("Trivia Night", fontSize = 28.sp, fontWeight = FontWeight.Black, color = ink)
-                error?.let { Text(it, color = accentText(Pops.coral), fontWeight = FontWeight.Bold) }
-                Column(Modifier.fillMaxWidth().border(2.dp, ink.copy(alpha = 0.12f), RoundedCornerShape(16.dp)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (code.isEmpty()) error?.let { Text(it, color = accentText(Pops.coral), fontWeight = FontWeight.Bold) }
+                // Code, address and QR appear only once the room is really open.
+                if (code.isNotEmpty()) Column(Modifier.fillMaxWidth().border(2.dp, ink.copy(alpha = 0.12f), RoundedCornerShape(16.dp)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("SCAN TO JOIN", color = soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Spacer(Modifier.height(10.dp))
-                    if (code.isNotEmpty()) {
-                        Image(BitmapPainter(qrBitmap("https://tidbitstrivia.com/live/$code")), contentDescription = "Join QR",
-                            modifier = Modifier.size(220.dp).background(Color.White).padding(8.dp))
-                    } else { CircularProgressIndicator() }
+                    Image(BitmapPainter(qrBitmap("https://tidbitstrivia.com/live/$code")), contentDescription = "Join QR",
+                        modifier = Modifier.size(220.dp).background(Color.White).padding(8.dp))
                     Spacer(Modifier.height(10.dp))
-                    Text(code.ifEmpty { "····" }, fontSize = 36.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, color = ink)
+                    Text(code, fontSize = 36.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, color = ink)
                     Text("tidbitstrivia.com/live", color = soft, fontSize = 13.sp)
                 }
                 Text("${teams.size} in the room", color = soft, fontWeight = FontWeight.Bold)
@@ -259,9 +271,10 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
                         }
                     }
                 }
-                Button(onClick = { start() }, enabled = code.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                val failed = code.isEmpty() && error != null
+                Button(onClick = { if (failed) attempt++ else start() }, enabled = code.isNotEmpty() || failed, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) {
-                    Text(if (code.isNotEmpty()) "Start the Night" else "Opening room…", fontWeight = FontWeight.Bold)
+                    Text(if (code.isNotEmpty()) "Start the Night" else if (failed) "Try again" else "Opening room…", fontWeight = FontWeight.Bold)
                 }
                 Text("Players scan or open Tidbits → Join a game. You run the questions.", color = soft, fontSize = 13.sp)
             }

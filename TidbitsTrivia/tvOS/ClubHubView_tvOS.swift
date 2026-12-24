@@ -73,13 +73,13 @@ struct ClubHubView_tvOS: View {
                         .foregroundStyle(TVTheme.text)
                     memberBanner
                     sectionHeader("Play")
-                    clubRow(0, "square.grid.3x3.fill", "Link Wall", linkWallSubtitle, Tidbits.Palette.mint, onOpenLinkWall)
-                    clubRow(1, "target", "Weak-Spot Arena", weakSpotSubtitle, Tidbits.Palette.coral, onStartWeakSpot)
-                    clubRow(2, "figure.run", "Marathon", marathonSubtitle, Tidbits.Palette.blue, onStartMarathon)
-                    clubRow(3, "map.fill", "Expeditions", expeditionSubtitle, Tidbits.Palette.grape) { open = .expeditions }
+                    clubRow(0, ClubFeature.linkWall.symbol, ClubFeature.linkWall.title, linkWallSubtitle, Tidbits.Palette.mint, onOpenLinkWall)
+                    clubRow(1, ClubFeature.weakSpot.symbol, ClubFeature.weakSpot.title, weakSpotSubtitle, Tidbits.Palette.coral, onStartWeakSpot)
+                    clubRow(2, ClubFeature.marathon.symbol, ClubFeature.marathon.title, marathonSubtitle, Tidbits.Palette.blue, onStartMarathon)
+                    clubRow(3, ClubFeature.expeditions.symbol, ClubFeature.expeditions.title, expeditionSubtitle, Tidbits.Palette.grape) { open = .expeditions }
                     sectionHeader("Your record")
-                    clubRow(4, "books.vertical.fill", "Story Archive", storySubtitle, Tidbits.Palette.blue) { open = .storyArchive }
-                    clubRow(5, "chart.xyaxis.line", "Knowledge Atlas", atlasSubtitle, Tidbits.Palette.mint) { open = .atlas }
+                    clubRow(4, ClubFeature.storyArchive.symbol, ClubFeature.storyArchive.title, storySubtitle, Tidbits.Palette.blue) { open = .storyArchive }
+                    clubRow(5, ClubFeature.atlas.symbol, ClubFeature.atlas.title, atlasSubtitle, Tidbits.Palette.mint) { open = .atlas }
                     clubRow(6, "trophy.fill", "Marathon History", historySubtitle, Tidbits.Palette.yellow) { open = .marathonHistory }
                     membershipFooter
                 }

@@ -2341,6 +2341,18 @@ cheap one, so it is the default for anything heavier than a thumbnail.
 - tvOS leaves `GKGameActivityListener` out of `GKLocalPlayerListener`, so the listener declares both.
 - Every Apple root that can be on screen consumes `pendingChallengeMode`, and never interrupts a game or a hosted night.
 
+## 071 — A golden that calls the pick is not a test of the Daily
+
+**Found 2026-12-23.** Android (`Corpus.daily`) and Windows (`DailyQuestions`, the
+board marks) still dealt the uniform `pickDaily` after Decision 050 moved every
+platform to the balanced one. On 2026-12-23 they shared 3 of 7 questions with
+everyone else. Separately, Apple and Windows engines put today's date on every
+Daily summary, and the board treats any date as an archive replay, so neither ever
+wrote a board row or showed the invite. Both sets of goldens were green throughout.
+
+**Rule:** a determinism test goes through what the app calls, not only the function
+it should call. A summary carries a Daily date only for a past day.
+
 ## 072 — The Worker settles who owns an email key
 
 *Date: 2026-12-24*

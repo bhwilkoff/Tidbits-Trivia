@@ -84,7 +84,7 @@ fun SharedItemScreen(id: String, onBack: () -> Unit, onPlay: () -> Unit) {
                 Text("ANSWER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = soft)
                 Text(q.answerText, fontSize = 22.sp, fontWeight = FontWeight.Black, color = ink)
                 if (q.explanation.isNotBlank()) Text(q.explanation, color = ink)
-                q.sourceUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                com.learningischange.tidbitstrivia.data.webLink(q.sourceUrl)?.let { url ->
                     TextButton(colors = linkButtonColors(), onClick = { runCatching { uri.openUri(url) } }) {
                         Text("Read on Wikipedia", color = accentText(Pops.blue), fontWeight = FontWeight.Bold)
                     }

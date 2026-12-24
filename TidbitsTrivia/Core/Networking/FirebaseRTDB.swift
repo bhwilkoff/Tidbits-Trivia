@@ -231,6 +231,17 @@ actor FirebaseRTDB {
     func put<T: Encodable>(_ path: String, _ value: T) async throws {
         try await write(path, value, method: "PUT")
     }
+    /// Record this signed-in player as the owner of their email key (Decision 072). The
+    /// Worker proves the email; the direct write covers a Worker that cannot be reached.
+    func claimEmailKey(_ key: String, email: String) async throws {
+        var req = URLRequest(url: Self.claimURL, timeoutInterval: 6)
+        req.httpMethod = "POST"
+        req.httpBody = Data(try await validToken().utf8)
+        if let (_, resp) = try? await session.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 { return }
+        try await put("emailOwners/\(key)", email)
+    }
+    private static let claimURL = URL(string: "https://tidbits-auth.benwilkoff.workers.dev/identity/claim")!
+
     /// Merge children at `path` (RTDB PATCH).
     func patch<T: Encodable>(_ path: String, _ value: T) async throws {
         try await write(path, value, method: "PATCH")

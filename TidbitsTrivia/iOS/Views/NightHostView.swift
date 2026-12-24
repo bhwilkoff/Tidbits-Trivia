@@ -11,6 +11,7 @@ import CoreImage.CIFilterBuiltins
 struct NightHostView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var host: LiveNightHost
+    @State private var confirmEnd = false
 
     init(plan: NightPlan, category: TriviaCategory) {
         _host = State(wrappedValue: LiveNightHost(plan: plan, category: category))
@@ -26,7 +27,11 @@ struct NightHostView: View {
             }
         }
         .task { await host.openRoom() }
-        .interactiveDismissDisabled(host.stage == .playing)
+        .interactiveDismissDisabled(host.closingNeedsConfirm)
+        .alert("End the night?", isPresented: $confirmEnd) {
+            Button("Keep playing", role: .cancel) {}
+            Button("End the night", role: .destructive) { Task { await host.close(); dismiss() } }
+        } message: { Text("This ends the night for everyone.") }
     }
 
     // MARK: Lobby
@@ -36,12 +41,15 @@ struct NightHostView: View {
             VStack(spacing: 18) {
                 topBar("Trivia Night")
                 if let e = host.errorText { errorLabel(e) }
-                joinCard
+                // Code, address and QR appear only once the room is really open.
+                if host.isOpen { joinCard }
                 rosterCard
                 hostPlaysCard
                 toggleCard(title: "Speed bonus", sub: "Fastest correct answers earn +3 / +2 / +1.",
                            isOn: Binding(get: { host.speedBonus }, set: { host.speedBonus = $0 }))
-                Button(host.isOpen ? "Start the Night" : "Opening room…") { Task { await host.start() } }
+                Button(host.isOpen ? "Start the Night" : host.openFailed ? "Try again" : "Opening room…") {
+                    Task { if host.isOpen { await host.start() } else { await host.openRoom() } }
+                }
                     .task(id: host.isOpen) {
                         // TIDBITS_NIGHT_AUTOSTART=<seconds> — begin without the press.
                         // Keyed on isOpen so it fires once the room actually exists;
@@ -58,7 +66,7 @@ struct NightHostView: View {
                         Task { await host.start() }
                     }
                     .buttonStyle(ChunkyButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
-                    .disabled(!host.isOpen)
+                    .disabled(!host.isOpen && !host.openFailed)
                 Text("Players scan the code or join at tidbitstrivia.com/live. You run the questions and reveal for everyone.")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).multilineTextAlignment(.center)
             }
@@ -261,7 +269,10 @@ struct NightHostView: View {
         HStack {
             Text(title).font(Tidbits.TypeRamp.l1).foregroundStyle(Tidbits.Palette.ink)
             Spacer()
-            Button(action: { Task { await host.close(); dismiss() } }) {
+            Button(action: {
+                if host.closingNeedsConfirm { confirmEnd = true }
+                else { Task { await host.close(); dismiss() } }
+            }) {
                 Image(systemName: "xmark").scaledFont(16, weight: .black).expandedHitTarget(horizontal: 14, vertical: 14)
             }
             .tint(Tidbits.Palette.ink)

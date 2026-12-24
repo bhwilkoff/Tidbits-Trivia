@@ -255,6 +255,24 @@ public sealed class FirebaseRtdb
     public Task PutJson(string path, byte[] json) => WriteJson(path, json, HttpMethod.Put);
     public Task PatchJson(string path, byte[] json) => WriteJson(path, json, HttpMethod.Patch);
 
+    private const string ClaimUrl = "https://tidbits-auth.benwilkoff.workers.dev/identity/claim";
+
+    /// Record this signed-in player as the owner of their email key (Decision 072). The
+    /// Worker proves the email; the direct write covers a Worker that cannot be reached.
+    public async Task ClaimEmailKey(string key, string email)
+    {
+        var token = await ValidToken();
+        try
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+            using var body = new StringContent(token);
+            using var resp = await _http.PostAsync(ClaimUrl, body, limit.Token);
+            if (resp.IsSuccessStatusCode) return;
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { /* fall through */ }
+        await Put($"emailOwners/{key}", email);
+    }
+
     public async Task Delete(string path)
     {
         var token = await ValidToken();

@@ -984,6 +984,12 @@ struct LiveHostView_macOS: View {
     @State private var renaming: LiveHostNet.Joined?   // A3.12
     @State private var archived = false                // A2.12: this night is kept once
     @State private var renameText = ""
+    @State private var confirmEnd = false
+
+    /// A night still running ends for everyone, so ask; a finished one just closes.
+    private func requestEnd() {
+        if session.finished { onClose() } else { confirmEnd = true }
+    }
 
     var body: some View {
         Group {
@@ -1000,6 +1006,10 @@ struct LiveHostView_macOS: View {
         // enough to show every control without a risky ScrollView restructure of the tuned layout.
         .frame(minWidth: 900, maxWidth: .infinity, minHeight: 680, maxHeight: .infinity)
         .background(Tidbits.Palette.bg)
+        .confirmationDialog("End the night?", isPresented: $confirmEnd) {
+            Button("End the night", role: .destructive, action: onClose)
+            Button("Keep playing", role: .cancel) {}
+        } message: { Text("This ends the night for everyone.") }
         // TIDBITS_LIVE_PROJECTOR=1 — open the big screen on launch (A8.11 coverage). The
         // Mac projector could only be photographed OFFLINE before this, with no live room.
         .task { try? await Task.sleep(for: .seconds(3)); openProjectorIfHooked() }
@@ -1021,7 +1031,7 @@ struct LiveHostView_macOS: View {
             toggleHold: { session.onBreak.toggle() },
             toggleScores: { session.showScores.toggle() },
             openProjector: { openProjector() },
-            endNight: onClose,
+            endNight: { requestEnd() },
             exportResults: { exportResultsCSV() },
             exportAnswers: { exportAnswersCSV() }))
     }
@@ -1067,7 +1077,7 @@ struct LiveHostView_macOS: View {
             // and what shrank was a LABEL, into an ellipsis. Title and state on
             // top, commands beneath, and the command row wraps.
             HStack(spacing: 12) {
-                Button(action: onClose) { Image(systemName: "xmark") }
+                Button(action: requestEnd) { Image(systemName: "xmark") }
                     .buttonStyle(RoundIconButtonStyle()).keyboardShortcut(.cancelAction)
                     .help("End the night and close the projector").accessibilityLabel("End night")
                 Text(session.event.name).font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
@@ -1329,7 +1339,7 @@ struct LiveHostView_macOS: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !q.sourceTitle.isEmpty {   // the host can say where it came from — and open it
-                        if let u = q.sourceURL {
+                        if let u = q.sourceLink {
                             Link(destination: u) { Label("Wikipedia · \(q.sourceTitle)", systemImage: "book.closed").font(.callout) }
                         } else {
                             Label("Wikipedia · \(q.sourceTitle)", systemImage: "book.closed").font(.callout).foregroundStyle(Tidbits.Palette.inkSoft)

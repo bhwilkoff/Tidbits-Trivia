@@ -860,8 +860,26 @@ public partial class LiveCockpitView : UserControl
         _projector.Show();
     }
 
+    private bool _askingToEnd;
+
     private async void OnClose(object? sender, RoutedEventArgs e)
     {
+        if (Vm is { ClosingNeedsConfirm: true })
+        {
+            if (_askingToEnd) return;   // the menu item can fire while the question is up
+            _askingToEnd = true;
+            var dlg = new FAContentDialog
+            {
+                Title = "End the night?",
+                Content = "This ends the night for everyone.",
+                PrimaryButtonText = "End the night",
+                CloseButtonText = "Keep playing",
+                DefaultButton = FAContentDialogButton.Close,
+            };
+            var answer = await dlg.ShowAsync();
+            _askingToEnd = false;
+            if (answer != FAContentDialogResult.Primary) return;
+        }
         _projector?.Close();
         if (Vm is { } vm) await vm.Close();
         // The cockpit runs BOTH products now: Play hosts a Trivia Night, Tidbits

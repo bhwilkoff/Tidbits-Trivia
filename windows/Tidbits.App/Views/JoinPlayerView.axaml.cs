@@ -198,8 +198,8 @@ public partial class JoinPlayerView : UserControl
                 if (!string.IsNullOrWhiteSpace(e.Story)) body.Children.Add(new TextBlock { Text = e.Story, Opacity = 0.85, TextWrapping = TextWrapping.Wrap });
                 if (!string.IsNullOrWhiteSpace(e.SourceTitle))
                 {
-                    if (e.SourceUrl is { } url)
-                        body.Children.Add(new HyperlinkButton { Content = "Learn more on Wikipedia · " + e.SourceTitle, NavigateUri = new System.Uri(url), Padding = new Thickness(0), FontWeight = FontWeight.Bold });
+                    if (Tidbits.Core.Models.WebLink.Page(e.SourceUrl) is { } url)
+                        body.Children.Add(new HyperlinkButton { Content = "Learn more on Wikipedia · " + e.SourceTitle, NavigateUri = url, Padding = new Thickness(0), FontWeight = FontWeight.Bold });
                     else
                         body.Children.Add(new TextBlock { Text = "From Wikipedia · " + e.SourceTitle, Opacity = 0.7, FontWeight = FontWeight.Bold });
                 }

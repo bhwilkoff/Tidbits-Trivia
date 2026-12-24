@@ -100,8 +100,64 @@ final class GameEngine {
     private var relaxed = false
     private let relaxedTimerSetting: () -> Bool
 
-    init(relaxedTimer: @escaping () -> Bool = { GameSettings.relaxedTimer }) {
+    private let defaults: UserDefaults
+    /// Set while the quit question is up, so the clock waits for the answer.
+    private var pausedAt: Date?
+
+    init(relaxedTimer: @escaping () -> Bool = { GameSettings.relaxedTimer }, defaults: UserDefaults = .standard) {
         relaxedTimerSetting = relaxedTimer
+        self.defaults = defaults
+    }
+
+    func pause() {
+        if pausedAt == nil { pausedAt = .now }
+    }
+
+    func resume() {
+        guard let pausedAt else { return }
+        let held = Date().timeIntervalSince(pausedAt)
+        questionStart += held
+        globalDeadline? += held
+        self.pausedAt = nil
+    }
+
+    /// Quitting now would throw answers away. A Marathon saves every answer, and a
+    /// single re-asked question has no round to lose.
+    var quitNeedsConfirm: Bool {
+        !hostPaced && mode != .marathon && questions.count > 1 && !answered.isEmpty
+            && (phase == .playing || phase == .reveal || phase == .roundIntro)
+    }
+
+    // MARK: Daily resume (R-DAILY-1)
+
+    private func saveDailyRun() {
+        guard mode == .daily, let day = dailyDay else { return }
+        var runs = DailyRun.all(defaults.data(forKey: DailyRun.key) ?? Data())
+        runs[day] = DailyRun(
+            answers: answered.map { .init(id: $0.question.id, chosen: $0.chosenIndex, seconds: $0.secondsTaken) },
+            score: score, streak: streak, maxStreak: maxStreak)
+        defaults.set(try? JSONEncoder().encode(runs), forKey: DailyRun.key)
+    }
+
+    private func clearDailyRun() {
+        guard mode == .daily, let day = dailyDay else { return }
+        var runs = DailyRun.all(defaults.data(forKey: DailyRun.key) ?? Data())
+        runs[day] = nil
+        defaults.set(try? JSONEncoder().encode(runs), forKey: DailyRun.key)
+    }
+
+    /// Picks up at the next question with the same score. False when that was the last one.
+    private func restoreDailyRun() -> Bool {
+        guard mode == .daily, let day = dailyDay,
+              let run = DailyRun.all(defaults.data(forKey: DailyRun.key) ?? Data())[day] else { return true }
+        let byID = Dictionary(questions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        answered = run.answers.compactMap { a in
+            byID[a.id].map { AnsweredQuestion(question: $0, chosenIndex: a.chosen, secondsTaken: a.seconds) }
+        }
+        lastAnswer = answered.last
+        score = run.score; streak = run.streak; maxStreak = run.maxStreak
+        index = answered.count
+        return index < questions.count
     }
 
     /// Doubles a per-question clock when relaxed. Never the Daily (it feeds a shared
@@ -187,6 +243,7 @@ final class GameEngine {
         questions = qs
         QuestionProvider.shared.markSeen(qs.map(\.id))
         guard !qs.isEmpty else { phase = .idle; return }
+        guard restoreDailyRun() else { endGame(); return }
         if let global = mode.globalClockSeconds {
             globalDeadline = Date().addingTimeInterval(global)
         }
@@ -199,9 +256,10 @@ final class GameEngine {
     /// `sharedClock` (here and on `start` / `startNight`): another player plays against
     /// this clock, so Settings > Relaxed timer does not apply.
     func startCustom(mode: GameMode, category: TriviaCategory, questions: [Question], reasons: [String: String] = [:],
-                     sharedClock: Bool = false) {
+                     sharedClock: Bool = false, dailyDay: String? = nil) {
         self.mode = mode
         self.category = category
+        self.dailyDay = mode == .daily ? dailyDay : nil
         phase = .loading
         triedLoad = true
         reset(sharedClock: sharedClock)
@@ -210,6 +268,7 @@ final class GameEngine {
         self.questions = questions
         QuestionProvider.shared.markSeen(questions.map(\.id))
         guard !questions.isEmpty else { phase = .idle; return }
+        guard restoreDailyRun() else { endGame(); return }
         if let global = mode.globalClockSeconds {
             globalDeadline = Date().addingTimeInterval(global)
         }
@@ -244,7 +303,7 @@ final class GameEngine {
         curated = false
         hostPaced = false; awaitingReveal = false
         index = 0; score = 0; streak = 0; maxStreak = 0
-        answered = []; lastAnswer = nil; chosenIndex = nil; globalDeadline = nil
+        answered = []; lastAnswer = nil; chosenIndex = nil; globalDeadline = nil; pausedAt = nil
         stakeTiers = mode == .stake
             ? GameMode.stakeBudget.map { StakeTier(value: $0.value, label: $0.label, remaining: $0.count) }
             : []
@@ -361,7 +420,7 @@ final class GameEngine {
     }
 
     private func tick() {
-        guard phase == .playing else { return }
+        guard phase == .playing, pausedAt == nil else { return }
         if let g = globalRemaining() {
             remaining = g
             if g <= 0 { endGame(); return }
@@ -684,6 +743,7 @@ final class GameEngine {
     /// and this device reports its result to the host; solo/pass-and-play reveal
     /// immediately. Either way the phase is `.reveal` so the views switch the same.
     private func finishReveal() {
+        saveDailyRun()
         if hostPaced {
             awaitingReveal = true
             if let a = lastAnswer { onLocalAnswer?(index, score, a.isCorrect) }
@@ -741,6 +801,7 @@ final class GameEngine {
 
     private func endGame() {
         ticker?.cancel()
+        clearDailyRun()
         phase = .finished
     }
 
@@ -758,7 +819,48 @@ final class GameEngine {
         return GameSummary(
             mode: mode, category: category, score: score,
             correct: correct, total: answered.count, maxStreak: maxStreak,
-            answered: answered, stakeOutcomes: stakeOutcomes, dailyDay: dailyDay, curated: curated)
+            answered: answered, stakeOutcomes: stakeOutcomes,
+            dailyDay: GameSummary.archiveDay(dailyDay, today: QuestionProvider.dayKey()), curated: curated)
+    }
+}
+
+/// An unfinished Daily, saved after every answer and keyed by day. Views read the
+/// stored data through `@AppStorage(DailyRun.key)` so their cards stay current.
+struct DailyRun: Codable {
+    struct Answer: Codable {
+        let id: String
+        let chosen: Int?
+        let seconds: Double
+    }
+    var answers: [Answer]
+    var score: Int
+    var streak: Int
+    var maxStreak: Int
+
+    static let key = "dailyRuns"
+
+    static func all(_ data: Data) -> [String: DailyRun] {
+        (try? JSONDecoder().decode([String: DailyRun].self, from: data)) ?? [:]
+    }
+
+    /// "Continue, 3 of 7" for a run left half way, or nil.
+    static func continueLabel(_ data: Data, day: String) -> String? {
+        guard let run = all(data)[day] else { return nil }
+        let total = GameMode.daily.questionCount
+        return "Continue, \(min(run.answers.count + 1, total)) of \(total)"
+    }
+}
+
+extension View {
+    /// Asked before a round with answers in it is thrown away. The clock waits.
+    func quitRoundAlert(isPresented: Binding<Bool>, game: GameEngine, onQuit: @escaping () -> Void) -> some View {
+        alert("Quit this round?", isPresented: isPresented) {
+            Button("Keep playing", role: .cancel) {}
+            Button("Quit", role: .destructive, action: onQuit)
+        }
+        .onChange(of: isPresented.wrappedValue) { _, asking in
+            if asking { game.pause() } else { game.resume() }
+        }
     }
 }
 
@@ -788,9 +890,15 @@ struct GameSummary: Sendable {
     let maxStreak: Int
     let answered: [AnsweredQuestion]
     var stakeOutcomes: [Int: StakeOutcome] = [:]
-    /// The calendar day a Daily run was for (nil for other modes) — past-day
-    /// archive plays record to their own day and never touch the streak.
+    /// The PAST day a Daily archive run was for; nil for today's Daily and every
+    /// other mode. Archive plays record to their own day and never touch the streak.
     var dailyDay: String? = nil
+
+    /// The engine always knows which day it dealt; the summary carries it only when
+    /// that day is not today, which is what the global board and its invite test for.
+    static func archiveDay(_ day: String?, today: String) -> String? {
+        day == today ? nil : day
+    }
     var curated: Bool = false
 
     var accuracy: Double { total == 0 ? 0 : Double(correct) / Double(total) }

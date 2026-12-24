@@ -16,8 +16,14 @@ import com.google.firebase.database.ServerValue
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
 import com.google.firebase.database.ValueEventListener
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 /**
@@ -169,10 +175,22 @@ object FirebaseNet {
     }
 
     /** Ownership proof for the email-keyed profile — the players/{key} write rule requires
-     *  emailOwners/{key} to match auth.token.email. */
+     *  emailOwners/{key} to match auth.token.email. The Worker proves the email (Decision
+     *  072); the direct write covers a Worker that cannot be reached. */
     suspend fun setEmailOwner(accountKey: String, email: String) {
+        if (claimThroughWorker()) return
         db.getReference("emailOwners/$accountKey").setValue(email).await()
     }
+
+    private suspend fun claimThroughWorker(): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val token = auth.currentUser?.getIdToken(false)?.await()?.token ?: return@withContext false
+            val request = Request.Builder().url("https://tidbits-auth.benwilkoff.workers.dev/identity/claim")
+                .post(token.toRequestBody()).build()
+            claims.newCall(request).execute().use { it.isSuccessful }
+        } catch (e: java.io.IOException) { false } catch (e: com.google.firebase.FirebaseException) { false }
+    }
+    private val claims by lazy { OkHttpClient.Builder().callTimeout(6, TimeUnit.SECONDS).build() }
 
     /** Synced daily log (dayKey → score) — so "done today" + the archive follow the identity. */
     suspend fun setDailyScore(key: String, day: String, score: Int) {
@@ -428,7 +446,16 @@ object FirebaseNet {
         return Match(roomId, false)
     }
 
+    /** The state of an online match room, or null when no match has that code. */
+    suspend fun roomState(roomId: String): String? {
+        ensureAuth()
+        val meta = db.getReference("rooms/$roomId/meta").get().await()
+        if (!meta.exists()) return null
+        return meta.child("state").getValue(String::class.java) ?: "lobby"
+    }
+
     suspend fun setMeta(roomId: String, patch: Map<String, Any?>) {
+        if (patch["state"] == "playing") dropQueue()   // a friend who joined by code never claimed it
         db.getReference("rooms/$roomId/meta").updateChildren(patch).await()
     }
 
@@ -624,7 +651,7 @@ object FirebaseNet {
         db.getReference("live/$code/control/id").get().await().getValue(Long::class.java)?.toInt() ?: 0
     /** G6: the phone remote's one write — the host READS and decides; never `pub`. */
     suspend fun liveRemoteSend(code: String, id: Int, verb: String, pin: String) {
-        db.getReference("live/$code/control").setValue(mapOf("id" to id, "verb" to verb, "pin" to pin)).await()
+        db.getReference("live/$code/control").setValue(mapOf("id" to id, "verb" to verb, "pin" to pin, "from" to ensureAuth())).await()
     }
 
     fun liveOnPub(code: String, cb: (LivePub?) -> Unit): () -> Unit =

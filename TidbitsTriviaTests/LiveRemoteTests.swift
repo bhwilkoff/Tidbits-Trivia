@@ -73,4 +73,49 @@ struct LiveRemoteTests {
             #expect(p.allSatisfy { $0.isNumber })
         }
     }
+
+    /// A gate the expectations can call: #expect cannot take a mutating call itself.
+    private final class Host {
+        private var gate = RemoteGate()
+        func admits(_ cmd: RemoteCommand, pin: String = "123456", ran: Int = 0, at seconds: TimeInterval = 0) -> Bool {
+            gate.admits(cmd, pin: pin, lastExecutedID: ran, now: Date(timeIntervalSince1970: 1_000 + seconds))
+        }
+    }
+
+    @Test("five wrong PINs rest the remote for a minute, then the right one works")
+    func gate() {
+        let host = Host()
+        for i in 1...RemoteGate.tries { #expect(!host.admits(cmd(i, "next", "00000\(i)"))) }
+        #expect(!host.admits(cmd(999, "next", ""), pin: "", at: 1))   // remote switched off
+        #expect(!host.admits(cmd(9, "next"), at: 59))
+        // The refused press stays refused; the next one runs.
+        #expect(!host.admits(cmd(9, "next"), at: 61))
+        #expect(host.admits(cmd(10, "next"), at: 62))
+    }
+
+    @Test("someone else's wrong PINs do not stop a phone that is already paired")
+    func gateKeepsPairedPhone() {
+        func press(_ id: Int, _ pin: String, _ from: String) -> RemoteCommand { RemoteCommand(id: id, verb: "next", pin: pin, from: from) }
+        let host = Host()
+        #expect(host.admits(press(1, "123456", "host")))
+        for i in 1...RemoteGate.tries { #expect(!host.admits(press(i, "00000\(i)", "guest"), ran: 1)) }
+        #expect(!host.admits(press(2, "123456", "guest"), ran: 1))
+        #expect(host.admits(press(3, "123456", "host"), ran: 1))
+    }
+
+    @Test("a host who mistypes, or whose stream re-reads one bad command, is not locked out")
+    func gateForgives() {
+        let host = Host()
+        for _ in 0..<20 { #expect(!host.admits(cmd(1, "next", "000000"))) }
+        #expect(host.admits(cmd(2, "next")))
+    }
+
+    @Test("a source link opens only when it is a web page")
+    func sourceLinks() {
+        #expect(URL.webPage("https://en.wikipedia.org/wiki/Lydia") != nil)
+        for bad in ["javascript:alert(1)", "file:///etc/hosts", "tel:911", "tidbitstrivia://quiz/x", "http://example.com", "https:", "/relative", ""] {
+            #expect(URL.webPage(bad) == nil, "\(bad)")
+        }
+        #expect(URL.webPage(nil) == nil)
+    }
 }

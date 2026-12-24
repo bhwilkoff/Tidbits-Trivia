@@ -21,12 +21,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -55,21 +57,22 @@ import com.learningischange.tidbitstrivia.data.Entitlement
 import com.learningischange.tidbitstrivia.ui.theme.Pops
 import kotlinx.coroutines.launch
 
-// The four pillars (CLUB-MARKETING.md §2), verbatim — order is deliberate: two play
-// reasons, two keep reasons. Android twin of ClubPaywallView.swift's `pillars`.
-private data class Pillar(val icon: ImageVector, val title: String, val blurb: String)
+// Every Club feature, once. The paywall and the member page are both built from this list.
+internal data class ClubFeature(val id: String, val icon: ImageVector, val title: String, val blurb: String, val group: String, val tint: Color)
 
-private val pillars = listOf(
-    Pillar(Icons.Filled.EmojiEvents, "Ranked Seasons", "A calendar-driven climb — and it counts your live pub nights too."),
-    Pillar(Icons.Filled.Map, "Knowledge Atlas", "A map of what you actually know, by domain, over time."),
-    Pillar(Icons.Filled.AutoStories, "Story Archive", "Every fact you've learned, kept forever and searchable."),
-    Pillar(Icons.AutoMirrored.Filled.DirectionsRun, "Expeditions", "Multi-week campaigns that turn a session game into a pursuit."),
+internal val clubFeatures = listOf(
+    ClubFeature("linkwall", Icons.Filled.GridView, "Link Wall", "Today's board: 16 facts, 4 hidden groups.", "Play", Pops.mint),
+    ClubFeature("weakspot", Icons.Filled.TrackChanges, "Weak-Spot Arena", "A round built entirely from the questions you've missed.", "Play", Pops.coral),
+    ClubFeature("marathon", Icons.AutoMirrored.Filled.DirectionsRun, "Marathon", "200 questions, graded by domain. Stop and resume anytime.", "Play", Pops.blue),
+    ClubFeature("expeditions", Icons.Filled.Map, "Expeditions", "Multi-week campaigns through one domain.", "Play", Pops.grape),
+    ClubFeature("archive", Icons.Filled.Book, "Story Archive", "Every fact you've learned, kept forever and searchable.", "Your record", Pops.blue),
+    ClubFeature("atlas", Icons.AutoMirrored.Filled.ShowChart, "Knowledge Atlas", "What you actually know, by domain, over time.", "Your record", Pops.mint),
 )
 
 private fun planLabel(p: Billing.ClubProduct) = when (p) {
     Billing.ClubProduct.LIFETIME -> "Founding Member (Lifetime)"
-    Billing.ClubProduct.ANNUAL -> "Tidbits Club (Yearly)"
-    Billing.ClubProduct.MONTHLY -> "Tidbits Club (Monthly)"
+    Billing.ClubProduct.ANNUAL -> "Yearly"
+    Billing.ClubProduct.MONTHLY -> "Monthly"
 }
 
 private fun planTag(p: Billing.ClubProduct): String? = when (p) {
@@ -188,7 +191,7 @@ private fun Hero(ink: Color, soft: Color) {
             Text("Get better, not just play more", fontSize = 22.sp, fontWeight = FontWeight.Black,
                 color = ink, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text("Ranked seasons, a map of everything you know, and a library of every fact you've learned.",
+            Text("A map of everything you know, a library of every fact you've learned, and new ways to test yourself.",
                 fontSize = 14.sp, color = soft, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
             Text("The whole game stays free. Club is the layer on top.", fontSize = 12.sp, color = soft)
@@ -212,7 +215,7 @@ private fun MemberBanner(soft: Color) {
 private fun PillarList(soft: Color) {
     ChunkyCard(fill = MaterialTheme.colorScheme.surfaceVariant) {
         Column(Modifier.padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            pillars.forEach { pillar ->
+            clubFeatures.forEach { pillar ->
                 Row(verticalAlignment = Alignment.Top) {
                     Icon(pillar.icon, null, tint = accentText(Pops.blue), modifier = Modifier.width(26.dp).height(20.dp))
                     Spacer(Modifier.width(12.dp))

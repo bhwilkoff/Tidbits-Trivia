@@ -68,4 +68,50 @@ public class LiveRemoteTest
             Assert.All(p, c => Assert.True(char.IsDigit(c)));
         }
     }
+
+    [Fact]
+    public void Five_wrong_pins_rest_the_remote_for_a_minute_then_the_right_one_works()
+    {
+        var gate = new RemoteGate();
+        var start = new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc);
+        for (int i = 1; i <= RemoteGate.Tries; i++)
+            Assert.False(gate.Admits(Cmd(i, "next", $"00000{i}"), "123456", 0, start));
+        Assert.False(gate.Admits(Cmd(999, "next", ""), "", 0, start.AddSeconds(1)));   // remote switched off
+        Assert.False(gate.Admits(Cmd(9, "next"), "123456", 0, start.AddSeconds(59)));
+        // The refused press stays refused; the next one runs.
+        Assert.False(gate.Admits(Cmd(9, "next"), "123456", 0, start.AddSeconds(61)));
+        Assert.True(gate.Admits(Cmd(10, "next"), "123456", 0, start.AddSeconds(62)));
+    }
+
+    [Fact]
+    public void Someone_elses_wrong_pins_do_not_stop_a_phone_that_is_already_paired()
+    {
+        var gate = new RemoteGate();
+        var now = new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc);
+        Assert.True(gate.Admits(Cmd(1, "next") with { From = "host" }, "123456", 0, now));
+        for (int i = 1; i <= RemoteGate.Tries; i++)
+            Assert.False(gate.Admits(Cmd(i, "next", $"00000{i}") with { From = "guest" }, "123456", 1, now));
+        Assert.False(gate.Admits(Cmd(2, "next") with { From = "guest" }, "123456", 1, now));
+        Assert.True(gate.Admits(Cmd(3, "next") with { From = "host" }, "123456", 1, now));
+    }
+
+    [Fact]
+    public void One_bad_command_read_many_times_is_one_try()
+    {
+        var gate = new RemoteGate();
+        for (int i = 0; i < 20; i++) Assert.False(gate.Admits(Cmd(1, "next", "000000"), "123456", 0, System.DateTime.UtcNow));
+        Assert.True(gate.Admits(Cmd(2, "next"), "123456", 0, System.DateTime.UtcNow));
+    }
+
+    [Theory]
+    [InlineData("https://en.wikipedia.org/wiki/Lydia", true)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("file:///C:/Windows/System32/calc.exe", false)]
+    [InlineData("ms-settings:privacy", false)]
+    [InlineData("http://example.com", false)]
+    [InlineData("/relative", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void A_source_link_opens_only_when_it_is_a_web_page(string? link, bool opens) =>
+        Assert.Equal(opens, Tidbits.Core.Models.WebLink.Page(link) is not null);
 }

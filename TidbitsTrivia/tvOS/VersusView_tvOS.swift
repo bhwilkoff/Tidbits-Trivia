@@ -12,6 +12,7 @@ struct TVVersusContainer: View {
     @Environment(\.dismiss) private var dismiss
     @State private var match: BotMatch?
 
+    @State private var confirmQuit = false
     private var game: GameEngine { store.game }
 
     var body: some View {
@@ -41,7 +42,9 @@ struct TVVersusContainer: View {
             if phase == .playing { match.beginQuestion(q, window: game.displayClockBudget) }
             if phase == .reveal { match.commit(question: q, index: game.index, budget: game.displayClockBudget) }
         }
-        .onExitCommand(perform: close)
+        // Menu asks first once there is an answer to lose.
+        .onExitCommand { if game.quitNeedsConfirm { confirmQuit = true } else { close() } }
+        .quitRoundAlert(isPresented: $confirmQuit, game: game, onQuit: close)
     }
 
     private func rematch() {

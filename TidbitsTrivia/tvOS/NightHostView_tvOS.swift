@@ -10,6 +10,7 @@ import CoreImage.CIFilterBuiltins
 struct TVNightHostView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var host: LiveNightHost
+    @State private var confirmEnd = false
     @FocusState private var focus: Field?
     // F-009 diagnostic: counts Reveal-button action firings; shown on the
     // glass only under TIDBITS_QA_OVERLAY so OCR can tell "press never
@@ -32,24 +33,34 @@ struct TVNightHostView: View {
             }
         }
         .task { await host.openRoom() }
-        .onExitCommand { Task { await host.close(); dismiss() } }
+        .onExitCommand {
+            if host.closingNeedsConfirm { confirmEnd = true }
+            else { Task { await host.close(); dismiss() } }
+        }
+        .alert("End the night?", isPresented: $confirmEnd) {
+            Button("Keep playing", role: .cancel) {}
+            Button("End the night", role: .destructive) { Task { await host.close(); dismiss() } }
+        } message: { Text("This ends the night for everyone.") }
     }
 
     // MARK: Lobby
 
     private var lobby: some View {
         HStack(spacing: 60) {
-            VStack(spacing: 18) {
-                Text("SCAN TO JOIN").font(.system(size: 25, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.textSoft)
-                if host.isOpen, let img = Self.qr("https://tidbitstrivia.com/live/\(host.code)") {
-                    Image(uiImage: img).interpolation(.none).resizable().frame(width: 320, height: 320)
-                        .padding(16).background(RoundedRectangle(cornerRadius: 18).fill(.white))
-                } else {
-                    ProgressView().frame(width: 320, height: 320)
+            // Code, address and QR appear only once the room is really open.
+            if host.isOpen {
+                VStack(spacing: 18) {
+                    Text("SCAN TO JOIN").font(.system(size: 25, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                    if host.isOpen, let img = Self.qr("https://tidbitstrivia.com/live/\(host.code)") {
+                        Image(uiImage: img).interpolation(.none).resizable().frame(width: 320, height: 320)
+                            .padding(16).background(RoundedRectangle(cornerRadius: 18).fill(.white))
+                    } else {
+                        ProgressView().frame(width: 320, height: 320)
+                    }
+                    Text(host.code.isEmpty ? "----" : host.code)
+                        .font(.system(size: 64, weight: .black, design: .monospaced)).kerning(10).foregroundStyle(.white)
+                    Text("tidbitstrivia.com/live").font(.system(size: 23, weight: .semibold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 }
-                Text(host.code.isEmpty ? "----" : host.code)
-                    .font(.system(size: 64, weight: .black, design: .monospaced)).kerning(10).foregroundStyle(.white)
-                Text("tidbitstrivia.com/live").font(.system(size: 23, weight: .semibold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
             }
             VStack(alignment: .leading, spacing: 28) {
                 Text("TRIVIA NIGHT").font(.system(size: 56, weight: .black, design: .rounded)).foregroundStyle(.white)
@@ -65,7 +76,9 @@ struct TVNightHostView: View {
                         .buttonStyle(TVChipStyle(accent: Tidbits.Palette.blue, selected: host.speedBonus))
                         .focused($focus, equals: .speed)
                 }
-                Button(host.isOpen ? "Start the Night" : "Opening room…") { Task { await host.start() } }
+                Button(host.isOpen ? "Start the Night" : host.openFailed ? "Try again" : "Opening room…") {
+                    Task { if host.isOpen { await host.start() } else { await host.openRoom() } }
+                }
                     .task(id: host.isOpen) {
                         // TIDBITS_NIGHT_AUTOSTART=<seconds> — begin without the press.
                         // Keyed on isOpen so it fires once the room actually exists;
@@ -82,7 +95,7 @@ struct TVNightHostView: View {
                         Task { await host.start() }
                     }
                     .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false))
-                    .focused($focus, equals: .start).disabled(!host.isOpen)
+                    .focused($focus, equals: .start).disabled(!host.isOpen && !host.openFailed)
                 Text("Players scan the code or open Tidbits → Join a game. You run the questions with the remote.")
                     .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft).frame(maxWidth: 520, alignment: .leading)
             }

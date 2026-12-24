@@ -59,6 +59,9 @@ final class LiveNightHost {
 
     var code: String { net.code }
     var isOpen: Bool { net.isOpen }
+    var openFailed: Bool { !net.isOpen && !opening && errorText != nil }
+    /// Closing the room ends the night for everyone, so ask once anyone is in it.
+    var closingNeedsConfirm: Bool { stage == .playing || (stage == .lobby && !net.teams.isEmpty) }
     var current: Question? { questions.indices.contains(index) ? questions[index] : nil }
     var standings: [LiveHostNet.Joined] { net.joined }
     var playerCount: Int { net.teams.count }

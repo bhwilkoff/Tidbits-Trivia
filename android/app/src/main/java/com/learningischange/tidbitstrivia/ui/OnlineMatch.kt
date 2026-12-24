@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,7 +59,7 @@ private val onlineJson = Json { ignoreUnknownKeys = true; encodeDefaults = true 
  * their score, standings from the live roster. Mirrors the web OnlineMatch.
  */
 @Composable
-fun OnlineMatchScreen(store: Store, onDone: () -> Unit) {
+fun OnlineMatchScreen(store: Store, joinCode: String? = null, joinName: String = "", onPlayCpu: () -> Unit, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     var phase by remember { mutableStateOf("connecting") }   // connecting | lobby | playing | finished | error
     var error by remember { mutableStateOf<String?>(null) }
@@ -65,14 +68,21 @@ fun OnlineMatchScreen(store: Store, onDone: () -> Unit) {
     var roster by remember { mutableStateOf<Map<String, FirebaseNet.Player>>(emptyMap()) }
     var meta by remember { mutableStateOf<Map<String, Any?>>(emptyMap()) }
     var game by remember { mutableStateOf<GameState?>(null) }
-    val name = remember { store.lastPlayerName().ifBlank { "Player" } }
+    val name = remember { joinName.ifBlank { store.lastPlayerName() }.ifBlank { "Player" } }
+    var offerCpu by remember { mutableStateOf(false) }
+    var waited by remember { mutableStateOf(0) }   // bumps on "Keep waiting"
+    // Half a minute alone in the lobby offers the computer instead.
+    LaunchedEffect(phase, roster.size >= 2, waited) {
+        offerCpu = false
+        if (phase == "lobby" && roster.size < 2) { kotlinx.coroutines.delay(30_000); offerCpu = true }
+    }
 
     DisposableEffect(Unit) {
         var unsubRoster: (() -> Unit)? = null
         var unsubMeta: (() -> Unit)? = null
         scope.launch {
             try {
-                val m = FirebaseNet.quickMatch(name)
+                val m = if (joinCode != null) FirebaseNet.joinRoom(joinCode, name) else FirebaseNet.quickMatch(name)
                 roomId = m.roomId; isLeader = m.isLeader; phase = "lobby"
                 unsubRoster = FirebaseNet.onRoster(m.roomId) { roster = it }
                 unsubMeta = FirebaseNet.onMeta(m.roomId) { meta = it }
@@ -120,7 +130,8 @@ fun OnlineMatchScreen(store: Store, onDone: () -> Unit) {
             Spacer(Modifier.height(8.dp)); Text(error ?: "", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(16.dp)); Button(onClick = onDone) { Text("Back") }
         }
-        "lobby" -> OnlineLobby(roomId ?: "", isLeader, roster, onStart = {
+        "lobby" -> OnlineLobby(roomId ?: "", isLeader, roster, offerCpu = offerCpu,
+            onKeepWaiting = { waited++ }, onPlayCpu = onPlayCpu, onStart = {
             scope.launch {
                 val rid = roomId ?: return@launch
                 val qs = Corpus.pull("mixed", emptySet(), 8).map { it.toWire() }
@@ -130,7 +141,8 @@ fun OnlineMatchScreen(store: Store, onDone: () -> Unit) {
                 ))
             }
         }, onLeave = onDone)
-        "playing" -> game?.let { PlayingScreen(it, onlineRoster = roster) } ?: Center { CircularProgressIndicator() }
+        // The others keep playing, so the quit question does not pause the clock.
+        "playing" -> game?.let { QuitGuard(it, pauses = false, onQuit = onDone); PlayingScreen(it, onlineRoster = roster) } ?: Center { CircularProgressIndicator() }
         "finished" -> OnlineStandings(roster, onDone = onDone)
     }
 }
@@ -143,8 +155,10 @@ private fun Center(content: @Composable androidx.compose.foundation.layout.Colum
 
 @Composable
 private fun OnlineLobby(roomId: String, isLeader: Boolean, roster: Map<String, FirebaseNet.Player>,
+                        offerCpu: Boolean, onKeepWaiting: () -> Unit, onPlayCpu: () -> Unit,
                         onStart: () -> Unit, onLeave: () -> Unit) {
     val enough = roster.size >= 2
+    val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Online Match", fontSize = 30.sp, fontWeight = FontWeight.Black)
@@ -154,9 +168,17 @@ private fun OnlineLobby(roomId: String, isLeader: Boolean, roster: Map<String, F
             Column(Modifier.padding(16.dp)) {
                 Text("ROOM CODE", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                 Text(roomId, fontSize = 34.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
-                Text("Share this code, or wait for a random opponent.", fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                // A TV has nothing to share to; the code is on the screen.
+                if (!isTv()) OutlinedButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, "https://tidbitstrivia.com/#/live/$roomId")
+                    context.startActivity(Intent.createChooser(send, null))
+                }) { Text("Share invite link") }
             }
+        }
+        if (offerCpu && !enough) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = onKeepWaiting) { Text("Keep waiting") }
+            Button(onClick = onPlayCpu) { Text("Play the CPU") }
         }
         Text("${roster.size} in the room", fontWeight = FontWeight.Bold, fontSize = 18.sp)
         roster.forEach { (uid, p) ->

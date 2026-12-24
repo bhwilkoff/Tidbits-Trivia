@@ -263,6 +263,10 @@ struct TVLivePlayerView: View {
                 TVTextAnswer(locked: locked) { t in Task { await client.submit(text: t) } }.id(p.qid)
             }
             statusNote(p, revealed: revealed)
+            if let e = client.errorText {
+                Label(e, systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(Tidbits.Palette.coral)
+            }
             if revealed, let story = p.story, !story.isEmpty {   // Wave A: the story behind the answer
                 Text(story).font(.system(size: 28, weight: .semibold)).foregroundStyle(TVTheme.textSoft)
                     .fixedSize(horizontal: false, vertical: true)

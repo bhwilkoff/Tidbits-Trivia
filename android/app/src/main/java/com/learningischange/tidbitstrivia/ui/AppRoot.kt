@@ -51,7 +51,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
@@ -80,7 +80,7 @@ sealed interface Route {
     data object Create : Route
     data class Game(val mode: Mode, val category: Category, val custom: List<Question>? = null, val label: String? = null, val nightRounds: List<Pair<String, Int>>? = null, val dailyDay: String? = null, val mixModes: List<Mode>? = null, val duelId: String? = null, val weakSpotReasons: Map<String, String> = emptyMap(), val expeditionId: String? = null, val expeditionStageIndex: Int? = null) : Route
     data class Versus(val botId: String) : Route
-    object OnlineMatch : Route
+    data class OnlineMatch(val joinCode: String? = null, val name: String = "") : Route
     data object NightSetup : Route
     data object NightJoin : Route
     data object NightLive : Route
@@ -194,7 +194,7 @@ fun AppRoot(
             "profile" -> backStack.add(Route.Profile)
             "leaderboard" -> backStack.add(Route.Leaderboard)
             "duels" -> backStack.add(Route.Duels)
-            "online" -> backStack.add(Route.OnlineMatch)
+            "online" -> backStack.add(Route.OnlineMatch())
             else -> Unit
         }
     }
@@ -296,7 +296,7 @@ fun AppRoot(
                         onPlayMix = { modes, cat -> backStack.add(Route.Game(Mode.MIX, cat, mixModes = modes)) },
                         onPlayDaily = { day -> backStack.add(Route.Game(Mode.DAILY, Category.byId("mixed"), dailyDay = day)) },
                         onVersus = { id -> backStack.add(Route.Versus(id)) },
-                        onQuickMatch = { backStack.add(Route.OnlineMatch) },
+                        onQuickMatch = { backStack.add(Route.OnlineMatch()) },
                         onNight = { backStack.add(Route.NightSetup) },
                         onParty = { backStack.add(Route.Party) },
                         onJoinNight = { ensureNearby(); backStack.add(Route.NightJoin) },
@@ -336,6 +336,7 @@ fun AppRoot(
                         },
                         onCancel = { backStack.removeAt(backStack.lastIndex) },
                         onRemote = { code -> backStack.add(Route.LiveRemote(code)) },
+                        onMatch = { code, name -> backStack.removeAt(backStack.lastIndex); backStack.add(Route.OnlineMatch(code, name)) },
                     )
                     is Route.LiveRoom -> LiveRoomScreen(r.code, r.name) {
                         backStack.removeAt(backStack.lastIndex)
@@ -356,7 +357,9 @@ fun AppRoot(
                     is Route.Create -> CreateScreen { qs, label -> backStack.add(Route.Game(Mode.MIX, Category.byId("mixed"), qs, label)) }
                     is Route.Game -> GameScreen(r, store) { backStack.removeAt(backStack.lastIndex) }
                     is Route.Versus -> VersusScreen(r.botId, store) { backStack.removeAt(backStack.lastIndex) }
-                    is Route.OnlineMatch -> OnlineMatchScreen(store) { backStack.removeAt(backStack.lastIndex) }
+                    is Route.OnlineMatch -> OnlineMatchScreen(store, r.joinCode, r.name,
+                        onPlayCpu = { backStack.removeAt(backStack.lastIndex); backStack.add(Route.Versus("house")) }
+                    ) { backStack.removeAt(backStack.lastIndex) }
                     is Route.SharedItem -> SharedItemScreen(r.id,
                         onBack = { backStack.removeLastOrNull() },
                         onPlay = { backStack.clear(); backStack.add(Route.Home) })
@@ -458,7 +461,7 @@ private fun HomeScreen(
     }
 
     // .then(tvOverscan()) — TVs crop the outer ~5%; see TvFocus.kt. No-op off TV.
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.twoColumn).padding(20.dp).then(tvOverscan()),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.twoColumn).screenPadding(20.dp),
            verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -539,6 +542,10 @@ private fun HomeScreen(
                     if (todayScore != null) {
                         Text("Done for today — you scored $todayScore.${if (dayStreak >= 2) " 🔥 $dayStreak-day streak kept alive." else ""} New set tomorrow.", color = Ink.copy(alpha = 0.75f), fontSize = 13.sp)
                         Text("Play previous days", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    } else if (store.dailyRun(dayKey()) != null) {
+                        val done = store.dailyRun(dayKey())?.let { it.answers.size + it.skipped.size } ?: 0
+                        val total = Mode.DAILY.count
+                        Text("Continue, ${minOf(done + 1, total)} of $total", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     } else {
                         Text(if (dayStreak >= 2) "🔥 $dayStreak-day streak — play today's 7 to keep it going" else "7 questions. Everyone gets the same set. Start your streak.", color = Ink.copy(alpha = 0.75f), fontSize = 13.sp)
                     }
@@ -634,6 +641,7 @@ private fun ClubHubScreen(
 ) {
     var showWeakSpotEmpty by remember { mutableStateOf(false) }
     var showMarathonChoice by remember { mutableStateOf(false) }
+    var confirmStartOver by remember { mutableStateOf(false) }
     val run = remember { Marathon.inProgress(store) }
     val history = remember { Marathon.history(store) }
     val fade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -650,26 +658,33 @@ private fun ClubHubScreen(
             }
         }
 
-        Text("PLAY", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = fade)
-        ClubHubRow(Icons.Filled.GridView, "Link Wall", "Today's board — 16 facts, 4 hidden groups.", Pops.mint, onLinkWall)
-        // Member copy, NOT previewLine() — those lines are written to SELL.
-        ClubHubRow(Icons.Filled.TrackChanges, "Weak-Spot Arena",
-            "A round built entirely from the questions you've missed.", Pops.coral) {
-            val round = WeakSpotArena.build(store)
-            if (round.questions.size >= WeakSpotArena.PLAYABLE_FLOOR) onPlayWeakSpot(round.questions, round.reasons)
-            else showWeakSpotEmpty = true
-        }
-        ClubHubRow(Icons.AutoMirrored.Filled.DirectionsRun, "Marathon", marathonHubSubtitle(run, history), Pops.blue) {
-            if (run != null) showMarathonChoice = true else onPlayMarathon()
-        }
-        ClubHubRow(Icons.Filled.Map, "Expeditions", "Multi-week campaigns through one domain.", Pops.grape, onExpeditions)
-
-        Text("YOUR RECORD", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = fade)
+        // Rows come from the same list the paywall sells.
         val stories = StoryArchive.count(store)
-        ClubHubRow(Icons.Filled.Book, "Story Archive",
-            if (stories == 0) "Every story you unlock, kept here forever."
-            else "$stories stor${if (stories == 1) "y" else "ies"} collected — searchable, forever.", Pops.blue, onArchive)
-        ClubHubRow(Icons.AutoMirrored.Filled.ShowChart, "Knowledge Atlas", "What you actually know, by domain, over time.", Pops.mint, onAtlas)
+        listOf("Play" to "PLAY", "Your record" to "YOUR RECORD").forEach { (group, heading) ->
+            Text(heading, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = fade)
+            clubFeatures.filter { it.group == group }.forEach { f ->
+                val subtitle = when (f.id) {
+                    "marathon" -> marathonHubSubtitle(run, history)
+                    "archive" -> if (stories == 0) f.blurb else "$stories stor${if (stories == 1) "y" else "ies"} collected — searchable, forever."
+                    else -> f.blurb
+                }
+                ClubHubRow(f.icon, f.title, subtitle, f.tint) {
+                    when (f.id) {
+                        "linkwall" -> onLinkWall()
+                        "weakspot" -> {
+                            val round = WeakSpotArena.build(store)
+                            if (round.questions.size >= WeakSpotArena.PLAYABLE_FLOOR) onPlayWeakSpot(round.questions, round.reasons)
+                            else showWeakSpotEmpty = true
+                        }
+                        "marathon" -> if (run == null) onPlayMarathon() else { showMarathonChoice = true }
+                        "expeditions" -> onExpeditions()
+                        "archive" -> onArchive()
+                        "atlas" -> onAtlas()
+                        else -> Unit
+                    }
+                }
+            }
+        }
         ClubHubRow(Icons.Filled.EmojiEvents, "Marathon History",
             if (history.isEmpty()) "Your finished runs, kept forever."
             else "${history.size} run${if (history.size == 1) "" else "s"} on record.", Pops.yellow, onMarathonHistory)
@@ -689,10 +704,17 @@ private fun ClubHubScreen(
         confirmButton = { TextButton(colors = linkButtonColors(), onClick = { showMarathonChoice = false; onPlayMarathon() }) { Text("Resume") } },
         dismissButton = {
             Row {
-                TextButton(colors = linkButtonColors(), onClick = { showMarathonChoice = false; Marathon.startNew(store); onPlayMarathon() }) { Text("Start Over") }
+                TextButton(colors = linkButtonColors(), onClick = { showMarathonChoice = false; confirmStartOver = true }) { Text("Start over") }
                 TextButton(colors = linkButtonColors(), onClick = { showMarathonChoice = false }) { Text("Cancel") }
             }
         },
+    )
+    if (confirmStartOver) ConfirmDialog(
+        title = "Start over?",
+        message = run?.let { "You'll lose question ${it.currentIndex + 1} of ${it.total}." },
+        keep = "Keep going", confirm = "Start over",
+        onKeep = { confirmStartOver = false },
+        onConfirm = { confirmStartOver = false; Marathon.startNew(store); onPlayMarathon() },
     )
 }
 
@@ -1111,7 +1133,7 @@ private fun NightSetupScreen(
     var preset by remember { mutableStateOf(1) }
     var cat by remember { mutableStateOf(Category.byId("mixed")) }
     // .then(tvOverscan()) — TVs crop the outer ~5%; see TvFocus.kt. No-op off TV.
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp).then(tvOverscan()),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().screenPadding(20.dp),
            verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Trivia Night", fontSize = 28.sp, fontWeight = FontWeight.Black)
         Text("A night of mixed rounds — every kind of question. Each answer ends on a fact to learn.",
@@ -1149,7 +1171,7 @@ private fun NightSetupScreen(
 }
 
 @Composable
-private fun NightJoinScreen(initialCode: String, initialName: String, onFound: (String, String) -> Unit, onCancel: () -> Unit, onRemote: (String) -> Unit = {}) {
+private fun NightJoinScreen(initialCode: String, initialName: String, onFound: (String, String) -> Unit, onCancel: () -> Unit, onRemote: (String) -> Unit = {}, onMatch: (String, String) -> Unit = { _, _ -> }) {
     var code by remember { mutableStateOf(initialCode) }
     var name by remember { mutableStateOf(initialName) }
     var probing by remember { mutableStateOf(false) }
@@ -1166,7 +1188,7 @@ private fun NightJoinScreen(initialCode: String, initialName: String, onFound: (
                     else emptyList()
     }
     // .then(tvOverscan()) — TVs crop the outer ~5%; see TvFocus.kt. No-op off TV.
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.control).padding(20.dp).then(tvOverscan()),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.control).screenPadding(20.dp),
            verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Join a game", fontSize = 28.sp, fontWeight = FontWeight.Black)
         Text("Enter a host's code — a Tidbits Live event or a Trivia Night. Works from anywhere.",
@@ -1200,8 +1222,15 @@ private fun NightJoinScreen(initialCode: String, initialName: String, onFound: (
                     scope.launch {
                         probing = true; error = null
                         val exists = runCatching { FirebaseNet.probeLive(code) }.getOrDefault(false)
+                        // Not a hosted game: it may be a friend's online match.
+                        val match = if (exists) null else runCatching { FirebaseNet.roomState(code) }.getOrNull()
                         probing = false
-                        if (exists) onFound(code, name) else error = "No game found for that code."
+                        when {
+                            exists -> onFound(code, name)
+                            match == "lobby" -> onMatch(code, name)
+                            match != null -> error = "That match has already started."
+                            else -> error = "No game found for that code."
+                        }
                     }
                 },
                 enabled = code.length == 4 && !probing, modifier = Modifier.weight(1f),
@@ -1349,6 +1378,7 @@ private fun GameScreen(route: Route.Game, store: Store, onDone: () -> Unit) {
         }
         return
     }
+    QuitGuard(game, onQuit = onDone)
     when (game.phase) {
         GamePhase.LOADING -> Box(Modifier.fillMaxSize(), Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(); Spacer(Modifier.height(12.dp)); Text("Pulling fresh tidbits…") }
@@ -1356,7 +1386,7 @@ private fun GameScreen(route: Route.Game, store: Store, onDone: () -> Unit) {
         GamePhase.ERROR -> Box(Modifier.fillMaxSize(), Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("No questions yet", fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                Text("Couldn't reach Wikipedia and the corpus is empty.", textAlign = TextAlign.Center)
+                Text("Couldn't reach Wikipedia, and no questions are saved on this device.", textAlign = TextAlign.Center)
                 Button(onClick = onDone) { Text("Back") }
             }
         }
@@ -1390,12 +1420,72 @@ private fun GameScreen(route: Route.Game, store: Store, onDone: () -> Unit) {
     }
 }
 
+/** A fixed 240dp frame, so a slow or failed picture never leaves a question without one. */
+@Composable
+private fun PictureFrame(game: GameState, questionId: String, url: String, dark: Boolean, canSkip: Boolean) {
+    var attempt by remember(questionId) { mutableIntStateOf(0) }
+    LaunchedEffect(questionId) { delay(5000); game.release("picture") }
+    ChunkyCard(fill = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+        key(questionId, attempt) {
+            SubcomposeAsyncImage(
+                model = url, contentDescription = "Identify this", contentScale = ContentScale.Fit,
+                // DARK-MODE-DESIGN §6: soften a white-field picture ~10% in dark; never re-tint.
+                colorFilter = if (dark) PictureDim else null,
+                modifier = Modifier.fillMaxWidth().height(240.dp).padding(8.dp),
+                loading = { Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() } },
+                error = {
+                    Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
+                        Text("Picture didn't load", fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedButton(onClick = { attempt++ }) { Text("Retry") }
+                            if (canSkip && game.phase == GamePhase.PLAYING) OutlinedButton(onClick = { game.skipQuestion() }) { Text("Skip") }
+                        }
+                    }
+                },
+                onSuccess = { game.release("picture") },
+            )
+        }
+    }
+}
+
+/** Back during a round asks first, once there is an answer to lose. */
+@Composable
+internal fun QuitGuard(game: GameState, pauses: Boolean = true, onQuit: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    val running = game.phase != GamePhase.FINISHED && game.phase != GamePhase.ERROR
+    val stay = { asking = false; game.release("quit") }
+    BackHandler(enabled = running) {
+        // A Marathon saves every answer, so leaving it loses nothing.
+        if (game.answered.isEmpty() || game.mode == Mode.MARATHON) onQuit()
+        else { asking = true; if (pauses) game.hold("quit") }
+    }
+    if (asking && running) ConfirmDialog(
+        title = "Quit this round?", keep = "Keep playing", confirm = "Quit",
+        onKeep = stay, onConfirm = { asking = false; onQuit() },
+    )
+}
+
+/** Two choices; the safe one holds focus on a TV remote. */
+@Composable
+internal fun ConfirmDialog(title: String, keep: String, confirm: String, onKeep: () -> Unit, onConfirm: () -> Unit, message: String? = null) {
+    val keepFocus = remember { FocusRequester() }
+    val tv = isTv()
+    LaunchedEffect(Unit) { if (tv) { delay(200); runCatching { keepFocus.requestFocus() } } }
+    AlertDialog(
+        onDismissRequest = onKeep,
+        title = { Text(title) },
+        text = message?.let { { Text(it) } },
+        confirmButton = { TextButton(colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error), onClick = onConfirm) { Text(confirm) } },
+        dismissButton = { TextButton(colors = linkButtonColors(), onClick = onKeep, modifier = Modifier.focusRequester(keepFocus)) { Text(keep) } },
+    )
+}
+
 @Composable
 internal fun PlayingScreen(game: GameState, match: VsMatch? = null, onlineRoster: Map<String, com.learningischange.tidbitstrivia.net.FirebaseNet.Player>? = null) {
     val q = game.current ?: return
     val live = game.phase == GamePhase.PLAYING && !game.awaitingReveal   // accepting input
     val dark = LocalTidbits.current.isDark
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.twoColumn).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.twoColumn).screenPadding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // The HUD is one element to TalkBack: "Question 3 of 10, 7 seconds left, streak 2, score 240".
         val secsLeft = game.remaining.toInt()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1431,13 +1521,9 @@ internal fun PlayingScreen(game: GameState, match: VsMatch? = null, onlineRoster
         }
         Text(Category.byId(q.categoryId).name.uppercase(), color = accentText(Pops.at(Category.byId(q.categoryId).colorIndex)), fontWeight = FontWeight.Bold, fontSize = 13.sp)
         q.imageUrl?.let { url ->
-            ChunkyCard(fill = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
-                AsyncImage(model = url, contentDescription = "Identify this",
-                    contentScale = ContentScale.Fit,
-                    // DARK-MODE-DESIGN §6: soften a white-field picture ~10% in dark; never re-tint.
-                    colorFilter = if (dark) PictureDim else null,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp).padding(8.dp))
-            }
+            // Skip changes the list, so only a solo, self-paced round offers it.
+            val canSkip = game.mode != Mode.MARATHON && !game.hostPaced && match == null && onlineRoster == null
+            PictureFrame(game, q.id, url, dark, canSkip)
         }
         Text(q.prompt, fontWeight = FontWeight.Black, fontSize = 23.sp)
         // Weak-Spot Arena's "why you're seeing this" — transparency by construction,
@@ -1587,8 +1673,9 @@ internal fun PlayingScreen(game: GameState, match: VsMatch? = null, onlineRoster
                         }
                     if (match != null) { Spacer(Modifier.height(2.dp)); }
                     // Parity with iOS/web: every reveal links back to its source article.
-                    if (q.sourceUrl.isNotEmpty()) {
-                        TextButton(colors = linkButtonColors(), onClick = { uriHandler.openUri(q.sourceUrl) }, contentPadding = PaddingValues(0.dp)) {
+                    val sourceLink = remember(q.sourceUrl) { com.learningischange.tidbitstrivia.data.webLink(q.sourceUrl) }
+                    if (sourceLink != null) {
+                        TextButton(colors = linkButtonColors(), onClick = { uriHandler.openUri(sourceLink) }, contentPadding = PaddingValues(0.dp)) {
                             Icon(Icons.AutoMirrored.Filled.OpenInNew, null, modifier = Modifier.size(16.dp), tint = accentText(Pops.blue))
                             Spacer(Modifier.width(6.dp))
                             Text("Read ${q.sourceTitle} on Wikipedia", color = accentText(Pops.blue), fontSize = 13.sp)
@@ -1976,7 +2063,7 @@ private fun RecordsScreen(store: Store, onOpenArchive: () -> Unit, onOpenMaratho
     var drillDomain by remember { mutableStateOf<String?>(null) }
     var bestsMode by remember { mutableStateOf<Mode?>(null) }
     var showAllGames by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.twoColumn).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable(ReadableWidth.twoColumn).screenPadding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Records", fontSize = 30.sp, fontWeight = FontWeight.Black)
         if (records.isEmpty()) {
             ChunkyCard { Column(Modifier.padding(20.dp)) { Text("No games yet", fontWeight = FontWeight.Bold); Text("Play a round and your scores and streaks show up here.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)) } }
@@ -2564,7 +2651,7 @@ private fun marathonDurationLabel(seconds: Double): String {
 private fun KnowledgeAtlasScreen(store: Store, onBack: () -> Unit, onClub: () -> Unit, onPlay: (String, String) -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
     val soft = ink.copy(alpha = 0.6f)
-    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
+    Column(Modifier.fillMaxSize().readable().screenPadding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
             Text("Knowledge Atlas", fontSize = 24.sp, fontWeight = FontWeight.Black, color = ink)

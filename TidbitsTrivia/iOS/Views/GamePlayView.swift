@@ -41,6 +41,8 @@ struct GamePlayView: View {
     private var columnCap: CGFloat { twoColumns ? ReadableWidth.twoColumns : ReadableWidth.column }
     private var hPad: CGFloat { hSize == .regular ? 24 : Tidbits.Metric.pad }
 
+    @State private var confirmQuit = false
+
     var body: some View {
         VStack(spacing: 0) {
             if let live { NightRoomStrip(live: live).readableColumn(columnCap) }
@@ -188,6 +190,7 @@ struct GamePlayView: View {
                 }
             }
         }
+        .quitRoundAlert(isPresented: $confirmQuit, game: game, onQuit: onQuit)
     }
 
     // MARK: HUD
@@ -195,7 +198,7 @@ struct GamePlayView: View {
     private var hud: some View {
         VStack(spacing: 10) {
             HStack {
-                Button(action: onQuit) {
+                Button(action: { if game.quitNeedsConfirm { confirmQuit = true } else { onQuit() } }) {
                     Image(systemName: "xmark")
                         .scaledFont(16, weight: .black)
                         .foregroundStyle(Tidbits.Palette.ink)
@@ -745,7 +748,7 @@ struct GamePlayView: View {
                 Label("Round \(game.currentRoundNumber) complete · up next: \(next.title)", systemImage: "flag.checkered")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(game.mode.accent)
             }
-            if let url = q.sourceURL {
+            if let url = q.sourceLink {
                 Link(destination: url) {
                     Label("Read \(q.sourceTitle) on Wikipedia", systemImage: "arrow.up.right.square")
                         .font(Tidbits.TypeRamp.l5)

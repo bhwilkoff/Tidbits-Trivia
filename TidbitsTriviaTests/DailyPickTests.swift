@@ -68,4 +68,11 @@ struct DailyPickTests {
         let b = DailyPick.pick(ids: ids, day: "2026-07-31", categoryID: "mixed", count: 7)
         #expect(a == b)
     }
+
+    /// Today's run must carry no day, or the board submit and "See how the world did"
+    /// both treat it as an archive replay.
+    @Test func onlyAPastDayStaysOnTheSummary() {
+        #expect(GameSummary.archiveDay("2026-07-31", today: "2026-07-31") == nil)
+        #expect(GameSummary.archiveDay("2026-07-08", today: "2026-07-31") == "2026-07-08")
+    }
 }

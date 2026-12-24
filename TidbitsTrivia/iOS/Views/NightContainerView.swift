@@ -78,10 +78,12 @@ struct RoundIntroView: View {
     let game: GameEngine
     let onQuit: () -> Void
 
+    @State private var confirmQuit = false
+
     var body: some View {
         VStack(spacing: 20) {
             HStack {
-                Button(action: onQuit) {
+                Button(action: { if game.quitNeedsConfirm { confirmQuit = true } else { onQuit() } }) {
                     Image(systemName: "xmark").scaledFont(16, weight: .black)
                         .frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                 }
@@ -119,6 +121,7 @@ struct RoundIntroView: View {
         .readableColumn(ReadableWidth.control)          // §13.6
         .background(Tidbits.Palette.bg.ignoresSafeArea())
         .transition(.opacity)
+        .quitRoundAlert(isPresented: $confirmQuit, game: game, onQuit: onQuit)
     }
 }
 

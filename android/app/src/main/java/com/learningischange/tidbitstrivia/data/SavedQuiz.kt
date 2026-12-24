@@ -109,7 +109,7 @@ data class SavedQuiz(
             "timeAttack" -> "Time Attack"
             "survival" -> "Survival"
             "stake" -> "Stake"
-            else -> "Mixed shapes"
+            else -> "Mixed question types"
         }
 
         /** An unknown mode from a newer build must still PLAY rather than refuse —
@@ -252,6 +252,11 @@ data class QuizResolution(val questions: List<Question>, val missing: Int) {
     val isPlayable: Boolean get() = questions.size >= SavedQuiz.MINIMUM_PLAYABLE
     val isComplete: Boolean get() = missing == 0
 }
+
+/** A link that arrived in someone else's data, or null unless it is an https page.
+ *  Same rule as `webLink` on web, `URL.webPage` in Swift. */
+fun webLink(url: String?): String? = url?.takeIf { WEB_PAGE.containsMatchIn(it) }
+private val WEB_PAGE = Regex("^https://[^/?#\\s]+", RegexOption.IGNORE_CASE)
 
 /** A live-generated MCQ carried inside a quiz, in the corpus.json row shape:
  *  [id, prompt, [o0,o1,o2,o3], correctIndex, category, difficulty, explanation,

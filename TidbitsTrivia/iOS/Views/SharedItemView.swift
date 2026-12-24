@@ -40,7 +40,7 @@ struct SharedItemView: View {
                                     .foregroundStyle(Tidbits.Palette.ink)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            if let url = q.sourceURL {
+                            if let url = q.sourceLink {
                                 Button("Read on Wikipedia") { openURL(url) }
                                     .font(Tidbits.TypeRamp.l3)
                                     .foregroundStyle(Tidbits.Palette.blueText)

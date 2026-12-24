@@ -22,6 +22,10 @@ import com.learningischange.tidbitstrivia.ui.theme.Ink
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 
 /**
  * Android TV / Fire TV support (7th platform).
@@ -68,8 +72,12 @@ fun isTvDevice(ctx: Context): Boolean {
 fun Modifier.tvFocus(shape: Shape, enabled: Boolean = true, shadow: Boolean = true): Modifier {
     if (!enabled || !isTv()) return this
     var focused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (focused) 1.045f else 1f, tween(120), label = "tvFocusScale")
+    // A row wider than 60% of the screen would grow past the overscan edge: outline and fill only.
+    var wide by remember { mutableStateOf(false) }
+    val limit = with(LocalDensity.current) { (LocalConfiguration.current.screenWidthDp * 0.6f).dp.toPx() }
+    val scale by animateFloatAsState(if (focused && !wide) 1.045f else 1f, tween(120), label = "tvFocusScale")
     return this
+        .onSizeChanged { wide = it.width > limit }
         .onFocusChanged { focused = it.isFocused || it.hasFocus }
         .scale(scale)
         // shadow=false for slot-filling items (nav bar): the elevation draws over
@@ -90,8 +98,12 @@ fun Modifier.tvFocus(shape: Shape, enabled: Boolean = true, shadow: Boolean = tr
  * framebuffer, not what the panel displays.
  */
 @Composable
-fun tvOverscan(): Modifier = if (isTv()) Modifier.padding(horizontal = 28.dp, vertical = 20.dp)
+fun tvOverscan(): Modifier = if (isTv()) Modifier.padding(horizontal = 48.dp, vertical = 27.dp)
                              else Modifier
+
+/** A screen's edge padding: the overscan margin on TV, [phone] everywhere else. */
+@Composable
+fun Modifier.screenPadding(phone: Dp): Modifier = if (isTv()) then(tvOverscan()) else padding(phone)
 
 /**
  * The pointing verb for the current input device. A TV player has a remote, not

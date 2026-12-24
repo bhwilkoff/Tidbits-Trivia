@@ -128,10 +128,12 @@ struct RoundIntroView_macOS: View {
     @Bindable var game: GameEngine
     let onQuit: () -> Void
 
+    @State private var confirmQuit = false
+
     var body: some View {
         VStack(spacing: 18) {
             HStack {
-                Button(action: onQuit) { Image(systemName: "xmark").font(.system(size: 14, weight: .bold)) }
+                Button(action: { if game.quitNeedsConfirm { confirmQuit = true } else { onQuit() } }) { Image(systemName: "xmark").font(.system(size: 14, weight: .bold)) }
                     .buttonStyle(.plain).keyboardShortcut(.cancelAction)
                 Spacer()
             }
@@ -154,6 +156,7 @@ struct RoundIntroView_macOS: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Tidbits.Palette.bg)
+        .quitRoundAlert(isPresented: $confirmQuit, game: game, onQuit: onQuit)
     }
 }
 #endif

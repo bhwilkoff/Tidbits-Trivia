@@ -498,8 +498,11 @@ struct ContentView_tvOS: View {
         }
     }
 
+    @AppStorage(DailyRun.key) private var dailyRuns = Data()
+
     private var dailyHero: some View {
         let played = DailyLog.todayScore
+        let resume = DailyRun.continueLabel(dailyRuns, day: QuestionProvider.dayKey())
         return Button {
             if played != nil { showDailyArchive = true }
             else { launch = LaunchRequest(mode: .daily, category: .named("mixed")) }
@@ -510,7 +513,7 @@ struct ContentView_tvOS: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("DAILY TIDBIT").font(.system(size: 40, weight: .black, design: .rounded))
                     Text(played.map { "Done for today — you scored \($0)." + (dayStreak >= 2 ? " 🔥 \(dayStreak)-day streak kept alive." : "") + " Press to play previous days." }
-                         ?? (dayStreak >= 2 ? "🔥 \(dayStreak)-day streak — play today's 7 to keep it going" : "7 questions. Everyone gets the same set. Start your streak."))
+                         ?? resume ?? (dayStreak >= 2 ? "🔥 \(dayStreak)-day streak — play today's 7 to keep it going" : "7 questions. Everyone gets the same set. Start your streak."))
                         .font(.system(size: 29, weight: .medium, design: .rounded))
                         .foregroundStyle(.black.opacity(0.7))
                 }

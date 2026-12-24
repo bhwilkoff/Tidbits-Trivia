@@ -111,6 +111,9 @@ public sealed class LiveHostViewModel : ObservableObject
     public bool IsLobby => Host.CurrentStage == LiveNightHost.Stage.Lobby;
     public bool IsPlaying => Host.CurrentStage == LiveNightHost.Stage.Playing;
     public bool IsEnded => Host.CurrentStage == LiveNightHost.Stage.Ended;
+    /// Closing ends the night for everyone, so ask once a team has joined or a question is up.
+    public bool ClosingNeedsConfirm => !IsEnded
+        && (Host.CurrentStage == LiveNightHost.Stage.Playing || Host.Net.JoinedTeams().Count > 0);
     public bool IsReveal => Host.Revealed;
     public bool IsWagerRound => Host.IsWagerRound;
     /// A3.9: why the standings are up at the top of a wager round.
@@ -357,7 +360,7 @@ public sealed class LiveHostViewModel : ObservableObject
     public string? RevealSource => Host.Revealed && Host.Current is { } q && !string.IsNullOrWhiteSpace(q.SourceTitle)
         ? $"From Wikipedia · {q.SourceTitle.Trim()}" : null;
     public bool HasRevealSource => RevealSource is not null;
-    public System.Uri? RevealSourceUrl => Host.Revealed && Host.Current?.SourceUrl is { Length: > 0 } u && System.Uri.TryCreate(u, System.UriKind.Absolute, out var uri) ? uri : null;
+    public System.Uri? RevealSourceUrl => Host.Revealed ? WebLink.Page(Host.Current?.SourceUrl) : null;
 
     public bool CanGoBack => Host.CanGoBack;
     public int? SecondsRemaining => Host.SecondsRemaining;

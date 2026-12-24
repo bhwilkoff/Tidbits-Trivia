@@ -67,8 +67,7 @@ public static class DailyBoardApi
         if (string.IsNullOrEmpty(uid)) return;
 
         var day = QuestionProvider.DayKey();
-        var ids = corpus.OrderedIds("mixed");
-        var qids = DailyPick.Pick(ids, day, "mixed", GameMode.Daily.QuestionCount());
+        var qids = corpus.DailyIds(day, "mixed", GameMode.Daily.QuestionCount());
         var entry = new Entry
         {
             Name = name,

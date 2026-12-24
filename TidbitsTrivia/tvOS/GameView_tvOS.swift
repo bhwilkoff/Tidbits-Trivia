@@ -43,6 +43,7 @@ struct TVGameContainer: View {
     @State private var marathonOffset = 0
     @State private var marathonFinishedScore: MarathonScore?
 
+    @State private var confirmQuit = false
     private var game: GameEngine { store.game }
 
     /// Count of round questions that were true misses (not domain-fill) AND
@@ -119,7 +120,9 @@ struct TVGameContainer: View {
             }
         }
         .onChange(of: game.answered.count) { _, _ in persistMarathonProgress() }
-        .onExitCommand(perform: close)   // Menu button quits the game (modal: allowed)
+        // Menu asks first once there is an answer to lose.
+        .onExitCommand { if game.quitNeedsConfirm { confirmQuit = true } else { close() } }
+        .quitRoundAlert(isPresented: $confirmQuit, game: game, onQuit: close)
     }
 
     private func startWeakSpot() {
@@ -153,7 +156,7 @@ struct TVGameContainer: View {
     private var errorState: some View {
         VStack(spacing: 24) {
             Text("No questions yet").font(.system(size: 48, weight: .black, design: .rounded)).foregroundStyle(.white)
-            Text("We couldn't reach Wikipedia and the corpus is empty.").font(.system(size: 29)).foregroundStyle(TVTheme.textSoft)
+            Text("We couldn't reach Wikipedia, and no questions are saved on this device.").font(.system(size: 29)).foregroundStyle(TVTheme.textSoft)
             Button("Back", action: close).buttonStyle(.bordered)
         }
     }

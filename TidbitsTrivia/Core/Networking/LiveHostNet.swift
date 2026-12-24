@@ -256,6 +256,7 @@ final class LiveHostNet {
     /// empty node, and an older client never looks at it.
     private(set) var remotePIN = ""
     private(set) var lastRemoteID = 0
+    private var remoteGate = RemoteGate()
     /// Set by the host view when a command should run. The net layer does the
     /// accept/refuse; the view owns what the verbs MEAN.
     var onRemoteCommand: ((String) -> Void)?
@@ -284,8 +285,9 @@ final class LiveHostNet {
         guard let d = ev.dataJSON,
               let cmd = try? JSONDecoder().decode(RemoteCommand.self, from: d) else { return }
         // Every refusal path lives in Core and is tested there: wrong PIN, unknown
-        // verb, and an id already run (so a retried write cannot skip a question).
-        guard LiveRemote.accepted(cmd, pin: remotePIN, lastExecutedID: lastRemoteID) else { return }
+        // verb, an id already run (so a retried write cannot skip a question), and too
+        // many wrong PINs.
+        guard remoteGate.admits(cmd, pin: remotePIN, lastExecutedID: lastRemoteID) else { return }
         lastRemoteID = cmd.id
         onRemoteCommand?(cmd.verb)
     }

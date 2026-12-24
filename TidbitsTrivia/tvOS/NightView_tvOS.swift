@@ -13,6 +13,7 @@ struct TVNightContainer: View {
     @Environment(\.modelContext) private var modelContext
     @State private var recorded = false
 
+    @State private var confirmQuit = false
     private var game: GameEngine { store.game }
 
     var body: some View {
@@ -31,7 +32,9 @@ struct TVNightContainer: View {
             }
         }
         .task { if game.phase == .idle { await begin() } }
-        .onExitCommand(perform: close)
+        // Menu asks first once there is an answer to lose.
+        .onExitCommand { if game.quitNeedsConfirm { confirmQuit = true } else { close() } }
+        .quitRoundAlert(isPresented: $confirmQuit, game: game, onQuit: close)
     }
 
     private func begin() async {

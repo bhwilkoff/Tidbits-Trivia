@@ -196,6 +196,8 @@ enum QuizSharing {
         stamped.creatorID = uid
         guard let json = stamped.jsonData() else { return nil }
         try await FirebaseRTDB.shared.putJSON("quizzes/\(quiz.id)", json)
+        // A private index, so deleting the account reaches this from any device.
+        try? await FirebaseRTDB.shared.put("playersPrivate/\(uid)/published/\(quiz.id)", true)
         // Persist the stamped owner LOCALLY too. Writing it only to the outgoing
         // JSON left the local record saying `by: "local"` forever, so the app could
         // never tell whether it owned the published copy — and a re-publish then

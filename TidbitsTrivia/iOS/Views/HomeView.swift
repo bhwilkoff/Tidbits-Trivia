@@ -773,7 +773,7 @@ private struct DailyArchiveSheet: View {
     private func row(for entry: (day: String, score: Int?)) -> some View {
         let today = QuestionProvider.dayKey()
         HStack {
-            Text(Self.label(for: entry.day, today: today))
+            Text(DailyLog.label(for: entry.day, today: today))
             Spacer()
             if let score = entry.score {
                 Text("Scored \(score)")
@@ -785,14 +785,6 @@ private struct DailyArchiveSheet: View {
                 Button("Play") { onPlay(entry.day) }.buttonStyle(.bordered)
             }
         }
-    }
-
-    static func label(for day: String, today: String) -> String {
-        if day == today { return "Today" }
-        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
-        guard let date = f.date(from: day) else { return day }
-        if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
-        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 }
 

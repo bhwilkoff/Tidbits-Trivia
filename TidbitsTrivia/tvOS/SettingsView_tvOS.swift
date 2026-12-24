@@ -138,7 +138,7 @@ struct SettingsView_tvOS: View {
     private func profileStat(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(.system(size: 32, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(TVTheme.text)
-            Text(label.uppercased()).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+            Text(label.uppercased()).font(.system(size: 23, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
         }
     }
 
@@ -185,7 +185,7 @@ struct SettingsView_tvOS: View {
                 .disabled(signingIn)
                 if let e = identity.authError {
                     HStack(spacing: 12) {
-                        Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 22, weight: .bold))
+                        Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 23, weight: .bold))
                         Text(e).font(.system(size: 24, weight: .medium, design: .rounded)).fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(Tidbits.Palette.coral)
@@ -217,7 +217,7 @@ struct SettingsView_tvOS: View {
                 Spacer()
             }
             Text("Permanently deletes your Tidbits account and all of its data — profile, rating, streak, Daily history, standings, and friends.")
-                .font(.system(size: 22, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 .fixedSize(horizontal: false, vertical: true)
             if deleted {
                 Text("Your account was deleted. This device is signed out and starting fresh.")
@@ -546,8 +546,8 @@ struct LeaderboardView_tvOS: View {
             Text("\(i + 1)").font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(i == 0 ? Color.white : TVTheme.textSoft).frame(width: 50, alignment: .leading)
             if i == 0 { Image(systemName: "crown.fill").foregroundStyle(Tidbits.Palette.yellow) }
             Text(r.name).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-            if mine { Text("YOU").font(.system(size: 20, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.blue) }
-            if i == 0 { Text("CHAMPION").font(.system(size: 20, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.coral) }
+            if mine { Text("YOU").font(.system(size: 23, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.blue) }
+            if i == 0 { Text("CHAMPION").font(.system(size: 23, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.coral) }
             Spacer()
             Text("\(r.score)").font(.system(size: 30, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(.white)
         }

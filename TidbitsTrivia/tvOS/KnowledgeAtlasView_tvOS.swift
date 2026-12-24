@@ -132,7 +132,7 @@ private struct DomainAtlasRow_tvOS: View {
                 Image(systemName: up ? "arrow.up" : "arrow.down")
                 Text("\(Int((abs(delta) * 100).rounded()))")
             }
-            .font(.system(size: 22, weight: .black, design: .rounded))
+            .font(.system(size: 23, weight: .black, design: .rounded))
             .foregroundStyle(.white)
             .padding(.horizontal, 12).padding(.vertical, 5)
             .background(Capsule().fill(up ? Tidbits.Palette.mint : Tidbits.Palette.coral))

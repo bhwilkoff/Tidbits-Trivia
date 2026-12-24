@@ -1,4 +1,5 @@
 import Foundation
+import Network
 #if canImport(GameKit)
 import GameKit
 #endif
@@ -15,7 +16,12 @@ final class PlayerIdentityStore {
     static let shared = PlayerIdentityStore()
 
     private(set) var profileId: String?     // the shared Firebase anon uid
-    private(set) var profile: PlayerIdentity.Profile?
+    private(set) var profile: PlayerIdentity.Profile? { didSet { cacheProfile() } }
+    private var pending: [PlayerIdentity.PendingGame] = PlayerIdentityStore.stored(PlayerIdentityStore.pendingKey) ?? []
+    private var synced = false          // the cloud profile was read cleanly
+    private var bootstrapping = false
+    private var flushing = false
+    private var network: NWPathMonitor?
     private(set) var loaded = false
     /// True once the account is promoted from anonymous via a federated sign-in — then
     /// records roam + survive session loss. Persisted so it's known at next launch.
@@ -26,48 +32,117 @@ final class PlayerIdentityStore {
 
     private let db = FirebaseRTDB.shared
 
+    private static let profileCacheKey = "tidbits.identity.profile"
+    private static let pendingKey = "tidbits.identity.pendingGames"
+
+    private init() { profile = Self.stored(Self.profileCacheKey) }
+
+    private static func stored<T: Decodable>(_ key: String) -> T? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+    private func cacheProfile() {
+        guard !screenshotSeeded, let profile, let data = try? JSONEncoder().encode(profile) else { return }
+        UserDefaults.standard.set(data, forKey: Self.profileCacheKey)
+    }
+    private func savePending() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(Array(pending.suffix(200))), forKey: Self.pendingKey)
+    }
+    private func withPending(_ p: PlayerIdentity.Profile, _ key: String) -> PlayerIdentity.Profile {
+        pending.filter { $0.belongs(to: key) }.reduce(p) { PlayerIdentity.apply($1, to: $0) }
+    }
+    private func dropPending(_ key: String) {
+        pending.removeAll { $0.belongs(to: key) }
+        savePending()
+    }
+
+    /// Bootstrap again, or send what is queued, whenever the network comes back.
+    private func watchNetwork() {
+        guard network == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor in
+                let store = PlayerIdentityStore.shared
+                if store.synced { await store.flush() } else { await store.bootstrap() }
+            }
+        }
+        monitor.start(queue: .global(qos: .utility))
+        network = monitor
+    }
+
+    /// Apply queued games to the server's profile. Anything that fails stays queued.
+    private func flush() async {
+        guard synced, !flushing, let key = profileId else { return }
+        flushing = true
+        defer { flushing = false }
+        while let local = profile {
+            let batch = pending.filter { $0.belongs(to: key) }
+            guard !batch.isEmpty, profileId == key else { return }
+            do {
+                let saved: PlayerIdentity.Profile = try await db.transact(PlayerIdentity.publicPath(key)) { cloud in
+                    cloud.map { server in batch.reduce(server) { PlayerIdentity.apply($1, to: $0) } } ?? local
+                }
+                let done = Set(batch.map(\.id))
+                pending.removeAll { done.contains($0.id) }
+                savePending()
+                if profileId == key { profile = withPending(saved, key) }
+            } catch {
+                print("[Identity] games kept for later: \(error)")
+                return
+            }
+        }
+    }
+
     /// Ensure identity: stable anon uid → load/create profile → link native ids.
     /// Idempotent; safe to call at launch and again after Game Center authenticates.
     func bootstrap() async {
         if screenshotSeeded { return }   // never clobber a screenshot seed
+        watchNetwork()
+        guard !bootstrapping else { return }
+        bootstrapping = true
+        defer { bootstrapping = false }
+        synced = false
         do {
             let uid = try await db.ensureAuth()
-            // Prefer the token's email; fall back to the persisted one so an Apple session
-            // (whose refreshed token can omit the email) still re-keys to the shared profile.
-            if let email = await db.currentEmail() ?? Self.persistedEmail() {   // signed in → key by verified email
+            // Signed in only when the token says so. A refreshed Apple token can omit the
+            // email, so the persisted one still re-keys that session to the shared profile.
+            let email = await db.isAnonymous() ? nil : await db.currentEmail() ?? Self.persistedEmail()
+            if let email {                                      // signed in → key by verified email
                 signedIn = true
                 UserDefaults.standard.set(true, forKey: "tidbits.identity.signedIn")
                 Self.persistEmail(email)
                 let key = PlayerIdentity.accountKey(forEmail: email)
                 profileId = key
-                if let existing = try? await db.get(PlayerIdentity.publicPath(key), as: PlayerIdentity.Profile.self) {
-                    profile = existing
+                // A read that FAILS throws to the catch below; only a real absence creates.
+                if let existing = try await db.get(PlayerIdentity.publicPath(key), as: PlayerIdentity.Profile.self) {
+                    profile = withPending(existing, key)
                 } else {                                        // migrate an older uid-keyed profile
-                    let base = (try? await db.get(PlayerIdentity.publicPath(uid), as: PlayerIdentity.Profile.self)) ?? Self.newProfile(name: Self.suggestedName())
-                    try? await db.put("emailOwners/\(key)", email)
-                    try? await db.put(PlayerIdentity.publicPath(key), base)
+                    let older = try await db.get(PlayerIdentity.publicPath(uid), as: PlayerIdentity.Profile.self)
+                    let base = older.map { withPending($0, key) } ?? profile ?? Self.newProfile(name: Self.suggestedName())
                     profile = base
+                    try? await db.put("emailOwners/\(key)", email)
+                    if (try? await db.put(PlayerIdentity.publicPath(key), base)) != nil { dropPending(key) }
                 }
             } else {                                            // anonymous → key by uid
                 signedIn = false
                 UserDefaults.standard.set(false, forKey: "tidbits.identity.signedIn")
                 profileId = uid
-                if let existing = try? await db.get(PlayerIdentity.publicPath(uid), as: PlayerIdentity.Profile.self) {
-                    profile = existing
+                if let existing = try await db.get(PlayerIdentity.publicPath(uid), as: PlayerIdentity.Profile.self) {
+                    profile = withPending(existing, uid)
                 } else {
-                    // Local-first: show the profile immediately, persist best-effort (works
-                    // offline and before the players/ rules are deployed).
-                    let fresh = Self.newProfile(name: Self.suggestedName())
+                    let fresh = profile ?? Self.newProfile(name: Self.suggestedName())
                     profile = fresh
-                    try? await db.put(PlayerIdentity.publicPath(uid), fresh)
+                    if (try? await db.put(PlayerIdentity.publicPath(uid), fresh)) != nil { dropPending(uid) }
                 }
             }
+            synced = true
             if let id = profileId { watch(id) }                 // (B) live name sync
+            await flush()
             if signedIn { await syncDailyLog() }                 // (L2) pull the synced daily log
             await linkNativeIdentity()
             loaded = true
         } catch {
-            // Even offline (no auth) show a local profile so the UI always works.
+            // Offline: show the cached profile and write nothing until a clean read.
             if profile == nil { profile = Self.newProfile(name: Self.suggestedName()) }
             print("[Identity] bootstrap degraded: \(error)")
         }
@@ -82,46 +157,37 @@ final class PlayerIdentityStore {
         let gc = GKLocalPlayer.local
         let gcID = gc.gamePlayerID
         guard !gcID.isEmpty else { return }
-        var priv = (try? await db.get(PlayerIdentity.privatePath(uid), as: PlayerIdentity.Private.self)) ?? PlayerIdentity.Private()
-        if priv.gameCenterID != gcID {
-            priv.gameCenterID = gcID
-            try? await db.put(PlayerIdentity.privatePath(uid), priv)
-        }
+        // PATCH: a PUT here replaced the whole private node, friends and saved quizzes included.
+        try? await db.patch(PlayerIdentity.privatePath(uid), ["gameCenterID": gcID])
         if let p = profile, p.name.hasPrefix("Player "), !gc.alias.isEmpty {
             await rename(gc.alias)
         }
         #endif
     }
 
-    /// Record a finished game into the portable profile (rating + streak + stats) and
-    /// persist best-effort. Called on every solo game; live games flow via the claim flow.
+    /// Record a finished game into the portable profile (rating + streak + stats).
+    /// Called on every solo game; live games flow via the claim flow.
     func recordGame(correct: Int, total: Int, live: Bool = false) async {
-        guard var p = profile, let uid = profileId, total > 0 else { return }
-        p.rating = p.rating.updated(accuracy: Double(correct) / Double(total), weight: live ? 1.5 : 1.0)
-        p.streak = p.streak.played(today: PlayerIdentity.todayString(), liveNight: live)
-        p.stats.gamesPlayed += 1
-        p.stats.questionsAnswered += total
-        p.stats.correct += correct
-        if live { p.stats.liveNights += 1 }
-        profile = p
-        try? await db.put(PlayerIdentity.publicPath(uid), p)
+        guard total > 0 else { return }
+        await record(correct: correct, total: total, live: live, liveNight: live)
     }
 
     /// Record a finished LIVE game — the bridge that makes "solo AND live feed one
     /// identity" real. Advances the cross-context streak (a live night, which also grants
     /// a freeze), counts the night, and nudges the rating from MCQ accuracy when available.
     func recordLiveGame(correct: Int, answered: Int) async {
-        guard var p = profile, let uid = profileId else { return }
-        if answered > 0 {
-            p.rating = p.rating.updated(accuracy: Double(correct) / Double(answered), weight: 1.5)
-            p.stats.questionsAnswered += answered
-            p.stats.correct += correct
-        }
-        p.streak = p.streak.played(today: PlayerIdentity.todayString(), liveNight: true)
-        p.stats.gamesPlayed += 1
-        p.stats.liveNights += 1
-        profile = p
-        try? await db.put(PlayerIdentity.publicPath(uid), p)
+        await record(correct: answered > 0 ? correct : 0, total: max(answered, 0), live: true, liveNight: true)
+    }
+
+    /// A game is queued as a change, not a new total: applied to the server's copy it
+    /// survives being offline, and another device's games survive it.
+    private func record(correct: Int, total: Int, live: Bool, liveNight: Bool) async {
+        let game = PlayerIdentity.PendingGame(key: profileId, day: PlayerIdentity.todayString(),
+                                              correct: correct, total: total, live: live, liveNight: liveNight)
+        if let p = profile { profile = PlayerIdentity.apply(game, to: p) }
+        pending.append(game)
+        savePending()
+        await flush()
     }
 
     /// Wave E: write this player's cumulative per-venue season standing after a live night.
@@ -132,7 +198,9 @@ final class PlayerIdentityStore {
         guard !vk.isEmpty, score > 0, let profile else { return }
         guard let authUid = await db.uid else { return }
         let path = PlayerIdentity.standingPath(season: PlayerIdentity.currentSeason(), venue: vk, uid: authUid)
-        let existing = (try? await db.get(path, as: PlayerIdentity.Standing.self)) ?? nil
+        // A failed read must not restart the season total from this one night.
+        let existing: PlayerIdentity.Standing?
+        do { existing = try await db.get(path, as: PlayerIdentity.Standing.self) } catch { return }
         let s = PlayerIdentity.Standing(name: profile.name,
                                         score: (existing?.score ?? 0) + score,
                                         nights: (existing?.nights ?? 0) + 1,
@@ -200,14 +268,19 @@ final class PlayerIdentityStore {
             guard let email else {                              // no email anywhere — uid-keyed fallback
                 print("[Identity] no email anywhere — uid-keyed fallback")
                 profileId = res.uid
-                try? await db.put(PlayerIdentity.publicPath(res.uid), local)
+                if try await db.get(PlayerIdentity.publicPath(res.uid), as: PlayerIdentity.Profile.self) == nil {
+                    try await db.put(PlayerIdentity.publicPath(res.uid), local)
+                    dropPending(res.uid)
+                }
+                synced = true
                 Self.persistEmail(nil); markSignedIn()
                 print("[Identity] markSignedIn done (uid-keyed) — signedIn=\(signedIn)")
                 return
             }
             let key = PlayerIdentity.accountKey(forEmail: email)
             try? await db.put("emailOwners/\(key)", email)
-            let existing = (try? await db.get(PlayerIdentity.publicPath(key), as: PlayerIdentity.Profile.self)) ?? nil
+            // Throws on a failed read, so a merge never treats an unread account as empty.
+            let existing = try await db.get(PlayerIdentity.publicPath(key), as: PlayerIdentity.Profile.self)
             var merged = existing.map { PlayerIdentity.merge(local: local, account: $0) } ?? local
             if PlayerIdentity.isDefaultName(merged.name),
                let n = (appleName ?? res.displayName)?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty {
@@ -215,7 +288,9 @@ final class PlayerIdentityStore {
             }
             profile = merged
             profileId = key
-            try? await db.put(PlayerIdentity.publicPath(key), merged)
+            try await db.put(PlayerIdentity.publicPath(key), merged)
+            pending = []; savePending()                         // counted in `merged`
+            synced = true
             Self.persistEmail(email)                            // survive Apple's empty token email on relaunch
             markSignedIn()
             print("[Identity] markSignedIn done — signedIn=\(signedIn) profileId=\(profileId ?? "nil")")
@@ -252,7 +327,8 @@ final class PlayerIdentityStore {
     /// plays first so nothing is lost; then pull the union into the local store.
     func syncDailyLog(pushLocal: Bool = false) async {
         guard signedIn, let key = profileId else { return }
-        let remote = ((try? await db.get("dailyLog/\(key)", as: [String: Int].self)) ?? nil) ?? [:]
+        let remote: [String: Int]
+        do { remote = try await db.get("dailyLog/\(key)", as: [String: Int].self) ?? [:] } catch { return }
         // Push only days the account doesn't already have — an established daily score is never
         // overwritten, so replaying a day while logged out can't beat it.
         if pushLocal {
@@ -297,12 +373,18 @@ final class PlayerIdentityStore {
         do {
             let uid = try await db.signOut()
             profileId = uid
-            if let existing = try? await db.get(PlayerIdentity.publicPath(uid), as: PlayerIdentity.Profile.self) {
-                profile = existing
-            } else {
-                let fresh = Self.newProfile(name: Self.suggestedName())
-                profile = fresh
-                try? await db.put(PlayerIdentity.publicPath(uid), fresh)
+            let fresh = Self.newProfile(name: Self.suggestedName())
+            profile = fresh                                     // never the old account's totals
+            synced = false
+            do {
+                if let existing = try await db.get(PlayerIdentity.publicPath(uid), as: PlayerIdentity.Profile.self) {
+                    profile = existing
+                } else {
+                    try await db.put(PlayerIdentity.publicPath(uid), fresh)
+                }
+                synced = true
+            } catch {
+                print("[Identity] new profile not read yet: \(error)")
             }
             signedIn = false
             UserDefaults.standard.set(false, forKey: "tidbits.identity.signedIn")
@@ -329,15 +411,43 @@ final class PlayerIdentityStore {
     /// UserDefaults/Keychain half so the two halves can't drift.
     func deleteAccount() async -> Bool {
         deleteError = nil
-        let key = profileId
+        // The check below reads the token, so there has to be one: launched offline, a
+        // Google or Apple sign-in read as anonymous and its records were erased.
+        do { try await db.ensureAuth() } catch {
+            deleteError = "Nothing was deleted. Check your connection and try again."
+            return false
+        }
+
+        // Firebase refuses to delete an old sign-in, and only after every record was gone.
+        if await !db.isAnonymous(), await db.secondsSinceSignIn() ?? .infinity > 300 {
+            deleteError = "Nothing was deleted. To confirm it is you, sign out, sign in again, then delete your account."
+            return false
+        }
+
+        // Without the profile's key, the profile and daily log would outlive the account.
+        if profileId == nil { await bootstrap() }
+        guard let key = profileId else {
+            deleteError = "Nothing was deleted. Check your connection and try again."
+            return false
+        }
         let authUid = await db.uid
 
-        // 1. Public + account-keyed records.
-        if let key {
-            try? await db.delete(PlayerIdentity.publicPath(key))
-            try? await db.delete("dailyLog/\(key)")
-            try? await db.delete("emailOwners/\(key)")
+        // Published quizzes are public and carry the name; only this credential can remove them.
+        if let authUid {
+            var shared = Set<String>()
+            for bucket in ["published", "quizzes"] {
+                if let data = try? await db.getJSON("playersPrivate/\(authUid)/\(bucket)"),
+                   let ids = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    shared.formUnion(ids.keys)
+                }
+            }
+            for id in shared { try? await db.delete("quizzes/\(id)") }
         }
+
+        // 1. Public + account-keyed records.
+        try? await db.delete(PlayerIdentity.publicPath(key))
+        try? await db.delete("dailyLog/\(key)")
+        try? await db.delete("emailOwners/\(key)")
         // 2. Records keyed by the AUTH uid (private bucket, push registry, boards).
         if let authUid {
             try? await db.delete(PlayerIdentity.privatePath(authUid))
@@ -399,6 +509,8 @@ final class PlayerIdentityStore {
         UserDefaults.standard.set(false, forKey: "tidbits.identity.signedIn")
         Self.persistEmail(nil)
         friends = []
+        pending = []; savePending()
+        UserDefaults.standard.removeObject(forKey: Self.profileCacheKey)
         UserDefaults.standard.removeObject(forKey: "tidbits.friends")
         UserDefaults.standard.removeObject(forKey: "tidbits.duels")
         DailyLog.clear()
@@ -421,19 +533,18 @@ final class PlayerIdentityStore {
 
     /// Update the public display name.
     func rename(_ name: String) async {
-        guard let uid = profileId, var p = profile else { return }
+        guard let uid = profileId, profile != nil else { return }
         let t = String(name.trimmingCharacters(in: .whitespaces).prefix(24))
         guard !t.isEmpty else { return }
-        p.name = t
-        do { try await db.put(PlayerIdentity.publicPath(uid), p); profile = p }
+        do { try await db.patch(PlayerIdentity.publicPath(uid), ["name": t]); profile?.name = t }
         catch { print("[Identity] rename failed: \(error)") }
     }
 
     /// L4 cosmetics: re-roll the avatar seed → a new deterministic color. Persists + syncs like rename.
     func rerollAvatar() async {
-        guard let uid = profileId, var p = profile else { return }
-        p.avatarSeed = String(UUID().uuidString.prefix(8)).lowercased()
-        do { try await db.put(PlayerIdentity.publicPath(uid), p); profile = p }
+        guard let uid = profileId, profile != nil else { return }
+        let seed = String(UUID().uuidString.prefix(8)).lowercased()
+        do { try await db.patch(PlayerIdentity.publicPath(uid), ["avatarSeed": seed]); profile?.avatarSeed = seed }
         catch { print("[Identity] avatar reroll failed: \(error)") }
     }
 

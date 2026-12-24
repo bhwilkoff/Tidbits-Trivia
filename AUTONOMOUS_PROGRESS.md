@@ -90,3 +90,22 @@ on the Duo, iPad or iPhone. Two columns and the side strip behave as designed.
 NOT tested (cannot be set remotely): closed outer display, portrait, partly folded,
 tabletop, folding mid-game, the fold-aligned column split. See memory
 duo-device-testing for the options.
+
+## 1.10.1 (170) readiness loop (started 2026-12-24; stops at the owner's "ship")
+
+- [x] Release tool reuses the iOS draft that holds the Game Center items
+      (read in `asc_release.py submit()`); draft still has 11 items
+- [x] Server side current: database rules match the repository; Worker deployed
+      2026-12-23 9:04 PM
+- [x] Main green: Apple, Android, web, secrets (cf7665bc); Windows on its PR
+- [x] Release notes drafted: `docs/release-notes/1.10.1.md`
+- [ ] Another session's pull requests #41, #42, #44-#47 merged or left out
+      (theirs to merge; do not push to them)
+- [ ] Challenge "Play" starts a Classic round (Xcode Game Progress Manager, iPad)
+- [ ] Owner: challenge, activity, and weekly board in 1.10.1 or later (ask after
+      the test); if in, move the weekly reset to Monday and add them with
+      `tools/gc_submit.py`
+- [ ] Main on real devices after those merges: iPad, iPhone 12, Apple TV, Mac,
+      Pixel, Android TV, Windows box, web
+- [ ] Apple TV and Mac versions have Game Center switched on (check once the
+      1.10.1 versions exist)

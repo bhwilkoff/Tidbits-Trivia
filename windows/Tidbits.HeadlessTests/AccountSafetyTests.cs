@@ -107,4 +107,34 @@ public class AccountSafetyTests
         Assert.False(await account.DeleteAccount());
         Assert.Empty(server.Writes);
     }
+
+    [Fact]
+    public async Task Deleting_before_the_profile_was_read_still_deletes_the_profile()
+    {
+        var server = new FakeFirebase();
+        var (db, tokens) = Client(server);
+        var account = new AccountIdentity(db, tokens);   // launched offline: no Bootstrap
+
+        Assert.True(await account.DeleteAccount());
+        Assert.Contains("DELETE players/u1", server.Writes);
+        Assert.Contains("DELETE dailyLog/u1", server.Writes);
+    }
+
+    [Fact]
+    public async Task Every_season_with_a_standing_is_searched()
+    {
+        var http = new HttpClient(new IndexOnly());
+        var index = await LeaderboardApi.IndexAsync(http, "https://example.test");
+        Assert.Equal(new[] { "2026-S3", "2026-S4" }, index.Keys.Order());
+        Assert.Equal(new[] { "the-pub" }, index["2026-S3"]);
+    }
+
+    private sealed class IndexOnly : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct) =>
+            Task.FromResult(req.RequestUri!.AbsolutePath == "/index.json"
+                ? new HttpResponseMessage(HttpStatusCode.OK)
+                    { Content = new StringContent("""{"2026-S3":["the-pub"],"2026-S4":["the-pub","the-inn"]}""") }
+                : new HttpResponseMessage(HttpStatusCode.NotFound));
+    }
 }

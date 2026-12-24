@@ -38,5 +38,8 @@ public class QuickMatchViewTest
         win.Show();
         Dispatcher.UIThread.RunJobs();
         win.CaptureRenderedFrame()!.Save(Path.Combine(dir, "quickmatch-searching.png"));
+        // Left open, the endless progress bar keeps animating and starves later tests.
+        win.Close();
+        Dispatcher.UIThread.RunJobs();
     }
 }

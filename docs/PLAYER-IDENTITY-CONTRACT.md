@@ -100,7 +100,8 @@ compute the **same key → same records**, on every device. Anonymous users stay
 - **Security/privacy:** the key is a one-way hash (email never exposed). `emailOwners/{key}`
   (not publicly readable) holds the owner email; the `players/{key}` write rule requires it
   to equal `auth.token.email` with `auth.token.email_verified`. Two logins with the same
-  verified email = provably one person. $0 (rules only, no backend).
+  verified email = provably one person. The rules cannot hash, so the `tidbits-auth` Worker
+  settles the claim: `POST /identity/claim` with the Firebase ID token (Decision 072). $0.
 - **`accountKey`** is byte-identical in Swift (`CryptoKit`), Kotlin (`MessageDigest`), JS
   (`crypto.subtle`): `sha256hex(email.trim().lowercased())`.
 - **Apple "Hide My Email" caveat:** Apple then supplies a per-app relay address, which won't

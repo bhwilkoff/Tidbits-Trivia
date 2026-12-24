@@ -137,11 +137,11 @@ saving. A quiz you never share never leaves your account bucket.
 ### Rules
 
 ```jsonc
-"quizzes": {
+"quizzes": {                                              // full text: database.rules.json
   "$id": {
     ".read": true,                                        // a share link must open for anyone
-    ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid)",
-    ".validate": "newData.hasChildren(['v','id','t','by','at','qs'])"
+    ".write": "… only under your own uid: `by` is the signed-in player, before and after",
+    ".validate": "… the id matches its path, texts are capped, at most 200 questions"
   }
 }
 ```

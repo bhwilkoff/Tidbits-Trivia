@@ -95,3 +95,49 @@ test("a duel invite can be sent as yourself, and only its recipient removes it",
   assert.equal(await call('DELETE', path, token('mallory')), false);
   assert.equal(await call('DELETE', path, token('bob')), true);
 });
+
+test('a stranger cannot take over an online match room, and an abandoned one can be reused', async () => {
+  const meta = (tok, body) => call('PUT', 'rooms/ABCD/meta', tok, body);
+  const ann = token('ann'), bob = token('bob');
+  assert.equal(await meta(bob, { host: 'ann', createdAt: Date.now(), state: 'lobby' }), false);
+  assert.equal(await meta(ann, { host: 'ann', createdAt: Date.now(), state: 'lobby' }), true);
+  assert.equal(await call('PATCH', 'rooms/ABCD/meta', ann, { state: 'playing', questions: '[]' }), true);
+  assert.equal(await call('PUT', 'rooms/ABCD/players/bob', bob, { name: 'Bob', score: 0 }), true);
+  assert.equal(await meta(bob, { host: 'bob', createdAt: Date.now(), state: 'lobby' }), false);
+  assert.equal(await call('PATCH', 'rooms/ABCD/meta', bob, { state: 'finished' }), false);
+  await call('PUT', 'rooms/ABCD/meta/createdAt', 'owner', Date.now() - 2 * 86400000);
+  assert.equal(await meta(bob, { host: 'bob', createdAt: Date.now(), state: 'lobby' }), true);
+});
+
+const quiz = (id, by, patch) => ({
+  v: 1, id, t: 'Jazz Legends', tp: 'Jazz', by, bn: 'Ann', at: 1, m: 'mix',
+  qs: ['src:desc:Q1339', { i: 'src:describe:Ornette_Coleman', s: 'picture' },
+    ['live:1', 'Prompt?', ['a', 'b', 'c', 'd'], 2, 'music', 3, 'Because.', 'Jazz', 'https://en.wikipedia.org/wiki/Jazz']],
+  ...patch,
+});
+
+test('a quiz is shared under your own name, once, and at a sane size', async () => {
+  const ann = token('ann'), bob = token('bob');
+  const put = (tok, id, body) => call('PUT', `quizzes/${id}`, tok, body);
+  assert.equal(await put(ann, 'k7m3qp9x2r', quiz('k7m3qp9x2r', 'ann')), true);
+  assert.equal(await put(bob, 'k7m3qp9x2r', quiz('k7m3qp9x2r', 'bob')), false);
+  assert.equal(await put(bob, 'k7m3qp9x2s', quiz('k7m3qp9x2s', 'ann')), false);
+  assert.equal(await put(ann, 'k7m3qp9x2t', quiz('other', 'ann')), false);
+  const refused = [
+    { t: 'x'.repeat(501) }, { extra: { deep: 'x' } }, { qs: ['x'.repeat(301)] },
+    { qs: Array(201).fill('src:desc:Q1') }, { qs: [['id', 'x'.repeat(4001)]] },
+    { qs: [['id', 'p', ['x'.repeat(1001)]]] }, { qs: [['id', 'p', [['deep']]]] },
+  ];
+  for (const patch of refused) {
+    assert.equal(await put(ann, 'k7m3qp9x2u', quiz('k7m3qp9x2u', 'ann', patch)), false, JSON.stringify(patch).slice(0, 40));
+  }
+  assert.equal(await call('DELETE', 'quizzes/k7m3qp9x2r', bob), false);
+  assert.equal(await call('DELETE', 'quizzes/k7m3qp9x2r', ann), true);
+});
+
+test('a phone remote command is small and complete', async () => {
+  const send = (body) => call('PUT', 'live/ABCD/control', token('ann'), body);
+  assert.equal(await send({ id: 1, verb: 'next', pin: '123456' }), true);
+  assert.equal(await send({ id: 1, verb: 'next' }), false);
+  assert.equal(await send({ id: 1, verb: 'x'.repeat(17), pin: '123456' }), false);
+});

@@ -10,6 +10,7 @@
 //   FIREBASE_DB_URL           https://<project>-default-rtdb.firebaseio.com
 
 import { applyDecision } from './entitlements.js';
+import { falseOwners } from './identity.js';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email';
@@ -73,4 +74,35 @@ export async function writeEntitlement(env, key, decision) {
   });
   if (!putResp.ok) throw new Error(`rtdb write ${putResp.status}`);
   return merged;
+}
+
+const SWEEP_MAX = 15;   // two requests each, inside the free plan's 50 per run
+
+const ownersBase = (env) => `${env.FIREBASE_DB_URL.replace(/\/$/, '')}/emailOwners`;
+
+/** Record the proven owner of an email key, replacing whatever was there. */
+export async function writeEmailOwner(env, key, email) {
+  const token = await accessToken(env);
+  const resp = await fetch(`${ownersBase(env)}/${key}.json?access_token=${token}`, {
+    method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(email),
+  });
+  if (!resp.ok) throw new Error(`rtdb write ${resp.status}`);
+}
+
+/** Remove owners that do not match their key. Returns how many were found and removed. */
+export async function sweepEmailOwners(env) {
+  const token = await accessToken(env);
+  const all = await fetch(`${ownersBase(env)}.json?access_token=${token}`);
+  if (!all.ok) throw new Error(`rtdb read ${all.status}`);
+  const wrong = await falseOwners(await all.json());
+  let removed = 0;
+  for (const key of wrong.slice(0, SWEEP_MAX)) {
+    const url = `${ownersBase(env)}/${encodeURIComponent(key)}.json?access_token=${token}`;
+    const cur = await fetch(url, { headers: { 'X-Firebase-ETag': 'true' } });
+    if (!cur.ok || !(await falseOwners({ [key]: await cur.json() })).length) continue;
+    // if-match: the real owner may have claimed it since the read.
+    const del = await fetch(url, { method: 'DELETE', headers: { 'if-match': cur.headers.get('ETag') } });
+    if (del.ok) removed += 1;
+  }
+  return { found: wrong.length, removed };
 }

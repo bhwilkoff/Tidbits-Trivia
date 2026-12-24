@@ -12,7 +12,7 @@
       "$roomId": {
         ".read": "auth != null",
         "meta": {
-          ".write": "auth != null && $roomId.length >= 4 && $roomId.length <= 8",
+          ".write": "auth != null && $roomId.length >= 4 && $roomId.length <= 8 && newData.child('host').val() === auth.uid && (!data.exists() || data.child('host').val() === auth.uid || data.child('createdAt').val() < now - 86400000)",
           ".validate": "newData.hasChildren(['host','createdAt'])"
         },
         "players": {
@@ -23,7 +23,7 @@
         },
         "msgs": {
           "$msgId": {
-            ".write": "auth != null && newData.child('from').val() == auth.uid",
+            ".write": "auth != null && newData.child('from').val() == auth.uid && (!data.exists() || data.child('from').val() == auth.uid)",
             ".validate": "newData.hasChildren(['from','ts'])"
           }
         }
@@ -71,6 +71,7 @@
         },
         "control": {
           ".write": "auth != null",
+          ".validate": "newData.hasChildren(['id','verb','pin']) && newData.child('id').isNumber() && newData.child('verb').isString() && newData.child('verb').val().length <= 16 && newData.child('pin').isString() && newData.child('pin').val().length <= 6",
           ".read": "auth != null && root.child('live').child($code).child('meta/host').val() === auth.uid",
           "id": {
             ".read": "auth != null"
@@ -157,8 +158,22 @@
     "quizzes": {
       "$id": {
         ".read": true,
-        ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid)",
-        ".validate": "newData.hasChildren(['v','id','t','by','at','qs'])"
+        ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || newData.child('by').val() === auth.uid)",
+        ".validate": "$id.length <= 32 && newData.child('id').val() === $id && newData.hasChildren(['v','id','t','by','at','qs'])",
+        "qs": {
+          "$i": {
+            ".validate": "$i.matches(/^1?[0-9]?[0-9]$/) && (newData.hasChildren() || (newData.isString() && newData.val().length <= 300))",
+            "$f": {
+              ".validate": "$f.length <= 4 && (newData.hasChildren() || newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 4000))",
+              "$o": {
+                ".validate": "$o.matches(/^[0-9]$/) && newData.isString() && newData.val().length <= 1000"
+              }
+            }
+          }
+        },
+        "$field": {
+          ".validate": "$field.length <= 32 && (newData.isNumber() || newData.isBoolean() || (newData.isString() && newData.val().length <= 500))"
+        }
       }
     },
     "duelInbox": {

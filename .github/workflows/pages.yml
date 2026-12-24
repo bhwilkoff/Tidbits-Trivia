@@ -37,6 +37,7 @@ on:
       - 'branding/**'
       - 'data/**'
       - 'press/**'
+      - 'tools/build_share_pages.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -107,6 +108,10 @@ jobs:
             exit 1
           fi
           echo "Staged $(du -sh _site | cut -f1) across $(find _site -type f | wc -l | tr -d ' ') files"
+      # A real page at every shared /item/<id> (preview bots run no script), and the
+      # sitemap that lists them. Built here: 140,000 pages do not belong in git.
+      - name: Share pages and sitemap
+        run: python3 tools/build_share_pages.py _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

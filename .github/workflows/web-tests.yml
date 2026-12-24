@@ -8,8 +8,12 @@ on:
       - 'sw.js'
       - 'css/**'
       - 'js/**'
+      - 'assets/**'
+      - 'sitemap.xml'
       - 'tools/test_sw_shell.py'
       - 'tools/test_web_a11y.py'
+      - 'tools/build_share_pages.py'
+      - 'tools/test_share_pages.py'
       - '.github/workflows/web-tests.yml'
   push:
     branches: [main]
@@ -18,8 +22,12 @@ on:
       - 'sw.js'
       - 'css/**'
       - 'js/**'
+      - 'assets/**'
+      - 'sitemap.xml'
       - 'tools/test_sw_shell.py'
       - 'tools/test_web_a11y.py'
+      - 'tools/build_share_pages.py'
+      - 'tools/test_share_pages.py'
       - '.github/workflows/web-tests.yml'
 
 permissions:
@@ -33,6 +41,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Every imported module is in the offline shell
         run: python3 tools/test_sw_shell.py
+      - name: Every shared item link has a page with a card
+        run: python3 tools/test_share_pages.py
       - name: Keyboard, announcements, and offline start in Chromium
         run: |
           pip install --quiet playwright

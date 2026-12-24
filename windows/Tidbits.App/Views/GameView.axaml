@@ -4,6 +4,7 @@
              xmlns:models="using:Tidbits.Core.Models"
              xmlns:conv="using:Tidbits.App.Converters"
              xmlns:c="using:Tidbits.App.Controls"
+             xmlns:v="using:Tidbits.App.Views"
              x:Class="Tidbits.App.Views.GameView"
              x:DataType="vm:GameViewModel">
     <Grid RowDefinitions="Auto,*">
@@ -208,6 +209,7 @@
                     </StackPanel>
                     <!-- Actions (§3.4: the primary is a single accent button) -->
                     <StackPanel Spacing="10">
+                        <v:DailyBoardButton IsVisible="{Binding IsTodaysDaily}"/>
                         <Button x:Name="ShareButton" Content="Share Score" Click="OnShare"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Padding="0,13" FontWeight="Bold"/>

@@ -123,13 +123,16 @@ public sealed class QuickMatchClient
     private void Begin() { Watch(); Joined = true; Changed?.Invoke(); }
 
     /// Leader publishes the shared set + flips the room to playing.
-    public Task PublishQuestions(IReadOnlyList<Question> questions) =>
-        _db.Patch($"rooms/{RoomId}/meta", new QuickRoomMeta
+    public async Task PublishQuestions(IReadOnlyList<Question> questions)
+    {
+        await Unadvertise();   // a friend who joined by code never claimed the queue entry
+        await _db.Patch($"rooms/{RoomId}/meta", new QuickRoomMeta
         {
             Host = Uid, CreatedAt = Meta?.CreatedAt ?? NowMs(),
             State = QuickMatch.State_Playing, StartedAt = NowMs(),
             Questions = QuickMatch.SerializeQuestions(questions),
         });
+    }
 
     /// Both players read the same set from meta.
     public List<Question> Questions() => QuickMatch.ParseQuestions(Meta?.Questions);

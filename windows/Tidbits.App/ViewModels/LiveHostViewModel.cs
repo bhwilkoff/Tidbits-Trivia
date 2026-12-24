@@ -111,6 +111,9 @@ public sealed class LiveHostViewModel : ObservableObject
     public bool IsLobby => Host.CurrentStage == LiveNightHost.Stage.Lobby;
     public bool IsPlaying => Host.CurrentStage == LiveNightHost.Stage.Playing;
     public bool IsEnded => Host.CurrentStage == LiveNightHost.Stage.Ended;
+    /// Closing ends the night for everyone, so ask once a team has joined or a question is up.
+    public bool ClosingNeedsConfirm => !IsEnded
+        && (Host.CurrentStage == LiveNightHost.Stage.Playing || Host.Net.JoinedTeams().Count > 0);
     public bool IsReveal => Host.Revealed;
     public bool IsWagerRound => Host.IsWagerRound;
     /// A3.9: why the standings are up at the top of a wager round.

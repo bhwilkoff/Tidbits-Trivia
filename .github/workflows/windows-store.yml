@@ -27,6 +27,10 @@ on:
         type: boolean
         required: false
         default: false
+      release_notes:
+        description: "What's new (main submission only; blank keeps the previous text)"
+        required: false
+        default: ''
       flight:
         description: 'Package flight ID for beta rings (blank = the main submission)'
         required: false
@@ -159,11 +163,14 @@ jobs:
         if: ${{ inputs.submit }}
         shell: pwsh
         working-directory: windows
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
         run: |
           $args = @('publish', "$PWD/TidbitsTrivia.msix", '-id', '${{ vars.MSSTORE_PRODUCT_ID }}')
           # -nc leaves the submission as a DRAFT. Default to draft: an accidental
           # publish goes to real users and cannot be un-shipped.
-          if ('${{ inputs.commit }}' -ne 'true') { $args += '-nc' }
+          # With release notes, leave the draft for the next step to finish and commit.
+          if ('${{ inputs.commit }}' -ne 'true' -or ($env:RELEASE_NOTES -and '${{ inputs.flight }}' -eq '')) { $args += '-nc' }
           if ('${{ inputs.flight }}' -ne '') { $args += @('-f', '${{ inputs.flight }}') }
 
           $out = msstore @args 2>&1 | Tee-Object -Variable captured | Out-String
@@ -182,6 +189,16 @@ jobs:
             throw "Cannot replace a submission that is in certification - cancel it in Partner Center first."
           }
           if ($LASTEXITCODE -ne 0) { throw "msstore publish failed (exit $LASTEXITCODE)." }
+
+      - name: Set What's new and commit
+        if: ${{ inputs.submit && inputs.commit && inputs.release_notes != '' && inputs.flight == '' }}
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          TENANT: ${{ secrets.MSSTORE_TENANT_ID }}
+          CLIENT: ${{ secrets.MSSTORE_CLIENT_ID }}
+          SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+          PRODUCT: ${{ vars.MSSTORE_PRODUCT_ID }}
+        run: python tools/store_release_notes.py
 
       # A green run that shipped nothing is the failure mode this workflow actually had.
       # Between 2026-07-20 and 2026-08-03 four runs succeeded, each one DELETING the previous

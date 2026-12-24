@@ -173,6 +173,8 @@ struct HomeView_macOS: View {
 
     /// The Daily card — prominent (the daily-return habit). Done → opens the
     /// Previous Tidbits archive; not done → starts today's set (R-DAILY-1).
+    @AppStorage(DailyRun.key) private var dailyRuns = Data()
+
     private var dailyCard: some View {
         let score = DailyLog.todayScore
         return Button {
@@ -188,6 +190,8 @@ struct HomeView_macOS: View {
                         Text("Done for today — you scored \(score). New set tomorrow.")
                             .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.ink.opacity(0.75)).multilineTextAlignment(.leading)
                         Text("Play previous days").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.ink).underline()
+                    } else if let resume = DailyRun.continueLabel(dailyRuns, day: QuestionProvider.dayKey()) {
+                        Text(resume).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.ink)
                     } else {
                         Text("7 questions. Everyone gets the same set. Keep your streak.")
                             .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.ink.opacity(0.75)).multilineTextAlignment(.leading)

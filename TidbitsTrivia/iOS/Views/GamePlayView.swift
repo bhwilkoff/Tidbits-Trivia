@@ -41,6 +41,8 @@ struct GamePlayView: View {
     private var columnCap: CGFloat { twoColumns ? ReadableWidth.twoColumns : ReadableWidth.column }
     private var hPad: CGFloat { hSize == .regular ? 24 : Tidbits.Metric.pad }
 
+    @State private var confirmQuit = false
+
     var body: some View {
         VStack(spacing: 0) {
             if let live { NightRoomStrip(live: live).readableColumn(columnCap) }
@@ -188,6 +190,7 @@ struct GamePlayView: View {
                 }
             }
         }
+        .quitRoundAlert(isPresented: $confirmQuit, game: game, onQuit: onQuit)
     }
 
     // MARK: HUD
@@ -195,7 +198,7 @@ struct GamePlayView: View {
     private var hud: some View {
         VStack(spacing: 10) {
             HStack {
-                Button(action: onQuit) {
+                Button(action: { if game.quitNeedsConfirm { confirmQuit = true } else { onQuit() } }) {
                     Image(systemName: "xmark")
                         .scaledFont(16, weight: .black)
                         .foregroundStyle(Tidbits.Palette.ink)

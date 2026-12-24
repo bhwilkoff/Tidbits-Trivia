@@ -107,6 +107,7 @@ final class LivePlayerClient {
     private func send(_ ans: LiveRoom.Answer) async {
         guard let pub, pub.phase == LiveRoom.Phase.question, submittedQid != pub.qid, let uid else { return }
         submittedQid = pub.qid
+        errorText = nil
         var ans = ans
         if pub.wager == true { ans.wager = max(0, min(wager, score)) }   // Wave A: attach the stake
         if blurred { ans.blurred = true }   // Wave C: flag if they left the app during this question

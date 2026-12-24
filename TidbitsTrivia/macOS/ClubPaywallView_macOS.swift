@@ -16,13 +16,7 @@ struct ClubPaywallView_macOS: View {
     @State private var busy: String? = nil        // productID mid-purchase
     @State private var message: String? = nil
 
-    // The pitch (§4a "The pitch, in one sentence") — play + keep. Kept verbatim from iOS.
-    private let pillars: [(String, String, String)] = [
-        ("trophy.fill",        "Ranked Seasons",  "A calendar-driven climb — and it counts your live pub nights too."),
-        ("map.fill",           "Knowledge Atlas", "A map of what you actually know, by domain, over time."),
-        ("books.vertical.fill","Story Archive",   "Every fact you've learned, kept forever and searchable."),
-        ("figure.run",         "Expeditions",     "Multi-week campaigns that turn a session game into a pursuit."),
-    ]
+    private let pillars = ClubFeature.allCases
 
     var body: some View {
         VStack(spacing: 0) {
@@ -69,7 +63,7 @@ struct ClubPaywallView_macOS: View {
         VStack(spacing: 8) {
             Image(systemName: "star.circle.fill").font(.system(size: 52)).foregroundStyle(Tidbits.Palette.blue)
             Text("Get better, not just play more").font(Tidbits.TypeRamp.l1).multilineTextAlignment(.center).foregroundStyle(Tidbits.Palette.ink)
-            Text("Ranked seasons, a map of everything you know, and a library of every fact you've learned.")
+            Text("A map of everything you know, a library of every fact you've learned, and new ways to test yourself.")
                 .font(Tidbits.TypeRamp.l4).multilineTextAlignment(.center).foregroundStyle(Tidbits.Palette.inkSoft)
             Text("The whole game stays free. Club is the layer on top.")
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
@@ -88,12 +82,12 @@ struct ClubPaywallView_macOS: View {
 
     private var pillarList: some View {
         VStack(alignment: .leading, spacing: 14) {
-            ForEach(pillars, id: \.1) { icon, title, blurb in
+            ForEach(pillars) { pillar in
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: icon).font(.system(size: 20)).foregroundStyle(Tidbits.Palette.blue).frame(width: 26)
+                    Image(systemName: pillar.symbol).font(.system(size: 20)).foregroundStyle(Tidbits.Palette.blue).frame(width: 26)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
-                        Text(blurb).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
+                        Text(pillar.title).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
+                        Text(pillar.blurb).font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                     }
                 }
             }

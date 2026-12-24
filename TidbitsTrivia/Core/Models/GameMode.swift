@@ -213,3 +213,43 @@ enum GameMode: String, CaseIterable, Identifiable, Sendable, Codable {
         }
     }
 }
+
+/// Every Club feature, once. Each paywall and member page is built from this list.
+nonisolated enum ClubFeature: String, CaseIterable, Identifiable {
+    case linkWall, weakSpot, marathon, expeditions, storyArchive, atlas
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .linkWall: "Link Wall"
+        case .weakSpot: "Weak-Spot Arena"
+        case .marathon: "Marathon"
+        case .expeditions: "Expeditions"
+        case .storyArchive: "Story Archive"
+        case .atlas: "Knowledge Atlas"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .linkWall: "square.grid.3x3.fill"
+        case .weakSpot: "target"
+        case .marathon: "figure.run"
+        case .expeditions: "map.fill"
+        case .storyArchive: "books.vertical.fill"
+        case .atlas: "chart.xyaxis.line"
+        }
+    }
+
+    var blurb: String {
+        switch self {
+        case .linkWall: "Today's board — 16 facts, 4 hidden groups."
+        case .weakSpot: "A round built entirely from the questions you've missed."
+        case .marathon: "200 questions, graded by domain. Stop and resume anytime."
+        case .expeditions: "Multi-week campaigns through one domain."
+        case .storyArchive: "Every fact you've learned, kept forever and searchable."
+        case .atlas: "What you actually know, by domain, over time."
+        }
+    }
+}

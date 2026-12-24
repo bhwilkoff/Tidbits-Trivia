@@ -58,7 +58,7 @@ struct LinkWallView: View {
                     ContentUnavailableView {
                         Label("Link Wall isn't ready", systemImage: "square.grid.3x3.fill")
                     } description: {
-                        Text("Couldn't build today's board from the corpus. Try again tomorrow.")
+                        Text("Couldn't build today's board. Try again tomorrow.")
                     }
                 }
             }

@@ -96,7 +96,8 @@ public class LiveHostControlsTest
         Assert.False(vm.HasRevealStory);
     }
 
-    [Fact]
+    // Reads theme brushes, which belong to the UI thread once any headless test has made them.
+    [Avalonia.Headless.XUnit.AvaloniaFact]
     public void Venue_branding_flows_to_the_view_model()
     {
         var host = NewHost();

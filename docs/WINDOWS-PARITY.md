@@ -434,3 +434,7 @@ filling in: game loop now ends in a full results recap + spoiler-free share
 (2.10/2.11). Next Slice 2 gaps: per-mode answer surfaces (2.8), image pipeline
 (2.9), records drill-ins/badges (2.14/2.15), Trivia Night solo (2.20), daily
 lock + archive (2.23).
+
+## Design audit, 2026-12-24
+
+Ending a hosted night now asks first ("End the night?"), matching the other platforms. The wording and lobby changes made elsewhere in this audit are not yet on Windows.

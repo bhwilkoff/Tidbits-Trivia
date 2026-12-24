@@ -25,7 +25,7 @@ All six shipping platforms plus the web are now driven from this bench.
 
 | Device | Runner (scenarios) | Address | Notes |
 |---|---|---|---|
-| Apple TV 4K "Ben Bedroom" | `tools/atv_run.py` (15) | `C3FBA9DE-4A60-555B-A65F-80D6809A275B` | wake over pyatv Companion |
+| Apple TV 4K "Ben Bedroom" | `tools/atv_run.py` (15) | `00008110-001979813499801E` | wake over pyatv Companion |
 | iPad Pro 12.9 (5th gen) | `tools/ios_run.py --device ipad` (6) | `00008103-0019388E3CF1001E` | no remote wake |
 | iPhone 12 | `tools/ios_run.py --device iphone` (6) | `00008101-000339320188801E` | no remote wake |
 | Pixel 8a | `tools/adb_run.py --device pixel` (6) | adb `adb-3B211JEKB14516-4M5scf._adb-tls-connect._tcp` | **debug build required** |
@@ -36,7 +36,7 @@ All six shipping platforms plus the web are now driven from this bench.
 | Web | `tools/web_run.py` (14 routes) | `https://tidbitstrivia.com` | 375px **and** 1440px |
 
 **The Apple TV has two identifiers and they are not interchangeable.**
-`devicectl` wants the UDID `C3FBA9DE-…`; pyatv's Companion wants
+`devicectl` wants the UDID `00008110-001979813499801E`; pyatv's Companion wants
 `783F0C4E-201E-48FF-8C0D-D45595F4433E`. Using one where the other belongs looks
 exactly like an unreachable device.
 

@@ -75,7 +75,7 @@ async function holdQueue(db, queueRef, roomId) {
   const gone = db.onDisconnect(queueRef);
   await gone.remove();
   const beat = setInterval(() => {
-    db.runTransaction(queueRef, (cur) => (cur && cur.roomId === roomId ? { ...cur, ts: Date.now() } : cur)).catch(() => {});
+    db.runTransaction(queueRef, (cur) => (cur && cur.roomId === roomId ? { ...cur, ts: { '.sv': 'timestamp' } } : cur)).catch(() => {});
   }, QUEUE_BEAT_MS);
   let stop = () => {};
   const release = async (remove) => {

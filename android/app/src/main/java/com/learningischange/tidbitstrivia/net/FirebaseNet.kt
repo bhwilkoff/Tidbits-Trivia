@@ -339,10 +339,7 @@ object FirebaseNet {
     suspend fun quickMatch(name: String): Match {
         val me = ensureAuth()
         val queueRef = db.getReference("queue/mixed")
-        val offset = runCatching {
-            (db.getReference(".info/serverTimeOffset").get().await().value as? Number)?.toLong()
-        }.getOrNull() ?: 0L
-        val claimed = queueRef.claimOpenRoom(me, System.currentTimeMillis() + offset)
+        val claimed = queueRef.claimOpenRoom(me, System.currentTimeMillis() + serverOffset())
         if (claimed != null) {
             db.getReference("rooms/$claimed/players/$me").setValue(mapOf("name" to name, "score" to 0L)).await()
             return Match(claimed, false)
@@ -355,6 +352,17 @@ object FirebaseNet {
         queueRef.setValue(mapOf("roomId" to roomId, "host" to me, "ts" to ServerValue.TIMESTAMP)).await()
         holdQueue(queueRef, roomId)
         return Match(roomId, true)
+    }
+
+    /** `.info` paths are read with a listener: they live in the SDK, so there is nothing
+     *  on the server for get() to fetch. */
+    private suspend fun serverOffset(): Long {
+        val offset = kotlinx.coroutines.CompletableDeferred<Long>()
+        db.getReference(".info/serverTimeOffset").addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snap: DataSnapshot) { offset.complete((snap.value as? Number)?.toLong() ?: 0L) }
+            override fun onCancelled(e: DatabaseError) { offset.complete(0L) }
+        })
+        return offset.await()
     }
 
     /** Transaction: if an open room (advertised by someone else) is waiting, take

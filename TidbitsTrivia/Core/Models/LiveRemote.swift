@@ -25,6 +25,31 @@ nonisolated struct RemoteCommand: Codable, Equatable, Sendable {
     var pin: String
 }
 
+/// The host's memory of wrong PINs. Five in a row and the remote rests for a minute; the
+/// laptop's own controls are never affected.
+struct RemoteGate {
+    static let tries = 5
+    static let rest: TimeInterval = 60
+    private var wrong = 0
+    private var restingUntil = Date.distantPast
+    private var last: RemoteCommand?
+
+    /// Should the host run this command, given when it arrived?
+    mutating func admits(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> Bool {
+        guard now >= restingUntil else { return false }
+        if !pin.isEmpty, cmd.pin != pin {
+            // A dropped stream reads the same command again; that is not another try.
+            if cmd != last { wrong += 1 }
+            last = cmd
+            if wrong >= Self.tries { restingUntil = now.addingTimeInterval(Self.rest); wrong = 0 }
+            return false
+        }
+        guard LiveRemote.accepted(cmd, pin: pin, lastExecutedID: lastExecutedID) else { return false }
+        wrong = 0
+        return true
+    }
+}
+
 enum LiveRemote {
 
     /// What a host can do while walking the room. Deliberately small: this is a

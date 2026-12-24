@@ -29,9 +29,23 @@ nonisolated struct Question: Identifiable, Hashable, Codable, Sendable {
         return closest?.formattedAnswer ?? ""
     }
 
+    /// The source as something to open. Questions also arrive from other players, so only
+    /// a web page qualifies.
+    var sourceLink: URL? { URL.webPage(sourceURL?.absoluteString) }
+
     /// Stable share text — never leaks the answer when used pre-reveal.
     func shareTeaser() -> String {
         "🧠 Tidbits Trivia\n\(prompt)\n\nThink you know it? Play at tidbits.trivia"
+    }
+}
+
+nonisolated extension URL {
+    /// A link that arrived in someone else's data, or nil unless it is an https page.
+    /// Same rule as `webLink` on web, Android, and Windows.
+    static func webPage(_ link: String?) -> URL? {
+        guard let link, let url = URL(string: link), url.scheme?.lowercased() == "https",
+              url.host()?.isEmpty == false else { return nil }
+        return url
     }
 }
 

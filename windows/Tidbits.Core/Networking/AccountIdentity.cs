@@ -404,7 +404,7 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
         }
 
         var key = PlayerIdentity.AccountKey(email);
-        await db.Put($"emailOwners/{key}", email);
+        await db.ClaimEmailKey(key, email);
         var existing = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(key));
         var merged = existing is null ? local : PlayerIdentity.Merge(local, existing);
 
@@ -428,7 +428,7 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
     {
         var older = await db.Get<PlayerIdentity.Profile>(PlayerIdentity.PublicPath(uid));
         Profile = older is not null ? WithPending(older, key) : Profile ?? PlayerIdentity.Profile.New(SuggestedName());
-        await db.Put($"emailOwners/{key}", email);
+        await db.ClaimEmailKey(key, email);
         await db.Put(PlayerIdentity.PublicPath(key), Profile);
         DropPending(key);
     }

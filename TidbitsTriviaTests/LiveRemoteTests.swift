@@ -73,4 +73,31 @@ struct LiveRemoteTests {
             #expect(p.allSatisfy { $0.isNumber })
         }
     }
+
+    @Test("five wrong PINs rest the remote for a minute, then the right one works")
+    func gate() {
+        var gate = RemoteGate()
+        let start = Date(timeIntervalSince1970: 1_000)
+        for i in 1...RemoteGate.tries {
+            #expect(!gate.admits(cmd(i, "next", "00000\(i)"), pin: "123456", lastExecutedID: 0, now: start))
+        }
+        #expect(!gate.admits(cmd(9, "next"), pin: "123456", lastExecutedID: 0, now: start.addingTimeInterval(59)))
+        #expect(gate.admits(cmd(9, "next"), pin: "123456", lastExecutedID: 0, now: start.addingTimeInterval(61)))
+    }
+
+    @Test("a host who mistypes, or whose stream re-reads one bad command, is not locked out")
+    func gateForgives() {
+        var gate = RemoteGate()
+        for _ in 0..<20 { #expect(!gate.admits(cmd(1, "next", "000000"), pin: "123456", lastExecutedID: 0)) }
+        #expect(gate.admits(cmd(2, "next"), pin: "123456", lastExecutedID: 0))
+    }
+
+    @Test("a source link opens only when it is a web page")
+    func sourceLinks() {
+        #expect(URL.webPage("https://en.wikipedia.org/wiki/Lydia") != nil)
+        for bad in ["javascript:alert(1)", "file:///etc/hosts", "tel:911", "tidbitstrivia://quiz/x", "http://example.com", "https:", "/relative", ""] {
+            #expect(URL.webPage(bad) == nil, "\(bad)")
+        }
+        #expect(URL.webPage(nil) == nil)
+    }
 }

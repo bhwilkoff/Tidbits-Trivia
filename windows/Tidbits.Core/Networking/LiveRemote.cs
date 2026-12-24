@@ -17,6 +17,34 @@ public sealed record RemoteCommand
     [JsonPropertyName("pin")] public string Pin { get; init; } = "";
 }
 
+/// The host's memory of wrong PINs. Five in a row and the remote rests for a minute; the
+/// laptop's own controls are never affected. The C# mirror of Swift `RemoteGate`.
+public sealed class RemoteGate
+{
+    public const int Tries = 5;
+    public static readonly TimeSpan Rest = TimeSpan.FromMinutes(1);
+    private int _wrong;
+    private DateTime _restingUntil = DateTime.MinValue;
+    private RemoteCommand? _last;
+
+    /// Should the host run this command, given when it arrived?
+    public bool Admits(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now)
+    {
+        if (now < _restingUntil) return false;
+        if (!string.IsNullOrEmpty(pin) && cmd.Pin != pin)
+        {
+            // A dropped stream reads the same command again; that is not another try.
+            if (cmd != _last) _wrong++;
+            _last = cmd;
+            if (_wrong >= Tries) { _restingUntil = now + Rest; _wrong = 0; }
+            return false;
+        }
+        if (!LiveRemote.Accepted(cmd, pin, lastExecutedId)) return false;
+        _wrong = 0;
+        return true;
+    }
+}
+
 public static class LiveRemote
 {
     /// What a host can do while walking the room. Deliberately small: this is a

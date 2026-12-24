@@ -256,6 +256,7 @@ public sealed class LiveHostNet
     /// two writers is how a room sees question 4 while the host reads question 5.
     public string RemotePin { get; private set; } = "";
     public int LastRemoteId { get; private set; }
+    private readonly RemoteGate _remoteGate = new();
     /// Raised with a verb the host should run. The net layer does accept/refuse;
     /// the caller owns what the verbs MEAN.
     public event Action<string>? RemoteCommandReceived;
@@ -285,9 +286,9 @@ public sealed class LiveHostNet
                         RemoteCommand? cmd = null;
                         try { cmd = JsonSerializer.Deserialize<RemoteCommand>(ev.DataJson); } catch { }
                         if (cmd is null) continue;
-                        // Every refusal — wrong PIN, unknown verb, already-run id —
-                        // lives in Core and is tested there.
-                        if (!LiveRemote.Accepted(cmd, RemotePin, LastRemoteId)) continue;
+                        // Every refusal (wrong PIN, unknown verb, already-run id, too many
+                        // wrong PINs) lives in Core and is tested there.
+                        if (!_remoteGate.Admits(cmd, RemotePin, LastRemoteId, DateTime.UtcNow)) continue;
                         LastRemoteId = cmd.Id;
                         RemoteCommandReceived?.Invoke(cmd.Verb);
                     }

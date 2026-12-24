@@ -1339,7 +1339,7 @@ struct LiveHostView_macOS: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !q.sourceTitle.isEmpty {   // the host can say where it came from — and open it
-                        if let u = q.sourceURL {
+                        if let u = q.sourceLink {
                             Link(destination: u) { Label("Wikipedia · \(q.sourceTitle)", systemImage: "book.closed").font(.callout) }
                         } else {
                             Label("Wikipedia · \(q.sourceTitle)", systemImage: "book.closed").font(.callout).foregroundStyle(Tidbits.Palette.inkSoft)

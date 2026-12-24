@@ -360,7 +360,7 @@ public sealed class LiveHostViewModel : ObservableObject
     public string? RevealSource => Host.Revealed && Host.Current is { } q && !string.IsNullOrWhiteSpace(q.SourceTitle)
         ? $"From Wikipedia · {q.SourceTitle.Trim()}" : null;
     public bool HasRevealSource => RevealSource is not null;
-    public System.Uri? RevealSourceUrl => Host.Revealed && Host.Current?.SourceUrl is { Length: > 0 } u && System.Uri.TryCreate(u, System.UriKind.Absolute, out var uri) ? uri : null;
+    public System.Uri? RevealSourceUrl => Host.Revealed ? WebLink.Page(Host.Current?.SourceUrl) : null;
 
     public bool CanGoBack => Host.CanGoBack;
     public int? SecondsRemaining => Host.SecondsRemaining;

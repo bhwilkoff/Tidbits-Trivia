@@ -224,4 +224,11 @@ class SavedQuizTest {
         )
         assertEquals("Volcanoes", quiz.title)
     }
+
+    @Test
+    fun `a source link opens only when it is a web page`() {
+        assertEquals("https://en.wikipedia.org/wiki/A_(b)", webLink("https://en.wikipedia.org/wiki/A_(b)"))
+        listOf("javascript:alert(1)", "intent://x#Intent;end", "file:///sdcard/x", "tel:911", "http://example.com", "https:", "/relative", "", null)
+            .forEach { assertEquals(it, null, webLink(it)) }
+    }
 }

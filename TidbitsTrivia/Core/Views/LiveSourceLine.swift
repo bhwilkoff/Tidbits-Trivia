@@ -6,7 +6,7 @@ import SwiftUI
 struct LiveSourceLine: View {
     let source: LiveRoom.Source
     var body: some View {
-        if let u = source.url, let url = URL(string: u) {
+        if let url = URL.webPage(source.url) {
             Link(destination: url) {
                 Label("Learn more on Wikipedia · \(source.title)", systemImage: "book.closed")
                     .font(Tidbits.TypeRamp.l4.weight(.bold)).foregroundStyle(Tidbits.Palette.blueText)

@@ -30,7 +30,7 @@ struct SharedItemView_macOS: View {
                                 .font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        if let url = q.sourceURL {
+                        if let url = q.sourceLink {
                             Button("Read on Wikipedia") { openURL(url) }
                                 .buttonStyle(.link)
                         }

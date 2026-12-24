@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Tidbits.Core.Models;
 using Tidbits.Core.Networking;
 
 namespace Tidbits.App.ViewModels;
@@ -193,6 +194,6 @@ public sealed class LivePlayerViewModel : ObservableObject
     /// The charter: where the fact came from (reveal only).
     public bool HasSource => ShowReveal && !string.IsNullOrWhiteSpace(Client.Pub?.Source?.Title);
     public string SourceLine => Client.Pub?.Source is { } s
-        ? (string.IsNullOrWhiteSpace(s.Url) ? $"From Wikipedia · {s.Title}" : $"Learn more on Wikipedia · {s.Title}") : "";
-    public string? SourceUrl => Client.Pub?.Source?.Url;
+        ? (WebLink.Page(s.Url) is null ? $"From Wikipedia · {s.Title}" : $"Learn more on Wikipedia · {s.Title}") : "";
+    public System.Uri? SourceUrl => WebLink.Page(Client.Pub?.Source?.Url);
 }

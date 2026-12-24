@@ -400,11 +400,12 @@ fun LiveRoomScreen(code: String, team: String, onDone: () -> Unit) {
                         if (revealed && p.source != null && p.source.title.isNotBlank()) {   // the charter: where the fact came from
                             val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
                             val src = p.source
+                            val link = com.learningischange.tidbitstrivia.data.webLink(src.url)
                             Spacer(Modifier.height(8.dp))
-                            Text(if (src.url != null) "Learn more on Wikipedia · ${src.title} ↗" else "From Wikipedia · ${src.title}",
+                            Text(if (link != null) "Learn more on Wikipedia · ${src.title} ↗" else "From Wikipedia · ${src.title}",
                                 fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                                color = if (src.url != null) Pops.blue else soft,
-                                modifier = Modifier.fillMaxWidth().then(if (src.url != null) Modifier.clickable { runCatching { uriHandler.openUri(src.url) } } else Modifier))
+                                color = if (link != null) Pops.blue else soft,
+                                modifier = Modifier.fillMaxWidth().then(if (link != null) Modifier.clickable { runCatching { uriHandler.openUri(link) } } else Modifier))
                         }
                     }
                 }
@@ -650,9 +651,10 @@ fun LiveRecapSection(book: com.learningischange.tidbitstrivia.data.LiveRecapBook
                     Text("Answer: ${e.answer ?: ""}", fontSize = 13.sp, color = soft)
                     if (!e.story.isNullOrBlank()) Text(e.story, fontSize = 13.sp, color = ink.copy(alpha = 0.8f), modifier = Modifier.padding(top = 4.dp))
                     if (!e.sourceTitle.isNullOrBlank()) {
-                        Text(if (e.sourceUrl != null) "Learn more on Wikipedia · ${e.sourceTitle} ↗" else "From Wikipedia · ${e.sourceTitle}",
-                            fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (e.sourceUrl != null) Pops.blue else soft,
-                            modifier = Modifier.padding(top = 4.dp).then(if (e.sourceUrl != null) Modifier.clickable { runCatching { uriHandler.openUri(e.sourceUrl) } } else Modifier))
+                        val link = com.learningischange.tidbitstrivia.data.webLink(e.sourceUrl)
+                        Text(if (link != null) "Learn more on Wikipedia · ${e.sourceTitle} ↗" else "From Wikipedia · ${e.sourceTitle}",
+                            fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (link != null) Pops.blue else soft,
+                            modifier = Modifier.padding(top = 4.dp).then(if (link != null) Modifier.clickable { runCatching { uriHandler.openUri(link) } } else Modifier))
                     }
                 }
             }

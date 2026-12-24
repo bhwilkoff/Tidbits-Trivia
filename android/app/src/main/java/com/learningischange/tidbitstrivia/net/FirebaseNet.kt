@@ -16,8 +16,14 @@ import com.google.firebase.database.ServerValue
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
 import com.google.firebase.database.ValueEventListener
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 /**
@@ -169,10 +175,22 @@ object FirebaseNet {
     }
 
     /** Ownership proof for the email-keyed profile — the players/{key} write rule requires
-     *  emailOwners/{key} to match auth.token.email. */
+     *  emailOwners/{key} to match auth.token.email. The Worker proves the email (Decision
+     *  072); the direct write covers a Worker that cannot be reached. */
     suspend fun setEmailOwner(accountKey: String, email: String) {
+        if (claimThroughWorker()) return
         db.getReference("emailOwners/$accountKey").setValue(email).await()
     }
+
+    private suspend fun claimThroughWorker(): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val token = auth.currentUser?.getIdToken(false)?.await()?.token ?: return@withContext false
+            val request = Request.Builder().url("https://tidbits-auth.benwilkoff.workers.dev/identity/claim")
+                .post(token.toRequestBody()).build()
+            claims.newCall(request).execute().use { it.isSuccessful }
+        } catch (e: java.io.IOException) { false } catch (e: com.google.firebase.FirebaseException) { false }
+    }
+    private val claims by lazy { OkHttpClient.Builder().callTimeout(6, TimeUnit.SECONDS).build() }
 
     /** Synced daily log (dayKey → score) — so "done today" + the archive follow the identity. */
     suspend fun setDailyScore(key: String, day: String, score: Int) {

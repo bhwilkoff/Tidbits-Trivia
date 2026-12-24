@@ -244,7 +244,7 @@ nonisolated enum ClubFeature: String, CaseIterable, Identifiable {
 
     var blurb: String {
         switch self {
-        case .linkWall: "Today's board — 16 facts, 4 hidden groups."
+        case .linkWall: "Today's board: 16 facts, 4 hidden groups."
         case .weakSpot: "A round built entirely from the questions you've missed."
         case .marathon: "200 questions, graded by domain. Stop and resume anytime."
         case .expeditions: "Multi-week campaigns through one domain."

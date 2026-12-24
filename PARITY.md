@@ -460,6 +460,10 @@ Done on iPhone, iPad, Apple TV, and Mac: End the night confirmation, Quit this r
 
 Done on Android and Android TV: End the night confirmation, Quit this round confirmation, Daily resume ("Continue, 3 of 7"), joining an online match by code with a share link and a CPU offer after 30 seconds, a fixed picture frame with Retry and Skip, TV overscan and no focus scale on wide rows, host lobby opening/failed/open states, one Club feature list for the paywall and member page, Marathon "Start over" confirmation, and plain wording. Apple and Windows follow in their own pull requests.
 
+## Accounts, the phone remote, and source links, 2026-12-24
+
+Same on Apple, Android, Windows, and web: a signed-in player claims their email key through the Worker (Decision 072), and a source link opens only when it is an https page. Mac and Windows hosts: five wrong PINs rest the phone remote for a minute; the host's own controls keep working.
+
 ## Maintenance protocol
 
 When you ship a feature:

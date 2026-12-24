@@ -1673,8 +1673,9 @@ internal fun PlayingScreen(game: GameState, match: VsMatch? = null, onlineRoster
                         }
                     if (match != null) { Spacer(Modifier.height(2.dp)); }
                     // Parity with iOS/web: every reveal links back to its source article.
-                    if (q.sourceUrl.isNotEmpty()) {
-                        TextButton(colors = linkButtonColors(), onClick = { uriHandler.openUri(q.sourceUrl) }, contentPadding = PaddingValues(0.dp)) {
+                    val sourceLink = remember(q.sourceUrl) { com.learningischange.tidbitstrivia.data.webLink(q.sourceUrl) }
+                    if (sourceLink != null) {
+                        TextButton(colors = linkButtonColors(), onClick = { uriHandler.openUri(sourceLink) }, contentPadding = PaddingValues(0.dp)) {
                             Icon(Icons.AutoMirrored.Filled.OpenInNew, null, modifier = Modifier.size(16.dp), tint = accentText(Pops.blue))
                             Spacer(Modifier.width(6.dp))
                             Text("Read ${q.sourceTitle} on Wikipedia", color = accentText(Pops.blue), fontSize = 13.sp)

@@ -120,7 +120,7 @@ final class PlayerIdentityStore {
                     let older = try await db.get(PlayerIdentity.publicPath(uid), as: PlayerIdentity.Profile.self)
                     let base = older.map { withPending($0, key) } ?? profile ?? Self.newProfile(name: Self.suggestedName())
                     profile = base
-                    try? await db.put("emailOwners/\(key)", email)
+                    try? await db.claimEmailKey(key, email: email)
                     if (try? await db.put(PlayerIdentity.publicPath(key), base)) != nil { dropPending(key) }
                 }
             } else {                                            // anonymous → key by uid
@@ -278,7 +278,7 @@ final class PlayerIdentityStore {
                 return
             }
             let key = PlayerIdentity.accountKey(forEmail: email)
-            try? await db.put("emailOwners/\(key)", email)
+            try? await db.claimEmailKey(key, email: email)
             // Throws on a failed read, so a merge never treats an unread account as empty.
             let existing = try await db.get(PlayerIdentity.publicPath(key), as: PlayerIdentity.Profile.self)
             var merged = existing.map { PlayerIdentity.merge(local: local, account: $0) } ?? local

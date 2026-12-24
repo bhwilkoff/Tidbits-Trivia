@@ -748,7 +748,7 @@ struct GamePlayView: View {
                 Label("Round \(game.currentRoundNumber) complete · up next: \(next.title)", systemImage: "flag.checkered")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(game.mode.accent)
             }
-            if let url = q.sourceURL {
+            if let url = q.sourceLink {
                 Link(destination: url) {
                     Label("Read \(q.sourceTitle) on Wikipedia", systemImage: "arrow.up.right.square")
                         .font(Tidbits.TypeRamp.l5)

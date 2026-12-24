@@ -449,7 +449,7 @@ struct GameView_macOS: View {
                 Text(q.explanation).font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let url = q.sourceURL {
+            if let url = q.sourceLink {
                 Link("Read \(q.sourceTitle) on Wikipedia ↗", destination: url)
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.blueText)
             }

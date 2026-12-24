@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
 internal data class ClubFeature(val id: String, val icon: ImageVector, val title: String, val blurb: String, val group: String, val tint: Color)
 
 internal val clubFeatures = listOf(
-    ClubFeature("linkwall", Icons.Filled.GridView, "Link Wall", "Today's board — 16 facts, 4 hidden groups.", "Play", Pops.mint),
+    ClubFeature("linkwall", Icons.Filled.GridView, "Link Wall", "Today's board: 16 facts, 4 hidden groups.", "Play", Pops.mint),
     ClubFeature("weakspot", Icons.Filled.TrackChanges, "Weak-Spot Arena", "A round built entirely from the questions you've missed.", "Play", Pops.coral),
     ClubFeature("marathon", Icons.AutoMirrored.Filled.DirectionsRun, "Marathon", "200 questions, graded by domain. Stop and resume anytime.", "Play", Pops.blue),
     ClubFeature("expeditions", Icons.Filled.Map, "Expeditions", "Multi-week campaigns through one domain.", "Play", Pops.grape),

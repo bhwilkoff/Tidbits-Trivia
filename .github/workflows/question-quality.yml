@@ -13,6 +13,7 @@ name: Question quality gate
 # playthroughs all stayed green because each was reading a different one.
 on:
   push:
+    branches: [main]
     paths:
       - 'assets/**'
       - 'TidbitsTrivia/Resources/*.json'

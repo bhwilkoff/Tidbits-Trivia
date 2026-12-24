@@ -60,6 +60,10 @@ class SharePages(unittest.TestCase):
                 self.assertIn(q["answer"][:40], tags["og:description"])
                 self.assertTrue(tags["og:image"].endswith(".png"))
 
+    def test_closest_call_keeps_its_unit(self):
+        q = share.closest(["closest:elevation:X", "How high?", 4477.54, 0, 1, 1, 5, "m", "geography", "", "X", ""])
+        self.assertEqual(q["answer"], "4478 m")
+
 
 if __name__ == "__main__":
     unittest.main()

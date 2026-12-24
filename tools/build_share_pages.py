@@ -15,6 +15,7 @@ and a sitemap would list it for everyone.
 """
 import html
 import json
+import math
 import re
 import shutil
 import sys
@@ -37,13 +38,19 @@ def choice(r):
     return question(r, 4, 6, 7, 8, r[2][r[3]])
 
 
-# One row parser per bundled set, the same columns js/api.js reads. The order is the order
-# the app looks in: Picture ID shares the corpus's `src:` ids, and the corpus wins.
+def closest(r):
+    # As js/store.js answerTextOf says it: rounded as Math.round does, then the unit.
+    n = math.floor(r[2] + 0.5)
+    return question(r, 8, 9, 10, 11, f"{n} {r[7]}" if r[7] else str(n))
+
+
+# One row parser per bundled set, the same columns js/api.js reads. Picture ID reuses many of
+# the corpus's ids for a different question; one URL holds one page, and the corpus wins.
 SETS = [
     ("corpus.json", choice),
     ("picture.json", choice),
     ("thisorthat.json", choice),
-    ("closest.json", lambda r: question(r, 8, 9, 10, 11, str(r[2]))),
+    ("closest.json", closest),
     ("order.json", lambda r: question(r, 4, 5, 6, 7, "")),
     ("match.json", lambda r: question(r, 4, 5, None, None, "")),
     ("typeanswer.json", lambda r: question(r, 4, 5, 6, 7, r[2])),
@@ -68,12 +75,24 @@ def categories():
     return dict(re.findall(r"\{ id: '(\w+)', name: '([^']+)'", source))
 
 
+def header():
+    """js/app.js header('play'), as links into the app."""
+    source = (ROOT / "js/app.js").read_text(encoding="utf-8")
+    tabs = ""
+    for tab in ("play", "create", "records"):
+        icon = re.search(rf"^  {tab}: '(<svg.*</svg>)',$", source, re.M).group(1)
+        current = ' active" aria-current="page' if tab == "play" else ""
+        tabs += f'<a class="tab{current}" href="/#/{tab}">{icon}<span>{tab.title()}</span></a>'
+    return ('<header class="topbar"><div class="brand">TIDBITS</div>'
+            f'<nav class="tabs" aria-label="Main">{tabs}</nav></header>')
+
+
 def item_url(qid):
     # The same escaping as js/app.js itemURL (encodeURIComponent).
     return f"{ORIGIN}/item/{quote(qid, safe=chr(33) + chr(39) + '()*')}"
 
 
-def page(q, category):
+def page(q, category, top):
     e = lambda s: html.escape(str(s), quote=True)
     url = item_url(q["id"])
     title = e(q["prompt"])
@@ -97,12 +116,15 @@ def page(q, category):
         f'<meta property="og:title" content="{title}"><meta property="og:description" content="{description}">'
         f'<meta property="og:image" content="{ORIGIN}/assets/icon.png"><meta name="twitter:card" content="summary">'
         '<link rel="icon" href="/assets/icon.png"><script src="/js/theme.js"></script>'
-        '<link rel="stylesheet" href="/css/styles.css"></head><body><div id="app"><main class="main"><div class="view">'
+        '<link rel="stylesheet" href="/css/styles.css"></head><body><div id="app">'
+        f'{top}<main class="main"><div class="view">'
         '<p class="muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:800;font-size:.75rem">'
         f'{e(category)}</p><h1 class="page-title" style="margin-top:2px">{title}</h1>'
         f'<div class="card pad" style="margin-top:14px">{card}</div>'
         '<a class="btn btn-primary btn-full" style="margin-top:16px;text-align:center;text-decoration:none" '
-        'href="/">Play Tidbits</a></div></main></div></body></html>\n')
+        'href="/">Play Tidbits</a><button class="btn btn-text btn-full" '
+        'onclick="navigator.clipboard.writeText(location.href).then(()=>this.textContent=\'Link copied\')">'
+        'Copy link</button></div></main></div></body></html>\n')
 
 
 def write_sitemaps(site, urls):
@@ -120,7 +142,7 @@ def write_sitemaps(site, urls):
 
 
 def build(assets, site):
-    names = categories()
+    names, top = categories(), header()
     urls, made = [], set()
     for q in questions(assets):
         # An id with a slash is shared as %2F, which the host reads back as a folder.
@@ -131,7 +153,7 @@ def build(assets, site):
         if path.parent not in made:
             path.parent.mkdir(parents=True, exist_ok=True)
             made.add(path.parent)
-        path.write_text(page(q, names.get(q["cat"], "Tidbits")), encoding="utf-8")
+        path.write_text(page(q, names.get(q["cat"], "Tidbits"), top), encoding="utf-8")
         urls.append(item_url(q["id"]))
     if not urls:
         sys.exit("::error::no share pages written")

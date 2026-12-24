@@ -43,6 +43,12 @@ struct AccountSafetyTests {
         #expect(!StoreKitStore.hasLapsed(expires: nil, revoked: nil, now: now))      // lifetime
     }
 
+    /// Chips pass their fill as a plain Color; if the match ever fails, the words go white on yellow.
+    @Test func testEveryPopIsRecognizedByItsFill() {
+        for pop in Pop.allCases { #expect(Pop.on(fill: pop.fill) == pop.on) }
+        #expect(Pop.on(fill: Tidbits.Palette.coral) == Tidbits.Palette.inkFixed)
+    }
+
     @Test func testAPhoneWithASlowClockStillCounts() {
         // The phone says 90 s before the room opened; the server says after.
         #expect(LiveHostNet.isThisSession(ts: 910_000, sv: 1_000_500, localStart: 1_000_000, serverStart: 1_000_000))

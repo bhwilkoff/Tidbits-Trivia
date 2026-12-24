@@ -27,7 +27,7 @@ ADB = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
 APKG = "com.tidbitstrivia.app.debug"
 
 APPLE = {
-    "atv":    "C3FBA9DE-4A60-555B-A65F-80D6809A275B",
+    "atv":    "00008110-001979813499801E",
     "ipad":   "00008103-0019388E3CF1001E",
     "iphone": "00008101-000339320188801E",
 }

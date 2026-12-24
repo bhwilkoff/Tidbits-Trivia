@@ -79,7 +79,7 @@ API_KEY = "AIzaSyCns8iba6zVqkddEUY_gqoc4eVxz-3BGaA"
 DB = "https://tidbits-trivia-f2ddb-default-rtdb.firebaseio.com"
 
 APPLE = {
-    "atv":    "C3FBA9DE-4A60-555B-A65F-80D6809A275B",   # Ben Bedroom
+    "atv":    "00008110-001979813499801E",   # Ben Bedroom
     "ipad":   "00008103-0019388E3CF1001E",
     "iphone": "00008101-000339320188801E",
 }

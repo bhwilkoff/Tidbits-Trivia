@@ -21,7 +21,7 @@ Playbook + findings log: docs/TVOS-TEST-PLAYBOOK.md.
 import argparse, json, re, subprocess, sys, time
 from pathlib import Path
 
-DEVICE = "C3FBA9DE-4A60-555B-A65F-80D6809A275B"   # Ben Bedroom (devicectl UDID)
+DEVICE = "00008110-001979813499801E"   # Ben Bedroom (devicectl UDID)
 BUNDLE = "com.learningischange.tidbitstrivia"
 OCR = "/tmp/tbocr"
 SHOT_EVERY = 4.0   # 4K captures pressure the device's screenshot daemon;

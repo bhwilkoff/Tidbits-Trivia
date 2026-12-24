@@ -9,7 +9,7 @@ import json, random, re, sqlite3, subprocess, sys, time
 from pathlib import Path
 
 N = next((int(a.split("=",1)[1]) for a in sys.argv if a.startswith("--n=")), 6)
-DEVICE = "C3FBA9DE-4A60-555B-A65F-80D6809A275B"
+DEVICE = "00008110-001979813499801E"
 BUNDLE = "com.learningischange.tidbitstrivia"
 DD = "/Applications/Xcode.app/Contents/Developer"
 PYATV = str(Path.home() / ".pyatv-venv/bin/atvremote")

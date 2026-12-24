@@ -411,14 +411,26 @@ final class PlayerIdentityStore {
     /// UserDefaults/Keychain half so the two halves can't drift.
     func deleteAccount() async -> Bool {
         deleteError = nil
-        let key = profileId
-        let authUid = await db.uid
+        // The check below reads the token, so there has to be one: launched offline, a
+        // Google or Apple sign-in read as anonymous and its records were erased.
+        do { try await db.ensureAuth() } catch {
+            deleteError = "Nothing was deleted. Check your connection and try again."
+            return false
+        }
 
         // Firebase refuses to delete an old sign-in, and only after every record was gone.
         if await !db.isAnonymous(), await db.secondsSinceSignIn() ?? .infinity > 300 {
             deleteError = "Nothing was deleted. To confirm it is you, sign out, sign in again, then delete your account."
             return false
         }
+
+        // Without the profile's key, the profile and daily log would outlive the account.
+        if profileId == nil { await bootstrap() }
+        guard let key = profileId else {
+            deleteError = "Nothing was deleted. Check your connection and try again."
+            return false
+        }
+        let authUid = await db.uid
 
         // Published quizzes are public and carry the name; only this credential can remove them.
         if let authUid {
@@ -433,11 +445,9 @@ final class PlayerIdentityStore {
         }
 
         // 1. Public + account-keyed records.
-        if let key {
-            try? await db.delete(PlayerIdentity.publicPath(key))
-            try? await db.delete("dailyLog/\(key)")
-            try? await db.delete("emailOwners/\(key)")
-        }
+        try? await db.delete(PlayerIdentity.publicPath(key))
+        try? await db.delete("dailyLog/\(key)")
+        try? await db.delete("emailOwners/\(key)")
         // 2. Records keyed by the AUTH uid (private bucket, push registry, boards).
         if let authUid {
             try? await db.delete(PlayerIdentity.privatePath(authUid))

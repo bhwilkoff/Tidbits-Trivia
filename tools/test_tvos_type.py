@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""No Apple TV text or symbol under 23 pt (docs/design/tvOS-DESIGN.md 4.1)."""
+"""No Apple TV text or symbol under 23 pt (docs/tvOS-DESIGN.md 4.1)."""
 import pathlib, re, sys
 
 SMALL = re.compile(r"(?:size:|scaledFont\()\s*(\d+)\b")

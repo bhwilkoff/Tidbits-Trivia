@@ -17,18 +17,21 @@ public static class DailyBoardApi
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
     public const string BaseUrl = ShareText.SiteUrl + "/data/dailyboard";
 
-    /// The published board for a day, or null if the cron hasn't published it yet.
-    public static async Task<Board?> ResultsAsync(HttpClient http, string day, string baseUrl = BaseUrl)
+    /// The published board for a day. A null board with Reached true means the cron has
+    /// not published it yet; Reached false means the site could not be read, which must
+    /// not be shown as "you're among the first".
+    public static async Task<(bool Reached, Board? Board)> LoadAsync(HttpClient http, string day, string baseUrl = BaseUrl)
     {
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl}/{day}.json");
             req.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
             var resp = await http.SendAsync(req);
-            if (!resp.IsSuccessStatusCode) return null;
-            return JsonSerializer.Deserialize<Board>(await resp.Content.ReadAsStringAsync(), Json);
+            if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return (true, null);
+            if (!resp.IsSuccessStatusCode) return (false, null);
+            return (true, JsonSerializer.Deserialize<Board>(await resp.Content.ReadAsStringAsync(), Json));
         }
-        catch { return null; }
+        catch { return (false, null); }
     }
 
     /// Your percentile from the published histogram — the share of players you strictly

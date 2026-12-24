@@ -527,5 +527,9 @@ check("installs are summed", _pi["installs28d"], 10)
 check("missing uninstalls are unknown", _pi["uninstalls28d"], None)
 check("and unknown each day", [d["uninstalls"] for d in _pi["daily"]], [None, None])
 
+print("\na setting lost is a failed read, never 'off'")
+check("nothing read before, so off", P.unconfigured("apple_downloads", "x", {}).get("off"), True)
+check("a figure read before is kept", P.unconfigured("apple_downloads", "x", {"health": {"appleDownloads": {"total": 3}}}).get("off"), None)
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

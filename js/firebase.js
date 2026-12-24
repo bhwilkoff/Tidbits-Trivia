@@ -6,6 +6,7 @@
 // its score to a leader-elected coordinator. Anonymous auth gives each device a
 // uid so Security Rules can scope writes; no accounts, no PII.
 import { FIREBASE_CONFIG } from './firebase-config.js';
+import { cleanPlayers, count } from './quiz.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2';
 let _app, _db, _auth, _uid, _fns;
@@ -143,7 +144,9 @@ export const FirebaseNet = {
   async loadDuel(id) {
     const { db } = await ensure();
     const snap = await db.get(db.ref(_db, `duels/${id}`));
-    return snap.exists() ? snap.val() : null;
+    if (!snap.exists()) return null;
+    const duel = snap.val();
+    return { ...duel, players: cleanPlayers(duel.players) };
   },
   async submitDuelPlayer(id, uid, slot) {   // each player writes ONLY their own players/{uid} slot (rules)
     const { db } = await ensure();
@@ -283,7 +286,7 @@ export const FirebaseNet = {
   onRoster(roomId, cb) {
     const { ref, onValue } = _fns.db;
     const r = ref(_db, `rooms/${roomId}/players`);
-    return onValue(r, (snap) => cb(snap.val() || {}));
+    return onValue(r, (snap) => cb(cleanPlayers(snap.val())));
   },
 
   // Room meta (state machine: lobby → playing → finished, + question set).
@@ -327,7 +330,7 @@ export const FirebaseNet = {
   },
   liveOnScore(code, cb) {
     const { ref, onValue } = _fns.db;
-    return onValue(ref(_db, `live/${code}/scores/${_uid}`), (s) => cb(s.val() || 0));
+    return onValue(ref(_db, `live/${code}/scores/${_uid}`), (s) => cb(count(s.val())));
   },
   async liveSubmit(code, qid, answer) {
     const { db } = await ensure();

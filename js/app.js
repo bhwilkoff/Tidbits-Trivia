@@ -4,7 +4,7 @@
 import { Corpus, Pictures, ThisOrThat, ClosestCall, Ordering, Matching, TypeAnswer, OddOneOut, Enumerate, Difficulty, matchesAccepted, Wikipedia, DailyBoard } from './api.js';
 import { allQuizzes, deleteQuiz, saveCreated, resolveForPlay, migrateLegacySavedSets, getQuiz,
          publishQuiz, fetchSharedQuiz, keepSharedQuiz, quizShareURL } from './quizstore.js';
-import { PLAYABLE_MODES, MODE_LABELS, playableMode } from './quiz.js';
+import { PLAYABLE_MODES, MODE_LABELS, playableMode, webLink, cleanClosest } from './quiz.js';
 import { Store, CATEGORIES, catColor, catById, MODES, NIGHT, STAKE_BUDGET, dayKey, APP_STORES, SITE_URL, CLUB, WeakSpotArena, StoryArchive, answerTextOf, Marathon, marathonAccuracy, KnowledgeAtlas, Expeditions, LinkWall, LinkWallLog } from './store.js';
 import { Scoring } from './engine.js';
 import { BOTS, houseBot, botById, VsMatch } from './bots.js';
@@ -1551,8 +1551,8 @@ function fromWire(w) {
   return {
     id: w.id, prompt: w.prompt, options: w.options || [], correctIndex: w.correctIndex || 0,
     categoryID: w.categoryId || 'mixed', difficulty: w.difficulty || 3, explanation: w.explanation || '',
-    sourceTitle: w.sourceTitle || '', sourceURL: w.sourceUrl || '', image: w.imageUrl || null,
-    closest: w.closest || null, ordering: w.ordering || null, matching: w.matching || null,
+    sourceTitle: w.sourceTitle || '', sourceURL: webLink(w.sourceUrl), image: w.imageUrl || null,
+    closest: cleanClosest(w.closest), ordering: w.ordering || null, matching: w.matching || null,
     accepted: w.accepted || null, enumerate: w.enumerate || null, roundIndex: w.roundIndex ?? null,
   };
 }
@@ -1776,7 +1776,7 @@ async function loadLeaderboard() {
            <span style="font-weight:900;min-width:1.75rem;color:var(--color-ink-soft)">${i + 1}</span>
            <span style="flex:1;font-weight:700">${e(f.name)}</span>
            ${f.uid ? `<button data-challenge="${e(f.uid)}" data-cname="${e(f.name)}" style="padding:4px 12px;font-weight:800;border:2px solid var(--color-accent);border-radius:9px;background:transparent;color:var(--color-blue-text);cursor:pointer;font-size:.85em">Duel</button>` : ''}
-           <span style="font-weight:900;font-variant-numeric:tabular-nums">${f.score === null ? '—' : f.score}</span></div>`).join('') + `</div>`;
+           <span style="font-weight:900;font-variant-numeric:tabular-nums">${f.score === null ? '—' : f.score | 0}</span></div>`).join('') + `</div>`;
     }
     html += `<h2 class="section-header">${e(seasonDisplay(season))} · Overall</h2>${table(overall)}`;
     for (const venue of (index[season] || [])) {
@@ -2764,9 +2764,9 @@ function closestFmtVal(v, s) { const n = Math.round(v); if (!s.unit) return Stri
 function closestPanel(s) {
   const live = game.phase === 'playing';
   return `<div class="card closest-card">
-    <div class="closest-val" id="closest-val">${closestFmtVal(game.currentGuess, s)}</div>
+    <div class="closest-val" id="closest-val">${h(closestFmtVal(game.currentGuess, s))}</div>
     <input type="range" id="closest-slider" min="${s.min}" max="${s.max}" step="${s.step}" value="${game.currentGuess}" ${live ? '' : 'disabled'}>
-    <div class="closest-ends muted"><span>${closestFmtVal(s.min, s)}</span><span>${closestFmtVal(s.max, s)}</span></div>
+    <div class="closest-ends muted"><span>${h(closestFmtVal(s.min, s))}</span><span>${h(closestFmtVal(s.max, s))}</span></div>
     ${live ? '<button class="btn btn-full closest-lock" data-lock>Lock In</button>' : ''}
   </div>`;
 }
@@ -2796,7 +2796,7 @@ function revealCard(q) {
   const closeTag = q.closest ? `<span class="stake-earned${game.lastGuessPoints > 0 ? ' hit' : ''}">+${game.lastGuessPoints}</span>` : '';
   const orderTag = q.ordering ? `<span class="stake-earned${game.lastOrderPoints > 0 ? ' hit' : ''}">+${game.lastOrderPoints}</span>` : '';
   const matchTag = q.matching ? `<span class="stake-earned${game.lastMatchPoints > 0 ? ' hit' : ''}">+${game.lastMatchPoints}</span>` : '';
-  const closeLine = q.closest ? `<p class="muted">You said ${closestFmtVal(game.currentGuess, q.closest)} · actual ${closestFmtVal(q.closest.answer, q.closest)} · off by ${Math.abs(Math.round(game.currentGuess - q.closest.answer))}</p>` : '';
+  const closeLine = q.closest ? `<p class="muted">You said ${h(closestFmtVal(game.currentGuess, q.closest))} · actual ${h(closestFmtVal(q.closest.answer, q.closest))} · off by ${Math.abs(Math.round(game.currentGuess - q.closest.answer))}</p>` : '';
   const typeLine = q.accepted ? `<p class="ans">Answer: ${h(q.options[q.correctIndex])}</p>` : '';
   let enumBlock = '';
   if (q.enumerate) {
@@ -2924,7 +2924,7 @@ function renderResults() {
       if (results) {
         const card = document.createElement('div');
         card.className = 'card pad'; card.style.marginTop = '12px';
-        card.innerHTML = `<b>Duel result</b><div class="muted" style="margin:4px 0 8px">${line}</div><a href="#/duels" style="color:var(--color-blue-text);font-weight:700">See all duels ›</a>`;
+        card.innerHTML = `<b>Duel result</b><div class="muted" style="margin:4px 0 8px">${h(line)}</div><a href="#/duels" style="color:var(--color-blue-text);font-weight:700">See all duels ›</a>`;
         const col = results.querySelector('.col') || results; col.insertBefore(card, col.children[1] || null);
       }
     });
@@ -3510,7 +3510,7 @@ async function nhReveal() {
   NH.revealed = true;
   await FirebaseNet.livePublish(NH.code, nhPub());
   const q = NH.questions[NH.index];
-  const base = Object.entries(NH.answers).map(([uid, a]) => ({ uid, pts: a ? nhScore(q, a) : 0, ts: (a && a.ts) || 0 }));
+  const base = Object.entries(NH.answers).map(([uid, a]) => ({ uid, pts: a ? nhScore(q, a) : 0, ts: (a && (a.sv ?? a.ts)) || 0 }));   // server arrival, not the phone's clock
   const bonus = {};
   if (NH.speedBonus) {
     base.filter((e) => e.pts > 0).sort((a, b) => a.ts - b.ts).forEach((e, rank) => { if (rank < 3) bonus[e.uid] = 3 - rank; });

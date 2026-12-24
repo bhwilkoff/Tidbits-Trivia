@@ -184,6 +184,8 @@ def send_web(sub, vapid_key: str, subject: str):
     except Exception as e:
         print(f"  web error: {e}")
         resp = getattr(e, "response", None)
+        if resp is None and not isinstance(e, OSError):
+            return False, None, False   # nothing was sent: a bad VAPID key, not the network
         return outcome(getattr(resp, "status_code", None), "web")
 
 
@@ -220,7 +222,7 @@ def main():
     sent = {"ios": 0, "android": 0, "web": 0}
     waiting, updates = 0, {}
     tried = {p: 0 for p in sent}
-    ours = {p: 0 for p in sent}   # failures that are not a dead token
+    ours = {p: 0 for p in sent}   # our key or payload was refused; a dropped connection is not that
     for uid, platforms in targets.items():
         mine = failures.get(uid) if isinstance(failures.get(uid), dict) else {}
         for platform, send in legs.items():
@@ -232,7 +234,7 @@ def main():
                 continue
             ok, reason, permanent = send(t)
             tried[platform] += 1
-            if not ok and not permanent:
+            if not ok and (reason is None or (not permanent and reason.endswith(" 400"))):
                 ours[platform] += 1
             if ok:
                 sent[platform] += 1
@@ -256,7 +258,7 @@ def main():
           f"{gone} given up after {MAX_TRIES} tries or fewer (until the device sends a new token)")
     dead = [p for p in sent if tried[p] and ours[p] == tried[p]]
     if dead:
-        sys.exit(f"every send failed for a reason that is not a dead token: {', '.join(dead)}")
+        sys.exit(f"every send was refused for our key or payload: {', '.join(dead)}")
 
 
 if __name__ == "__main__":

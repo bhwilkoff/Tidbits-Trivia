@@ -113,6 +113,10 @@ def main():
             raise AssertionError(f"every send answered {status} and the run stayed green")
         record = (fake.db.get("pushFailures") or {}).get("a", {}).get("android")
         assert not (record and record["permanent"]), record
+    # A busy push service is not our fault: with one device to send to, it must not go red.
+    fake = Fake({"a": {"android": "one"}}, dead=(), refuse=(503, b"{}"))
+    run(fake, t0)
+    assert fake.db["pushFailures"]["a"]["android"]["reason"] == "fcm 503"
     print("send_reminders: a failed token waits 1, 7, 30 days, stops at the cap, and a new token reopens it")
 
 

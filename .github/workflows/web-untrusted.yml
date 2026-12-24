@@ -1,0 +1,23 @@
+# What another person's data may put on the web page: links, scores, and room counts.
+name: Web untrusted data
+
+on:
+  pull_request:
+    paths:
+      - 'js/quiz.js'
+      - 'js/liverecap.js'
+      - 'tools/test_web_untrusted.mjs'
+      - '.github/workflows/web-untrusted.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node --test tools/test_web_untrusted.mjs

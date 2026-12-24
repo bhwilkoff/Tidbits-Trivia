@@ -4,7 +4,7 @@
 // changes to the main render loop; the big-screen QR points here (#/live/CODE).
 import { FirebaseNet } from './firebase.js';
 import { Identity } from './identity.js';
-import { newRecap, observe as recapObserve, finish as recapFinish, tough as recapTough, toRemember as recapRemember, howDidYouKnowText } from './liverecap.js';
+import { cleanPub, newRecap, observe as recapObserve, finish as recapFinish, tough as recapTough, toRemember as recapRemember, howDidYouKnowText } from './liverecap.js';
 
 const S = { skewMS: 0, code: '', team: '', joined: false, joining: false, pub: null, meta: null,
             score: 0, wager: 0, jokerRound: null, blurred: false, submittedQid: null, chosen: null, error: '', local: {},
@@ -130,6 +130,7 @@ async function join() {
       S.score = v; if (S.recorded) recapFinish(S.recap, v || 0); draw();
     }));   // a late score at the wrap still settles the last question
     unsubs.push(FirebaseNet.liveOnPub(code, (p) => {
+      p = cleanPub(p);
       if (p && p.qid !== S.pub?.qid) { S.submittedQid = null; S.chosen = null; S.local = {}; S.blurred = false; }   // Wave C: reset focus flag
       // Tick 33: speak in the HOST's clock. Every deadline on the wire is absolute, so a
       // browser whose clock is off counts down to the wrong moment.
@@ -339,7 +340,7 @@ async function remotePair() {
   // refused forever once the host had run anything.
   S.remoteId = await FirebaseNet.liveRemoteLastId(code);
   S.remotePaired = true;
-  FirebaseNet.liveOnPub(code, (p) => { if (p && typeof p.now === 'number') S.skewMS = p.now - Date.now(); S.pub = p; draw(); });
+  FirebaseNet.liveOnPub(code, (p) => { p = cleanPub(p); if (p && typeof p.now === 'number') S.skewMS = p.now - Date.now(); S.pub = p; draw(); });
   draw();
 }
 

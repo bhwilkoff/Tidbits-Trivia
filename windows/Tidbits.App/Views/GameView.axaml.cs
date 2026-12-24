@@ -375,7 +375,7 @@ public partial class GameView : UserControl
             Margin = new Thickness(0, 0, 0, 6),
         });
 
-        var box = new TextBox { Text = "", Watermark = "Name one…", [Services.TextScale.BaseSizeProperty] = 16d, Margin = new Thickness(0, 4) };
+        var box = new TextBox { Text = "", PlaceholderText = "Name one…", [Services.TextScale.BaseSizeProperty] = 16d, Margin = new Thickness(0, 4) };
         void Go()
         {
             var text = box.Text ?? "";
@@ -530,7 +530,7 @@ public partial class GameView : UserControl
 
         var box = new TextBox
         {
-            Text = engine.TypedText, Watermark = "Type your answer…", [Services.TextScale.BaseSizeProperty] = 16d,
+            Text = engine.TypedText, PlaceholderText = "Type your answer…", [Services.TextScale.BaseSizeProperty] = 16d,
             Margin = new Thickness(0, 4),
         };
         var submit = new Button

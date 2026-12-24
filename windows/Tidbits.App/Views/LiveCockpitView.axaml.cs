@@ -406,7 +406,7 @@ public partial class LiveCockpitView : UserControl
         // question, each tied team's guess typed in, the closest takes +1.
         var mode = new ComboBox { ItemsSource = new[] { "Closest number", "Brains-only" }, SelectedIndex = 0, MinWidth = 240 };
         Avalonia.Automation.AutomationProperties.SetName(mode, "Tie-break method");
-        var target = new TextBox { Watermark = "e.g. 1889", MinWidth = 120 };
+        var target = new TextBox { PlaceholderText = "e.g. 1889", MinWidth = 120 };
         Avalonia.Automation.AutomationProperties.SetName(target, "Correct number");
         var guesses = new System.Collections.Generic.Dictionary<string, TextBox>();
         var numeric = new StackPanel { Spacing = 6 };
@@ -423,7 +423,7 @@ public partial class LiveCockpitView : UserControl
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             row.Children.Add(new TextBlock { Text = t.Name, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-            var g = new TextBox { Watermark = "guess", MinWidth = 120 };
+            var g = new TextBox { PlaceholderText = "guess", MinWidth = 120 };
             Avalonia.Automation.AutomationProperties.SetName(g, $"Guess by {t.Name}");
             Grid.SetColumn(g, 1); row.Children.Add(g);
             guesses[t.Id] = g;
@@ -487,7 +487,7 @@ public partial class LiveCockpitView : UserControl
     private async void OnAddPaperTeam(object? sender, RoutedEventArgs e)
     {
         if (Vm is not { } vm) return;
-        var box = new TextBox { Watermark = "Team name", MinWidth = 260 };
+        var box = new TextBox { PlaceholderText = "Team name", MinWidth = 260 };
         var dlg = new FAContentDialog
         {
             Title = "Add a paper team", Content = box, PrimaryButtonText = "Add", CloseButtonText = "Cancel",
@@ -548,7 +548,7 @@ public partial class LiveCockpitView : UserControl
     {
         if (Vm is not { } vm || (sender as Control)?.Tag is not string uid || uid.Length == 0) return;
         var current = vm.Host.Standings.Where(j => j.Id == uid).Select(j => j.Name).FirstOrDefault() ?? "";
-        var box = new TextBox { Text = current, Watermark = "Team name", MinWidth = 260 };
+        var box = new TextBox { Text = current, PlaceholderText = "Team name", MinWidth = 260 };
         Avalonia.Automation.AutomationProperties.SetName(box, "New team name");
         var panel = new StackPanel { Spacing = 8 };
         panel.Children.Add(box);

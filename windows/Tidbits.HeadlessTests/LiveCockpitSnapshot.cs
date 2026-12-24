@@ -14,11 +14,10 @@ namespace Tidbits.HeadlessTests;
 /// (gated behind TIDBITS_LIVE_SMOKE=1 — needs network + the live backend).
 public class LiveCockpitSnapshot
 {
-    [AvaloniaFact]
+    // Skipped by the attribute: a skip thrown from inside the headless session broke the next test.
+    [AvaloniaFact(Skip = "set TIDBITS_LIVE_SMOKE=1", SkipUnless = nameof(RtdbLiveSmoke.Enabled), SkipType = typeof(RtdbLiveSmoke))]
     public async Task Cockpit_renders_with_a_real_room()
     {
-        if (Environment.GetEnvironmentVariable("TIDBITS_LIVE_SMOKE") != "1") return;
-
         var dir = Environment.GetEnvironmentVariable("TIDBITS_ARTIFACTS")
                   ?? Path.Combine(AppContext.BaseDirectory, "artifacts");
         Directory.CreateDirectory(dir);

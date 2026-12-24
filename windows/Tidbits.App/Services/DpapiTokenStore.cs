@@ -40,7 +40,7 @@ public sealed class DpapiTokenStore : ITokenStore
 
     public string? Get(string key)
     {
-        if (_fallback is { } f) return f.Get(key);
+        if (!OperatingSystem.IsWindows()) return _fallback!.Get(key);
         try
         {
             var p = PathFor(key);
@@ -60,7 +60,7 @@ public sealed class DpapiTokenStore : ITokenStore
 
     public void Set(string key, string value)
     {
-        if (_fallback is { } f) { f.Set(key, value); return; }
+        if (!OperatingSystem.IsWindows()) { _fallback!.Set(key, value); return; }
         try
         {
             Directory.CreateDirectory(_dir);

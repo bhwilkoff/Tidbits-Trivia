@@ -41,7 +41,7 @@ public static class StoryArchiveDialog
 
         var chipsHost = new ContentControl();
         var resultsHost = new ContentControl();
-        var searchBox = new TextBox { Watermark = "Search your stories", Margin = new Avalonia.Thickness(0, 0, 0, 10) };
+        var searchBox = new TextBox { PlaceholderText = "Search your stories", Margin = new Avalonia.Thickness(0, 0, 0, 10) };
 
         void RebuildResults()
         {

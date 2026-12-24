@@ -14,9 +14,6 @@ namespace Tidbits.App.Views;
 
 public partial class CreateView : UserControl
 {
-    private List<Question>? _lastQuestions;
-    private string _lastLabel = "";
-
     public CreateView()
     {
         InitializeComponent();
@@ -100,18 +97,6 @@ public partial class CreateView : UserControl
         gdi.Quizzes.SaveCreated(questions, string.IsNullOrWhiteSpace(label) ? "Imported" : label,
                                 gdi.Rtdb.Uid ?? "local", gdi.PlayerName);
         Status($"Imported {questions.Count} questions — saved below.");
-        BuildSaved();
-    }
-
-    /// Retained only for the CSV-import path; Create itself auto-saves. It writes to
-    /// the CONTRACT store, never the legacy one the migration just cleared -- a
-    /// writer left behind would resurrect the old format on the next launch.
-    private void OnSaveSet(object? sender, RoutedEventArgs e)
-    {
-        if (_lastQuestions is not { Count: > 0 }) return;
-        var gd = GameData.Shared.Value;
-        gd.Quizzes.SaveCreated(_lastQuestions, _lastLabel, gd.Rtdb.Uid ?? "local", gd.PlayerName);
-        SaveBtn.IsVisible = false;
         BuildSaved();
     }
 

@@ -45,14 +45,14 @@ public partial class QuickMatchView : UserControl
     private Control SearchingPanel()
     {
         var cancel = new Button { Content = "Cancel", Classes = { "compact" }, HorizontalAlignment = HorizontalAlignment.Center };
-        cancel.Click += (_, _) => { _vm.Leave(); Closed?.Invoke(); };
+        cancel.Click += (_, _) => { _vm!.Leave(); Closed?.Invoke(); };
         return new StackPanel
         {
             Spacing = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
                 new TextBlock { Text = "Quick Match", Classes = { "view-heading" }, HorizontalAlignment = HorizontalAlignment.Center },
-                new TextBlock { Text = _vm.StatusLine, Classes = { "body" }, Opacity = 0.75, HorizontalAlignment = HorizontalAlignment.Center },
+                new TextBlock { Text = _vm!.StatusLine, Classes = { "body" }, Opacity = 0.75, HorizontalAlignment = HorizontalAlignment.Center },
                 new ProgressBar { IsIndeterminate = true, Width = 260 },
                 new TextBlock
                 {
@@ -67,13 +67,13 @@ public partial class QuickMatchView : UserControl
     private Control ResultPanel()
     {
         var again = new Button { Content = "Back to Play", Classes = { "accent", "chunky" }, HorizontalAlignment = HorizontalAlignment.Center };
-        again.Click += (_, _) => { _vm.Leave(); Closed?.Invoke(); };
+        again.Click += (_, _) => { _vm!.Leave(); Closed?.Invoke(); };
         return new StackPanel
         {
             Spacing = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                new TextBlock { Text = _vm.StatusLine, Classes = { "view-heading" }, HorizontalAlignment = HorizontalAlignment.Center },
+                new TextBlock { Text = _vm!.StatusLine, Classes = { "view-heading" }, HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock { Text = _vm.ScoreLine, Classes = { "section-header" }, HorizontalAlignment = HorizontalAlignment.Center, Opacity = 0.85 },
                 again,
             },

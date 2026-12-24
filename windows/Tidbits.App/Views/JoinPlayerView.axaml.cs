@@ -415,7 +415,7 @@ public partial class JoinPlayerView : UserControl
 
     private void BuildText(bool locked)
     {
-        var box = new TextBox { Text = _typed, Watermark = "Type your answer", [Services.TextScale.BaseSizeProperty] = 16d, Padding = new Thickness(12), IsEnabled = !locked, Name = "AnswerText" };
+        var box = new TextBox { Text = _typed, PlaceholderText = "Type your answer", [Services.TextScale.BaseSizeProperty] = 16d, Padding = new Thickness(12), IsEnabled = !locked, Name = "AnswerText" };
         Avalonia.Automation.AutomationProperties.SetName(box, "Your answer");
         box.TextChanged += (_, _) => _typed = box.Text ?? "";
         void Submit() { var t = (box.Text ?? "").Trim(); if (t.Length == 0 || _vm is null) return; _ = _vm.Client.SubmitText(t); }
@@ -507,7 +507,7 @@ public partial class JoinPlayerView : UserControl
         Draw();
         OptionsPanel.Children.Add(head); OptionsPanel.Children.Add(chips);
         if (locked) return;
-        var box = new TextBox { Watermark = "Add one…", [Services.TextScale.BaseSizeProperty] = 16d, Padding = new Thickness(12), Name = "AnswerEnumBox" };
+        var box = new TextBox { PlaceholderText = "Add one…", [Services.TextScale.BaseSizeProperty] = 16d, Padding = new Thickness(12), Name = "AnswerEnumBox" };
         Avalonia.Automation.AutomationProperties.SetName(box, "Add an answer");
         void Add() { var t = (box.Text ?? "").Trim(); if (t.Length == 0) return; _named.Add(t); box.Text = ""; Draw(); }
         box.KeyDown += (_, ev) => { if (ev.Key == Avalonia.Input.Key.Enter) { Add(); ev.Handled = true; } };

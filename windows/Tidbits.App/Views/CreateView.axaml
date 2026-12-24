@@ -7,7 +7,7 @@
                 <TextBlock Text="Create" Classes="view-heading"/>
                 <TextBlock Text="Generate a quiz on any topic — real, vetted questions from the whole of Wikipedia."
                            FontSize="{DynamicResource Fs15}" Opacity="0.72" TextWrapping="Wrap"/>
-                <TextBox x:Name="TopicBox" Watermark="e.g. The Renaissance" FontSize="{DynamicResource Fs16}" Padding="14,12" Margin="0,6,0,0"/>
+                <TextBox x:Name="TopicBox" PlaceholderText="e.g. The Renaissance" FontSize="{DynamicResource Fs16}" Padding="14,12" Margin="0,6,0,0"/>
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <TextBlock Text="Play it as" Classes="caption" VerticalAlignment="Center"/>
                     <ComboBox x:Name="ModeBox" MinWidth="180" SelectedIndex="0"/>
@@ -19,8 +19,6 @@
                 </StackPanel>
                 <ProgressBar x:Name="GenProgress" IsIndeterminate="True" IsVisible="False" Height="4"/>
                 <TextBlock x:Name="StatusText" IsVisible="False" Opacity="0.75" TextWrapping="Wrap" FontSize="{DynamicResource Fs14}"/>
-                <Button x:Name="SaveBtn" Content="Save this set" Click="OnSaveSet" IsVisible="False"
-                        Padding="18,10" FontWeight="SemiBold" HorizontalAlignment="Left"/>
 
                 <TextBlock Text="Need a spark?" Classes="section-header" Margin="0,14,0,0"/>
                 <WrapPanel x:Name="SparkPanel" Orientation="Horizontal"/>

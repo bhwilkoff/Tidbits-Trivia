@@ -190,6 +190,9 @@ public static class QuizSharing
         var uid = await rtdb.EnsureAuth();
         quiz.CreatorId = uid;
         await rtdb.PutJson($"quizzes/{quiz.Id}", quiz.ToJson());
+        // A private index, so deleting the account reaches this from any device.
+        try { await rtdb.Put($"playersPrivate/{uid}/published/{quiz.Id}", true); }
+        catch (FirebaseRtdb.RtdbException) { /* the quiz is shared; only the index is missing */ }
         store.Save(quiz);
         return ShareUrl(quiz.Id);
     }

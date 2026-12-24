@@ -26,8 +26,8 @@ All six shipping platforms plus the web are now driven from this bench.
 | Device | Runner (scenarios) | Address | Notes |
 |---|---|---|---|
 | Apple TV 4K "Ben Bedroom" | `tools/atv_run.py` (15) | `C3FBA9DE-4A60-555B-A65F-80D6809A275B` | wake over pyatv Companion |
-| iPad Pro 12.9 (5th gen) | `tools/ios_run.py --device ipad` (6) | `AC5377E9-6053-51DE-8E65-D88A4E9345FA` | no remote wake |
-| iPhone 12 | `tools/ios_run.py --device iphone` (6) | `B4E756E2-CBFA-5F63-8CEE-21D226637AF7` | no remote wake |
+| iPad Pro 12.9 (5th gen) | `tools/ios_run.py --device ipad` (6) | `00008103-0019388E3CF1001E` | no remote wake |
+| iPhone 12 | `tools/ios_run.py --device iphone` (6) | `00008101-000339320188801E` | no remote wake |
 | Pixel 8a | `tools/adb_run.py --device pixel` (6) | adb `adb-3B211JEKB14516-4M5scf._adb-tls-connect._tcp` | **debug build required** |
 | Fire TV (AFTKRT) | `tools/adb_run.py --device firetv` | adb `10.0.0.139:5555` | leanback build; 26/26 by remote |
 | Android TV dongle (onn 4K) | `tools/adb_run.py --device androidtv` | adb `10.0.0.55:5555` | slow — poll to 40s, never sleep |

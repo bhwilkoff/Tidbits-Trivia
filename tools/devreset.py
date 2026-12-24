@@ -28,8 +28,8 @@ APKG = "com.tidbitstrivia.app.debug"
 
 APPLE = {
     "atv":    "C3FBA9DE-4A60-555B-A65F-80D6809A275B",
-    "ipad":   "AC5377E9-6053-51DE-8E65-D88A4E9345FA",
-    "iphone": "B4E756E2-CBFA-5F63-8CEE-21D226637AF7",
+    "ipad":   "00008103-0019388E3CF1001E",
+    "iphone": "00008101-000339320188801E",
 }
 ANDROID = {
     "pixel":     "adb-3B211JEKB14516-4M5scf._adb-tls-connect._tcp",

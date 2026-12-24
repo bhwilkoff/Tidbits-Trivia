@@ -1238,7 +1238,7 @@ private fun NightJoinScreen(initialCode: String, initialName: String, onFound: (
             ) { Text(if (probing) "Finding…" else "Join") }
         }
         // G6: the host drives the night from this phone (native twin of the web's Host remote link).
-        TextButton(colors = linkButtonColors(), onClick = { onRemote(code) }) { Text("Hosting? Drive the night from this phone") }
+        if (!isTv()) TextButton(colors = linkButtonColors(), onClick = { onRemote(code) }) { Text("Hosting? Drive the night from this phone") }
     }
 }
 

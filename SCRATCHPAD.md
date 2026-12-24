@@ -13,7 +13,8 @@ Waiting for the owner's "ship". #52 is on main and every platform passed its
 smoke set on it (`AUTONOMOUS_PROGRESS.md`, "1.10.1 readiness loop"). Release
 notes: `docs/release-notes/1.10.1.md`. Game Center: 2 boards and 9 achievements
 go with 1.10.1; the challenge, activity, and weekly board wait (owner,
-2026-12-24). Not yet seen on a device: #52's new questions and Daily resume.
+2026-12-24). #52's questions, Daily resume, and friend match code seen on
+devices. Not tested: offline play then sync.
 
 ## Earlier state (2026-12-23)
 

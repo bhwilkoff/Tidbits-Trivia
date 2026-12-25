@@ -38,6 +38,7 @@ on:
       - 'data/**'
       - 'press/**'
       - 'tools/build_share_pages.py'
+      - 'tools/stage_site.sh'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -65,49 +66,10 @@ jobs:
       # the deploy goes green and users keep the old file. That is how the >=720px
       # header-alignment fix "deployed" and changed nothing on screen.
       - name: Shell changed => sw.js CACHE must be bumped
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          # The whole push, not only its last commit; a manual run has no `before`.
-          base=$BEFORE
-          git cat-file -e "${base:-none}^{commit}" 2>/dev/null || base=HEAD~1
-          git rev-parse "$base" >/dev/null 2>&1 || { echo "no parent commit; skipping"; exit 0; }
-          shell_files=$(sed -n "/^const SHELL/,/];/p" sw.js | grep -oE "[A-Za-z0-9_./-]+\.(css|js|json|html)" | sort -u)
-          changed=$(git diff --name-only "$base" HEAD)
-          hits=""
-          for f in $shell_files; do
-            # whole paths: press/index.html is not the shell's index.html
-            if grep -qxF "$f" <<<"$changed"; then hits="$hits $f"; fi
-          done
-          if [ -n "$hits" ] && ! git diff "$base" HEAD -- sw.js | grep -q "^+const CACHE"; then
-            echo "::error::Shell file(s) changed without bumping CACHE in sw.js:$hits — cached clients will keep the OLD copy. Bump 'const CACHE' in sw.js."
-            exit 1
-          fi
-          echo "Shell/cache check OK"
+        run: python3 tools/check_shell_cache.py ${{ github.event.before }}
 
       - name: Stage web files only
-        run: |
-          mkdir -p _site
-          for item in index.html 404.html privacy.html terms.html support.html refunds.html \
-                      manifest.json sw.js \
-                      robots.txt sitemap.xml CNAME .nojekyll css js assets branding data press \
-                      .well-known; do
-            [ -e "$item" ] && cp -r "$item" _site/
-          done
-          test -f _site/index.html   # fail loudly if the site root is missing
-
-          # This allowlist is copy-only: a page added to the repo but not to the list
-          # is silently 404 while every LINK to it deploys fine. That is exactly how
-          # refunds.html shipped as a dead link. Any root .html must be staged.
-          missing=""
-          for f in *.html; do
-            [ -e "_site/$f" ] || missing="$missing $f"
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::Root page(s) not staged — add them to the allowlist AND the paths: trigger:$missing"
-            exit 1
-          fi
-          echo "Staged $(du -sh _site | cut -f1) across $(find _site -type f | wc -l | tr -d ' ') files"
+        run: bash tools/stage_site.sh _site
       # A real page at every shared /item/<id> (preview bots run no script), and the
       # sitemap that lists them. Built here: 140,000 pages do not belong in git.
       - name: Share pages and sitemap

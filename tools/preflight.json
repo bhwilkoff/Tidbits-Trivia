@@ -1,0 +1,131 @@
+{
+  "pip": [
+    "playwright"
+  ],
+  "checks": [
+    {
+      "name": "No secrets",
+      "workflow": "secrets-check.yml",
+      "run": "python3 tools/test_no_secrets.py"
+    },
+    {
+      "name": "Press page",
+      "workflow": "press.yml",
+      "run": "python3 tools/test_press_page.py"
+    },
+    {
+      "name": "Offline shell, share pages, cache name, and the pages the deploy copies",
+      "workflow": "web-tests.yml",
+      "run": "python3 tools/check_shell_cache.py && t=$(mktemp -d) && bash tools/stage_site.sh $t && rm -rf $t && python3 tools/test_sw_shell.py && python3 tools/test_share_pages.py"
+    },
+    {
+      "name": "Keyboard, announcements, and offline start",
+      "workflow": "web-tests.yml",
+      "needs": [
+        "python:playwright"
+      ],
+      "run": "playwright install chromium-headless-shell && python3 tools/test_web_a11y.py"
+    },
+    {
+      "name": "Names from other players are safe",
+      "workflow": "web-untrusted.yml",
+      "needs": [
+        "node"
+      ],
+      "run": "node --test tools/test_web_untrusted.mjs"
+    },
+    {
+      "name": "Purchases, boards, and reminders",
+      "workflow": "server-tests.yml",
+      "needs": [
+        "npm"
+      ],
+      "run": "(cd workers/tidbits-auth && npm test) && python3 tools/test_aggregators.py && python3 tools/test_send_reminders.py"
+    },
+    {
+      "name": "The cron picks the same Daily as the web",
+      "workflow": "server-tests.yml",
+      "needs": [
+        "node"
+      ],
+      "run": "t=$(mktemp -d) && cp js/engine.js $t/engine.mjs && node tools/daily-parity/web_pick.mjs $t/engine.mjs assets/corpus.json $t/web.txt && python3 tools/daily-parity/cron_pick.py assets/corpus.json $t/cron.txt && diff $t/web.txt $t/cron.txt"
+    },
+    {
+      "name": "Database rules",
+      "workflow": "server-tests.yml",
+      "needs": [
+        "java",
+        "firebase"
+      ],
+      "run": "firebase emulators:exec --only database --project demo-tidbits 'node --test tools/test_database_rules.mjs'"
+    },
+    {
+      "name": "Live answer rules",
+      "workflow": "live-answer-rules.yml",
+      "needs": [
+        "java",
+        "firebase"
+      ],
+      "run": "firebase emulators:exec --only database --project demo-tidbits 'node --test tools/test_live_answer_rules.mjs'"
+    },
+    {
+      "name": "Question quality",
+      "workflow": "question-quality.yml",
+      "run": "python3 tools/corpus/check_mirrors.py && python3 tools/corpus/quality_gate.py"
+    },
+    {
+      "name": "The question rules still catch a bad question",
+      "workflow": "question-quality.yml",
+      "paths": [
+        "tools/corpus/**"
+      ],
+      "heavy": true,
+      "minutes": 30,
+      "run": "python3 tools/corpus/test_quality_gate.py && python3 tools/corpus/test_genguard.py"
+    },
+    {
+      "name": "Apple TV type sizes",
+      "workflow": "tvos-type.yml",
+      "run": "python3 tools/test_tvos_type.py"
+    },
+    {
+      "name": "Android compiles and passes its tests",
+      "workflow": "android-build.yml",
+      "needs": [
+        "java",
+        "android-sdk"
+      ],
+      "heavy": true,
+      "minutes": 30,
+      "run": "cd android && ./gradlew :app:assembleDebug :app:testDebugUnitTest --no-daemon --max-workers=3 --quiet"
+    },
+    {
+      "name": "Windows app compiles and passes its tests",
+      "workflow": "windows-build.yml",
+      "needs": [
+        "dotnet"
+      ],
+      "heavy": true,
+      "minutes": 25,
+      "run": "cd windows && dotnet restore Tidbits.slnx && dotnet build Tidbits.slnx -c Release --no-restore -warnaserror && dotnet test Tidbits.HeadlessTests/Tidbits.HeadlessTests.csproj -c Release --no-build --blame-hang-timeout 5m --blame-hang-dump-type none"
+    },
+    {
+      "name": "iPhone, Mac, and Apple TV compile",
+      "workflow": "apple-tests.yml",
+      "needs": [
+        "mac",
+        "xcodebuild",
+        "xcodegen"
+      ],
+      "heavy": true,
+      "minutes": 40,
+      "run": "xcodegen generate --quiet && for p in macOS iOS tvOS; do xcodebuild build -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia -destination generic/platform=$p CODE_SIGNING_ALLOWED=NO -quiet || exit 1; done"
+    }
+  ],
+  "github_only": {
+    "apple-tests.yml": "Its tests open the app on the Mac's own screen. The three builds run here.",
+    "windows-build.yml": "It opens the real Windows program on Windows. The build and its tests run here.",
+    "pages.yml": "It publishes the site after a merge. Its cache and page checks run here.",
+    "question-quality.yml": "The rules' own tests take ten minutes, so they run here only when a rule changes."
+  }
+}

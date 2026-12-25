@@ -6,7 +6,8 @@ name: Windows build + snapshots
 # uploads the PNGs + the .exe as artifacts.
 on:
   workflow_dispatch: {}
-  push:
+  # Not on every branch: unfinished work runs its checks where it is written (docs/BEFORE-YOU-PUSH.md).
+  pull_request:
     # The headless suite LINKS these into its test bundle (see
     # Tidbits.HeadlessTests.csproj) and asserts against them: CreateGoldenTest
     # ranks the real corpus, CorpusLoad/CoverageTest/AuthoredQuestionsTest read
@@ -14,12 +15,15 @@ on:
     # corpus change cannot trigger the job that checks it, so the break stays
     # latent until someone happens to touch windows/ — which is exactly how the
     # stale Create golden reached main.
-    paths:
+    paths: &paths
       - 'windows/**'
       - 'assets/*.json'
       - 'tools/create/golden/**'
       - 'tools/live-event/**'
       - '.github/workflows/windows-build.yml'
+  push:
+    branches: [main]
+    paths: *paths
 
 # A newer push replaces the run of the older one.
 concurrency:

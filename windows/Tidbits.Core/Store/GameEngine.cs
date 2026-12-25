@@ -29,6 +29,8 @@ public sealed class GameEngine : ObservableObject
     public GameMode Mode { get; private set; } = GameMode.Classic;
     public TriviaCategory Category { get; private set; } = TriviaCategory.Named("mixed");
     public string? DailyDay { get; private set; }
+    /// The local day, injectable so a test can cross midnight.
+    public Func<string> Today { get; set; } = () => QuestionProvider.DayKey();
     public NightPlan? NightPlan { get; private set; }
     // Weak-Spot Arena (Club): per-question "why you're seeing this" reason, keyed by
     // question id (docs/CLUB-FEATURES-BUILD.md "Feature 1"). Empty outside .weakSpot.
@@ -184,7 +186,7 @@ public sealed class GameEngine : ObservableObject
     public async Task Start(GameMode mode, TriviaCategory category, IReadOnlyList<Question>? review = null, string? dailyDay = null)
     {
         Mode = mode; Category = category;
-        DailyDay = mode == GameMode.Daily ? (dailyDay ?? QuestionProvider.DayKey()) : null;
+        DailyDay = mode == GameMode.Daily ? (dailyDay ?? Today()) : null;
         CurrentPhase = Phase.Loading; _triedLoad = true; Reset();
         var qs = await _provider.Questions(mode, category, dailyDay);
         if (review is { Count: > 0 }) qs = Weave(qs, review);
@@ -675,6 +677,7 @@ public sealed class GameEngine : ObservableObject
         Answered = Answered.ToList(), StakeOutcomes = new Dictionary<int, StakeOutcome>(StakeOutcomes),
         // Null for TODAY's Daily: a summary carries a day only for an archive catch-up,
         // which is what the global board and its invite test for.
-        DailyDay = DailyDay == QuestionProvider.DayKey() ? null : DailyDay,
+        DailyDay = DailyDay == Today() ? null : DailyDay,
+        PlayedDay = DailyDay,
     };
 }

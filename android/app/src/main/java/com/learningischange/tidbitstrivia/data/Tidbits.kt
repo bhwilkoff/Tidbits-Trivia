@@ -2197,3 +2197,18 @@ class Store(context: Context) {
             .putString("streak_day", today).apply()
     }
 }
+
+/** The daily streak after a Daily dealt on [runDay] was finished on [finishDay].
+ *  Null when the streak does not change. */
+fun streakAfterDaily(lastDay: String, current: Int, runDay: String, finishDay: String): Pair<Int, String>? {
+    val day = finishDay
+    if (lastDay == day) return null
+    return (if (lastDay == previousDay(day)) current + 1 else 1) to day
+}
+
+private fun previousDay(day: String): String {
+    val (y, m, d) = day.split("-").map { it.toInt() }
+    val c = java.util.GregorianCalendar(y, m - 1, d)
+    c.add(Calendar.DAY_OF_MONTH, -1)
+    return "%04d-%02d-%02d".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
+}

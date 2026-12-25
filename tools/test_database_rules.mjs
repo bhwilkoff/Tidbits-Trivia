@@ -158,3 +158,22 @@ test("the Worker's timer can find every key one email holds", async () => {
   assert.equal(await find({ orderBy: '"$value"', equalTo: '"dee@example.com"' }), 2);
   assert.equal(await find({ orderBy: '"$key"', startAt: `"${'0'.repeat(64)}"`, limitToFirst: 1 }), 1);
 });
+
+test('the host of a reused match code can clear the earlier players, and nobody else can', async () => {
+  const ann = token('ann'), bob = token('bob'), cat = token('cat');
+  await call('PUT', 'rooms/WXYZ', 'owner', { meta: { host: 'ann', createdAt: Date.now() - 2 * 86400000 }, players: { bob: { name: 'Bob' } } });
+  assert.equal(await call('DELETE', 'rooms/WXYZ/players', cat), false);
+  assert.equal(await call('PUT', 'rooms/WXYZ/meta', cat, { host: 'cat', createdAt: Date.now(), state: 'lobby' }), true);
+  assert.equal(await call('PUT', 'rooms/WXYZ/players/bob', cat, { name: 'Planted' }), false);
+  assert.equal(await call('DELETE', 'rooms/WXYZ/players', ann), false);
+  assert.equal(await call('DELETE', 'rooms/WXYZ/players', cat), true);
+});
+
+test('only the host answers a phone remote, and any phone can hear it', async () => {
+  const host = token('host'), phone = token('phone');
+  await call('PUT', 'live/RACK/meta', 'owner', { host: 'host', createdAt: 1 });
+  const ack = { id: 1, to: 'phone', reason: 'pin' };
+  assert.equal(await call('PUT', 'live/RACK/remoteAck', phone, ack), false);
+  assert.equal(await call('PUT', 'live/RACK/remoteAck', host, ack), true);
+  assert.equal(await call('GET', 'live/RACK/remoteAck', phone), true);
+});

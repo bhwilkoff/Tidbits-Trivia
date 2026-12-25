@@ -27,6 +27,15 @@ nonisolated struct RemoteCommand: Codable, Equatable, Sendable {
     var from: String? = nil
 }
 
+/// What the host writes to `remoteAck` when it refuses a phone.
+nonisolated struct RemoteRefusal: Codable, Equatable, Sendable {
+    var id: Int          // the refused command
+    var to: String       // the phone's uid
+    var reason: String   // "pin" or "rest"
+}
+
+enum RemoteVerdict: Equatable { case run, ignore, wrongPIN, resting }
+
 /// The host's memory of wrong PINs. Five in a row and it takes no new remote for a minute.
 /// A phone that has already given the right PIN keeps working, and so does the laptop.
 struct RemoteGate {
@@ -37,6 +46,10 @@ struct RemoteGate {
     private var last: RemoteCommand?
     private var paired: Set<String> = []
     private var refusedID = 0
+
+    mutating func judge(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> RemoteVerdict {
+        admits(cmd, pin: pin, lastExecutedID: lastExecutedID, now: now) ? .run : .ignore
+    }
 
     /// Should the host run this command, given when it arrived?
     mutating func admits(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> Bool {
@@ -83,6 +96,9 @@ enum LiveRemote {
         guard verbs.contains(cmd.verb) else { return false }
         return cmd.id > lastExecutedID
     }
+
+    /// What the phone says about a refusal, or nil when it is not about its last command.
+    static func refusalMessage(_ r: RemoteRefusal, uid: String, sentID: Int) -> String? { nil }
 
     /// The id a remote should send next. The remote tracks its own counter, but a
     /// phone that reconnects has lost it — so it resumes from what the host has

@@ -27,6 +27,8 @@ final class GameEngine {
     /// Which calendar day this Daily is for (nil for every other mode) — the
     /// archive plays past days; the recorder keys the result to THIS day.
     private(set) var dailyDay: String?
+    /// The local day, injectable so a test can cross midnight.
+    var today: () -> String = { QuestionProvider.dayKey() }
     /// Trivia Night plan (bar-trivia mode only) — the rounds being played, so the
     /// UI can show round headers / end-of-round beats. nil in every other mode.
     private(set) var nightPlan: NightPlan? = nil
@@ -226,7 +228,7 @@ final class GameEngine {
                sharedClock: Bool = false) async {
         self.mode = mode
         self.category = category
-        self.dailyDay = mode == .daily ? (dailyDay ?? QuestionProvider.dayKey()) : nil
+        self.dailyDay = mode == .daily ? (dailyDay ?? today()) : nil
         phase = .loading
         triedLoad = true
         reset(sharedClock: sharedClock)
@@ -820,7 +822,7 @@ final class GameEngine {
             mode: mode, category: category, score: score,
             correct: correct, total: answered.count, maxStreak: maxStreak,
             answered: answered, stakeOutcomes: stakeOutcomes,
-            dailyDay: GameSummary.archiveDay(dailyDay, today: QuestionProvider.dayKey()), curated: curated)
+            dailyDay: GameSummary.archiveDay(dailyDay, today: today()), curated: curated, playedDay: dailyDay)
     }
 }
 
@@ -900,6 +902,8 @@ struct GameSummary: Sendable {
         day == today ? nil : day
     }
     var curated: Bool = false
+    /// The day whose set a Daily run dealt, today's or an archive day; nil for other modes.
+    var playedDay: String? = nil
 
     var accuracy: Double { total == 0 ? 0 : Double(correct) / Double(total) }
     var missed: [AnsweredQuestion] { answered.filter { !$0.isCorrect } }

@@ -19,6 +19,16 @@ public sealed record RemoteCommand
     [JsonPropertyName("from")] public string? From { get; init; }
 }
 
+/// What the host writes to `remoteAck` when it refuses a phone.
+public sealed record RemoteRefusal
+{
+    [JsonPropertyName("id")] public int Id { get; init; }
+    [JsonPropertyName("to")] public string To { get; init; } = "";
+    [JsonPropertyName("reason")] public string Reason { get; init; } = "";   // "pin" or "rest"
+}
+
+public enum RemoteVerdict { Run, Ignore, WrongPin, Resting }
+
 /// The host's memory of wrong PINs. Five in a row and it takes no new remote for a minute.
 /// A phone that has already given the right PIN keeps working, and so does the laptop.
 /// The C# mirror of Swift `RemoteGate`.
@@ -31,6 +41,9 @@ public sealed class RemoteGate
     private RemoteCommand? _last;
     private readonly HashSet<string> _paired = [];
     private int _refusedId;
+
+    public RemoteVerdict Judge(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now) =>
+        Admits(cmd, pin, lastExecutedId, now) ? RemoteVerdict.Run : RemoteVerdict.Ignore;
 
     /// Should the host run this command, given when it arrived?
     public bool Admits(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now)

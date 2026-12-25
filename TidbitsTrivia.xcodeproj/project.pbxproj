@@ -1148,12 +1148,12 @@
 			path = TidbitsTrivia;
 			sourceTree = "<group>";
 		};
-		"TEMP_A9AF3102-76BB-4AD0-8CA2-F78C5921DD76" /* wt-tid */ = {
+		"TEMP_A9AF3102-76BB-4AD0-8CA2-F78C5921DD76" /* Tidbits-Trivia */ = {
 			isa = PBXGroup;
 			children = (
 				"TEMP_A9AF3102-76BB-4AD0-8CA2-F78C5921DD76" /* AppVersion.xcconfig */,
 			);
-			path = "wt-tid";
+			path = "Tidbits-Trivia";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */

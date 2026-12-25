@@ -51,8 +51,8 @@ public class MidnightRoomRemoteTest
         var fake = new FakeRtdb();
         var client = new QuickMatchClient(new FirebaseRtdb(http: new HttpClient(fake), tokens: new MemoryTokenStore()));
         await client.FindMatch("Ann");
+        var room = $"/rooms/{client.RoomId}/players";   // Leave forgets the id
         await client.Leave();
-        var room = $"/rooms/{client.RoomId}/players";
         var cleared = fake.Calls.IndexOf($"DELETE {room}.json");
         var joined = fake.Calls.FindIndex(c => c.StartsWith($"PUT {room}/"));
         Assert.True(cleared >= 0 && cleared < joined, string.Join("\n", fake.Calls));

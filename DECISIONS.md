@@ -2364,3 +2364,15 @@ it should call. A summary carries a Daily date only for a past day.
 **How to apply**:
 - The Worker's timer keeps `emailOwners` to entries whose key matches their email.
 - Every client claims at sign-in and again at each signed-in launch.
+
+## 073 — A run belongs to the day it started
+
+*Date: 2026-12-24*
+
+**Rule**: A Daily's day is fixed when the run starts. Its score, streak day, and board row go under that day, however late it finishes. A summary still carries `dailyDay` only for an archive run (Decision 071), and `playedDay` carries the set's day for every Daily.
+
+**Why**: Every platform asked for today's date again at the end, so a Daily that crossed midnight was treated as an archive replay, filed under the next day, or credited to the wrong streak day.
+
+**How to apply**:
+- Code after a Daily reads the run's day, never a fresh `dayKey()`.
+- A test crosses midnight through the engine's injectable `today` (Apple `GameEngine.today`, Windows `GameEngine.Today`, the web test's clock).

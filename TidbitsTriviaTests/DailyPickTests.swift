@@ -1,5 +1,6 @@
 import Testing
 import SwiftData
+import Foundation
 
 /// The Daily must be the SAME seven questions for every player on every platform
 /// — that is the whole premise of a shared daily and of the global board. The

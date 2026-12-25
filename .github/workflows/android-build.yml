@@ -14,9 +14,9 @@ name: Android Build
 
 on:
   pull_request:
-    paths:
+    paths: &paths
       - 'android/**'
-      # What its tests read outside android/. A push to main runs them whatever changed.
+      # What its tests read outside android/.
       - 'assets/**'
       - 'tools/create/golden/**'
       - 'tools/daily-parity/**'
@@ -27,9 +27,8 @@ on:
     branches: [main]
     tags:
       - 'v*-android'
-    # No paths: filter on push — tag pushes carry no file diff, so a
-    # paths filter would suppress the release job. Job-level `if:`
-    # blocks below gate which steps run per event.
+    # GitHub ignores the paths when a tag is pushed, so a release still builds.
+    paths: *paths
   workflow_dispatch:
     inputs:
       track:

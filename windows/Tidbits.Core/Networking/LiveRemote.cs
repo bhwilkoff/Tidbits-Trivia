@@ -42,17 +42,14 @@ public sealed class RemoteGate
     private readonly HashSet<string> _paired = [];
     private int _refusedId;
 
-    public RemoteVerdict Judge(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now) =>
-        Admits(cmd, pin, lastExecutedId, now) ? RemoteVerdict.Run : RemoteVerdict.Ignore;
-
     /// Should the host run this command, given when it arrived?
-    public bool Admits(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now)
+    public RemoteVerdict Judge(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now)
     {
         if (now < _restingUntil && !_paired.Contains(cmd.From ?? ""))
         {
             // Refused for good: a dropped stream must not run it once the rest is over.
             if (!string.IsNullOrEmpty(pin) && cmd.Pin == pin) _refusedId = Math.Max(_refusedId, cmd.Id);
-            return false;
+            return RemoteVerdict.Resting;
         }
         if (!string.IsNullOrEmpty(pin) && cmd.Pin != pin)
         {
@@ -60,13 +57,17 @@ public sealed class RemoteGate
             if (cmd != _last) _wrong++;
             _last = cmd;
             if (_wrong >= Tries) { _restingUntil = now + Rest; _wrong = 0; }
-            return false;
+            return RemoteVerdict.WrongPin;
         }
-        if (!LiveRemote.Accepted(cmd, pin, Math.Max(lastExecutedId, _refusedId))) return false;
+        if (string.IsNullOrEmpty(pin)) return RemoteVerdict.WrongPin;   // no remote is being taken
+        if (!LiveRemote.Accepted(cmd, pin, Math.Max(lastExecutedId, _refusedId))) return RemoteVerdict.Ignore;
         if (!string.IsNullOrEmpty(cmd.From)) _paired.Add(cmd.From);
         _wrong = 0;
-        return true;
+        return RemoteVerdict.Run;
     }
+
+    public bool Admits(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now) =>
+        Judge(cmd, pin, lastExecutedId, now) == RemoteVerdict.Run;
 }
 
 public static class LiveRemote

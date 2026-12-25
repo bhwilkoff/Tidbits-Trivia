@@ -153,12 +153,12 @@ export const Store = {
   resetSeen() { this._seen.clear(); localStorage.removeItem('tidbits.seen'); },
 
   records() { return LS.get('tidbits.records', []); },
-  addRecord(rec, countsForStreak = true) {
+  addRecord(rec, countsForStreak = true, streakDay = dayKey()) {
     const all = this.records();
     all.unshift(rec);
     LS.set('tidbits.records', all.slice(0, 500));
     // Archive catch-ups of past Dailies don't feed the streak (R-DAILY-1).
-    if (rec.mode === 'daily' && countsForStreak) this._bumpStreak();
+    if (rec.mode === 'daily' && countsForStreak) this._bumpStreak(streakDay);
   },
 
   // R-DAILY-1: per-day Daily results — first completion locks the day.
@@ -236,14 +236,13 @@ export const Store = {
   setReviewEnabled(v) { LS.set('tidbits.reviewEnabled', !!v); },
 
   streak() { return LS.get('tidbits.streak', { current: 0, best: 0, lastDay: '' }); },
-  _bumpStreak() {
+  _bumpStreak(day) {
     const s = this.streak();
-    const today = dayKey();
-    if (s.lastDay === today) return;
-    const y = new Date(); y.setDate(y.getDate() - 1);
+    if (s.lastDay >= day) return;
+    const y = new Date(`${day}T12:00:00`); y.setDate(y.getDate() - 1);
     s.current = s.lastDay === dayKey(y) ? s.current + 1 : 1;
     s.best = Math.max(s.best, s.current);
-    s.lastDay = today;
+    s.lastDay = day;
     LS.set('tidbits.streak', s);
   },
 

@@ -31,6 +31,8 @@ public sealed class GameEngine : ObservableObject
     public string? DailyDay { get; private set; }
     /// The local day, injectable so a test can cross midnight.
     public Func<string> Today { get; set; } = () => QuestionProvider.DayKey();
+    /// The day this run began: a Daily that crosses midnight stays that day's.
+    private string _startedOn = "";
     public NightPlan? NightPlan { get; private set; }
     // Weak-Spot Arena (Club): per-question "why you're seeing this" reason, keyed by
     // question id (docs/CLUB-FEATURES-BUILD.md "Feature 1"). Empty outside .weakSpot.
@@ -186,9 +188,10 @@ public sealed class GameEngine : ObservableObject
     public async Task Start(GameMode mode, TriviaCategory category, IReadOnlyList<Question>? review = null, string? dailyDay = null)
     {
         Mode = mode; Category = category;
-        DailyDay = mode == GameMode.Daily ? (dailyDay ?? Today()) : null;
+        _startedOn = Today();
+        DailyDay = mode == GameMode.Daily ? (dailyDay ?? _startedOn) : null;
         CurrentPhase = Phase.Loading; _triedLoad = true; Reset();
-        var qs = await _provider.Questions(mode, category, dailyDay);
+        var qs = await _provider.Questions(mode, category, DailyDay);
         if (review is { Count: > 0 }) qs = Weave(qs, review);
         Questions = qs;
         _provider.MarkSeen(qs.Select(q => q.Id));
@@ -675,9 +678,9 @@ public sealed class GameEngine : ObservableObject
         Mode = Mode, Category = Category, Score = Score,
         Correct = Answered.Count(a => a.IsCorrect), Total = Answered.Count, MaxStreak = MaxStreak,
         Answered = Answered.ToList(), StakeOutcomes = new Dictionary<int, StakeOutcome>(StakeOutcomes),
-        // Null for TODAY's Daily: a summary carries a day only for an archive catch-up,
+        // Null for the live Daily: a summary carries a day only for an archive catch-up,
         // which is what the global board and its invite test for.
-        DailyDay = DailyDay == Today() ? null : DailyDay,
+        DailyDay = DailyDay == _startedOn ? null : DailyDay,
         PlayedDay = DailyDay,
     };
 }

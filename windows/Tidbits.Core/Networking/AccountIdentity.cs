@@ -160,7 +160,8 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
     /// Record a finished solo game into the portable profile (rating + streak + stats) —
     /// the Windows leg of the identity spine, which until 2026-09-10 loaded the profile
     /// and never wrote a game into it.
-    public Task RecordGame(int correct, int total) => Record(correct, total, live: false);
+    /// `day` is the day a Daily was dealt, which may be yesterday by the time it ends.
+    public Task RecordGame(int correct, int total, string? day = null) => Record(correct, total, live: false, day);
 
     /// Record a finished LIVE night (a night keeps the streak + grants a freeze; MCQ
     /// accuracy nudges the rating when there is any).
@@ -168,11 +169,11 @@ public sealed class AccountIdentity(FirebaseRtdb db, ITokenStore tokens, Windows
 
     /// A game is queued as a change, not a new total: applied to the server's copy it
     /// survives being offline, and another device's games survive it.
-    private async Task Record(int correct, int total, bool live)
+    private async Task Record(int correct, int total, bool live, string? day = null)
     {
         LastRecordError = null;
         var game = new PlayerIdentity.PendingGame
-            { Key = ProfileId, Day = PlayerIdentity.TodayString(), Correct = correct, Total = total, Live = live };
+            { Key = ProfileId, Day = day ?? PlayerIdentity.TodayString(), Correct = correct, Total = total, Live = live };
         Profile = PlayerIdentity.Apply(Profile ?? PlayerIdentity.Profile.New(SuggestedName()), game);
         _pending.Add(game);
         SavePending();

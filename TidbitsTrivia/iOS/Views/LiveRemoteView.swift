@@ -18,6 +18,9 @@ struct LiveRemoteView: View {
     @State private var note: String?
     @State private var error: String?
     @State private var streamTask: Task<Void, Never>?
+    @State private var ackTask: Task<Void, Never>?
+    /// The last command sent since pairing; only its refusal is this phone's news.
+    @State private var sentID: Int?
     @State private var formHeight: CGFloat = 0
     private let db = FirebaseRTDB.shared
 
@@ -37,7 +40,7 @@ struct LiveRemoteView: View {
                 }
             }
         }
-        .onDisappear { streamTask?.cancel() }
+        .onDisappear { streamTask?.cancel(); ackTask?.cancel() }
     }
 
     private var pairForm: some View {
@@ -140,7 +143,24 @@ struct LiveRemoteView: View {
         // ONLY the id: `control` also carries the PIN, and the rules hand that node to the
         // host alone — a readable control node was the keys to the show.
         remoteID = ((try? await db.get("\(LiveRoom.path(code))/control/id", as: Int.self)) ?? nil) ?? 0
+        sentID = nil
         paired = true
+        ackTask?.cancel()
+        ackTask = Task { [db, code] in
+            while !Task.isCancelled {
+                if let stream = try? await db.stream("\(LiveRoom.path(code))/remoteAck") {
+                    do {
+                        for try await ev in stream {
+                            guard ev.path == "/", let d = ev.dataJSON,
+                                  let r = try? JSONDecoder().decode(RemoteRefusal.self, from: d),
+                                  let uid = try? await db.ensureAuth() else { continue }
+                            await MainActor.run { refused(r, uid: uid) }
+                        }
+                    } catch {}
+                }
+                if !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)) }
+            }
+        }
         streamTask?.cancel()
         streamTask = Task { [db, code] in
             while !Task.isCancelled {
@@ -157,8 +177,18 @@ struct LiveRemoteView: View {
         }
     }
 
+    /// Back to pairing, where the PIN can be retyped.
+    private func refused(_ r: RemoteRefusal, uid: String) {
+        guard let sentID, let message = LiveRemote.refusalMessage(r, uid: uid, sentID: sentID) else { return }
+        streamTask?.cancel()
+        ackTask?.cancel()
+        paired = false
+        error = message
+    }
+
     private func send(_ verb: String) async {
         remoteID += 1
+        sentID = remoteID
         do {
             try await db.put("\(LiveRoom.path(code))/control", RemoteCommand(id: remoteID, verb: verb, pin: pin, from: try await db.ensureAuth()))
             note = nil

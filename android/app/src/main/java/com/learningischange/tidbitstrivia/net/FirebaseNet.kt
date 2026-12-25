@@ -366,6 +366,8 @@ object FirebaseNet {
         val now = System.currentTimeMillis()
         dropQueue()
         db.getReference("rooms/$roomId/meta").setValue(mapOf("host" to me, "createdAt" to now, "state" to "lobby")).await()
+        // A reused code still holds the last match's players.
+        runCatching { db.getReference("rooms/$roomId/players").removeValue().await() }
         db.getReference("rooms/$roomId/players/$me").setValue(mapOf("name" to name, "score" to 0L)).await()
         queueRef.setValue(mapOf("roomId" to roomId, "host" to me, "ts" to ServerValue.TIMESTAMP)).await()
         holdQueue(queueRef, roomId)
@@ -653,6 +655,13 @@ object FirebaseNet {
     suspend fun liveRemoteSend(code: String, id: Int, verb: String, pin: String) {
         db.getReference("live/$code/control").setValue(mapOf("id" to id, "verb" to verb, "pin" to pin, "from" to ensureAuth())).await()
     }
+
+    /** G6: the host's answer to a phone it refused. */
+    fun liveOnRemoteAck(code: String, cb: (id: Int, to: String, reason: String) -> Unit): () -> Unit =
+        listen("live/$code/remoteAck") { s ->
+            val id = s.child("id").getValue(Long::class.java) ?: return@listen
+            cb(id.toInt(), s.child("to").getValue(String::class.java) ?: "", s.child("reason").getValue(String::class.java) ?: "")
+        }
 
     fun liveOnPub(code: String, cb: (LivePub?) -> Unit): () -> Unit =
         listen("live/$code/pub") { cb(parsePub(it)) }

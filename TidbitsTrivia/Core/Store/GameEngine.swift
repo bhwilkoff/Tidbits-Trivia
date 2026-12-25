@@ -29,6 +29,8 @@ final class GameEngine {
     private(set) var dailyDay: String?
     /// The local day, injectable so a test can cross midnight.
     var today: () -> String = { QuestionProvider.dayKey() }
+    /// The day this run began: a Daily that crosses midnight stays that day's.
+    private var startedOn = ""
     /// Trivia Night plan (bar-trivia mode only) — the rounds being played, so the
     /// UI can show round headers / end-of-round beats. nil in every other mode.
     private(set) var nightPlan: NightPlan? = nil
@@ -228,11 +230,12 @@ final class GameEngine {
                sharedClock: Bool = false) async {
         self.mode = mode
         self.category = category
-        self.dailyDay = mode == .daily ? (dailyDay ?? today()) : nil
+        startedOn = today()
+        self.dailyDay = mode == .daily ? (dailyDay ?? startedOn) : nil
         phase = .loading
         triedLoad = true
         reset(sharedClock: sharedClock)
-        var qs = await QuestionProvider.shared.questions(mode: mode, category: category, dailyDay: dailyDay)
+        var qs = await QuestionProvider.shared.questions(mode: mode, category: category, dailyDay: self.dailyDay)
         // Store-screenshot runs must never roll dice (R-SHOT-3, docs/STORE-SCREENSHOTS.md):
         // a random draw put a Holocaust question in the reveal slot of a listing. No-op in
         // production — TIDBITS_SCREENED is never set there.
@@ -261,6 +264,7 @@ final class GameEngine {
                      sharedClock: Bool = false, dailyDay: String? = nil) {
         self.mode = mode
         self.category = category
+        startedOn = today()
         self.dailyDay = mode == .daily ? dailyDay : nil
         phase = .loading
         triedLoad = true
@@ -822,7 +826,7 @@ final class GameEngine {
             mode: mode, category: category, score: score,
             correct: correct, total: answered.count, maxStreak: maxStreak,
             answered: answered, stakeOutcomes: stakeOutcomes,
-            dailyDay: GameSummary.archiveDay(dailyDay, today: today()), curated: curated, playedDay: dailyDay)
+            dailyDay: GameSummary.archiveDay(dailyDay, today: startedOn), curated: curated, playedDay: dailyDay)
     }
 }
 
@@ -892,12 +896,12 @@ struct GameSummary: Sendable {
     let maxStreak: Int
     let answered: [AnsweredQuestion]
     var stakeOutcomes: [Int: StakeOutcome] = [:]
-    /// The PAST day a Daily archive run was for; nil for today's Daily and every
+    /// The PAST day a Daily archive run was for; nil for the live Daily and every
     /// other mode. Archive plays record to their own day and never touch the streak.
     var dailyDay: String? = nil
 
     /// The engine always knows which day it dealt; the summary carries it only when
-    /// that day is not today, which is what the global board and its invite test for.
+    /// that day was not today when the run began, which is what the global board and its invite test for.
     static func archiveDay(_ day: String?, today: String) -> String? {
         day == today ? nil : day
     }

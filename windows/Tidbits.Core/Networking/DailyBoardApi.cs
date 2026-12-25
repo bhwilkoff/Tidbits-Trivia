@@ -66,7 +66,7 @@ public static class DailyBoardApi
         var uid = await db.EnsureAuth();
         if (string.IsNullOrEmpty(uid)) return;
 
-        var day = QuestionProvider.DayKey();
+        var day = summary.PlayedDay ?? QuestionProvider.DayKey();
         var qids = corpus.DailyIds(day, "mixed", GameMode.Daily.QuestionCount());
         var entry = new Entry
         {

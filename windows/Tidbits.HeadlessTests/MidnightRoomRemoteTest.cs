@@ -41,7 +41,7 @@ public class MidnightRoomRemoteTest
     private static GameSummary Daily(string day) => new()
     {
         Mode = GameMode.Daily, Category = TriviaCategory.Named("mixed"), Score = 100, Correct = 0, Total = 0,
-        MaxStreak = 0, Answered = new(), StakeOutcomes = new(), PlayedDay = day,
+        MaxStreak = 0, Answered = new List<AnsweredQuestion>(), StakeOutcomes = new Dictionary<int, StakeOutcome>(), PlayedDay = day,
     };
 
     /// A reused room code must not keep the last match's players.

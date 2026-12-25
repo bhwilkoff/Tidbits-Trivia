@@ -333,6 +333,8 @@ export const FirebaseNet = {
       const roomId = newCode();
       const now = Date.now();
       await db.set(db.ref(_db, `rooms/${roomId}/meta`), { host: _uid, createdAt: now, state: 'lobby' });
+      // A reused code still holds the last match's players.
+      await db.remove(db.ref(_db, `rooms/${roomId}/players`)).catch(() => {});
       await db.set(db.ref(_db, `rooms/${roomId}/players/${_uid}`), { name: name || 'Player', score: 0, joinedAt: now });
       await db.set(queueRef, { roomId, host: _uid, ts: { '.sv': 'timestamp' } });
       await holdQueue(db, queueRef, roomId);
@@ -465,6 +467,11 @@ export const FirebaseNet = {
   async liveRemoteSend(code, cmd) {
     const { db } = await ensure();
     await db.set(db.ref(_db, `live/${code}/control`), { ...cmd, from: _uid });
+  },
+  /// G6: the host's answer to a phone it refused.
+  liveOnRemoteAck(code, cb) {
+    const { ref, onValue } = _fns.db;
+    return onValue(ref(_db, `live/${code}/remoteAck`), (s) => cb(s.val()), () => {});
   },
   /// G6: the host's last executed command id, so a reconnecting remote resumes
   /// from the HOST's counter instead of restarting at 1 (which the host would

@@ -40,6 +40,7 @@ no confusable chars) shown on the big screen for players to enter.
 | `jokers/{uid}` | that player | `{ round: Int (0-based), ts? }` — A2.14: the round this table doubles; the host locks a round's picks when its first question goes out |
 | `answers/{qid}/{uid}` | that player | `{ choice?, text?, number?, order?:[Int], pairs?:[Int], list?:[String], ts, sv }` |
 | `control` | any player (the host's phone remote, G6) | `{ id, verb, pin }` — the host READS and decides; never writes `pub` |
+| `remoteAck` | host | `{ id, to, reason: "pin"\|"rest" }` — a refused command, so that phone (`to` = its uid) can say so |
 | `media/{id}` | host, ONCE per room | `{ kind: "audio"\|"video", mime, bytes, b64 }` — Decision 060; `bytes` ≤ 3,000,000, `b64` ≤ 4,200,000 chars (rules-validated) |
 
 ### `pub` (host-published, players stream it) — ALL question types

@@ -67,9 +67,9 @@ export const Identity = {
   },
 
   // A finished solo game moves the rating + streak + stats.
-  recordGame(correct, total, live = false) {
+  recordGame(correct, total, live = false, day) {
     if (!this.profile || total <= 0) return;
-    this._record({ correct, total, live, liveNight: live });
+    this._record({ correct, total, live, liveNight: live, day });
   },
 
   // A finished LIVE game — a live night keeps the streak (+freeze) and counts; MCQ
@@ -82,7 +82,7 @@ export const Identity = {
   // A game is queued as a change, not as a new total: applied to the server's copy it
   // survives being offline, and another device's games survive it.
   _record(game) {
-    const delta = { ...game, key: this.profileId, day: today(), id: Math.random().toString(36).slice(2, 10) };
+    const delta = { ...game, key: this.profileId, day: game.day || today(), id: Math.random().toString(36).slice(2, 10) };
     this.profile = applyGame(this.profile, delta);
     writePending([...readPending(), delta]);
     this._save(); this._emit();

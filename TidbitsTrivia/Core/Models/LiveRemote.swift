@@ -34,7 +34,18 @@ nonisolated struct RemoteRefusal: Codable, Equatable, Sendable {
     var reason: String   // "pin" or "rest"
 }
 
-enum RemoteVerdict: Equatable { case run, ignore, wrongPIN, resting }
+enum RemoteVerdict: Equatable {
+    case run, ignore, wrongPIN, resting
+
+    /// The `RemoteRefusal.reason` the phone is told, when it is told anything.
+    var refusal: String? {
+        switch self {
+        case .wrongPIN: "pin"
+        case .resting: "rest"
+        case .run, .ignore: nil
+        }
+    }
+}
 
 /// The host's memory of wrong PINs. Five in a row and it takes no new remote for a minute.
 /// A phone that has already given the right PIN keeps working, and so does the laptop.
@@ -47,28 +58,29 @@ struct RemoteGate {
     private var paired: Set<String> = []
     private var refusedID = 0
 
-    mutating func judge(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> RemoteVerdict {
-        admits(cmd, pin: pin, lastExecutedID: lastExecutedID, now: now) ? .run : .ignore
-    }
-
     /// Should the host run this command, given when it arrived?
-    mutating func admits(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> Bool {
+    mutating func judge(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> RemoteVerdict {
         if now < restingUntil, !paired.contains(cmd.from ?? "") {
             // Refused for good: a dropped stream must not run it once the rest is over.
             if !pin.isEmpty, cmd.pin == pin { refusedID = max(refusedID, cmd.id) }
-            return false
+            return .resting
         }
         if !pin.isEmpty, cmd.pin != pin {
             // A dropped stream reads the same command again; that is not another try.
             if cmd != last { wrong += 1 }
             last = cmd
             if wrong >= Self.tries { restingUntil = now.addingTimeInterval(Self.rest); wrong = 0 }
-            return false
+            return .wrongPIN
         }
-        guard LiveRemote.accepted(cmd, pin: pin, lastExecutedID: max(lastExecutedID, refusedID)) else { return false }
+        if pin.isEmpty { return .wrongPIN }   // no remote is being taken
+        guard LiveRemote.accepted(cmd, pin: pin, lastExecutedID: max(lastExecutedID, refusedID)) else { return .ignore }
         if let from = cmd.from, !from.isEmpty { paired.insert(from) }
         wrong = 0
-        return true
+        return .run
+    }
+
+    mutating func admits(_ cmd: RemoteCommand, pin: String, lastExecutedID: Int, now: Date = Date()) -> Bool {
+        judge(cmd, pin: pin, lastExecutedID: lastExecutedID, now: now) == .run
     }
 }
 
@@ -98,7 +110,10 @@ enum LiveRemote {
     }
 
     /// What the phone says about a refusal, or nil when it is not about its last command.
-    static func refusalMessage(_ r: RemoteRefusal, uid: String, sentID: Int) -> String? { nil }
+    static func refusalMessage(_ r: RemoteRefusal, uid: String, sentID: Int) -> String? {
+        guard r.to == uid, r.id == sentID else { return nil }
+        return r.reason == "rest" ? "Too many wrong PINs. Try again in a minute." : "The host refused that PIN."
+    }
 
     /// The id a remote should send next. The remote tracks its own counter, but a
     /// phone that reconnects has lost it — so it resumes from what the host has

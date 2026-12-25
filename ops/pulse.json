@@ -93,7 +93,949 @@
    "byDimension": {},
    "window": "2026-11-27..2026-12-24"
   },
-  "issues": []
+  "issues": [],
+  "appleDownloads": {
+   "daily": [
+    {
+     "date": "2026-11-24",
+     "units": 2,
+     "byDevice": {
+      "iPhone": 1,
+      "Apple TV": 1
+     }
+    },
+    {
+     "date": "2026-11-25",
+     "units": 4,
+     "byDevice": {
+      "iPhone": 3,
+      "Apple TV": 1
+     }
+    },
+    {
+     "date": "2026-11-26",
+     "units": 3,
+     "byDevice": {
+      "iPhone": 3
+     }
+    },
+    {
+     "date": "2026-11-27",
+     "units": 1,
+     "byDevice": {
+      "iPhone": 1
+     }
+    },
+    {
+     "date": "2026-11-28",
+     "units": 1,
+     "byDevice": {
+      "iPhone": 1
+     }
+    },
+    {
+     "date": "2026-11-29",
+     "units": 3,
+     "byDevice": {
+      "iPad": 1,
+      "iPhone": 1,
+      "Apple TV": 1
+     }
+    },
+    {
+     "date": "2026-11-30",
+     "units": 2,
+     "byDevice": {
+      "iPhone": 2
+     }
+    },
+    {
+     "date": "2026-12-01",
+     "units": 6,
+     "byDevice": {
+      "iPhone": 5,
+      "Desktop": 1
+     }
+    },
+    {
+     "date": "2026-12-02",
+     "units": 1,
+     "byDevice": {
+      "iPhone": 1
+     }
+    },
+    {
+     "date": "2026-12-03",
+     "units": 4,
+     "byDevice": {
+      "iPhone": 4
+     }
+    },
+    {
+     "date": "2026-12-04",
+     "units": 3,
+     "byDevice": {
+      "iPhone": 2,
+      "Desktop": 1
+     }
+    },
+    {
+     "date": "2026-12-05",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-06",
+     "units": 5,
+     "byDevice": {
+      "iPhone": 4,
+      "iPad": 1
+     }
+    },
+    {
+     "date": "2026-12-07",
+     "units": 1,
+     "byDevice": {
+      "iPhone": 1
+     }
+    },
+    {
+     "date": "2026-12-08",
+     "units": 2,
+     "byDevice": {
+      "iPhone": 2
+     }
+    },
+    {
+     "date": "2026-12-09",
+     "units": 5,
+     "byDevice": {
+      "iPhone": 3,
+      "Apple TV": 1,
+      "Desktop": 1
+     }
+    },
+    {
+     "date": "2026-12-10",
+     "units": 5,
+     "byDevice": {
+      "iPhone": 5
+     }
+    },
+    {
+     "date": "2026-12-11",
+     "units": 0,
+     "byDevice": {}
+    },
+    {
+     "date": "2026-12-12",
+     "units": 5,
+     "byDevice": {
+      "Desktop": 1,
+      "iPhone": 4
+     }
+    },
+    {
+     "date": "2026-12-13",
+     "units": 5,
+     "byDevice": {
+      "iPhone": 5
+     }
+    },
+    {
+     "date": "2026-12-14",
+     "units": 1,
+     "byDevice": {
+      "iPhone": 1
+     }
+    },
+    {
+     "date": "2026-12-15",
+     "units": 4,
+     "byDevice": {
+      "iPhone": 4
+     }
+    },
+    {
+     "date": "2026-12-16",
+     "units": 4,
+     "byDevice": {
+      "iPhone": 4
+     }
+    },
+    {
+     "date": "2026-12-17",
+     "units": 4,
+     "byDevice": {
+      "iPhone": 4
+     }
+    },
+    {
+     "date": "2026-12-18",
+     "units": 4,
+     "byDevice": {
+      "iPhone": 3,
+      "Desktop": 1
+     }
+    },
+    {
+     "date": "2026-12-19",
+     "units": 2,
+     "byDevice": {
+      "iPad": 1,
+      "iPhone": 1
+     }
+    },
+    {
+     "date": "2026-12-20",
+     "units": 5,
+     "byDevice": {
+      "iPhone": 4,
+      "iPad": 1
+     }
+    },
+    {
+     "date": "2026-12-21",
+     "units": 3,
+     "byDevice": {
+      "iPhone": 3
+     }
+    },
+    {
+     "date": "2026-12-22",
+     "units": 3,
+     "byDevice": {
+      "iPad": 1,
+      "iPhone": 2
+     }
+    },
+    {
+     "date": "2026-12-23",
+     "units": 5,
+     "byDevice": {
+      "iPad": 1,
+      "Desktop": 2,
+      "iPhone": 2
+     }
+    }
+   ],
+   "total14d": 50,
+   "total28d": 87,
+   "byDevice": {
+    "iPhone": 76,
+    "Desktop": 7,
+    "iPad": 6,
+    "Apple TV": 4
+   },
+   "byCountry": {
+    "US": 48,
+    "CA": 13,
+    "GB": 4,
+    "AU": 3,
+    "ZA": 2,
+    "MY": 2,
+    "ES": 2,
+    "DE": 1,
+    "JP": 1,
+    "BE": 1,
+    "LU": 1,
+    "UA": 1,
+    "GR": 1,
+    "IS": 1
+   },
+   "byVersion": {
+    "1.9.0": 67,
+    "1.10.0": 26
+   },
+   "perDevice": {
+    "iPad": {
+     "byCountry": {
+      "US": 3,
+      "CA": 2,
+      "DE": 1
+     },
+     "byVersion": {
+      "1.10.0": 4,
+      "1.9.0": 2
+     },
+     "units": 6
+    },
+    "Desktop": {
+     "byCountry": {
+      "US": 4,
+      "AU": 1,
+      "GB": 1,
+      "ZA": 1
+     },
+     "byVersion": {
+      "1.9.0": 4,
+      "1.10.0": 3
+     },
+     "units": 7
+    },
+    "iPhone": {
+     "byCountry": {
+      "US": 38,
+      "CA": 11,
+      "GB": 3,
+      "AU": 2,
+      "MY": 2,
+      "ES": 2,
+      "JP": 1,
+      "ZA": 1,
+      "BE": 1,
+      "LU": 1,
+      "UA": 1,
+      "GR": 1,
+      "IS": 1,
+      "PA": 1
+     },
+     "byVersion": {
+      "1.9.0": 57,
+      "1.10.0": 19
+     },
+     "units": 76
+    },
+    "Apple TV": {
+     "byCountry": {
+      "US": 3,
+      "IL": 1
+     },
+     "byVersion": {
+      "1.9.0": 4
+     },
+     "units": 4
+    }
+   },
+   "skippedProductTypes": {
+    "F7": 136,
+    "F3": 5
+   }
+  },
+  "playInstalls": {
+   "asOf": "2026-12-20",
+   "daily": [
+    {
+     "date": "2026-11-23",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 15,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-11-24",
+     "installs": 2,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 14,
+     "userInstalls": 1
+    },
+    {
+     "date": "2026-11-25",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 15,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-11-26",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 13,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-11-27",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 17,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-11-28",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 15,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-11-29",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 14,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-11-30",
+     "installs": 2,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 14,
+     "userInstalls": 1
+    },
+    {
+     "date": "2026-12-01",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 13,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-12-02",
+     "installs": 2,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 16,
+     "userInstalls": 2
+    },
+    {
+     "date": "2026-12-03",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 14,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-12-04",
+     "installs": 1,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 15,
+     "userInstalls": 1
+    },
+    {
+     "date": "2026-12-05",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 16,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-12-06",
+     "installs": 2,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 15,
+     "userInstalls": 1
+    },
+    {
+     "date": "2026-12-07",
+     "installs": 3,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 18,
+     "userInstalls": 2
+    },
+    {
+     "date": "2026-12-08",
+     "installs": 1,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 21,
+     "userInstalls": 1
+    },
+    {
+     "date": "2026-12-09",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 18,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-12-10",
+     "installs": 1,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 22,
+     "userInstalls": 2
+    },
+    {
+     "date": "2026-12-11",
+     "installs": 2,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 19,
+     "userInstalls": 1
+    },
+    {
+     "date": "2026-12-12",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 19,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-12-13",
+     "installs": 4,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 22,
+     "userInstalls": 5
+    },
+    {
+     "date": "2026-12-14",
+     "installs": 2,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 23,
+     "userInstalls": 3
+    },
+    {
+     "date": "2026-12-15",
+     "installs": 1,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 21,
+     "userInstalls": 1
+    },
+    {
+     "date": "2026-12-16",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 25,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-12-17",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 20,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-12-18",
+     "installs": 1,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 23,
+     "userInstalls": 1
+    },
+    {
+     "date": "2026-12-19",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 22,
+     "userInstalls": 0
+    },
+    {
+     "date": "2026-12-20",
+     "installs": 0,
+     "uninstalls": 0,
+     "upgrades": 0,
+     "activeDevices": 23,
+     "userInstalls": 0
+    }
+   ],
+   "installs28d": 24,
+   "uninstalls28d": 0,
+   "activeDevices": 23,
+   "byCountry": {
+    "US": 20,
+    "CU": 3,
+    "BR": 3,
+    "HR": 2,
+    "GB": 2,
+    "DZ": 2,
+    "RU": 2,
+    "IN": 2,
+    "AU": 1,
+    "BJ": 1,
+    "GR": 1,
+    "IE": 1
+   },
+   "byDevice": {
+    "unknown": 3,
+    "gta9pwifi": 3,
+    "m3q": 2,
+    "q7q": 2,
+    "a16": 2,
+    "a12s": 2,
+    "Spacewar": 2,
+    "gta11pwifi": 2,
+    "a17x": 2,
+    "HNALT-Q1": 1,
+    "HNNLA-M": 1,
+    "TECNO-KI5k": 1
+   },
+   "byOs": {
+    "36": 18,
+    "35": 10,
+    "37": 8,
+    "31": 4,
+    "33": 4,
+    "30": 3,
+    "34": 3,
+    "0": 1
+   },
+   "byVersion": {
+    "97": 50,
+    "88": 1
+   },
+   "byLanguage": {
+    "en_US": 14,
+    "en_GB": 5,
+    "en_IN": 4,
+    "es_ES": 2,
+    "es_US": 2,
+    "pt_BR": 2,
+    "el_GR": 1,
+    "en_IE": 1,
+    "fr_FR": 1,
+    "it_IT": 1,
+    "id_ID": 1,
+    "zh_CN": 1
+   },
+   "readVia": "service account",
+   "staleDays": 5,
+   "fileWritten": "2026-12-24T12:06:44.958Z",
+   "monthsFound": [
+    "2026-11",
+    "2026-12"
+   ]
+  },
+  "playDaily": {
+   "crashes": [
+    {
+     "date": "2026-10-27",
+     "crashes": 0,
+     "anrs": 2
+    },
+    {
+     "date": "2026-11-21",
+     "crashes": 0,
+     "anrs": 2
+    }
+   ],
+   "asOf": "2026-11-21"
+  },
+  "playAcquisition": {
+   "daily": [
+    {
+     "date": "2026-10-09",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-10-10",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-10-11",
+     "acquisitions": 0,
+     "visitors": 3
+    },
+    {
+     "date": "2026-10-12",
+     "acquisitions": 0,
+     "visitors": 4
+    },
+    {
+     "date": "2026-10-13",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-10-14",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-10-18",
+     "acquisitions": 0,
+     "visitors": 4
+    },
+    {
+     "date": "2026-10-19",
+     "acquisitions": 0,
+     "visitors": 3
+    },
+    {
+     "date": "2026-10-20",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-10-21",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-10-22",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-10-23",
+     "acquisitions": 0,
+     "visitors": 3
+    },
+    {
+     "date": "2026-10-24",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-10-25",
+     "acquisitions": 0,
+     "visitors": 3
+    },
+    {
+     "date": "2026-10-26",
+     "acquisitions": 0,
+     "visitors": 4
+    },
+    {
+     "date": "2026-10-27",
+     "acquisitions": 1,
+     "visitors": 3
+    },
+    {
+     "date": "2026-10-28",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-10-30",
+     "acquisitions": 1,
+     "visitors": 4
+    },
+    {
+     "date": "2026-10-31",
+     "acquisitions": 0,
+     "visitors": 5
+    },
+    {
+     "date": "2026-11-01",
+     "acquisitions": 0,
+     "visitors": 4
+    },
+    {
+     "date": "2026-11-02",
+     "acquisitions": 0,
+     "visitors": 3
+    },
+    {
+     "date": "2026-11-03",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-11-04",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-11-05",
+     "acquisitions": 1,
+     "visitors": 1
+    },
+    {
+     "date": "2026-11-07",
+     "acquisitions": 1,
+     "visitors": 5
+    },
+    {
+     "date": "2026-11-08",
+     "acquisitions": 0,
+     "visitors": 3
+    },
+    {
+     "date": "2026-11-09",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-11-10",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-11-11",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-11-12",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-11-15",
+     "acquisitions": 0,
+     "visitors": 3
+    },
+    {
+     "date": "2026-11-16",
+     "acquisitions": 1,
+     "visitors": 1
+    },
+    {
+     "date": "2026-11-17",
+     "acquisitions": 1,
+     "visitors": 2
+    },
+    {
+     "date": "2026-11-21",
+     "acquisitions": 1,
+     "visitors": 6
+    },
+    {
+     "date": "2026-11-22",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-11-23",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-11-24",
+     "acquisitions": 1,
+     "visitors": 2
+    },
+    {
+     "date": "2026-11-26",
+     "acquisitions": 0,
+     "visitors": 4
+    },
+    {
+     "date": "2026-11-27",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-11-29",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-11-30",
+     "acquisitions": 1,
+     "visitors": 3
+    },
+    {
+     "date": "2026-12-01",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-02",
+     "acquisitions": 2,
+     "visitors": 2
+    },
+    {
+     "date": "2026-12-03",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-04",
+     "acquisitions": 1,
+     "visitors": 2
+    },
+    {
+     "date": "2026-12-05",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-06",
+     "acquisitions": 1,
+     "visitors": 4
+    },
+    {
+     "date": "2026-12-07",
+     "acquisitions": 1,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-08",
+     "acquisitions": 1,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-09",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-10",
+     "acquisitions": 1,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-11",
+     "acquisitions": 1,
+     "visitors": 5
+    },
+    {
+     "date": "2026-12-12",
+     "acquisitions": 0,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-13",
+     "acquisitions": 3,
+     "visitors": 6
+    },
+    {
+     "date": "2026-12-14",
+     "acquisitions": 2,
+     "visitors": 4
+    },
+    {
+     "date": "2026-12-15",
+     "acquisitions": 1,
+     "visitors": 5
+    },
+    {
+     "date": "2026-12-16",
+     "acquisitions": 0,
+     "visitors": 2
+    },
+    {
+     "date": "2026-12-17",
+     "acquisitions": 1,
+     "visitors": 1
+    },
+    {
+     "date": "2026-12-18",
+     "acquisitions": 0,
+     "visitors": 3
+    },
+    {
+     "date": "2026-12-19",
+     "acquisitions": 0,
+     "visitors": 3
+    }
+   ],
+   "asOf": "2026-12-19",
+   "acquisitions28d": 19,
+   "visitors28d": 68,
+   "conversion28d": 0.2794,
+   "byCountry": {
+    "Other": 25
+   },
+   "bySource": {
+    "Other": 25
+   }
+  }
  },
  "github": {
   "stars": 0,
@@ -129,10 +1071,9 @@
    "at": "2026-12-24T21:56:46+00:00"
   },
   "apple_downloads": {
-   "ok": false,
-   "off": true,
-   "note": "not configured: set ASC_VENDOR_NUMBER (App Store Connect -> Payments and Financial Reports) to read downloads",
-   "at": "2026-12-24T21:56:46+00:00"
+   "ok": true,
+   "note": "93 first-time download(s) over 30 day(s), 4 device type(s); skipped 141 unit(s) across 2 other product type(s) ['F3', 'F7']",
+   "at": "2026-12-25T14:10:46+00:00"
   },
   "play_stores": {
    "ok": true,
@@ -160,27 +1101,24 @@
    "at": "2026-12-24T21:56:53+00:00"
   },
   "play_reports": {
-   "ok": false,
-   "off": true,
-   "note": "not configured: set PLAY_REPORTS_BUCKET (Play Console -> Download reports -> Statistics -> Copy Cloud Storage URI; NOT the developer id in the URL)",
-   "at": "2026-12-24T21:56:53+00:00"
+   "ok": true,
+   "note": "24 install(s) over 28 day(s) to 2026-12-20 (5d behind — Play's normal reporting lag); the export was last WRITTEN 2026-12-24T12:06:44.958Z",
+   "at": "2026-12-25T14:10:53+00:00"
   },
   "play_daily_exports": {
-   "ok": false,
-   "off": true,
-   "note": "not configured: set PLAY_REPORTS_BUCKET (Play Console -> Download reports -> Statistics -> Copy Cloud Storage URI; NOT the developer id in the URL)",
-   "at": "2026-12-24T21:56:53+00:00"
+   "ok": true,
+   "note": "crashes: 2 day(s) to 2026-11-21",
+   "at": "2026-12-25T14:11:03+00:00"
   },
   "play_rating": {
    "ok": false,
    "note": "the Play listing carries no rating yet (Play prints none below a minimum audience)",
-   "at": "2026-12-24T21:56:53+00:00"
+   "at": "2026-12-25T14:11:03+00:00"
   },
   "play_acquisition": {
-   "ok": false,
-   "off": true,
-   "note": "not configured: set PLAY_REPORTS_BUCKET (Play Console -> Download reports -> Statistics -> Copy Cloud Storage URI; NOT the developer id in the URL)",
-   "at": "2026-12-24T21:56:53+00:00"
+   "ok": true,
+   "note": "19 acquisition(s) from 68 visitor(s) to 2026-12-19, 28% conversion",
+   "at": "2026-12-25T14:11:04+00:00"
   },
   "amazon_vitals": {
    "ok": false,
@@ -325,7 +1263,9 @@
    "at": "2026-12-24T21:56:56+00:00"
   }
  },
- "stale": {},
+ "stale": {
+  "ratings": "2026-12-24T21:56:56+00:00"
+ },
  "history": [
   {
    "date": "2026-12-24",
@@ -343,9 +1283,26 @@
    "pagesIndexed": null,
    "searchClicks28d": null,
    "urgent": 0
+  },
+  {
+   "date": "2026-12-25",
+   "appleRating": 0,
+   "appleRatings": 0,
+   "playRating": null,
+   "playRatings": null,
+   "reviews": 0,
+   "mentions": 0,
+   "posts": null,
+   "likes": null,
+   "followers": null,
+   "stars": 0,
+   "views14d": null,
+   "pagesIndexed": null,
+   "searchClicks28d": null,
+   "urgent": 0
   }
  ],
- "generatedAt": "2026-12-24T21:56:56+00:00",
+ "generatedAt": "2026-12-25T14:11:04+00:00",
  "app": {
   "name": "Tidbits Trivia",
   "site": "https://tidbitstrivia.com",

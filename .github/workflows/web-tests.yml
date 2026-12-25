@@ -4,13 +4,16 @@ name: Web tests
 on:
   pull_request:
     paths:
-      - 'index.html'
+      - '*.html'
       - 'sw.js'
+      - 'manifest.json'
       - 'css/**'
       - 'js/**'
       - 'assets/**'
       - 'sitemap.xml'
       - 'tools/test_sw_shell.py'
+      - 'tools/check_shell_cache.py'
+      - 'tools/stage_site.sh'
       - 'tools/test_web_a11y.py'
       - 'tools/test_web_daily.py'
       - 'tools/build_share_pages.py'
@@ -19,13 +22,16 @@ on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
+      - '*.html'
       - 'sw.js'
+      - 'manifest.json'
       - 'css/**'
       - 'js/**'
       - 'assets/**'
       - 'sitemap.xml'
       - 'tools/test_sw_shell.py'
+      - 'tools/check_shell_cache.py'
+      - 'tools/stage_site.sh'
       - 'tools/test_web_a11y.py'
       - 'tools/test_web_daily.py'
       - 'tools/build_share_pages.py'
@@ -35,12 +41,24 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces the run of the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }   # the cache check reads where the branch left main
+      # Before the merge: pages.yml used to be the first to say it, with main already red.
+      - name: A changed shell file has a new CACHE name in sw.js
+        if: github.event_name == 'pull_request'
+        run: python3 tools/check_shell_cache.py
+      - name: Every page is on the list the deploy copies
+        run: bash tools/stage_site.sh "$RUNNER_TEMP/site"
       - name: Every imported module is in the offline shell
         run: python3 tools/test_sw_shell.py
       - name: Every shared item link has a page with a card

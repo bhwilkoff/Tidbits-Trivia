@@ -96,6 +96,7 @@
 		3DDD98934D198791F4C9C508 /* oddoneout.json in Resources */ = {isa = PBXBuildFile; fileRef = DEB3E620FB0E374A393778E4 /* oddoneout.json */; };
 		3E56242E9CAC561E64C218E5 /* MacLiveTextFormats_macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D3FD2078080A5706F314C4 /* MacLiveTextFormats_macOS.swift */; };
 		40F5AD7B54E6F618D49F0288 /* StoreKitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE188995F9ED70842837541F /* StoreKitStore.swift */; };
+		418C33B4832052688E02FE3F /* AccountSafetyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CDBC14748BADCAAD000980 /* AccountSafetyTests.swift */; };
 		41F349E80A882EC166C2DB5B /* MacLiveClips_macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC36128FD96E62B320AD497 /* MacLiveClips_macOS.swift */; };
 		4315DD5CB6A3D517984B9388 /* KnowledgeAtlasView_macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C85EFA6D9DAE294C88AC8C8 /* KnowledgeAtlasView_macOS.swift */; };
 		434B25D5500951E78CF34139 /* NightClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B1B4D9BA126D3D5E585A00 /* NightClient.swift */; };
@@ -139,6 +140,7 @@
 		5B838192AE2C410B06306AAD /* LiveHostNet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A6236DA6CAC7451F433FB4B /* LiveHostNet.swift */; };
 		5D6B1E41F97FDFB4C2D72E96 /* ShotsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E78A4C074AFD8ACB1C3841D /* ShotsApp.swift */; };
 		5D88C36FF619036EF741CF8E /* MacVersus_macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDD3021F86143D7BF5E4B79B /* MacVersus_macOS.swift */; };
+		5EA59618D1E38B0BA61FA9E0 /* DailyResumeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CA7726222891E927DA7EA6 /* DailyResumeTests.swift */; };
 		5FC30C654A2211C97DA36F24 /* MacLiveTextFormats_macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D3FD2078080A5706F314C4 /* MacLiveTextFormats_macOS.swift */; };
 		5FF2BA23F92B3E37BBE27F8A /* LiveRecapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E89008CAC21BEDE74130128 /* LiveRecapTests.swift */; };
 		605127493412DF1F49BB9CCA /* LiveAnswerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1234EBA34D2047E219BED72 /* LiveAnswerViews.swift */; };
@@ -415,6 +417,7 @@
 		0C8075B00F30AAE8E925FF05 /* difficulty.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = difficulty.json; sourceTree = "<group>"; };
 		0E135A623DD3B4CC8F4D3D82 /* LiveAnswerLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveAnswerLog.swift; sourceTree = "<group>"; };
 		0EBCE6DDE7254EB4010E1679 /* Scoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scoring.swift; sourceTree = "<group>"; };
+		11CDBC14748BADCAAD000980 /* AccountSafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSafetyTests.swift; sourceTree = "<group>"; };
 		1241A5F7969CF344FFE75DA6 /* closest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = closest.json; sourceTree = "<group>"; };
 		12852A694244CCEEC20EB41B /* NightTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightTransport.swift; sourceTree = "<group>"; };
 		12C73B177B0C4929AFBD6BE6 /* QuizStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizStoreTests.swift; sourceTree = "<group>"; };
@@ -615,6 +618,7 @@
 		CF5CC9559B7356814F9FE1D4 /* NightLiveContainer_tvOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightLiveContainer_tvOS.swift; sourceTree = "<group>"; };
 		D0325E40021FAEB1297AC5FD /* LiveSourceLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSourceLine.swift; sourceTree = "<group>"; };
 		D15FFE27288C21395E566EB2 /* TidbitsMessages.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TidbitsMessages.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D1CA7726222891E927DA7EA6 /* DailyResumeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyResumeTests.swift; sourceTree = "<group>"; };
 		D2BE9E793BFE4E52464B69A2 /* TidbitsTrivia.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TidbitsTrivia.entitlements; sourceTree = "<group>"; };
 		D350033682F0D6E01EEED6D4 /* LiveNightResumeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveNightResumeTests.swift; sourceTree = "<group>"; };
 		D3D542C8E636DF4AF26303CB /* ContentView_macOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView_macOS.swift; sourceTree = "<group>"; };
@@ -807,12 +811,14 @@
 		9828ADE8A21E672F1583A239 /* TidbitsTriviaTests */ = {
 			isa = PBXGroup;
 			children = (
+				11CDBC14748BADCAAD000980 /* AccountSafetyTests.swift */,
 				9A62DAFF2EB8A8B635C5D432 /* BotOpponentTests.swift */,
 				605F47C316308E0463ACFFFD /* BuzzRoundTests.swift */,
 				4CA7DA990CEB2FE0395EE03D /* CatalogTests.swift */,
 				1B0DF64BF315C94E0A5EBA94 /* ClubProductsTests.swift */,
 				E927A68A65DE054A96837223 /* CreateRelevanceTests.swift */,
 				B0B204070D7875807133085F /* DailyPickTests.swift */,
+				D1CA7726222891E927DA7EA6 /* DailyResumeTests.swift */,
 				935F34F61316C466D3D8142F /* DeepLinkParseTests.swift */,
 				058D7E35AB40F632148F5D3A /* ExpeditionCatalogTests.swift */,
 				E2E52F53D6F7AE7E65D91781 /* KnowledgeAtlasTests.swift */,
@@ -1142,7 +1148,7 @@
 			path = TidbitsTrivia;
 			sourceTree = "<group>";
 		};
-		"TEMP_2F9CD121-FE0C-478C-8F5F-2E01330934EA" /* Tidbits-Trivia */ = {
+		"TEMP_A9AF3102-76BB-4AD0-8CA2-F78C5921DD76" /* Tidbits-Trivia */ = {
 			isa = PBXGroup;
 			children = (
 				"TEMP_A9AF3102-76BB-4AD0-8CA2-F78C5921DD76" /* AppVersion.xcconfig */,
@@ -1364,6 +1370,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				418C33B4832052688E02FE3F /* AccountSafetyTests.swift in Sources */,
 				0EA1937A1AF5FC265F9C22C9 /* AppStore.swift in Sources */,
 				B28C223BF8562FE920CF665D /* AppleButtonStyle.swift in Sources */,
 				6DF52432AAF23BC44DCB7DFB /* AppleSignIn.swift in Sources */,
@@ -1380,6 +1387,7 @@
 				F357CEEE739CD7D0C4E66056 /* DailyLog.swift in Sources */,
 				98F5FB5598E175D257EA4E4A /* DailyPick.swift in Sources */,
 				4EFBA55B78466540AE7E0254 /* DailyPickTests.swift in Sources */,
+				5EA59618D1E38B0BA61FA9E0 /* DailyResumeTests.swift in Sources */,
 				BBA4AC6248466AF90AE17FFC /* DebugHooks.swift in Sources */,
 				C51B41911E3DD0730E12BA25 /* DeepLinkParseTests.swift in Sources */,
 				80FE712A2D805B40834439C2 /* DelightfulQuizGenerator.swift in Sources */,

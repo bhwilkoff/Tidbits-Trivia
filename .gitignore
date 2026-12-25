@@ -109,3 +109,6 @@ windows/**/TestResults/
 
 # Cloudflare Wrangler local cache and state (account IDs, miniflare data)
 .wrangler/
+
+# The Firebase emulator, when the rules tests run here
+*-debug.log

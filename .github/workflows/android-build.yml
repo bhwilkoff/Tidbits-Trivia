@@ -16,6 +16,12 @@ on:
   pull_request:
     paths:
       - 'android/**'
+      # What its tests read outside android/. A push to main runs them whatever changed.
+      - 'assets/**'
+      - 'tools/create/golden/**'
+      - 'tools/daily-parity/**'
+      - 'tools/night-wire/golden/**'
+      - 'tools/quiz-wire/golden/**'
       - '.github/workflows/android-build.yml'
   push:
     branches: [main]

@@ -16,15 +16,15 @@
     {
       "name": "Offline shell, share pages, cache name, and the pages the deploy copies",
       "workflow": "web-tests.yml",
-      "run": "python3 tools/check_shell_cache.py && t=$(mktemp -d) && bash tools/stage_site.sh $t && rm -rf $t && python3 tools/test_sw_shell.py && python3 tools/test_share_pages.py"
+      "run": "python3 tools/check_shell_cache.py \"$PREFLIGHT_BASE\" && t=$(mktemp -d) && bash tools/stage_site.sh $t && rm -rf $t && python3 tools/test_sw_shell.py && python3 tools/test_share_pages.py"
     },
     {
-      "name": "Keyboard, announcements, and offline start",
+      "name": "Keyboard, announcements, offline start, and the Daily",
       "workflow": "web-tests.yml",
       "needs": [
         "python:playwright"
       ],
-      "run": "playwright install chromium-headless-shell && python3 tools/test_web_a11y.py"
+      "run": "playwright install chromium-headless-shell && python3 tools/test_web_a11y.py && python3 tools/test_web_daily.py"
     },
     {
       "name": "Names from other players are safe",
@@ -110,7 +110,7 @@
       "run": "cd windows && dotnet restore Tidbits.slnx && dotnet build Tidbits.slnx -c Release --no-restore -warnaserror && dotnet test Tidbits.HeadlessTests/Tidbits.HeadlessTests.csproj -c Release --no-build --blame-hang-timeout 5m --blame-hang-dump-type none --filter 'FullyQualifiedName!~Snapshot&FullyQualifiedName!~Shots&FullyQualifiedName!~Sweep&FullyQualifiedName!~RenderTest&FullyQualifiedName!~CreateGoldenTest&FullyQualifiedName!~ModernizationTests'"
     },
     {
-      "name": "iPhone, Mac, and Apple TV compile",
+      "name": "iPhone, Mac, and Apple TV compile, and the Core tests pass",
       "workflow": "apple-tests.yml",
       "needs": [
         "mac",
@@ -119,12 +119,11 @@
       ],
       "heavy": true,
       "minutes": 40,
-      "run": "xcodegen generate --quiet && for p in macOS iOS tvOS; do xcodebuild build -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia -destination generic/platform=$p CODE_SIGNING_ALLOWED=NO -quiet || exit 1; done"
+      "run": "bash tools/apple_compiles.sh"
     }
   ],
   "github_only": {
-    "apple-tests.yml": "Its tests open the app on the Mac's own screen. The three builds run here.",
-    "windows-build.yml": "Its pictures are drawn with Windows' own fonts, and one test needs more memory than this Mac has. The build and the other tests run here.",
+    "windows-build.yml": "Everything that draws a screen runs there, with Windows' own fonts, and so does one test that needs more memory than this Mac has. So do the packaged program and its launch. The build and the other tests run here.",
     "pages.yml": "It publishes the site after a merge. Its cache and page checks run here.",
     "question-quality.yml": "The rules' own tests take ten minutes, so they run here only when a rule changes."
   }

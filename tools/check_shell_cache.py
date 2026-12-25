@@ -18,7 +18,9 @@ def git(*args):
 
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else (git("merge-base", "origin/main", "HEAD") or "").strip()
-    if not base or git("cat-file", "-e", base + "^{commit}") is None:
+    head = (git("rev-parse", "HEAD") or "").strip()
+    # On main itself (a deploy started by hand) there is no branch point: look at the last commit.
+    if not base or base == head or git("cat-file", "-e", base + "^{commit}") is None:
         base = "HEAD~1"
         if git("rev-parse", "-q", "--verify", base) is None:
             print("Nothing to compare with, so nothing was checked")

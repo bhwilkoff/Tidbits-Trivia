@@ -14,7 +14,8 @@ import java.io.File
  *   1. decodes every golden message fixture and asserts the canonical facts;
  *   2. decodes the AES-GCM frames the Apple harness wrote (apple-*.hex) —
  *      proving Swift-encoded frames open on Kotlin;
- *   3. writes android-*.hex frames for the Apple harness to cross-decode.
+ *   3. writes android-*.hex frames for the Apple harness to cross-decode, when
+ *      NIGHT_WIRE_WRITE=1 (run_golden.sh sets it).
  * Run the full loop with tools/night-wire/run_golden.sh.
  */
 class GoldenWireTest {
@@ -101,7 +102,8 @@ class GoldenWireTest {
             val back = NightFramer(key).ingest(frame)
             assertEquals("$name must round-trip through NightFramer", 1, back.size)
             assertFacts(back[0], name)
-            File(golden, "frames/android-$name.hex").writeText(frame.joinToString("") { "%02x".format(it) })
+            // Each frame is encrypted anew, so writing them on every test run left the checkout changed.
+            if (System.getenv("NIGHT_WIRE_WRITE") == "1") File(golden, "frames/android-$name.hex").writeText(frame.joinToString("") { "%02x".format(it) })
         }
     }
 }

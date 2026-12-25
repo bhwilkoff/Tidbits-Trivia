@@ -107,7 +107,7 @@
       ],
       "heavy": true,
       "minutes": 25,
-      "run": "cd windows && dotnet restore Tidbits.slnx && dotnet build Tidbits.slnx -c Release --no-restore -warnaserror && dotnet test Tidbits.HeadlessTests/Tidbits.HeadlessTests.csproj -c Release --no-build --blame-hang-timeout 5m --blame-hang-dump-type none"
+      "run": "cd windows && dotnet restore Tidbits.slnx && dotnet build Tidbits.slnx -c Release --no-restore -warnaserror && dotnet test Tidbits.HeadlessTests/Tidbits.HeadlessTests.csproj -c Release --no-build --blame-hang-timeout 5m --blame-hang-dump-type none --filter 'FullyQualifiedName!~Snapshot&FullyQualifiedName!~Shots&FullyQualifiedName!~Sweep&FullyQualifiedName!~RenderTest&FullyQualifiedName!~CreateGoldenTest&FullyQualifiedName!~ModernizationTests'"
     },
     {
       "name": "iPhone, Mac, and Apple TV compile",
@@ -124,7 +124,7 @@
   ],
   "github_only": {
     "apple-tests.yml": "Its tests open the app on the Mac's own screen. The three builds run here.",
-    "windows-build.yml": "It opens the real Windows program on Windows. The build and its tests run here.",
+    "windows-build.yml": "Its pictures are drawn with Windows' own fonts, and one test needs more memory than this Mac has. The build and the other tests run here.",
     "pages.yml": "It publishes the site after a merge. Its cache and page checks run here.",
     "question-quality.yml": "The rules' own tests take ten minutes, so they run here only when a rule changes."
   }

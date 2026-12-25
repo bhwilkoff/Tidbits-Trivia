@@ -19,6 +19,16 @@ public sealed record RemoteCommand
     [JsonPropertyName("from")] public string? From { get; init; }
 }
 
+/// What the host writes to `remoteAck` when it refuses a phone.
+public sealed record RemoteRefusal
+{
+    [JsonPropertyName("id")] public int Id { get; init; }
+    [JsonPropertyName("to")] public string To { get; init; } = "";
+    [JsonPropertyName("reason")] public string Reason { get; init; } = "";   // "pin" or "rest"
+}
+
+public enum RemoteVerdict { Run, Ignore, WrongPin, Resting }
+
 /// The host's memory of wrong PINs. Five in a row and it takes no new remote for a minute.
 /// A phone that has already given the right PIN keeps working, and so does the laptop.
 /// The C# mirror of Swift `RemoteGate`.
@@ -33,13 +43,13 @@ public sealed class RemoteGate
     private int _refusedId;
 
     /// Should the host run this command, given when it arrived?
-    public bool Admits(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now)
+    public RemoteVerdict Judge(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now)
     {
         if (now < _restingUntil && !_paired.Contains(cmd.From ?? ""))
         {
             // Refused for good: a dropped stream must not run it once the rest is over.
             if (!string.IsNullOrEmpty(pin) && cmd.Pin == pin) _refusedId = Math.Max(_refusedId, cmd.Id);
-            return false;
+            return RemoteVerdict.Resting;
         }
         if (!string.IsNullOrEmpty(pin) && cmd.Pin != pin)
         {
@@ -47,13 +57,17 @@ public sealed class RemoteGate
             if (cmd != _last) _wrong++;
             _last = cmd;
             if (_wrong >= Tries) { _restingUntil = now + Rest; _wrong = 0; }
-            return false;
+            return RemoteVerdict.WrongPin;
         }
-        if (!LiveRemote.Accepted(cmd, pin, Math.Max(lastExecutedId, _refusedId))) return false;
+        if (string.IsNullOrEmpty(pin)) return RemoteVerdict.WrongPin;   // no remote is being taken
+        if (!LiveRemote.Accepted(cmd, pin, Math.Max(lastExecutedId, _refusedId))) return RemoteVerdict.Ignore;
         if (!string.IsNullOrEmpty(cmd.From)) _paired.Add(cmd.From);
         _wrong = 0;
-        return true;
+        return RemoteVerdict.Run;
     }
+
+    public bool Admits(RemoteCommand cmd, string pin, int lastExecutedId, DateTime now) =>
+        Judge(cmd, pin, lastExecutedId, now) == RemoteVerdict.Run;
 }
 
 public static class LiveRemote

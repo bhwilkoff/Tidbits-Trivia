@@ -1640,7 +1640,7 @@ class Store(context: Context) {
     data class Rec(val mode: String, val categoryId: String, val score: Int, val correct: Int, val total: Int, val maxStreak: Int, val day: String,
                    val at: Long = 0L, val answers: List<AnswerDetail> = emptyList())
 
-    fun addRecord(r: Rec, countsForStreak: Boolean = true) {
+    fun addRecord(r: Rec, countsForStreak: Boolean = true, streakDay: String = r.day) {
         val arr = org.json.JSONArray(prefs.getString("records", "[]"))
         val ans = org.json.JSONArray()
         r.answers.forEach { a -> ans.put(JSONObject().put("qid", a.qid).put("p", a.prompt)
@@ -1652,7 +1652,7 @@ class Store(context: Context) {
         list.add(0, o)
         val out = org.json.JSONArray(); list.take(500).forEach { out.put(it) }
         prefs.edit().putString("records", out.toString()).apply()
-        if (r.mode == "DAILY" && countsForStreak) bumpStreak()
+        if (r.mode == "DAILY" && countsForStreak) bumpStreak(streakDay)
     }
     fun records(): List<Rec> {
         val arr = org.json.JSONArray(prefs.getString("records", "[]"))
@@ -2188,12 +2188,23 @@ class Store(context: Context) {
     }
 
     fun streak(): Pair<Int, Int> = (prefs.getInt("streak_cur", 0)) to (prefs.getInt("streak_best", 0))
-    private fun bumpStreak() {
-        val today = dayKey(); if (prefs.getString("streak_day", "") == today) return
-        val c = Calendar.getInstance(); c.add(Calendar.DAY_OF_MONTH, -1)
-        val yest = "%04d-%02d-%02d".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
-        val cur = if (prefs.getString("streak_day", "") == yest) prefs.getInt("streak_cur", 0) + 1 else 1
+    private fun bumpStreak(day: String) {
+        val (cur, last) = streakAfterDaily(prefs.getString("streak_day", "") ?: "", prefs.getInt("streak_cur", 0), day) ?: return
         prefs.edit().putInt("streak_cur", cur).putInt("streak_best", max(cur, prefs.getInt("streak_best", 0)))
-            .putString("streak_day", today).apply()
+            .putString("streak_day", last).apply()
     }
+}
+
+/** The daily streak after the Daily dealt on [day], whenever it was finished.
+ *  Null when the streak does not change. */
+fun streakAfterDaily(lastDay: String, current: Int, day: String): Pair<Int, String>? {
+    if (lastDay >= day) return null
+    return (if (lastDay == previousDay(day)) current + 1 else 1) to day
+}
+
+private fun previousDay(day: String): String {
+    val (y, m, d) = day.split("-").map { it.toInt() }
+    val c = java.util.GregorianCalendar(y, m - 1, d)
+    c.add(Calendar.DAY_OF_MONTH, -1)
+    return "%04d-%02d-%02d".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
 }

@@ -48,7 +48,7 @@ struct ResultsView: View {
             }
         }
         .sheet(isPresented: $showBoard) {
-            DailyBoardView(day: QuestionProvider.dayKey(), myScore: summary.score, myMarks: todayMarks)
+            DailyBoardView(day: summary.playedDay ?? QuestionProvider.dayKey(), myScore: summary.score, myMarks: todayMarks)
         }
     }
 
@@ -57,7 +57,7 @@ struct ResultsView: View {
     private var todayMarks: String {
         // MUST match dailyQuestions' pick — the marks string is aligned to it.
         let rows = CorpusDatabase.shared.orderedIDsWithCategory(categoryID: "mixed")
-        let qids = DailyPick.pickBalanced(ids: rows, day: QuestionProvider.dayKey(),
+        let qids = DailyPick.pickBalanced(ids: rows, day: summary.playedDay ?? QuestionProvider.dayKey(),
                                           categoryID: "mixed",
                                           count: GameMode.daily.questionCount)
         return DailyBoard.marks(answered: summary.answered, qids: qids)
@@ -269,7 +269,7 @@ struct ResultsView: View {
 
     private var shareText: String {
         let pct = Int(summary.accuracy * 100)
-        let header = summary.mode == .daily ? "🧠 Tidbits Daily — \(QuestionProvider.dayKey())" : "🧠 Tidbits — \(summary.mode.title)"
+        let header = summary.mode == .daily ? "🧠 Tidbits Daily — \(summary.playedDay ?? QuestionProvider.dayKey())" : "🧠 Tidbits — \(summary.mode.title)"
         let day = identity.profile?.streak.current ?? 0
         let streak = day >= 2 ? "\n🔥 \(day)-day streak" : (summary.maxStreak >= 3 ? "\n🔥 Best run \(summary.maxStreak)" : "")
         return "\(header)\n\(summary.score) pts · \(summary.correct)/\(summary.total)\n\(accuracyMeter) \(pct)%\n\(emojiGrid)\(streak)\nPlay at https://tidbitstrivia.com"

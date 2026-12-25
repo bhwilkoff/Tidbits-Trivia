@@ -136,9 +136,9 @@ object PlayerIdentity {
     private fun mine(g: Game, key: String) = g.key == null || g.key == key
     private fun withPending(p: Profile, key: String) = pending.filter { mine(it, key) }.fold(p, ::applyGame)
 
-    private fun record(correct: Int, total: Int, live: Boolean, liveNight: Boolean) {
+    private fun record(correct: Int, total: Int, live: Boolean, liveNight: Boolean, day: String? = null) {
         val p = profile ?: return
-        val game = Game(java.util.UUID.randomUUID().toString(), profileId, today(), correct, total, live, liveNight)
+        val game = Game(java.util.UUID.randomUUID().toString(), profileId, day ?: today(), correct, total, live, liveNight)
         profile = applyGame(p, game)
         pending = pending + game
         save()
@@ -208,9 +208,10 @@ object PlayerIdentity {
     }
 
     /** Feed a finished game into the profile (rating + streak + stats). */
-    fun recordGame(correct: Int, total: Int, live: Boolean = false) {
+    /** [day] is the day a Daily was dealt, which may be yesterday by the time it ends. */
+    fun recordGame(correct: Int, total: Int, live: Boolean = false, day: String? = null) {
         if (total <= 0) return
-        record(correct, total, live, live)
+        record(correct, total, live, live, day)
     }
 
     /** A finished LIVE game — advances the cross-context streak (a live night, +freeze),

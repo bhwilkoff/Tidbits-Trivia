@@ -118,4 +118,21 @@ struct LiveRemoteTests {
         }
         #expect(URL.webPage(nil) == nil)
     }
+
+    /// A refused PIN is answered, so the phone can say so.
+    @Test func aWrongPinIsNamedAsRefused() {
+        var gate = RemoteGate()
+        #expect(gate.judge(cmd(1, "next", "000000"), pin: "123456", lastExecutedID: 0) == .wrongPIN)
+        for i in 2...RemoteGate.tries { _ = gate.judge(cmd(i, "next", "00000\(i)"), pin: "123456", lastExecutedID: 0) }
+        #expect(gate.judge(cmd(9, "next"), pin: "123456", lastExecutedID: 0) == .resting)
+    }
+
+    @Test func thePhoneSaysWhyItWasRefused() {
+        let wrong = RemoteRefusal(id: 4, to: "me", reason: "pin")
+        #expect(LiveRemote.refusalMessage(wrong, uid: "me", sentID: 4) == "The host refused that PIN.")
+        #expect(LiveRemote.refusalMessage(RemoteRefusal(id: 4, to: "me", reason: "rest"), uid: "me", sentID: 4)
+                == "Too many wrong PINs. Try again in a minute.")
+        #expect(LiveRemote.refusalMessage(wrong, uid: "someone else", sentID: 4) == nil)
+        #expect(LiveRemote.refusalMessage(wrong, uid: "me", sentID: 5) == nil)
+    }
 }

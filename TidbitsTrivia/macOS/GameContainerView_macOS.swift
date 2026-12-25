@@ -393,7 +393,7 @@ struct ResultsView_macOS: View {
         .task { if isTodayDaily { await PlayerIdentityStore.shared.submitDailyBoard(summary: summary) } }
         .sheet(isPresented: $showBoard) {
             VStack(spacing: 0) {
-                DailyBoardContent(day: QuestionProvider.dayKey(), myScore: summary.score, myMarks: todayMarks)
+                DailyBoardContent(day: summary.playedDay ?? QuestionProvider.dayKey(), myScore: summary.score, myMarks: todayMarks)
                 Button("Done") { showBoard = false }
                     .buttonStyle(CompactButtonStyle())
                     .keyboardShortcut(.cancelAction)
@@ -407,7 +407,7 @@ struct ResultsView_macOS: View {
     private var todayMarks: String {
         // MUST match dailyQuestions' pick — the marks string is aligned to it.
         let rows = CorpusDatabase.shared.orderedIDsWithCategory(categoryID: "mixed")
-        let qids = DailyPick.pickBalanced(ids: rows, day: QuestionProvider.dayKey(),
+        let qids = DailyPick.pickBalanced(ids: rows, day: summary.playedDay ?? QuestionProvider.dayKey(),
                                           categoryID: "mixed",
                                           count: GameMode.daily.questionCount)
         return DailyBoard.marks(answered: summary.answered, qids: qids)

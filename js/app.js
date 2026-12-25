@@ -2200,7 +2200,9 @@ function bindRecords() {
 class Game {
   constructor(mode, category, opts = {}) {
     this.mode = MODES[mode]; this.category = category; this.label = opts.label;
-    this.dailyDay = opts.dailyDay || null;   // archive plays of a past Daily (R-DAILY-1)
+    // The day whose set this run plays, fixed here so a Daily that crosses midnight stays that day's.
+    this.runDay = opts.dailyDay || dayKey();
+    this.dailyDay = this.runDay === dayKey() ? null : this.runDay;   // set for archive plays only (R-DAILY-1)
     // Play vs CPU (Decision 038): a bot resolving the same questions.
     this.versus = opts.versusBot ? new VsMatch([botById(opts.versusBot, recentAccuracy())]) : null;
     this.mixModes = opts.mixModes || null;   // Custom Mix: multi-select Customize
@@ -2259,7 +2261,7 @@ class Game {
       // other platforms — which is why this was the one play path that paid 13 MB for the
       // full corpus. The cron publishes the day's seven as ~4 KB of static JSON; take that
       // when it's there, and fall back to computing locally whenever it isn't.
-      const day = this.dailyDay || dayKey();
+      const day = this.runDay;
       qs = await Corpus.dailyPublished(day, 7);
       if (!qs) {
         await Corpus.loadFull();
@@ -2346,13 +2348,13 @@ class Game {
   _saveDaily() {
     if (this.mode.id !== 'daily') return;
     localStorage.setItem(DAILY_RUN, JSON.stringify({
-      day: this.dailyDay || dayKey(), total: this.questions.length, score: this.score, streak: this.streak, maxStreak: this.maxStreak,
+      day: this.runDay, total: this.questions.length, score: this.score, streak: this.streak, maxStreak: this.maxStreak,
       answers: this.answered.map((a) => ({ qid: a.q.id, chosen: a.chosen, correct: a.correct, taken: a.taken })),
     }));
   }
   /** Returns true when a saved run took over: it resumed at the next question, or finished. */
   _restoreDaily() {
-    const run = dailyRun(this.dailyDay || dayKey());
+    const run = dailyRun(this.runDay);
     if (!run) return false;
     const byId = new Map(this.questions.map((q) => [q.id, q]));
     if (!run.answers.every((a) => byId.has(a.qid))) return false;
@@ -2694,15 +2696,15 @@ class Game {
   }
   _persist() {
     const correct = this.answered.filter((a) => a.correct).length;
-    if (this.mode.id === 'daily') { localStorage.removeItem(DAILY_RUN); const dk = this.dailyDay || dayKey(); Store.recordDaily(dk, this.score); Identity.syncDailyScore(dk, this.score); }
+    if (this.mode.id === 'daily') { localStorage.removeItem(DAILY_RUN); Store.recordDaily(this.runDay, this.score); Identity.syncDailyScore(this.runDay, this.score); }
     // Only TODAY'S daily feeds the streak — archive catch-ups don't (R-DAILY-1).
     const answers = this.answered.map((a) => ({ qid: a.q.id, prompt: a.q.prompt, cat: a.q.categoryID, correct: !!a.correct, answer: a.q.closest ? closestFmtVal(a.q.closest.answer, a.q.closest) : answerTextOf(a.q) }));
     Store.addRecord({ mode: this.mode.id, categoryID: this.category.id, score: this.score, correct, total: this.answered.length, maxStreak: this.maxStreak, date: dayKey(), at: Date.now(), answers },
-      (this.dailyDay || dayKey()) === dayKey());
+      !this.dailyDay, this.runDay);
     Store.recordMisses(this.answered);
     Store.recordTelemetry(this.mode.id, this.answered);
     Store.recordSeen(this.answered);   // Story Archive (Club feature 2) — every answered question, right or wrong
-    Identity.recordGame(correct, this.answered.length);   // feed the portable identity
+    Identity.recordGame(correct, this.answered.length, false, this.mode.id === 'daily' && !this.dailyDay ? this.runDay : undefined);   // feed the portable identity
     if (this.mode.id === 'stake') Store.addCalibration(this.stakeOutcomes);
   }
   summary() {
@@ -3141,7 +3143,7 @@ function renderResults() {
   });
   $('[data-done]').addEventListener('click', quitGame);
   app.querySelectorAll('[data-hdyk]').forEach((b) => b.addEventListener('click', () => shareHDYK(nailed[+b.dataset.hdyk])));
-  if (game.mode.id === 'daily' && !game.dailyDay) submitDailyBoardResult(s);   // today's Daily → the global board (archive replays don't count)
+  if (game.mode.id === 'daily' && !game.dailyDay) submitDailyBoardResult(s, game.runDay);   // today's Daily → the global board (archive replays don't count)
   // Push (docs/PUSH-CONTRACT.md): ask for notifications WITH CONTEXT, right after a Daily,
   // where "your Daily is ready" means something — never on load. Asked at most once
   // unprompted; the Settings toggle is the way back in after that.
@@ -3171,8 +3173,7 @@ function renderResults() {
 // then invite the player to see where they landed against the world. `marks` is aligned
 // to the SHARED pickDaily order (by qid), not the play order, so per-question accuracy is
 // comparable across every player. This layers on the Daily — it never replaces the streak.
-async function submitDailyBoardResult(s) {
-  const day = dayKey();
+async function submitDailyBoardResult(s, day) {
   await Corpus.loadFull();
   const qids = Corpus.daily(day, 7).map((q) => q.id);
   const byId = new Map(s.answered.map((a) => [a.q.id, a]));
@@ -3192,7 +3193,7 @@ async function submitDailyBoardResult(s) {
       <button class="btn btn-blue" data-db-board>See the global board ›</button>`;
     const col = results.querySelector('.col') || results; col.insertBefore(card, col.children[1] || null);
     // A finished game still owns render(); clear it so the board route can take over.
-    card.querySelector('[data-db-board]').addEventListener('click', () => { game = null; location.replace('#/dailyboard'); });
+    card.querySelector('[data-db-board]').addEventListener('click', () => { game = null; location.replace(`#/dailyboard/${day}`); });
   }
 }
 
@@ -3559,7 +3560,9 @@ function bindClub() {
 
 const BOARD_RESULT = 'tidbits.dailyboard.result';
 async function renderDailyBoard() {
-  const day = dayKey();
+  // A result's own link names its day, which is yesterday's for a run that crossed midnight.
+  const named = location.hash.split('/')[2];
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(named || '') ? named : dayKey();
   let mine = null;
   try { mine = JSON.parse(localStorage.getItem(BOARD_RESULT) || 'null'); } catch { /* unreadable */ }
   if (mine?.day !== day) mine = null;
@@ -3609,7 +3612,7 @@ async function shareHDYK(a) {
 }
 
 async function shareResult(s, grid) {
-  const header = game.mode.id === 'daily' ? `🧠 Tidbits Daily — ${dayKey()}` : `🧠 Tidbits — ${game.mode.title}`;
+  const header = game.mode.id === 'daily' ? `🧠 Tidbits Daily — ${game.runDay}` : `🧠 Tidbits — ${game.mode.title}`;
   const filled = Math.round(s.acc * 7 / 100);
   const meter = '▰'.repeat(filled) + '▱'.repeat(7 - filled);
   const day = Identity.profile?.streak?.current || 0;   // cross-context day streak (the habit metric)

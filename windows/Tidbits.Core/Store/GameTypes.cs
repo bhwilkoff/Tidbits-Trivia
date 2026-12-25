@@ -30,6 +30,8 @@ public sealed record GameSummary
     public required IReadOnlyList<AnsweredQuestion> Answered { get; init; }
     public IReadOnlyDictionary<int, StakeOutcome> StakeOutcomes { get; init; } = new Dictionary<int, StakeOutcome>();
     public string? DailyDay { get; init; }
+    /// The day whose set a Daily run dealt, today's or an archive day; null for other modes.
+    public string? PlayedDay { get; init; }
 
     public double Accuracy => Total == 0 ? 0 : (double)Correct / Total;
     public IReadOnlyList<AnsweredQuestion> Missed => Answered.Where(a => !a.IsCorrect).ToList();

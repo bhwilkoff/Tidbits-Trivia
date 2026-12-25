@@ -118,8 +118,9 @@ public sealed class RecordsStore
 
         if (summary.Mode == GameMode.Daily)
         {
-            var day = summary.DailyDay ?? QuestionProvider.DayKey();
-            if (day == QuestionProvider.DayKey()) BumpDailyStreak();
+            // The live Daily counts for the day it was dealt, even when finished after
+            // midnight. Archive catch-ups don't count.
+            if (summary.DailyDay is null) BumpDailyStreak(summary.PlayedDay ?? QuestionProvider.DayKey());
         }
         if (summary.Mode == GameMode.Stake) AddCalibration(summary.StakeOutcomes);
         RecordTelemetry(summary.Answered, summary.Mode);
@@ -253,15 +254,15 @@ public sealed class RecordsStore
         }
     }
 
-    private void BumpDailyStreak()
+    private void BumpDailyStreak(string day)
     {
-        var today = QuestionProvider.DayKey();
-        var yesterday = QuestionProvider.DayKey(DateTime.Now.AddDays(-1));
+        var yesterday = QuestionProvider.DayKey(
+            DateTime.ParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).AddDays(-1));
         var s = _data.Streak;
-        if (s.LastPlayedDay == today) return;
+        if (string.CompareOrdinal(s.LastPlayedDay, day) >= 0) return;
         s.Current = s.LastPlayedDay == yesterday ? s.Current + 1 : 1;
         s.Best = Math.Max(s.Best, s.Current);
-        s.LastPlayedDay = today;
+        s.LastPlayedDay = day;
     }
 
     private void RecordTelemetry(IReadOnlyList<AnsweredQuestion> answered, GameMode mode)

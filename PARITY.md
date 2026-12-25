@@ -447,8 +447,7 @@ iPad/tablet/desktop second, phones rarely).
 Web: typed shapes show no option buttons; every dialog closes by X or backdrop;
 quitting asks and the Daily resumes; ending a hosted night asks; an online match
 code can be joined; live sends that fail say so; Club lists one set of six
-features. Android, Apple and Windows follow in their own pull requests. Not done
-on any platform: the host does not yet acknowledge the phone remote's PIN.
+features. Android, Apple and Windows follow in their own pull requests.
 
 ---
 
@@ -463,6 +462,12 @@ Done on Android and Android TV: End the night confirmation, Quit this round conf
 ## Accounts, the phone remote, and source links, 2026-12-24
 
 Same on Apple, Android, Windows, and web: a signed-in player claims their email key through the Worker (Decision 072), and a source link opens only when it is an https page. Mac and Windows hosts: after five wrong PINs, no new phone remote is taken for a minute; one already paired keeps working.
+
+## Midnight, reused match codes, and a refused PIN, 2026-12-24
+
+A Daily keeps the day it started on, so one finished after midnight still keeps its streak and its board row: web, iPhone, iPad, Apple TV, Mac, Android, and Windows. A new online match clears the players left under its code: web, Android, and Windows (Apple matches go through Game Center). A refused phone remote now says so: Mac and Windows hosts answer, and the web, iPhone, and Android remotes show it. Installed apps get each with their next version.
+
+---
 
 ## Maintenance protocol
 

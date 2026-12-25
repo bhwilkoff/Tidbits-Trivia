@@ -12,6 +12,7 @@ on:
       - 'sitemap.xml'
       - 'tools/test_sw_shell.py'
       - 'tools/test_web_a11y.py'
+      - 'tools/test_web_daily.py'
       - 'tools/build_share_pages.py'
       - 'tools/test_share_pages.py'
       - '.github/workflows/web-tests.yml'
@@ -26,6 +27,7 @@ on:
       - 'sitemap.xml'
       - 'tools/test_sw_shell.py'
       - 'tools/test_web_a11y.py'
+      - 'tools/test_web_daily.py'
       - 'tools/build_share_pages.py'
       - 'tools/test_share_pages.py'
       - '.github/workflows/web-tests.yml'
@@ -48,3 +50,5 @@ jobs:
           pip install --quiet playwright
           playwright install --with-deps chromium
           python3 tools/test_web_a11y.py
+      - name: A Daily across midnight, a reused match code, a refused remote PIN
+        run: python3 tools/test_web_daily.py

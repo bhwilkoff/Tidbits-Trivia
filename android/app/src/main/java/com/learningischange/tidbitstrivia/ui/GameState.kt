@@ -119,7 +119,10 @@ class GameState(
     private val holds = mutableSetOf<String>()
     private var heldAt = 0L
     private val skipped = mutableSetOf<String>()
-    private val runDay by lazy { dailyDay ?: dayKey() }
+    // Fixed when first read, at start: a Daily that crosses midnight stays that day's.
+    private val startedOn by lazy { dayKey() }
+    private val runDay by lazy { startedOn.let { dailyDay ?: it } }
+    private val archiveRun by lazy { runDay != startedOn }
     private var budget = 30.0
     private var standardBudget = 30.0
     private var qStart = 0L
@@ -207,7 +210,7 @@ class GameState(
                 modes.flatMap { m -> sourceFor(m, per) }.distinctBy { it.id }
                     .shuffled().take(Mode.MIX.count)
             }
-            mode == Mode.DAILY -> Corpus.daily(dailyDay ?: dayKey(), 7)
+            mode == Mode.DAILY -> Corpus.daily(runDay, 7)
             mode == Mode.PICTURE_ID -> filled(Pictures, mode.count)
             mode == Mode.THIS_OR_THAT -> filled(ThisOrThat, mode.count)
             mode == Mode.CLOSEST_CALL -> filled(ClosestCall, mode.count)
@@ -231,7 +234,7 @@ class GameState(
         questions = if (mode.count == 99 || mode == Mode.BAR_TRIVIA) qs else qs.take(mode.count)
         // (MIX already built to exactly its count above.)
         store.markSeen(questions.map { it.id })
-        if (mode == Mode.DAILY) restoreDaily()
+        if (mode == Mode.DAILY) restoreDaily()   // reads runDay, fixing the day
         if (questions.isEmpty()) { phase = GamePhase.ERROR; return }
         if (mode == Mode.DAILY && index >= questions.size) { end(); return }
         if (mode.globalClock != null) globalDeadline = now() + mode.globalClock * 1000L
@@ -654,7 +657,7 @@ class GameState(
                 // ranked worldwide. marks are aligned to the shared pickDaily order (by qid,
                 // not play order) so per-question accuracy is comparable. Board-VIEWING UI is
                 // a fast-follow.
-                if (dailyDay == null) {
+                if (!archiveRun) {
                     val qids = Corpus.daily(dk, Mode.DAILY.count).map { it.id }
                     val correctById = answered.associate { it.q.id to it.correct }
                     val marks = qids.joinToString("") { if (correctById[it] == true) "1" else "0" }
@@ -665,13 +668,14 @@ class GameState(
             // Only TODAY'S daily feeds the streak — archive catch-ups don't (R-DAILY-1).
             val details = answered.map { Store.AnswerDetail(it.q.id, it.q.prompt, it.q.categoryId, it.correct, it.q.answerText) }
             store.addRecord(Store.Rec(mode.name, category.id, score, correctCount, answered.size, maxStreak, dayKey(), answers = details),
-                countsForStreak = (dailyDay ?: dayKey()) == dayKey())
+                countsForStreak = !archiveRun, streakDay = runDay)
             store.recordTelemetry(mode, answered.map { it.q to it.chosen })
             store.recordMisses(answered.map { it.q.id to it.correct })   // for spaced review
             store.recordSeen(answered.map { it.q to it.correct })   // Club Story Archive (Feature 2)
             if (mode == Mode.STAKE) store.addCalibration(stakeOutcomes.mapValues { it.value[0] to it.value[1] })
             // Feed the portable identity: solo play moves the Tidbits Rating + streak.
-            com.learningischange.tidbitstrivia.data.PlayerIdentity.recordGame(correctCount, answered.size)
+            com.learningischange.tidbitstrivia.data.PlayerIdentity.recordGame(correctCount, answered.size,
+                day = if (mode == Mode.DAILY && !archiveRun) runDay else null)
         }
     }
 

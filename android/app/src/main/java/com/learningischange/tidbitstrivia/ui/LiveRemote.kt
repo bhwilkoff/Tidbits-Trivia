@@ -34,6 +34,8 @@ fun LiveRemoteScreen(initialCode: String, onDone: () -> Unit) {
     var remoteId by remember { mutableIntStateOf(0) }
     var note by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    // The last command sent since pairing; only its refusal is this phone's news.
+    var sentId by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
 
     suspend fun pair() {
@@ -46,15 +48,26 @@ fun LiveRemoteScreen(initialCode: String, onDone: () -> Unit) {
         // The joiner never hit this because liveJoin() authenticates before it listens.
         runCatching { FirebaseNet.ensureAuth() }
         remoteId = runCatching { FirebaseNet.liveRemoteLastId(code) }.getOrDefault(0)
+        sentId = null
         paired = true
     }
     suspend fun send(verb: String) {
         remoteId += 1
+        sentId = remoteId
         try { FirebaseNet.liveRemoteSend(code, remoteId, verb, pin); note = null }
         catch (e: Exception) { remoteId -= 1; note = "That did not send — try again." }   // keep the id: a gap is skipped forever
     }
     DisposableEffect(paired, code) {
         val stop = if (paired) FirebaseNet.liveOnPub(code) { pub = it } else null
+        onDispose { stop?.invoke() }
+    }
+    DisposableEffect(paired, code) {
+        val stop = if (paired) FirebaseNet.liveOnRemoteAck(code) { id, to, reason ->
+            if (to == FirebaseNet.uid() && id == sentId) {   // back to pairing, where the PIN can be retyped
+                paired = false
+                error = if (reason == "rest") "Too many wrong PINs. Try again in a minute." else "The host refused that PIN."
+            }
+        } else null
         onDispose { stop?.invoke() }
     }
     LaunchedEffect(Unit) {   // harness: pair, then send one verb the way a tap does

@@ -168,9 +168,10 @@ final class PlayerIdentityStore {
 
     /// Record a finished game into the portable profile (rating + streak + stats).
     /// Called on every solo game; live games flow via the claim flow.
-    func recordGame(correct: Int, total: Int, live: Bool = false) async {
+    /// `day` is the day a Daily was dealt, which may be yesterday by the time it ends.
+    func recordGame(correct: Int, total: Int, live: Bool = false, day: String? = nil) async {
         guard total > 0 else { return }
-        await record(correct: correct, total: total, live: live, liveNight: live)
+        await record(correct: correct, total: total, live: live, liveNight: live, day: day)
     }
 
     /// Record a finished LIVE game — the bridge that makes "solo AND live feed one
@@ -182,8 +183,8 @@ final class PlayerIdentityStore {
 
     /// A game is queued as a change, not a new total: applied to the server's copy it
     /// survives being offline, and another device's games survive it.
-    private func record(correct: Int, total: Int, live: Bool, liveNight: Bool) async {
-        let game = PlayerIdentity.PendingGame(key: profileId, day: PlayerIdentity.todayString(),
+    private func record(correct: Int, total: Int, live: Bool, liveNight: Bool, day: String? = nil) async {
+        let game = PlayerIdentity.PendingGame(key: profileId, day: day ?? PlayerIdentity.todayString(),
                                               correct: correct, total: total, live: live, liveNight: liveNight)
         if let p = profile { profile = PlayerIdentity.apply(game, to: p) }
         pending.append(game)
@@ -230,7 +231,7 @@ final class PlayerIdentityStore {
     func submitDailyBoard(summary: GameSummary) async {
         guard summary.mode == .daily, summary.dailyDay == nil else { return }   // today only
         guard let profile, let authUid = await db.uid else { return }
-        let day = QuestionProvider.dayKey()
+        let day = summary.playedDay ?? QuestionProvider.dayKey()
         // MUST match dailyQuestions' pick, or the marks string indexes a
         // different question list than the one the player answered.
         let allRows = CorpusDatabase.shared.orderedIDsWithCategory(categoryID: "mixed")

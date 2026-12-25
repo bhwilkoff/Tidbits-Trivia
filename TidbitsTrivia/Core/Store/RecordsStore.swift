@@ -37,14 +37,13 @@ enum RecordsStore {
         }
 
         if summary.mode == .daily {
-            let day = summary.dailyDay ?? QuestionProvider.dayKey()
+            let day = summary.dailyDay ?? summary.playedDay ?? QuestionProvider.dayKey()
             DailyLog.record(day: day, score: summary.score)
             Task { await PlayerIdentityStore.shared.syncDailyScore(day: day, score: summary.score) }   // (L2) sync
 
-            // Only TODAY'S daily feeds the streak — archive catch-ups
-            // (R-DAILY-1) record their day's score but don't count as showing
-            // up on that day.
-            if day == QuestionProvider.dayKey() { bumpDailyStreak(in: context) }
+            // The live Daily counts for the day it was dealt, even when finished after
+            // midnight. Archive catch-ups (R-DAILY-1) don't count.
+            if summary.dailyDay == nil { bumpDailyStreak(for: day, in: context) }
         }
         if summary.mode == .stake { addCalibration(summary.stakeOutcomes, in: context) }
         recordTelemetry(summary.answered, mode: summary.mode)
@@ -53,7 +52,8 @@ enum RecordsStore {
         submitToGameCenter(summary, in: context)
         // Feed the portable identity: solo play moves the Tidbits Rating + cross-context
         // streak. Live games flow through the claim flow instead.
-        Task { await PlayerIdentityStore.shared.recordGame(correct: summary.correct, total: summary.total) }
+        Task { await PlayerIdentityStore.shared.recordGame(correct: summary.correct, total: summary.total,
+                                                               day: summary.dailyDay == nil ? summary.playedDay : nil) }
         return isNewBest
     }
 
@@ -214,18 +214,16 @@ enum RecordsStore {
         (UserDefaults.standard.dictionary(forKey: telemetryKey) as? [String: [Int]])?[id]
     }
 
-    private static func bumpDailyStreak(in context: ModelContext) {
-        let today = QuestionProvider.dayKey()
-        let yesterday = QuestionProvider.dayKey(Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now)
+    private static func bumpDailyStreak(for day: String, in context: ModelContext) {
         let streak: DailyStreak
         if let existing = try? context.fetch(FetchDescriptor<DailyStreak>()).first {
             streak = existing
         } else {
             streak = DailyStreak(); context.insert(streak)
         }
-        guard streak.lastPlayedDay != today else { return }  // already counted today
-        streak.current = (streak.lastPlayedDay == yesterday) ? streak.current + 1 : 1
+        guard streak.lastPlayedDay < day else { return }  // already counted
+        streak.current = PlayerIdentity.dayGap(from: streak.lastPlayedDay, to: day) == 1 ? streak.current + 1 : 1
         streak.best = max(streak.best, streak.current)
-        streak.lastPlayedDay = today
+        streak.lastPlayedDay = day
     }
 }

@@ -274,20 +274,25 @@ final class LiveHostNet {
         streamTasks.append(Task { [weak self, db] in
             while !Task.isCancelled {
                 if let stream = try? await db.stream("\(LiveRoom.path(code))/control") {
-                    do { for try await ev in stream { self?.applyRemote(ev) } } catch { }
+                    do { for try await ev in stream { self?.applyRemote(ev, code: code) } } catch { }
                 }
                 if !Task.isCancelled { try? await Task.sleep(for: .seconds(1.5)) }
             }
         })
     }
 
-    private func applyRemote(_ ev: FirebaseRTDB.StreamEvent) {
+    private func applyRemote(_ ev: FirebaseRTDB.StreamEvent, code: String) {
         guard let d = ev.dataJSON,
               let cmd = try? JSONDecoder().decode(RemoteCommand.self, from: d) else { return }
         // Every refusal path lives in Core and is tested there: wrong PIN, unknown
         // verb, an id already run (so a retried write cannot skip a question), and too
         // many wrong PINs.
-        guard remoteGate.admits(cmd, pin: remotePIN, lastExecutedID: lastRemoteID) else { return }
+        let verdict = remoteGate.judge(cmd, pin: remotePIN, lastExecutedID: lastRemoteID)
+        if let reason = verdict.refusal, let phone = cmd.from, !phone.isEmpty {
+            let answer = RemoteRefusal(id: cmd.id, to: phone, reason: reason)
+            Task { [db] in try? await db.put("\(LiveRoom.path(code))/remoteAck", answer) }
+        }
+        guard verdict == .run else { return }
         lastRemoteID = cmd.id
         onRemoteCommand?(cmd.verb)
     }

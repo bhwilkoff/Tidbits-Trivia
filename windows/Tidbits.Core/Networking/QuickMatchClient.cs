@@ -65,6 +65,7 @@ public sealed class QuickMatchClient
                 await _db.Put($"rooms/{roomId}/meta",
                     new QuickRoomMeta { Host = Uid, CreatedAt = now, State = QuickMatch.State_Lobby });
                 RoomId = roomId; IsLeader = true;
+                await ClearEarlierPlayers();
                 await JoinSelf(who);
                 if (await _db.CasPut(QuickMatch.QueuePath, new QuickQueueEntry { RoomId = roomId, Host = Uid, Ts = now }, etag))
                 {
@@ -80,8 +81,15 @@ public sealed class QuickMatchClient
         RoomId = FirebaseRtdb.NewRoomCode(); IsLeader = true;
         await _db.Put($"rooms/{RoomId}/meta",
             new QuickRoomMeta { Host = Uid, CreatedAt = NowMs(), State = QuickMatch.State_Lobby });
+        await ClearEarlierPlayers();
         await JoinSelf(who);
         Begin();
+    }
+
+    /// A reused code still holds the last match's players.
+    private async Task ClearEarlierPlayers()
+    {
+        try { await _db.Delete($"rooms/{RoomId}/players"); } catch { /* the match can still start */ }
     }
 
     /// Keep the queue entry fresh while nobody has joined; a closed app simply goes stale.

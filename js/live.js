@@ -124,9 +124,20 @@ export function closeLive() {
 }
 function resetRemote() {
   remoteUnsub?.(); remoteUnsub = null;
+  remoteAckUnsub?.(); remoteAckUnsub = null;
   Object.assign(S, { remote: false, remotePaired: false, pairing: false, remotePin: '', remoteNote: '', sending: null });
 }
-let remoteUnsub = null;
+let remoteUnsub = null, remoteAckUnsub = null;
+
+// The host refused this phone's last command: back to pairing, where the PIN can be retyped.
+function remoteRefused(ack) {
+  if (!ack || ack.to !== FirebaseNet.uid || ack.id !== S.sentId) return;
+  const code = S.code, pin = S.remotePin;
+  resetRemote();
+  Object.assign(S, { remote: true, code, remotePin: pin,
+    error: ack.reason === 'rest' ? 'Too many wrong PINs. Try again in a minute.' : 'The host refused that PIN.' });
+  draw();
+}
 
 async function join() {
   const team = (document.getElementById('live-team')?.value || '').trim();
@@ -402,7 +413,8 @@ async function remotePair() {
     S.pairing = false; S.error = 'Couldn’t reach the room. Try again.'; return draw();
   }
   if (!S.remote) return;   // closed while we waited
-  S.pairing = false; S.remotePaired = true;
+  S.pairing = false; S.remotePaired = true; S.sentId = null;
+  remoteAckUnsub = FirebaseNet.liveOnRemoteAck(code, remoteRefused);
   remoteUnsub = FirebaseNet.liveOnPub(code, (p) => { p = cleanPub(p); if (p && typeof p.now === 'number') S.skewMS = p.now - Date.now(); S.pub = p; draw(); });
   draw();
 }
@@ -410,7 +422,7 @@ async function remotePair() {
 async function remoteSend(verb) {
   if (S.sending) return;
   S.remoteId = (S.remoteId || 0) + 1;
-  S.sending = verb; S.remoteNote = ''; draw();
+  S.sending = verb; S.remoteNote = ''; S.sentId = S.remoteId; draw();
   try {
     await within(8000, FirebaseNet.liveRemoteSend(S.code, { id: S.remoteId, verb, pin: S.remotePin }));
     S.remoteNote = 'Sent';

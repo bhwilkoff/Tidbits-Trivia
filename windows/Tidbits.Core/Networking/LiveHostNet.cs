@@ -288,7 +288,15 @@ public sealed class LiveHostNet
                         if (cmd is null) continue;
                         // Every refusal (wrong PIN, unknown verb, already-run id, too many
                         // wrong PINs) lives in Core and is tested there.
-                        if (!_remoteGate.Admits(cmd, RemotePin, LastRemoteId, DateTime.UtcNow)) continue;
+                        var verdict = _remoteGate.Judge(cmd, RemotePin, LastRemoteId, DateTime.UtcNow);
+                        if (verdict is RemoteVerdict.WrongPin or RemoteVerdict.Resting && !string.IsNullOrEmpty(cmd.From))
+                        {
+                            var answer = new RemoteRefusal
+                                { Id = cmd.Id, To = cmd.From, Reason = verdict == RemoteVerdict.Resting ? "rest" : "pin" };
+                            // The path is `control`; the answer sits beside it.
+                            try { await _db.Put(path[..^"control".Length] + "remoteAck", answer); } catch { }
+                        }
+                        if (verdict != RemoteVerdict.Run) continue;
                         LastRemoteId = cmd.Id;
                         RemoteCommandReceived?.Invoke(cmd.Verb);
                     }

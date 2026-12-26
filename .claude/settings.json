@@ -4,7 +4,8 @@
       "source": {
         "source": "github",
         "repo": "bhwilkoff/universal-app-skills"
-      }
+      },
+      "autoUpdate": true
     },
     "swift-ios-skills": {
       "source": {
@@ -14,13 +15,14 @@
     }
   },
   "enabledPlugins": {
+    "fleet@universal-app-skills": true,
     "app-method@universal-app-skills": true,
     "app-platforms@universal-app-skills": true,
     "app-tv@universal-app-skills": true,
     "app-data@universal-app-skills": true,
     "app-shipping@universal-app-skills": true,
     "app-learning@universal-app-skills": true,
-    "app-social@universal-app-skills": false,
+    "app-social@universal-app-skills": true,
     "all-ios-skills@swift-ios-skills": false,
     "ios-ai-ml-skills@swift-ios-skills": true,
     "ios-app-framework-skills@swift-ios-skills": true,

@@ -14,10 +14,10 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 # file is actually in the target (forgetting this reads as "my test didn't run").
 command -v xcodegen >/dev/null && xcodegen generate >/dev/null
 
-xcodebuild test \
+python3 tools/devlease.py build -- xcodebuild test \
   -project TidbitsTrivia.xcodeproj \
   -scheme TidbitsTrivia \
   -destination 'platform=macOS' \
   -only-testing:TidbitsTriviaTests \
   CODE_SIGNING_ALLOWED=NO "$@" 2>&1 \
-  | grep -E "error:|✘|✔|Test run with|TEST (SUCCEEDED|FAILED)"
+  | grep -E "error:|✘|✔|Test run with|TEST (SUCCEEDED|FAILED)|NOT RUN|STOPPED"

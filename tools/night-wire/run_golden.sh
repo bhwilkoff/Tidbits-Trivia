@@ -19,8 +19,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swiftc -swift-ver
 /tmp/night-wire-golden tools/night-wire/golden
 
 echo "--- android golden (fixtures + apple frames; writes android frames)"
-(cd android && NIGHT_WIRE_WRITE=1 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
-  ./gradlew :app:testDebugUnitTest --tests '*GoldenWireTest*' --rerun --no-daemon -q)
+NIGHT_WIRE_WRITE=1 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+  python3 tools/devlease.py build -- ./android/gradlew -p android :app:testDebugUnitTest --tests '*GoldenWireTest*' --rerun --no-daemon -q
 
 echo "--- apple golden (pass 2: cross-decode android frames)"
 /tmp/night-wire-golden tools/night-wire/golden

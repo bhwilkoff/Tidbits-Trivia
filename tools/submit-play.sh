@@ -45,7 +45,7 @@ VN="$(grep -E '^\s*versionName\s*=' "$GRADLE" | head -1 | sed -E 's/.*"(.*)".*/\
 VC="$(grep -E '^\s*versionCode\s*=' "$GRADLE" | head -1 | sed -E 's/[^0-9]//g')"
 echo "Building Android $VN (versionCode $VC) …"
 
-( cd android && ./gradlew --quiet bundleRelease )
+python3 tools/devlease.py build -- ./android/gradlew -p android --quiet bundleRelease
 AAB="android/app/build/outputs/bundle/release/app-release.aab"
 [ -f "$AAB" ] || { echo "AAB not produced at $AAB"; exit 1; }
 echo "signed AAB: $AAB ($(du -h "$AAB" | cut -f1))"

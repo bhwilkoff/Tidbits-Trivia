@@ -24,8 +24,8 @@ cp js/engine.js /tmp/tidbits-engine-copy.mjs
 node tools/daily-parity/web_pick.mjs /tmp/tidbits-engine-copy.mjs assets/corpus.json "$G/web.txt"
 
 echo "--- android (Tidbits.kt pickDailyIds against the Android asset)"
-(cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
-  ./gradlew :app:testDebugUnitTest --tests '*DailyParityTest*' --rerun --no-daemon -q)
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+  python3 tools/devlease.py build -- ./android/gradlew -p android :app:testDebugUnitTest --tests '*DailyParityTest*' --rerun --no-daemon -q
 
 echo "--- cron (aggregate_dailysix.py pick_daily against assets/corpus.json)"
 python3 tools/daily-parity/cron_pick.py assets/corpus.json "$G/cron.txt"

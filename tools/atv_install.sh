@@ -6,10 +6,11 @@ cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 DEV="${TB_ATV:-Ben Bedroom}"
 
-xcodebuild -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia \
+python3 tools/devlease.py build -- xcodebuild -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia \
   -destination 'generic/platform=tvOS' -configuration "${TB_CONFIG:-Debug}" \
   -derivedDataPath build/atv-dd -allowProvisioningUpdates build \
-  | grep -E "error|BUILD (SUCCEEDED|FAILED)" || true
+  | grep -E "error|BUILD (SUCCEEDED|FAILED)|NOT RUN|STOPPED" \
+  || { rc=${PIPESTATUS[0]}; [ "$rc" != 75 ] && [ "$rc" != 77 ] || exit "$rc"; }   # never built: do not install the last one
 
 APP=build/atv-dd/Build/Products/${TB_CONFIG:-Debug}-appletvos/TidbitsTrivia.app
 [ -d "$APP" ] || { echo "build failed — no $APP"; exit 1; }

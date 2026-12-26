@@ -54,9 +54,9 @@ build_install() {
   # `|| true`: with `set -e` + `pipefail`, a grep that matches NOTHING exits 1 and
   # kills the script immediately after a SUCCESSFUL build — the failure mode is a
   # silent stop with "building…" as the last line.
-  xcodebuild build -project TidbitsTrivia.xcodeproj -scheme TidbitsMsgShots \
+  python3 tools/devlease.py build -- xcodebuild build -project TidbitsTrivia.xcodeproj -scheme TidbitsMsgShots \
     -destination "id=$1" -configuration Debug -derivedDataPath "$DERIVED" \
-    CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|BUILD FAILED" | head -5 || true
+    CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|BUILD FAILED|NOT RUN|STOPPED" | head -5 || true
   local app
   app=$(find "$DERIVED/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name "TidbitsMsgShots.app" | head -1)
   [ -n "$app" ] || { echo "  ✗ no .app built"; exit 1; }

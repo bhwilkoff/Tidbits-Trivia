@@ -45,7 +45,7 @@ DEVICES=(
 if [ -z "$APK" ]; then
     echo "==> building release APK"
     export JAVA_HOME="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
-    (cd "$ROOT/android" && ./gradlew :app:assembleRelease --no-daemon -q)
+    python3 "$ROOT/tools/devlease.py" build -- "$ROOT/android/gradlew" -p "$ROOT/android" :app:assembleRelease --no-daemon -q
     APK="$ROOT/android/app/build/outputs/apk/release/app-release.apk"
 fi
 echo "==> testing $APK ($(du -h "$APK" | cut -f1))"

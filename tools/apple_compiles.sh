@@ -17,7 +17,7 @@ if ! diff <(same "$work/project.pbxproj") <(same "$project") > "$work/diff"; the
   echo "::error::The project file is out of date. Run xcodegen generate, and commit TidbitsTrivia.xcodeproj."
   exit 1
 fi
-build() { xcodebuild "$@" -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO -quiet; }
+build() { python3 tools/devlease.py build -- xcodebuild "$@" -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO -quiet; }
 build test -destination platform=macOS -only-testing:TidbitsTriviaTests
 for platform in macOS iOS tvOS; do
   build build -destination "generic/platform=$platform"

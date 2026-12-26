@@ -77,7 +77,7 @@ ARCH="build/${PLATFORM}.xcarchive"; EXPORT="build/${PLATFORM}-export"
 rm -rf "$ARCH" "$EXPORT"
 
 echo "[$PLATFORM] archiving…"
-xcodebuild "${PROJECT_FLAG[@]}" -scheme "$SCHEME" -configuration Release -destination "$DEST" \
+python3 tools/devlease.py build --minutes 60 -- xcodebuild "${PROJECT_FLAG[@]}" -scheme "$SCHEME" -configuration Release -destination "$DEST" \
   -archivePath "$ARCH" archive -allowProvisioningUpdates "${AUTH[@]}"
 
 # --- embedded bundle ids (main app + extensions) ------------------------------------------------

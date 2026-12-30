@@ -45,7 +45,7 @@
     "open": "/#/play",
     "do": [
      "click:[data-quickplay]",
-     "wait:Classic",
+     "wait:1 / 10",
      "click:[data-quit]"
     ]
    },

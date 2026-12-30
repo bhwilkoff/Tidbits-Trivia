@@ -123,6 +123,7 @@
     }
   ],
   "github_only": {
+    "shots.yml": "The engine is the template's reusable-shots.yml; GitHub checks the routes and takes the pictures.",
     "windows-build.yml": "Everything that draws a screen runs there, with Windows' own fonts, and so does one test that needs more memory than this Mac has. So do the packaged program and its launch. The build and the other tests run here.",
     "pages.yml": "It publishes the site after a merge. Its cache and page checks run here.",
     "question-quality.yml": "The rules' own tests take ten minutes, so they run here only when a rule changes."

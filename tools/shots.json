@@ -17,11 +17,11 @@
  "routes": {
   "page index.html": {
    "web": {},
-   "expect": "Daily|Play"
+   "expect": "Quick Play.*Daily Tidbit"
   },
   "page 404.html": {
    "web": {},
-   "expect": "Daily|Play",
+   "expect": "Quick Play.*Daily Tidbit",
    "same_as": "page index.html"
   },
   "page privacy.html": {
@@ -39,6 +39,79 @@
   "page terms.html": {
    "web": {},
    "expect": "Terms of Use Tidbits Trivia"
+  },
+  "dialog confirmDialog in app.js": {
+   "web": {
+    "open": "/#/play",
+    "do": [
+     "click:[data-quickplay]",
+     "wait:1 / 10",
+     "click:[data-opt]",
+     "wait:Next|Continue",
+     "click:[data-quit]"
+    ]
+   },
+   "expect": "Quit this round"
+  },
+  "dialog openMarathon in app.js": {
+   "web": {
+    "open": "/?shot=marathon#/club",
+    "do": [
+     "click:[data-club-marathon]"
+    ]
+   },
+   "expect": "Marathon in progress"
+  },
+  "dialog bindHome in app.js": {
+   "web": {
+    "open": "/?shot=played#/play",
+    "do": [
+     "click:[data-daily]"
+    ]
+   },
+   "expect": "Previous Tidbits"
+  },
+  "dialog bindHome in app.js, 2": {
+   "web": {
+    "open": "/#/play",
+    "do": [
+     "click:[data-multiplayer]"
+    ]
+   },
+   "expect": "Quick Match|Play vs"
+  },
+  "dialog bindHome in app.js, 3": {
+   "web": {
+    "open": "/#/play",
+    "do": [
+     "click:[data-night-open]"
+    ]
+   },
+   "expect": "Trivia Night.*(Quick Night|Pub Night)"
+  },
+  "dialog bindHome in app.js, 4": {
+   "web": {
+    "open": "/#/play",
+    "do": [
+     "click:[data-customize]"
+    ]
+   },
+   "expect": "Customize|Question type|Category"
+  },
+  "dialog maybeShowOnboarding in app.js": {
+   "web": {
+    "open": "/?shot=new#/play"
+   },
+   "expect": "Skip"
+  },
+  "dialog showRecordsSheet in app.js": {
+   "web": {
+    "open": "/?shot=played#/records",
+    "do": [
+     "click:[data-all-games]"
+    ]
+   },
+   "expect": "All games Newest first"
   }
  },
  "cannot": {},
@@ -211,14 +284,6 @@
   "VersusContainerView",
   "VersusResultsView_macOS",
   "VersusScreen",
-  "VersusView",
-  "dialog bindHome in app.js",
-  "dialog bindHome in app.js, 2",
-  "dialog bindHome in app.js, 3",
-  "dialog bindHome in app.js, 4",
-  "dialog confirmDialog in app.js",
-  "dialog maybeShowOnboarding in app.js",
-  "dialog openMarathon in app.js",
-  "dialog showRecordsSheet in app.js"
+  "VersusView"
  ]
 }

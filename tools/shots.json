@@ -46,6 +46,8 @@
     "do": [
      "click:[data-quickplay]",
      "wait:1 / 10",
+     "click:[data-opt]",
+     "wait:Next|Continue",
      "click:[data-quit]"
     ]
    },

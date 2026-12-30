@@ -251,7 +251,7 @@ struct CreateView_tvOS: View {
 
 /// Selecting a quiz opens this rather than crowding verbs onto every shelf card —
 /// at ten feet a row with three controls is three chances to focus the wrong one.
-private struct TVQuizDetail: View {
+struct TVQuizDetail: View {
     let record: SavedQuizRecord
     let onPlay: () -> Void
     let onDeleted: () -> Void

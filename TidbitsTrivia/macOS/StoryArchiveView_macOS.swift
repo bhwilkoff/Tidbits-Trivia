@@ -171,7 +171,7 @@ private struct StoryCard_macOS: View {
 
 // MARK: - Story detail (the full story + "Re-ask this")
 
-private struct StoryDetailSheet_macOS: View {
+struct StoryDetailSheet_macOS: View {
     let story: SeenStory
     let onFavorite: () -> Void
     /// Handed up to `StoryArchiveView_macOS`, which dismisses this sheet and
@@ -221,7 +221,7 @@ private struct StoryDetailSheet_macOS: View {
 /// re-ask isn't a "game" — same judgment call the iOS reference made). Uses a
 /// throwaway `GameEngine` instance (not `store.game`) so it never disturbs
 /// whatever the shared app engine is doing.
-private struct StoryReaskContainer_macOS: View {
+struct StoryReaskContainer_macOS: View {
     let question: Question
     let onDone: () -> Void
     @State private var game = GameEngine()

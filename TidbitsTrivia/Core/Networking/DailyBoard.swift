@@ -10,13 +10,21 @@ import Foundation
 /// single authed RTDB put and lives on `PlayerIdentityStore.submitDailyBoard` (it needs
 /// the authed client + the profile snapshot).
 nonisolated enum DailyBoard {
+    #if SHOTS
+    static let base = ShotsEnv.nowhere
+    #else
     static let base = "https://tidbitstrivia.com/data/dailyboard"
+    #endif
 
     /// The published board for a day, or nil if the cron hasn't published it yet (nobody
     /// has played, or it's the current in-progress hour). Never surface an error — an
     /// absent board just means "check back after the hourly refresh".
     static func results(day: String) async -> Board? {
-        await fetch("\(base)/\(day).json")
+        #if SHOTS
+        return await ShotsData.board(day: day)
+        #else
+        return await fetch("\(base)/\(day).json")
+        #endif
     }
 
     /// Your percentile from the published histogram: the share of players you strictly

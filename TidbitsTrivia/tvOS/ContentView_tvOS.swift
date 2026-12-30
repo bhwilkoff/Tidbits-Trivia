@@ -533,7 +533,7 @@ struct ContentView_tvOS: View {
 /// category shelf; selecting a category starts the game. Shelves scroll
 /// horizontally (14 modes × 240pt overflow 1920pt — a bare HStack would balloon
 /// the whole content width and render everything oversized).
-private struct TVCustomizePicker: View {
+struct TVCustomizePicker: View {
     let initialMode: GameMode
     let onPlay: (GameMode, TriviaCategory) -> Void
     @State private var selectedMode: GameMode
@@ -616,7 +616,7 @@ private struct TVCustomizePicker: View {
 
 // MARK: - Previous Tidbits (the Daily archive, R-DAILY-1)
 
-private struct TVDailyArchive: View {
+struct TVDailyArchive: View {
     let onPlay: (String) -> Void
 
     var body: some View {
@@ -689,7 +689,7 @@ struct TVExpeditionStageLaunch: Identifiable {
 // MARK: - Marathon Resume / Start Over (Club — a focusable choice, never a
 // pointer confirmationDialog — tvos-platform-patterns)
 
-private struct TVMarathonChoiceView: View {
+struct TVMarathonChoiceView: View {
     let run: MarathonRun?
     let onResume: () -> Void
     let onStartOver: () -> Void

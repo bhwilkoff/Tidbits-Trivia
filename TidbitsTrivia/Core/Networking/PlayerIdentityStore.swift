@@ -530,6 +530,10 @@ final class PlayerIdentityStore {
         p.stats = .init(gamesPlayed: games, questionsAnswered: answered, correct: correct,
                         liveNights: 2, venuesVisited: 1)
         p.rating = .init(value: 1180, games: games, provisional: false)
+        #if SHOTS
+        p.name = "Sam Rivera"
+        friends = [.init(uid: "shots-ana", name: "Ana Whitfield")]
+        #endif
         profile = p
     }
 
@@ -671,6 +675,9 @@ final class DuelStore {
     }
 
     func inbox() async -> [DuelInvite] {
+        #if SHOTS
+        return ShotsData.duelInbox
+        #endif
         guard let me = await db.uid,
               let raw = (try? await db.get("duelInbox/\(me)", as: [String: DuelInviteWrite].self)) ?? nil
         else { return [] }
@@ -684,6 +691,9 @@ final class DuelStore {
     }
 
     func mine() async -> [DuelStanding] {
+        #if SHOTS
+        return ShotsData.duels
+        #endif
         guard let me = await db.uid else { return [] }
         var out: [DuelStanding] = []
         for id in trackedIDs {

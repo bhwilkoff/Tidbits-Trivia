@@ -479,6 +479,7 @@ enum DebugHooks {
     /// as the same "All of Wikipedia, as trivia" card (docs/STORE-SCREENSHOTS.md §2).
     static var skipOnboarding: Bool {
         ProcessInfo.processInfo.environment["TIDBITS_SKIP_ONBOARD"] == "1"
+            || ProcessInfo.processInfo.environment["APP_SKIP_ONBOARD"] == "1"
     }
 
     /// TIDBITS_ONBOARD=1 → force the first-run walkthrough (for screenshots).

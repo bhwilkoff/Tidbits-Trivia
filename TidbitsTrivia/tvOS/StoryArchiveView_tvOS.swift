@@ -176,7 +176,7 @@ struct TVStoryRowStyle: ButtonStyle {
 
 // MARK: - Story detail (the full story + favorite toggle + "Re-ask this")
 
-private struct StoryDetailView_tvOS: View {
+struct StoryDetailView_tvOS: View {
     let story: SeenStory
     let onFavorite: () -> Void
     /// Handed up to `StoryArchiveView_tvOS`, which dismisses this cover and
@@ -226,7 +226,7 @@ private struct StoryDetailView_tvOS: View {
 /// "versus matches don't write records" is the established precedent here,
 /// since `TVGamePlayView` reads `store.game` via environment rather than
 /// taking an injected engine).
-private struct StoryReaskContainer_tvOS: View {
+struct StoryReaskContainer_tvOS: View {
     let question: Question
     let onDone: () -> Void
     @Environment(AppStore.self) private var store

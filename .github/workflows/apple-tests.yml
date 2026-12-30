@@ -93,6 +93,16 @@ jobs:
           xcodebuild build -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia \
             -destination 'generic/platform=tvOS' CODE_SIGNING_ALLOWED=NO | xcbeautify
 
+      # The capture build (tools/shots.json) is code no other step compiles: the Gallery and the invented data.
+      - name: Build the capture build (macOS, iOS, tvOS)
+        run: |
+          set -o pipefail
+          for d in 'platform=macOS' 'generic/platform=iOS Simulator' 'generic/platform=tvOS'; do
+            xcodebuild build -project TidbitsTrivia.xcodeproj -scheme TidbitsTrivia -destination "$d" \
+              -derivedDataPath build/shots APP_ID_SUFFIX=.shots SWIFT_ACTIVE_COMPILATION_CONDITIONS='DEBUG SHOTS' \
+              CODE_SIGN_ENTITLEMENTS= CODE_SIGNING_ALLOWED=NO | xcbeautify
+          done
+
       # One run: a retry here let a flaky failure pass on the second attempt.
       - name: Run Core tests
         run: |

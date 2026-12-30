@@ -430,7 +430,7 @@ private struct SmallTile: View {
 
 // MARK: - Unified Trivia Night sheet (host OR join — backlog #4)
 
-private struct NightEntrySheet: View {
+struct NightEntrySheet: View {
     let onStart: () -> Void
     let onJoin: () -> Void
     var body: some View {

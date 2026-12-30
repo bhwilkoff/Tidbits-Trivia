@@ -175,7 +175,7 @@ private struct StoryCard: View {
 
 // MARK: - Story detail (the full story + "Re-ask this")
 
-private struct StoryDetailSheet: View {
+struct StoryDetailSheet: View {
     let story: SeenStory
     let onFavorite: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -226,7 +226,7 @@ private struct StoryDetailSheet: View {
 
 // MARK: - "Re-ask this" — a 1-question drill on the shared engine (mirrors DuelGameContainer)
 
-private struct StoryReaskContainer: View {
+struct StoryReaskContainer: View {
     let question: Question
     let onDone: () -> Void
     @State private var game = GameEngine()

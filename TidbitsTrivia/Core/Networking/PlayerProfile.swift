@@ -284,18 +284,34 @@ nonisolated struct LeaderboardRow: Codable, Identifiable, Sendable {
 /// Reads the static leaderboard JSON from Pages (free/cacheable). The hourly cron produces it
 /// from the standings devices write; clients never hit RTDB for this.
 nonisolated enum LeaderboardAPI {
+    #if SHOTS
+    static let base = ShotsEnv.nowhere
+    #else
     static let base = "https://tidbitstrivia.com/data/leaderboard"
+    #endif
 
     /// {season: [venue, …]}, newest season first is the caller's job.
     static func index() async -> [String: [String]] {
-        await fetch("\(base)/index.json") ?? [:]
+        #if SHOTS
+        return ["2026-q2": ["The Juniper Room"]]
+        #else
+        return await fetch("\(base)/index.json") ?? [:]
+        #endif
     }
     static func overall(season: String) async -> [LeaderboardRow] {
-        await fetch("\(base)/\(season)/_overall.json") ?? []
+        #if SHOTS
+        return ShotsData.leaderboard
+        #else
+        return await fetch("\(base)/\(season)/_overall.json") ?? []
+        #endif
     }
     static func venue(season: String, venue: String) async -> [LeaderboardRow] {
         let v = venue.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? venue
+        #if SHOTS
+        return ShotsData.leaderboard
+        #else
         return await fetch("\(base)/\(season)/\(v).json") ?? []
+        #endif
     }
 
     private static func fetch<T: Decodable>(_ urlString: String) async -> T? {

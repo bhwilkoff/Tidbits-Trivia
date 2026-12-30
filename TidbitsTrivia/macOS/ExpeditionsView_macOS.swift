@@ -144,7 +144,7 @@ private struct ExpeditionRow_macOS: View {
 
 // MARK: - Expedition map (the stage path — a real preview even for non-members)
 
-private struct ExpeditionMapView_macOS: View {
+struct ExpeditionMapView_macOS: View {
     let expedition: Expedition
     let isClub: Bool
     let progress: ExpeditionProgress?

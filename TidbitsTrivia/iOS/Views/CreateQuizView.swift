@@ -500,7 +500,7 @@ private struct ShareSheet: UIViewControllerRepresentable {
 /// What you see when someone sends you a quiz. It is already saved to your shelf by
 /// the time this appears — a link a friend sent shouldn't evaporate when you close
 /// the sheet.
-private struct SharedQuizSheet: View {
+struct SharedQuizSheet: View {
     let quiz: SavedQuiz
     let onPlay: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -548,5 +548,4 @@ private struct SharedQuizSheet: View {
         return "\(by)\(quiz.questionCount) questions"
     }
 }
-
 #endif

@@ -147,7 +147,7 @@ struct TVExpeditionRowStyle: ButtonStyle {
 
 // MARK: - Expedition map (the stage path — a real preview even for non-members)
 
-private struct TVExpeditionMapView: View {
+struct TVExpeditionMapView: View {
     let expedition: Expedition
     let isClub: Bool
     let progress: ExpeditionProgress?

@@ -17,11 +17,11 @@
  "routes": {
   "page index.html": {
    "web": {},
-   "expect": "Daily|Play"
+   "expect": "Quick Play.*Daily Tidbit"
   },
   "page 404.html": {
    "web": {},
-   "expect": "Daily|Play",
+   "expect": "Quick Play.*Daily Tidbit",
    "same_as": "page index.html"
   },
   "page privacy.html": {

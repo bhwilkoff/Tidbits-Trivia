@@ -119,7 +119,7 @@ For: play against somebody now
 
 ## Trivia Night
 
-Files: TidbitsTrivia/iOS/Views/HomeView.swift, android/app/src/main/java/com/learningischange/tidbitstrivia/ui/NightLive.kt, android/app/src/main/java/com/learningischange/tidbitstrivia/ui/LiveRoom.kt
+Files: TidbitsTrivia/iOS/Views/HomeView.swift, android/app/src/main/java/com/learningischange/tidbitstrivia/ui/NightLive.kt, android/app/src/main/java/com/learningischange/tidbitstrivia/ui/LiveRoom.kt, TidbitsTrivia/iOS/Views/NightContainerView.swift
 Views: NightEntrySheet, HostLobby, NightPlaying, LiveRoomScreen
 From: Play > Trivia Night
 For: play a night of rounds with the people in the room

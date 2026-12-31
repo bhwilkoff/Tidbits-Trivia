@@ -104,7 +104,8 @@ struct RoundIntroView: View {
                         .scaledFont(34, weight: .black, design: .rounded)
                         .foregroundStyle(Tidbits.Palette.ink)
                         .multilineTextAlignment(.center)
-                    Text("\(round.count) questions · \(round.kind.blurb)")
+                    // Classic's own line says "Ten questions", and a night's round is rarely ten.
+                    Text("\(pluralized(round.count, "question")) · \(round.kind == .classic ? "Speed counts." : round.kind.blurb)")
                         .font(Tidbits.TypeRamp.l4).foregroundStyle(Tidbits.Palette.inkSoft)
                         .multilineTextAlignment(.center)
                 }

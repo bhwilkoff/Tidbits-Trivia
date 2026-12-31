@@ -947,6 +947,7 @@ private fun HomeTile(icon: ImageVector, title: String, fill: Color, modifier: Mo
 @Composable
 private fun DailyArchiveSheet(store: Store, onDismiss: () -> Unit, onPlayDay: (String) -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Previous Tidbits", fontWeight = FontWeight.Black, fontSize = 22.sp)
@@ -987,6 +988,7 @@ private fun dayLabel(day: String): String {
 @Composable
 private fun NightEntrySheet(onDismiss: () -> Unit, onStart: () -> Unit, onJoin: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("Trivia Night", fontWeight = FontWeight.Black, fontSize = 26.sp)
             Text("A night of mixed rounds — every kind of question. Host for the room, or join someone's code. Apple or Android, same code.",
@@ -1023,6 +1025,7 @@ private fun CustomizeSheet(store: Store, initial: Pair<Mode, Category>, onDismis
     val fade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
 
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Customize a game", fontWeight = FontWeight.Black, fontSize = 22.sp)
@@ -2242,6 +2245,7 @@ private fun AnswerLine(a: Store.AnswerDetail) {
 private fun RecapDialog(rec: Store.Rec, onDismiss: () -> Unit) {
     val mode = runCatching { Mode.valueOf(rec.mode) }.getOrDefault(Mode.CLASSIC)
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("${mode.title} · ${rec.score}", fontWeight = FontWeight.Black, fontSize = 22.sp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (largeText()) 1 else 3) {
@@ -2261,6 +2265,7 @@ private fun DomainDrillDialog(categoryId: String, records: List<Store.Rec>, onDi
     records.forEach { r -> r.answers.forEach { a -> if (a.categoryId == categoryId && seen.add(a.qid)) answers.add(a) } }
     val wrong = answers.filter { !it.correct }; val right = answers.filter { it.correct }
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(Category.byId(categoryId).name, fontWeight = FontWeight.Black, fontSize = 22.sp)
             if (answers.isEmpty()) Text("No per-question history yet for this domain. Play a game here and it'll show up.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -2275,6 +2280,7 @@ private fun DomainDrillDialog(categoryId: String, records: List<Store.Rec>, onDi
 private fun BestAttemptsDialog(mode: Mode, attempts: List<Store.Rec>, onOpen: (Store.Rec) -> Unit, onDismiss: () -> Unit) {
     val best = attempts.maxOfOrNull { it.score } ?: 0
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("${mode.title} attempts", fontWeight = FontWeight.Black, fontSize = 22.sp)
             Text("Newest first. Your best is $best.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -2301,6 +2307,7 @@ private fun BestAttemptsDialog(mode: Mode, attempts: List<Store.Rec>, onOpen: (S
 @Composable
 private fun AllGamesDialog(records: List<Store.Rec>, onOpen: (Store.Rec) -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("All games", fontWeight = FontWeight.Black, fontSize = 22.sp)
             Text("Newest first — ${tapVerbLower()} one to see the questions.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -2434,6 +2441,7 @@ private fun StoryDetailSheet(store: Store, s: Store.SeenStory, onDismiss: () -> 
     var fav by remember(s.qid) { mutableStateOf(s.favorite) }
     val cat = Category.byId(s.categoryId)
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Surface(shape = RoundedCornerShape(999.dp), color = Pops.at(cat.colorIndex), modifier = Modifier.width(IntrinsicSize.Min)) {
                 Text(cat.name, fontSize = 12.sp, fontWeight = FontWeight.Black, color = onAccent(Pops.at(cat.colorIndex)),
@@ -2551,6 +2559,7 @@ private fun MarathonHistoryScreen(store: Store, onBack: () -> Unit, onClub: () -
         }
         selected?.let { s ->
             ModalBottomSheet(onDismissRequest = { selected = null }, dragHandle = sheetHandle()) {
+                SheetTop()
                 MarathonResultCard(store, s, historical = true, onPlayAgain = null, onSeeHistory = null, onDone = { selected = null })
             }
         }

@@ -8,6 +8,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -127,3 +129,7 @@ fun headerGap(): Arrangement.Horizontal = Arrangement.spacedBy(if (isTv()) 12.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun sheetHandle(): (@Composable () -> Unit)? = if (isTv()) null else { { BottomSheetDefaults.DragHandle() } }
+
+/** The space the handle leaves on a TV. In the sheet, not in the handle's place: Material makes whatever stands there take focus. */
+@Composable
+fun SheetTop() { if (isTv()) Spacer(Modifier.height(24.dp)) }

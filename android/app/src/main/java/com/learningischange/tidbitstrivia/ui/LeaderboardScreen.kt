@@ -114,7 +114,7 @@ fun LeaderboardScreen(onBack: () -> Unit) {
                 item {   // L3 seasons: the fresh-start banner
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(currentSeasonName(), fontWeight = FontWeight.Black, color = ink, modifier = Modifier.weight(1f))
-                        Text("Resets in ${seasonResetDays()} days", fontSize = 13.sp, color = soft)
+                        Text(seasonResetDays().let { "Resets in $it ${if (it == 1) "day" else "days"}" }, fontSize = 13.sp, color = soft)
                     }
                 }
                 val friends = PlayerIdentity.friends   // L5 social graph: your people, ranked by public standing

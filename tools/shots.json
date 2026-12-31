@@ -1171,14 +1171,6 @@
     "expect": "Challenge a friend|Challenges for you|Your duels"
    }
   },
-  "LeaderboardScreen": {
-   "android": {
-    "door": {
-     "tidbits_open": "leaderboard"
-    },
-    "expect": "Resets in \\d+ days"
-   }
-  },
   "GameScreen": {
    "android": {
     "door": {
@@ -1201,6 +1193,7 @@
   "MatchmakerSheet": "It is Game Center's own matchmaker, and a capture build never signs in to Game Center.",
   "TVMatchmakerSheet": "It is Game Center's own matchmaker, and a capture build never signs in to Game Center.",
   "MessagesViewController": "It runs inside Messages, which a capture build cannot open.",
+  "android:LeaderboardScreen": "The capture build reads the real board, so the picture would show live players' rows.",
   "ShotRoot": "It is the store-picture tool's own target, not a screen of the app."
  },
  "owed": [

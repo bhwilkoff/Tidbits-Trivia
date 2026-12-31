@@ -323,7 +323,9 @@ struct CreateQuizView: View {
 private struct FlowChips: View {
     let items: [String]
     let onTap: (String) -> Void
-    @ScaledMetric(relativeTo: .footnote) private var chipFloor: CGFloat = 120
+    // One line per topic and one width per column, as in Customize (HomeView's chipFloor).
+    @ScaledMetric(relativeTo: .footnote) private var chipFloor: CGFloat = 150
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         let columns = [GridItem(.adaptive(minimum: min(chipFloor, 300)), spacing: 10)]
         LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
@@ -332,6 +334,8 @@ private struct FlowChips: View {
                     Text(item)
                         .font(Tidbits.TypeRamp.l5)
                         .foregroundStyle(Tidbits.Palette.ink)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        .frame(maxWidth: .infinity)
                         .padding(.horizontal, 14).padding(.vertical, 10)
                         .background(Capsule().fill(Tidbits.Palette.surface))
                         .overlay(Capsule().strokeBorder(Tidbits.Palette.border, lineWidth: 2.5))

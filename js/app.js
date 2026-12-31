@@ -1971,7 +1971,7 @@ async function loadDuels() {
       <button data-duel-play="${e(v.id)}" class="btn btn-primary" style="padding:8px 16px">Play</button></div>`;
   const statusOf = (d) => {
     if (d.myDone && d.oppDone) {
-      const res = d.myScore > d.oppScore ? `<b style="color:var(--color-coral-text)">Won ${d.myScore}–${d.oppScore}</b>` : d.myScore < d.oppScore ? `Lost ${d.myScore}–${d.oppScore}` : `Tied ${d.myScore}–${d.oppScore}`;
+      const res = d.myScore > d.oppScore ? `<b style="color:var(--color-mint-text)">Won ${d.myScore}–${d.oppScore}</b>` : d.myScore < d.oppScore ? `Lost ${d.myScore}–${d.oppScore}` : `Tied ${d.myScore}–${d.oppScore}`;
       return `${res}${d.oppUid ? ` <button data-rematch="${e(d.oppUid)}" data-rname="${e(d.oppName)}" class="btn-small" aria-label="Rematch ${e(d.oppName)}" style="margin-left:8px">Rematch</button>` : ''}`;
     }
     if (d.myDone) return `<span class="muted">Waiting on ${e(d.oppName)}</span>`;

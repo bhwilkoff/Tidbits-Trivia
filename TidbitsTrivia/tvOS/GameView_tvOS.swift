@@ -157,7 +157,7 @@ struct TVGameContainer: View {
         VStack(spacing: 24) {
             Text("No questions yet").font(.system(size: 48, weight: .black, design: .rounded)).foregroundStyle(.white)
             Text("We couldn't reach Wikipedia, and no questions are saved on this device.").font(.system(size: 29)).foregroundStyle(TVTheme.textSoft)
-            Button("Back", action: close).buttonStyle(.bordered)
+            Button("Back", action: close).buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false))
         }
     }
 
@@ -1112,7 +1112,7 @@ struct TVMarathonResultsView: View {
                 comparisonMoment
                 HStack(spacing: 60) {
                     stat("\(Int(score.accuracy * 100))%", "Accuracy")
-                    stat("\(score.score)", "Score")
+                    stat(score.score.formatted(), "Score")
                     stat("\(allScores.count)", "Marathons")
                 }
                 domainCard
@@ -1136,6 +1136,8 @@ struct TVMarathonResultsView: View {
             .padding(90)
             .frame(maxWidth: .infinity)
         }
+        // Opened from the history it is its own cover, with nothing dark behind it (§5.1).
+        .background(TVTheme.bg.ignoresSafeArea())
         .defaultFocus($playAgainFocused, true)
         .fullScreenCover(isPresented: $showHistory) { TVMarathonHistoryView() }
     }
@@ -1229,7 +1231,7 @@ struct TVRoundIntroView: View {
                 Text(round.kind.nightRoundTitle)
                     .font(.system(size: 56, weight: .black, design: .rounded))
                     .foregroundStyle(TVTheme.text)
-                Text("\(round.count) questions · \(round.kind.blurb)")
+                Text("\(round.count) questions · \(round.kind.nightBlurb)")
                     .font(.system(size: 29, weight: .medium, design: .rounded))
                     .foregroundStyle(TVTheme.textSoft)
             }

@@ -104,7 +104,7 @@ struct ClubPaywallView_tvOS: View {
                 // retry button is what App Review 2.1(a) found missing behind the error text.
                 Text(store.lastError
                      ?? (store.returnedEmpty
-                         ? "The App Store hasn't published the plans for this build yet."
+                         ? "The plans aren't available right now. Try again later."
                          : "The App Store didn't send the plans back. This usually clears on a second try."))
                     .font(.system(size: 25, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                     .fixedSize(horizontal: false, vertical: true)

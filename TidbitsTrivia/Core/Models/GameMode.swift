@@ -66,6 +66,10 @@ enum GameMode: String, CaseIterable, Identifiable, Sendable, Codable {
         }
     }
 
+    /// The line under a Trivia Night round's title. The screen counts that round's own
+    /// questions beside it, so this never states a number of questions.
+    var nightBlurb: String { self == .classic ? "Speed counts." : blurb }
+
     var blurb: String {
         switch self {
         case .classic:    return "Ten questions. Speed counts."

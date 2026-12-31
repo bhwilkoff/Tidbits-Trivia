@@ -32,7 +32,7 @@ struct TVMarathonHistoryView: View {
                         VStack(spacing: 20) {
                             ForEach(scores) { s in
                                 Button { detail = s } label: { row(s) }
-                                    .buttonStyle(TVChipStyle(accent: Tidbits.Palette.teal, selected: false))
+                                    .buttonStyle(TVStoryRowStyle())
                             }
                         }
                         .focusSection()
@@ -71,8 +71,6 @@ struct TVMarathonHistoryView: View {
             Text("\(s.score)")
                 .font(.system(size: 40, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.teal)
         }
-        .padding(.horizontal, 30).padding(.vertical, 18)
-        .frame(maxWidth: .infinity)
     }
 }
 #endif

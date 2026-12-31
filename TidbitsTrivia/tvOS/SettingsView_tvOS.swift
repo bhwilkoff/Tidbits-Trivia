@@ -535,7 +535,7 @@ struct LeaderboardView_tvOS: View {
             Text("\(i + 1)").font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(TVTheme.textSoft).frame(width: 50, alignment: .leading)
             Text(f.name).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundStyle(.white)
             Spacer()
-            Text(f.score.map(String.init) ?? "—").font(.system(size: 30, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(f.score == nil ? TVTheme.textSoft : .white)
+            Text(f.score?.formatted() ?? "—").font(.system(size: 30, weight: .black, design: .rounded).monospacedDigit()).foregroundStyle(f.score == nil ? TVTheme.textSoft : .white)
         }
         .padding(.vertical, 6)
     }

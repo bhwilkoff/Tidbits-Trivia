@@ -1,5 +1,9 @@
 package com.learningischange.tidbitstrivia.shots
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import com.learningischange.tidbitstrivia.data.Corpus
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -141,7 +145,12 @@ private fun Show(show: String, store: Store) {
         "NightEntrySheet" -> byName("NightEntrySheet", none, none, none)
         "MultiplayerSheet" -> MultiplayerSheet(store, onDismiss = {}, onPickBot = {}, onQuickMatch = {})
         "NightJoinScreen" -> byName("NightJoinScreen", "", "", two, none, open, two)
-        "VersusScreen" -> VersusScreen("regular", store, onDone = {})
+        "VersusScreen" -> {
+            // The app loads the questions at launch; opened alone, the match has to.
+            var ready by remember { mutableStateOf(Corpus.loaded) }
+            LaunchedEffect(Unit) { if (!Corpus.loaded) runCatching { Corpus.load(context) }; ready = true }
+            if (ready) VersusScreen("regular", store, onDone = {})
+        }
         "ExpeditionMapScreen" -> byName("ExpeditionMapScreen", store, expedition.id, none, none, two)
         "ExpeditionStageResultScreen" -> byName("ExpeditionStageResultScreen", 
             expedition, expedition.stages.first(), 8,

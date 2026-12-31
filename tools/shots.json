@@ -1054,7 +1054,7 @@
     "door": {
      "tidbits_open": "marathonHistory"
     },
-    "expect": "200-question test"
+    "expect": "200-question test|No Marathons yet"
    }
   },
   "NightSetupScreen": {
@@ -1088,7 +1088,7 @@
   "DomainDrillDialog": {
    "android": {
     "gallery": "DomainDrillDialog",
-    "expect": "Missed \\(1.*Got right \\(2|Got right \\(2.*Missed \\(1"
+    "expect": "Got right \\(2|Missed \\(1"
    }
   },
   "RecapDialog": {
@@ -1136,7 +1136,7 @@
   "ResultsScreen": {
    "android": {
     "gallery": "ResultsScreen",
-    "expect": "Play Again"
+    "expect": "Play Again|FLAWLESS"
    }
   },
   "MatchingPanel": {

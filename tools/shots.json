@@ -1,5 +1,20 @@
 {
  "version": 1,
+ "platforms": {
+  "ships": {
+   "iPhone": "App Store, live 1.10.1",
+   "iPad": "The same App Store app",
+   "Duo": "The same App Store app",
+   "Mac": "App Store, live 1.10.1",
+   "Apple TV": "App Store, live 1.10.1",
+   "Android phone": "Google Play production, live 1.10.1",
+   "Android tablet": "The same Play app",
+   "Android TV": "The same Play app, with a TV launcher (PARITY.md)",
+   "web": "tidbitstrivia.com",
+   "Windows": "Microsoft Store (PARITY.md, windows-store.yml)"
+  },
+  "not_shipped": {}
+ },
  "app": {
   "web": {
    "stub": "tools/shots_web.js"

@@ -202,24 +202,24 @@ struct GalleryRoot: View {
     ]
     #else
     private static let platform: [String: GalleryScreen] = [
-        "TVCustomizePicker": .cover { _ in TVCustomizePicker(initialMode: .classic) { _, _ in } },
-        "TVDailyArchive": .cover { _ in TVDailyArchive { _ in } },
+        "TVCustomizePicker": .cover { _ in shotsCustomizePicker() },
+        "TVDailyArchive": .cover { _ in shotsDailyArchive() },
         "TVMarathonChoiceView": .cover { _ in
-            TVMarathonChoiceView(run: nil, onResume: {}, onStartOver: {}, onCancel: {})
+            shotsMarathonChoice()
         },
         "TVQuizDetail": .cover { d in
-            if let record = d.quizzes.first { TVQuizDetail(record: record, onPlay: {}, onDeleted: {}) }
+            if let record = d.quizzes.first { shotsQuizDetail(record) }
         },
         "TVGameRecapView": .cover { d in
             if let record = d.records.first(where: { !$0.answers.isEmpty }) { TVGameRecapView(record: record) }
         },
         "LeaderboardView_tvOS": .page { _ in LeaderboardView_tvOS() },
         "StoryDetailView_tvOS": .cover { d in
-            if let story = d.stories.first { StoryDetailView_tvOS(story: story, onFavorite: {}, onReask: { _ in }) }
+            if let story = d.stories.first { shotsStoryDetail(story) }
         },
-        "StoryReaskContainer_tvOS": .cover { _ in StoryReaskContainer_tvOS(question: ShotsData.questions[0], onDone: {}) },
+        "StoryReaskContainer_tvOS": .cover { _ in shotsStoryReask(ShotsData.questions[0]) },
         "TVExpeditionMapView": .cover { _ in
-            TVExpeditionMapView(expedition: expedition, isClub: true, progress: nil, hasCertificate: false) { _ in }
+            shotsExpeditionMap(expedition)
         },
         "TVMarathonResultsView": .cover { d in
             if let score = d.scores.first { TVMarathonResultsView(score: score, onDone: {}) }

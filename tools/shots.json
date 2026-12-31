@@ -23,7 +23,7 @@
    "project": "TidbitsTrivia.xcodeproj",
    "scheme": "TidbitsTrivia",
    "id": "com.learningischange.tidbitstrivia",
-   "prepare": "xcodegen generate",
+   "prepare": "command -v xcodegen >/dev/null || brew install xcodegen; xcodegen generate",
    "env": {
     "TIDBITS_SEED_RECORDS": "24",
     "TIDBITS_NO_GAMECENTER": "1"

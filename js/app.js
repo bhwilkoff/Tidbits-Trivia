@@ -3559,6 +3559,11 @@ function bindClub() {
 }
 
 const BOARD_RESULT = 'tidbits.dailyboard.result';
+/** The day as a person writes it: the key itself ("2026-06-16") stood on the card. */
+function dayLabel(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
 async function renderDailyBoard() {
   // A result's own link names its day, which is yesterday's for a run that crossed midnight.
   const named = location.hash.split('/')[2];
@@ -3570,7 +3575,7 @@ async function renderDailyBoard() {
   app.innerHTML = `<div class="results">${myScore == null
     ? '<button type="button" class="btn btn-primary btn-full" data-play-daily>Play today’s Daily</button>'
     : `<div class="card scorecard" style="--tint:var(--color-accent)">
-    <div class="muted">DAILY · ${h(day)}</div><div class="huge">${myScore}</div>
+    <div class="muted">DAILY · ${dayLabel(day)}</div><div class="huge">${myScore}</div>
     <div class="muted">everyone played the same set today</div></div>`}
     <div id="db-board" class="card pad">Loading today’s field…</div>
     <button class="btn btn-text btn-full" data-done>Done</button></div>`;

@@ -55,6 +55,14 @@ android {
             versionNameSuffix = "-debug"
             isDebuggable = true
         }
+        // The capture build (tools/shots.json): beside the real app, with src/shots/ (the screen
+        // gallery). Never uploaded.
+        create("shots") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".shots"
+            versionNameSuffix = "-shots"
+            matchingFallbacks += "debug"
+        }
         release {
             if (uploadKeystorePath != null) {
                 signingConfig = signingConfigs.getByName("release")

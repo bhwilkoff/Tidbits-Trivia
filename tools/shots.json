@@ -41,10 +41,12 @@
   },
   "android": {
    "id": "com.tidbitstrivia.app.shots",
+   "build": "assembleShots",
    "extras": {
     "tidbits_skip_onboard": true,
     "tidbits_screened": true
-   }
+   },
+   "gallery": "com.learningischange.tidbitstrivia.shots.GalleryActivity"
   }
  },
  "fixture": {
@@ -278,7 +280,11 @@
      "TIDBITS_CUSTOMIZE": "1"
     }
    },
-   "expect": "Save preset.*Mode"
+   "expect": "Save preset.*Mode",
+   "android": {
+    "gallery": "CustomizeSheet",
+    "expect": "Customize a game"
+   }
   },
   "DailyArchiveSheet": {
    "apple": {
@@ -286,7 +292,11 @@
      "TIDBITS_DAILY_ARCHIVE": "1"
     }
    },
-   "expect": "Previous Tidbits"
+   "expect": "Previous Tidbits",
+   "android": {
+    "gallery": "DailyArchiveSheet",
+    "expect": "Previous Tidbits"
+   }
   },
   "MultiplayerSheet": {
    "apple": {
@@ -294,7 +304,11 @@
      "TIDBITS_MULTIPLAYER": "1"
     }
    },
-   "expect": "Online Multiplayer"
+   "expect": "Online Multiplayer",
+   "android": {
+    "gallery": "MultiplayerSheet",
+    "expect": "Online Multiplayer"
+   }
   },
   "PartyContainerView": {
    "apple": {
@@ -354,7 +368,11 @@
    "apple": {
     "gallery": true
    },
-   "expect": "Host for others, or play solo"
+   "expect": "Host for others, or play solo",
+   "android": {
+    "gallery": "NightEntrySheet",
+    "expect": "Host for the room"
+   }
   },
   "NightContainerView": {
    "apple": {
@@ -450,7 +468,11 @@
    "apple": {
     "gallery": true
    },
-   "expect": "Which planet has the shortest day.*Answer: ?Jupiter"
+   "expect": "Which planet has the shortest day.*Answer: ?Jupiter",
+   "android": {
+    "gallery": "StoryDetailSheet",
+    "expect": "Jupiter turns once"
+   }
   },
   "StoryReaskContainer": {
    "apple": {
@@ -1020,7 +1042,10 @@
   },
   "StoryArchiveScreen": {
    "android": {
-    "door": {"tidbits_open": "storyArchive", "tidbits_club_debug": true},
+    "door": {
+     "tidbits_open": "storyArchive",
+     "tidbits_club_debug": true
+    },
     "expect": "Search prompts|the stories you unlock"
    }
   },
@@ -1047,6 +1072,128 @@
     },
     "expect": "Start Playing|Skip"
    }
+  },
+  "AllGamesDialog": {
+   "android": {
+    "gallery": "AllGamesDialog",
+    "expect": "All games.*Newest first"
+   }
+  },
+  "BestAttemptsDialog": {
+   "android": {
+    "gallery": "BestAttemptsDialog",
+    "expect": "Your best is 1480"
+   }
+  },
+  "DomainDrillDialog": {
+   "android": {
+    "gallery": "DomainDrillDialog",
+    "expect": "Missed \\(1.*Got right \\(2|Got right \\(2.*Missed \\(1"
+   }
+  },
+  "RecapDialog": {
+   "android": {
+    "gallery": "RecapDialog",
+    "expect": "Classic . 1480"
+   }
+  },
+  "NightJoinScreen": {
+   "android": {
+    "gallery": "NightJoinScreen",
+    "expect": "Enter a host's code"
+   }
+  },
+  "VersusScreen": {
+   "android": {
+    "gallery": "VersusScreen",
+    "expect": "You 0"
+   }
+  },
+  "ExpeditionMapScreen": {
+   "android": {
+    "gallery": "ExpeditionMapScreen",
+    "expect": "The 20th Century.*Stage"
+   }
+  },
+  "ExpeditionStageResultScreen": {
+   "android": {
+    "gallery": "ExpeditionStageResultScreen",
+    "expect": "CERTIFICATE EARNED"
+   }
+  },
+  "SharedItemScreen": {
+   "android": {
+    "gallery": "SharedItemScreen",
+    "expect": "oldest.*Japan|Pompeii"
+   }
+  },
+  "PlayingScreen": {
+   "android": {
+    "gallery": "PlayingScreen",
+    "expect": "Which planet has the shortest day.*Venus"
+   }
+  },
+  "ResultsScreen": {
+   "android": {
+    "gallery": "ResultsScreen",
+    "expect": "Play Again"
+   }
+  },
+  "MatchingPanel": {
+   "android": {
+    "gallery": "MatchingPanel",
+    "expect": "Match each planet"
+   }
+  },
+  "OrderingPanel": {
+   "android": {
+    "gallery": "OrderingPanel",
+    "expect": "Put these inventions in order"
+   }
+  },
+  "ClosestPanel": {
+   "android": {
+    "gallery": "ClosestPanel",
+    "expect": "sunlight take to reach Earth"
+   }
+  },
+  "EnumeratePanel": {
+   "android": {
+    "gallery": "EnumeratePanel",
+    "expect": "Name the planets"
+   }
+  },
+  "DuelsScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "duels"
+    },
+    "expect": "Challenge a friend|Challenges for you|Your duels"
+   }
+  },
+  "LeaderboardScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "leaderboard"
+    },
+    "expect": "Resets in \\d+ days"
+   }
+  },
+  "GameScreen": {
+   "android": {
+    "door": {
+     "tidbits_autoplay": "classic:mixed",
+     "tidbits_screened": true
+    },
+    "expect": "\\b(1\\s*/\\s*10|1110)\\b"
+   }
+  },
+  "AppRoot": {
+   "android": {
+    "door": {},
+    "expect": "QUICK PLAY"
+   },
+   "same_as": "HomeScreen"
   }
  },
  "cannot": {
@@ -1057,54 +1204,30 @@
   "ShotRoot": "It is the store-picture tool's own target, not a screen of the app."
  },
  "owed": [
-  "AllGamesDialog",
-  "AppRoot",
-  "BestAttemptsDialog",
-  "ClosestPanel",
   "windows:ClubPaywallView",
   "CreateView",
-  "android:CustomizeSheet",
-  "android:DailyArchiveSheet",
-  "DomainDrillDialog",
-  "DuelsScreen",
-  "EnumeratePanel",
-  "ExpeditionMapScreen",
-  "ExpeditionStageResultScreen",
-  "GameScreen",
   "GameView",
   "HostLobby",
   "JoinPlayerView",
   "JoinerWaiting",
-  "LeaderboardScreen",
   "windows:LeaderboardView",
   "LiveCockpitView",
   "LiveRemoteScreen",
   "LiveRoomScreen",
   "LiveView",
   "MainWindow",
-  "MatchingPanel",
-  "android:MultiplayerSheet",
-  "android:NightEntrySheet",
-  "NightHostScreen",
-  "NightJoinScreen",
   "NightPlaying",
   "NightStandings",
   "OnlineMatchScreen",
-  "OrderingPanel",
   "PartyView",
   "PlayView",
-  "PlayingScreen",
   "ProjectorView",
   "QuickMatchView",
-  "RecapDialog",
   "windows:RecordsView",
-  "ResultsScreen",
   "RoundIntroScreen",
   "SectionFrameView",
   "windows:SettingsView",
-  "SharedItemScreen",
-  "android:StoryDetailSheet",
-  "VersusScreen",
-  "VersusView"
+  "VersusView",
+  "NightHostScreen"
  ]
 }

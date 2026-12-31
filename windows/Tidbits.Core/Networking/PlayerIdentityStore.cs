@@ -66,7 +66,11 @@ public sealed class PlayerIdentityStore
         Persist();
     }
 
+#if SHOTS
+    private static string NewSeed() => "5a11eeb1d002";       // the same avatar in every picture
+#else
     private static string NewSeed() => Guid.NewGuid().ToString("N")[..12];
+#endif
 
     private void Persist()
     {

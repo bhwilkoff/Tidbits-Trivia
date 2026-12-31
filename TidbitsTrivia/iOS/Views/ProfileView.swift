@@ -290,7 +290,7 @@ struct LeaderboardView: View {
                     HStack {
                         Text(PlayerIdentity.seasonDisplay(PlayerIdentity.currentSeason())).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         Spacer()
-                        Text("Resets in \(PlayerIdentity.seasonResetDays()) days").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
+                        Text(PlayerIdentity.seasonResetLine()).font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
                     }
                     .listRowBackground(Tidbits.Palette.coral.opacity(0.15))
                 }
@@ -334,7 +334,7 @@ struct LeaderboardView: View {
                 }
             }
             Spacer()
-            Text(f.score.map(String.init) ?? "—").font(.headline.monospacedDigit()).foregroundStyle(f.score == nil ? Tidbits.Palette.inkSoft : Tidbits.Palette.ink)
+            Text(f.score?.formatted() ?? "—").font(.headline.monospacedDigit()).foregroundStyle(f.score == nil ? Tidbits.Palette.inkSoft : Tidbits.Palette.ink)
         }
         .listRowBackground(f.isMe ? Tidbits.Palette.blue.opacity(0.12) : nil)
     }
@@ -350,9 +350,17 @@ struct LeaderboardView: View {
         return HStack(spacing: 10) {
             Text("\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(i == 0 ? Tidbits.Palette.ink : Tidbits.Palette.inkSoft).frame(minWidth: 30, alignment: .leading)
             if i == 0 { Image(systemName: "crown.fill").foregroundStyle(Tidbits.Palette.yellow) }
-            Text(r.name).fontWeight(.semibold)
-            if mine { Text("YOU").font(.caption2.weight(.black)).foregroundStyle(Tidbits.Palette.blueText) }
-            if i == 0 { Text("CHAMPION").font(.caption2.weight(.black)).foregroundStyle(Tidbits.Palette.coralText) }
+            // The name keeps the row's width; what it holds goes under it, so a phone never breaks a name in two.
+            VStack(alignment: .leading, spacing: 2) {
+                Text(r.name).fontWeight(.semibold)
+                if mine || i == 0 {
+                    HStack(spacing: 6) {
+                        if i == 0 { Text("CHAMPION").foregroundStyle(Tidbits.Palette.coralText) }
+                        if mine { Text("YOU").foregroundStyle(Tidbits.Palette.blueText) }
+                    }
+                    .font(.caption2.weight(.black))
+                }
+            }
             Spacer()
             Text("\(r.score)").font(.headline.monospacedDigit())
         }
@@ -433,7 +441,7 @@ struct DuelsView: View {
             Spacer()
             if d.myDone && d.oppDone {
                 Text(d.myScore > d.oppScore ? "Won \(d.myScore)-\(d.oppScore)" : d.myScore < d.oppScore ? "Lost \(d.myScore)-\(d.oppScore)" : "Tied \(d.myScore)-\(d.oppScore)")
-                    .fontWeight(.bold).foregroundStyle(d.myScore > d.oppScore ? Tidbits.Palette.coral : Tidbits.Palette.inkSoft)
+                    .fontWeight(.bold).foregroundStyle(d.myScore > d.oppScore ? Tidbits.Palette.mintText : Tidbits.Palette.inkSoft)   // §9.2: mint is right, coral is wrong
                 if !d.oppUid.isEmpty {
                     Button("Rematch") { Task { await rematch(d.oppUid, d.oppName) } }
                         .buttonStyle(.borderless).font(.caption.weight(.bold)).foregroundStyle(Tidbits.Palette.blueText)

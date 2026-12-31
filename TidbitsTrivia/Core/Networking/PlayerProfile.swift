@@ -155,6 +155,12 @@ enum PlayerIdentity {
     }
 
     /// L3 seasons: days until the current calendar-quarter season resets — the fresh-start countdown.
+    /// "Resets in 12 days", and on the last day "Resets tonight", where the count read "0 days".
+    static func seasonResetLine(now: Date = Date()) -> String {
+        let days = seasonResetDays(now: now)
+        return days == 0 ? "Resets tonight" : "Resets in " + pluralized(days, "day")
+    }
+
     static func seasonResetDays(now: Date = Date()) -> Int {
         let cal = Calendar(identifier: .gregorian)
         let c = cal.dateComponents([.year, .month], from: now)

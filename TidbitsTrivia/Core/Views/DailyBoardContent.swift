@@ -38,9 +38,18 @@ struct DailyBoardContent: View {
         }
     }
 
+    /// The day as a person writes it: the key itself ("2026-06-16") stood on the card.
+    static func dayLabel(_ day: String) -> String {
+        let key = DateFormatter()
+        key.locale = Locale(identifier: "en_US_POSIX")
+        key.dateFormat = "yyyy-MM-dd"
+        guard let date = key.date(from: day) else { return day }
+        return date.formatted(.dateTime.month(.abbreviated).day())
+    }
+
     private var scoreCard: some View {
         VStack(spacing: 8) {
-            Text("DAILY · \(day)").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
+            Text("DAILY · \(Self.dayLabel(day))").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             Text("\(myScore)").scaledFont(56, weight: .black, design: .rounded).foregroundStyle(Tidbits.Palette.ink)
             Text("everyone played the same set today")
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)

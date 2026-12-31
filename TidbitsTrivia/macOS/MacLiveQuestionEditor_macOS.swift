@@ -293,7 +293,7 @@ struct LiveQuestionEditor_macOS: View {
         }
         // Tall enough that Picture and Clips are visible without scrolling on a
         // laptop display; the Form still scrolls for the long payloads.
-        .frame(width: 620, height: 760)
+        .modifier(SheetFrame_macOS(width: 620, height: 760))
         .onAppear { promptFocused = draft.prompt.isEmpty }
     }
 

@@ -533,7 +533,7 @@ struct MarathonResultsView_macOS: View {
     private var statsRow: some View {
         HStack(spacing: 12) {
             stat("\(Int(score.accuracy * 100))%", "Accuracy", Tidbits.Palette.blue)
-            stat("\(score.score)", "Score", Tidbits.Palette.teal)
+            stat(score.score.formatted(), "Score", Tidbits.Palette.teal)
             stat("\(allScores.count)", "Marathons", Tidbits.Palette.coral)
         }
     }

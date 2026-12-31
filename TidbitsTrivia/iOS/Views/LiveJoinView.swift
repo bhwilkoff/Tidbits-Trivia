@@ -158,7 +158,7 @@ struct LiveJoinView: View {
             Button { dismiss() } label: { Text("Cancel").expandedHitTarget() }
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft).padding(.top, 4)
             Button { showRemote = true } label: {   // G6: the host drives the night from this phone
-                Label("Hosting? Drive the night from this phone", systemImage: "iphone.radiowaves.left.and.right")
+                Label("Hosting? Drive the night from this device", systemImage: "iphone.radiowaves.left.and.right")
                     .font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.blueText)
                     .expandedHitTarget()
             }

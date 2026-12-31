@@ -38,6 +38,13 @@
     "securetoken.googleapis.com",
     "tidbitstrivia.com/data/"
    ]
+  },
+  "android": {
+   "id": "com.tidbitstrivia.app.shots",
+   "extras": {
+    "tidbits_skip_onboard": true,
+    "tidbits_screened": true
+   }
   }
  },
  "fixture": {
@@ -930,6 +937,118 @@
     "gallery": true
    },
    "expect": "Marathon History"
+  },
+  "HomeScreen": {
+   "android": {
+    "door": {
+     "tidbits_tab": "home"
+    },
+    "expect": "QUICK PLAY"
+   }
+  },
+  "RecordsScreen": {
+   "android": {
+    "door": {
+     "tidbits_tab": "records"
+    },
+    "expect": "No games yet|DAY STREAK"
+   }
+  },
+  "CreateScreen": {
+   "android": {
+    "door": {
+     "tidbits_tab": "create"
+    },
+    "expect": "Solar System|Ancient Rome"
+   }
+  },
+  "SettingsScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "settings"
+    },
+    "expect": "Use system colors"
+   }
+  },
+  "ProfileScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "profile"
+    },
+    "expect": "Tap your avatar"
+   }
+  },
+  "ClubHubScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "clubHub"
+    },
+    "expect": "Tidbits Club"
+   }
+  },
+  "ClubPaywallScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "paywall"
+    },
+    "expect": "Restore Purchases"
+   }
+  },
+  "KnowledgeAtlasScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "atlas"
+    },
+    "expect": "Knowledge Atlas"
+   }
+  },
+  "LinkWallScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "linkWall"
+    },
+    "expect": "Link Wall|connections"
+   }
+  },
+  "ExpeditionsHubScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "expeditions"
+    },
+    "expect": "Expeditions"
+   }
+  },
+  "StoryArchiveScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "storyArchive"
+    },
+    "expect": "Story Archive"
+   }
+  },
+  "MarathonHistoryScreen": {
+   "android": {
+    "door": {
+     "tidbits_open": "marathonHistory"
+    },
+    "expect": "Marathon History"
+   }
+  },
+  "NightSetupScreen": {
+   "android": {
+    "door": {
+     "tidbits_night_setup": true
+    },
+    "expect": "Trivia Night"
+   }
+  },
+  "OnboardingScreen": {
+   "android": {
+    "door": {
+     "tidbits_skip_onboard": false
+    },
+    "expect": "Start Playing|Skip"
+   }
   }
  },
  "cannot": {
@@ -944,10 +1063,7 @@
   "AppRoot",
   "BestAttemptsDialog",
   "ClosestPanel",
-  "ClubHubScreen",
-  "ClubPaywallScreen",
   "windows:ClubPaywallView",
-  "CreateScreen",
   "CreateView",
   "android:CustomizeSheet",
   "android:DailyArchiveSheet",
@@ -956,50 +1072,39 @@
   "EnumeratePanel",
   "ExpeditionMapScreen",
   "ExpeditionStageResultScreen",
-  "ExpeditionsHubScreen",
   "GameScreen",
   "GameView",
-  "HomeScreen",
   "HostLobby",
   "JoinPlayerView",
   "JoinerWaiting",
-  "KnowledgeAtlasScreen",
   "LeaderboardScreen",
   "windows:LeaderboardView",
-  "LinkWallScreen",
   "LiveCockpitView",
   "LiveRemoteScreen",
   "LiveRoomScreen",
   "LiveView",
   "MainWindow",
-  "MarathonHistoryScreen",
   "MatchingPanel",
   "android:MultiplayerSheet",
   "android:NightEntrySheet",
   "NightHostScreen",
   "NightJoinScreen",
   "NightPlaying",
-  "NightSetupScreen",
   "NightStandings",
-  "OnboardingScreen",
   "OnlineMatchScreen",
   "OrderingPanel",
   "PartyView",
   "PlayView",
   "PlayingScreen",
-  "ProfileScreen",
   "ProjectorView",
   "QuickMatchView",
   "RecapDialog",
-  "RecordsScreen",
   "windows:RecordsView",
   "ResultsScreen",
   "RoundIntroScreen",
   "SectionFrameView",
-  "SettingsScreen",
   "windows:SettingsView",
   "SharedItemScreen",
-  "StoryArchiveScreen",
   "android:StoryDetailSheet",
   "VersusScreen",
   "VersusView"

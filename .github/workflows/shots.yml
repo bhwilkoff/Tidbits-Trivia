@@ -5,7 +5,7 @@ name: Screen pictures
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**/*.md', 'apple/**', 'android/**', 'pulse/**']
+    paths-ignore: ['docs/**', '**/*.md', 'apple/**', 'pulse/**']
   pull_request:
     paths-ignore: ['docs/**', '**/*.md', 'pulse/**']
   schedule:
@@ -26,3 +26,6 @@ env:
 jobs:
   shots:
     uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-shots.yml@main
+  # Android: the capture APK is built when a picture is owed; the bench takes it, and GitHub's emulators daily.
+  android:
+    uses: bhwilkoff/UniversalAppTemplate/.github/workflows/reusable-shots-android.yml@main

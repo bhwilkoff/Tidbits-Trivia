@@ -256,4 +256,11 @@ private struct StoryReaskContainer_tvOS: View {
 
     private func close() { game.quit(); onDone() }
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsStoryDetail(_ story: SeenStory) -> some View { StoryDetailView_tvOS(story: story, onFavorite: {}, onReask: { _ in }) }
+@MainActor func shotsStoryReask(_ question: Question) -> some View { StoryReaskContainer_tvOS(question: question, onDone: {}) }
+#endif
+
 #endif

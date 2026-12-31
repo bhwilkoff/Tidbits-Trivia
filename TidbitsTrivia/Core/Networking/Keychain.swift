@@ -185,6 +185,9 @@ enum Keychain {
     #endif
 
     nonisolated static func set(_ value: String, for key: String) {
+        #if SHOTS
+        return
+        #endif
         SecItemDelete(base(key) as CFDictionary)
         var add = base(key)
         add[kSecValueData as String] = Data(value.utf8)
@@ -202,6 +205,9 @@ enum Keychain {
     }
 
     nonisolated static func get(_ key: String) -> String? {
+        #if SHOTS
+        return nil
+        #endif
         var query = base(key)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -222,6 +228,9 @@ enum Keychain {
     }
 
     nonisolated static func delete(_ key: String) {
+        #if SHOTS
+        return
+        #endif
         SecItemDelete(base(key) as CFDictionary)
         // Also clear any item written by a build that predates the synchronizable
         // switch, so a stale non-syncing token can't shadow the new one.

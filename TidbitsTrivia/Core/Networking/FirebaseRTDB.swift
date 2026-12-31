@@ -20,9 +20,19 @@ actor FirebaseRTDB {
     }
 
     /// The committed non-secret web config (same project as js/firebase-config.js).
+    #if SHOTS
+    static let shared = FirebaseRTDB(config: .init(apiKey: "shots", databaseURL: ShotsEnv.nowhere))
+    private static let identityHost = ShotsEnv.nowhere
+    private static let tokenHost = ShotsEnv.nowhere
+    private static let claimURL = URL(string: ShotsEnv.nowhere)!
+    #else
     static let shared = FirebaseRTDB(config: .init(
         apiKey: "AIzaSyCns8iba6zVqkddEUY_gqoc4eVxz-3BGaA",
         databaseURL: "https://tidbits-trivia-f2ddb-default-rtdb.firebaseio.com"))
+    private static let identityHost = "https://identitytoolkit.googleapis.com"
+    private static let tokenHost = "https://securetoken.googleapis.com"
+    private static let claimURL = URL(string: "https://tidbits-auth.benwilkoff.workers.dev/identity/claim")!
+    #endif
 
     let config: Config
     private let session: URLSession
@@ -73,7 +83,7 @@ actor FirebaseRTDB {
         let idToken: String; let refreshToken: String; let expiresIn: String; let localId: String
     }
     private func signUpAnonymous() async throws {
-        var req = URLRequest(url: URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=\(config.apiKey)")!)
+        var req = URLRequest(url: URL(string: "\(Self.identityHost)/v1/accounts:signUp?key=\(config.apiKey)")!)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["returnSecureToken": true])
@@ -88,7 +98,7 @@ actor FirebaseRTDB {
     }
     private func refreshSession() async throws {
         guard let refreshToken else { try await signUpAnonymous(); return }
-        var req = URLRequest(url: URL(string: "https://securetoken.googleapis.com/v1/token?key=\(config.apiKey)")!)
+        var req = URLRequest(url: URL(string: "\(Self.tokenHost)/v1/token?key=\(config.apiKey)")!)
         req.httpMethod = "POST"
         req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         req.httpBody = "grant_type=refresh_token&refresh_token=\(refreshToken)".data(using: .utf8)
@@ -178,7 +188,7 @@ actor FirebaseRTDB {
     @discardableResult
     func deleteAccount() async throws -> String {
         let token = try await validToken()
-        var req = URLRequest(url: URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:delete?key=\(config.apiKey)")!)
+        var req = URLRequest(url: URL(string: "\(Self.identityHost)/v1/accounts:delete?key=\(config.apiKey)")!)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["idToken": token])
@@ -194,7 +204,7 @@ actor FirebaseRTDB {
         var body: [String: Any] = ["postBody": postBody, "requestUri": "http://localhost",
                                    "returnSecureToken": true, "returnIdpCredential": true]
         if let idToken { body["idToken"] = idToken }
-        var req = URLRequest(url: URL(string: "https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=\(config.apiKey)")!)
+        var req = URLRequest(url: URL(string: "\(Self.identityHost)/v1/accounts:signInWithIdp?key=\(config.apiKey)")!)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -240,7 +250,6 @@ actor FirebaseRTDB {
         if let (_, resp) = try? await session.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 { return }
         try await put("emailOwners/\(key)", email)
     }
-    private static let claimURL = URL(string: "https://tidbits-auth.benwilkoff.workers.dev/identity/claim")!
 
     /// Merge children at `path` (RTDB PATCH).
     func patch<T: Encodable>(_ path: String, _ value: T) async throws {

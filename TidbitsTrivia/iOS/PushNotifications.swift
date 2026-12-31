@@ -51,7 +51,12 @@ final class PushManager: NSObject, ObservableObject, UIApplicationDelegate {
     /// measured the open Duo at 951pt wide under it.
     func application(_ application: UIApplication,
                      supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        #if SHOTS
+        if ShotsEnv.sideways { return .landscape }
+        return UIDevice.current.userInterfaceIdiom == .pad ? .all : .portrait
+        #else
         UIDevice.current.userInterfaceIdiom == .pad ? .all : .portrait
+        #endif
     }
 
     // MARK: APNs token callbacks

@@ -20,6 +20,9 @@ struct TidbitsTriviaApp: App {
     private let modelContainer = TidbitsTriviaApp.makeModelContainer()
 
     init() {
+        #if SHOTS
+        ShotsEnv.prepare(modelContainer.mainContext)
+        #endif
         URLCache.shared = URLCache(memoryCapacity: 50_000_000, diskCapacity: 200_000_000)
         // Before the first render: a fresh simulator install otherwise opens on the
         // first-run walkthrough, which is what the Home + Create store shots came back as.
@@ -29,6 +32,9 @@ struct TidbitsTriviaApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                #if SHOTS
+                .modifier(ShotsGallery())
+                #endif
                 .qaLabel()                                 // TIDBITS_QA_LABEL; absent unless set
                 .appliesAppearanceSetting()                // DARK-MODE-DESIGN §7: System / Light / Dark
                 .environment(store)
@@ -40,7 +46,9 @@ struct TidbitsTriviaApp: App {
                 .environment(PlayerIdentityStore.shared)
                 .environment(EntitlementStore.shared)
                 .task {
+                    #if !SHOTS
                     gameCenter.authenticate()
+                    #endif
                     StoreKitStore.shared.start()                   // install the local (StoreKit) Club check + listen for renewals
                     // Seed BEFORE bootstrap: on macOS the awaited network bootstrap can take
                     // longer than a screenshot capture waits, so a seed placed after it had
@@ -135,6 +143,10 @@ struct TidbitsTriviaApp: App {
                              MarathonRun.self, MarathonScore.self,
                              ExpeditionProgress.self, ExpeditionCertificate.self,
                              LinkWallResult.self, SavedQuizRecord.self])
+        #if SHOTS
+        // A capture build keeps nothing: every launch starts from the same invented records.
+        return try! ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        #else
         #if os(tvOS)
         // Application Support is NOT writable on real Apple TV (Decision 017;
         // the simulator is lenient and won't catch it). Persist in Caches,
@@ -152,6 +164,7 @@ struct TidbitsTriviaApp: App {
         return try! ModelContainer(
             for: schema,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        #endif
     }
 }
 

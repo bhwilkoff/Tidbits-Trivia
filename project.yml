@@ -81,7 +81,7 @@ targets:
         - TidbitsTriviaTests
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.tidbitstrivia
+        PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.tidbitstrivia$(APP_ID_SUFFIX)
         PRODUCT_NAME: TidbitsTrivia
         # MARKETING_VERSION / CURRENT_PROJECT_VERSION come ONLY from
         # AppVersion.xcconfig (the single source of truth). Target-level copies
@@ -206,7 +206,7 @@ targets:
       - path: TidbitsTrivia/Core/Models/StandingsOutcome.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.tidbitstrivia.Messages
+        PRODUCT_BUNDLE_IDENTIFIER: com.learningischange.tidbitstrivia$(APP_ID_SUFFIX).Messages
         PRODUCT_NAME: Tidbits
         INFOPLIST_KEY_CFBundleDisplayName: Tidbits
         # The iMessage app icon is its OWN asset set with its own sizes — the iOS

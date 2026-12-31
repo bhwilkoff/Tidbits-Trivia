@@ -549,4 +549,9 @@ private struct SharedQuizSheet: View {
     }
 }
 
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsSharedQuiz(_ quiz: SavedQuiz) -> some View { SharedQuizSheet(quiz: quiz, onPlay: {}) }
+#endif
+
 #endif

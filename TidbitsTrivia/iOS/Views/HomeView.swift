@@ -912,4 +912,10 @@ private struct ModeChip: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsNightEntry() -> some View { NightEntrySheet(onStart: {}, onJoin: {}) }
+#endif
+
 #endif

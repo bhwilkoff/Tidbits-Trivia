@@ -884,4 +884,12 @@ struct TVCategoryStyle: ButtonStyle {
 struct TVSharedItemID: Identifiable {
     let id: String
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsCustomizePicker() -> some View { TVCustomizePicker(initialMode: .classic) { _, _ in } }
+@MainActor func shotsDailyArchive() -> some View { TVDailyArchive { _ in } }
+@MainActor func shotsMarathonChoice() -> some View { TVMarathonChoiceView(run: nil, onResume: {}, onStartOver: {}, onCancel: {}) }
+#endif
+
 #endif

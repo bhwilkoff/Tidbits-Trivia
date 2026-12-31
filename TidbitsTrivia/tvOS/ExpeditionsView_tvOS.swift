@@ -249,4 +249,12 @@ private struct TVExpeditionMapView: View {
             .font(.system(size: 23, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
     }
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsExpeditionMap(_ expedition: Expedition) -> some View {
+    TVExpeditionMapView(expedition: expedition, isClub: true, progress: nil, hasCertificate: false) { _ in }
+}
+#endif
+
 #endif

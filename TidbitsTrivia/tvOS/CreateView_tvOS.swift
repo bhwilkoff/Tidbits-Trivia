@@ -361,4 +361,10 @@ private struct TVQuizDetail: View {
         }
     }
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsQuizDetail(_ record: SavedQuizRecord) -> some View { TVQuizDetail(record: record, onPlay: {}, onDeleted: {}) }
+#endif
+
 #endif

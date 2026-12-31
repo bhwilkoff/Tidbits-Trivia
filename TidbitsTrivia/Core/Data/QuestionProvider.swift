@@ -335,7 +335,15 @@ final class QuestionProvider {
         return CorpusDatabase.shared.questions(ids: picked)
     }
 
-    static func dayKey(_ date: Date = .now) -> String {
+    static var defaultDay: Date {
+        #if SHOTS
+        ShotsEnv.now
+        #else
+        .now
+        #endif
+    }
+
+    static func dayKey(_ date: Date = defaultDay) -> String {
         let f = DateFormatter()
         f.calendar = .current
         f.locale = .current

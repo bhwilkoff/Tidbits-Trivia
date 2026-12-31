@@ -18,10 +18,31 @@
  "app": {
   "web": {
    "stub": "tools/shots_web.js"
+  },
+  "apple": {
+   "project": "TidbitsTrivia.xcodeproj",
+   "scheme": "TidbitsTrivia",
+   "id": "com.learningischange.tidbitstrivia",
+   "prepare": "xcodegen generate",
+   "env": {
+    "TIDBITS_SEED_RECORDS": "24",
+    "TIDBITS_NO_GAMECENTER": "1"
+   },
+   "fixtures": [
+    "TidbitsTrivia/Shots/ShotsData.swift"
+   ],
+   "never_built": [
+    "default-rtdb.firebaseio.com",
+    "tidbits-auth.benwilkoff.workers.dev",
+    "identitytoolkit.googleapis.com",
+    "securetoken.googleapis.com",
+    "tidbitstrivia.com/data/"
+   ]
   }
  },
  "fixture": {
-  "version": 1
+  "version": 1,
+  "now": "2026-06-15T19:00:00-06:00"
  },
  "never_says": [
   "Something went wrong",
@@ -127,177 +148,859 @@
     ]
    },
    "expect": "All games Newest first"
+  },
+  "HomeView": {
+   "apple": {
+    "door": {}
+   },
+   "expect": "QUICK PLAY.*DAILY TIDBIT"
+  },
+  "RecordsView": {
+   "apple": {
+    "door": {
+     "TIDBITS_TAB": "records"
+    }
+   },
+   "expect": "Accuracy"
+  },
+  "CreateQuizView": {
+   "apple": {
+    "door": {
+     "TIDBITS_TAB": "create"
+    }
+   },
+   "expect": "Create"
+  },
+  "SettingsView": {
+   "apple": {
+    "door": {
+     "TIDBITS_SETTINGS": "1"
+    }
+   },
+   "expect": "Appearance"
+  },
+  "ProfileView": {
+   "apple": {
+    "door": {
+     "TIDBITS_PROFILE": "1"
+    }
+   },
+   "expect": "Display name|Edit name|Sam Rivera"
+  },
+  "ClubPaywallView": {
+   "apple": {
+    "door": {
+     "TIDBITS_PAYWALL": "1"
+    }
+   },
+   "expect": "Restore Purchases"
+  },
+  "ClubHubView": {
+   "apple": {
+    "door": {
+     "TIDBITS_CLUB": "1",
+     "TIDBITS_CLUB_HUB": "1"
+    }
+   },
+   "expect": "Tidbits Club.*Marathon"
+  },
+  "ExpeditionsView": {
+   "apple": {
+    "door": {
+     "TIDBITS_CLUB": "1",
+     "TIDBITS_EXPEDITION": "1"
+    }
+   },
+   "expect": "Expeditions"
+  },
+  "ExpeditionMapView": {
+   "apple": {
+    "door": {
+     "TIDBITS_CLUB": "1",
+     "TIDBITS_EXPEDITION_MAP": "20th-century"
+    }
+   },
+   "expect": "Stage"
+  },
+  "StoryArchiveView": {
+   "apple": {
+    "door": {
+     "TIDBITS_CLUB": "1",
+     "TIDBITS_STORY_ARCHIVE": "1"
+    }
+   },
+   "expect": "All domains"
+  },
+  "KnowledgeAtlasView": {
+   "apple": {
+    "door": {
+     "TIDBITS_CLUB": "1",
+     "TIDBITS_ATLAS": "1"
+    }
+   },
+   "expect": "Decay radar|Knowledge Atlas"
+  },
+  "GameContainerView": {
+   "apple": {
+    "door": {
+     "TIDBITS_AUTOPLAY": "classic:mixed",
+     "TIDBITS_SCREENED": "1"
+    }
+   },
+   "expect": "1\\s*/\\s*10"
+  },
+  "NightSetupView": {
+   "apple": {
+    "door": {
+     "TIDBITS_NIGHT_SETUP": "1"
+    }
+   },
+   "expect": "Trivia Night.*(Category|round)"
+  },
+  "NightHostView": {
+   "apple": {
+    "door": {
+     "TIDBITS_NIGHT_HOST": "1"
+    }
+   },
+   "expect": "Close the room|End the night|join"
+  },
+  "CustomizeSheet": {
+   "apple": {
+    "door": {
+     "TIDBITS_CUSTOMIZE": "1"
+    }
+   },
+   "expect": "Custom Mix|Climb from easy"
+  },
+  "DailyArchiveSheet": {
+   "apple": {
+    "door": {
+     "TIDBITS_DAILY_ARCHIVE": "1"
+    }
+   },
+   "expect": "Previous Tidbits"
+  },
+  "MultiplayerSheet": {
+   "apple": {
+    "door": {
+     "TIDBITS_MULTIPLAYER": "1"
+    }
+   },
+   "expect": "Online Multiplayer"
+  },
+  "PartyContainerView": {
+   "apple": {
+    "door": {
+     "TIDBITS_PARTY": "1"
+    }
+   },
+   "expect": "Add a player"
+  },
+  "SharedItemView": {
+   "apple": {
+    "door": {
+     "TIDBITS_ITEM": "chron:P571:102765173615"
+    }
+   },
+   "expect": "ANSWER.*Pompeii|Pompeii"
+  },
+  "LinkWallView": {
+   "apple": {
+    "door": {
+     "TIDBITS_CLUB": "1",
+     "TIDBITS_LINKWALL": "1"
+    }
+   },
+   "expect": "Find the four groups|MISTAKES"
+  },
+  "OnboardingView": {
+   "apple": {
+    "door": {
+     "TIDBITS_ONBOARD": "1",
+     "APP_SKIP_ONBOARD": "0"
+    }
+   },
+   "expect": "Skip"
+  },
+  "VersusContainerView": {
+   "apple": {
+    "door": {
+     "TIDBITS_VERSUS": "regular"
+    }
+   },
+   "expect": "Regular|CPU"
+  },
+  "MarathonHistoryView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Marathon History"
+  },
+  "MarathonResultsView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Accuracy.*(Arts|History)"
+  },
+  "NightEntrySheet": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Host for others, or play solo"
+  },
+  "NightContainerView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "General Knowledge|Round 1"
+  },
+  "QuickMatchContainer": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Connecting|Finding|Cancel"
+  },
+  "LiveJoinView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "CODE|Join a game"
+  },
+  "LiveRemoteView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "HOST REMOTE|6-digit PIN"
+  },
+  "CustomGameContainer": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Rivers and planets|Which planet|Which river|Who wrote"
+  },
+  "SharedQuizSheet": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Play this quiz"
+  },
+  "AllQuizzesView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Your quizzes"
+  },
+  "DuelGameContainer": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Which planet|Which river|Who wrote|Which metal"
+  },
+  "DuelsView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Your duels|Challenges for you"
+  },
+  "LeaderboardView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Overall|CHAMPION"
+  },
+  "DailyBoardView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "How the world did|Today's top"
+  },
+  "GameRecapSheet": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Accuracy.*Sample question"
+  },
+  "DomainDrillSheet": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Got right|Missed"
+  },
+  "BestAttemptsSheet": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "attempts|Your best"
+  },
+  "AllGamesSheet": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "All games"
+  },
+  "StoryDetailSheet": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Add to favourites.*Answer|Answer.*Add to favourites"
+  },
+  "StoryReaskContainer": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Which planet"
+  },
+  "ExpeditionsHubView_macOS": {
+   "apple": {
+    "gallery": true,
+    "door": {
+     "TIDBITS_CLUB": "1"
+    }
+   },
+   "expect": "Expeditions"
+  },
+  "StoryArchiveView_macOS": {
+   "apple": {
+    "gallery": true,
+    "door": {
+     "TIDBITS_CLUB": "1"
+    }
+   },
+   "expect": "All domains"
+  },
+  "KnowledgeAtlasView_macOS": {
+   "apple": {
+    "gallery": true,
+    "door": {
+     "TIDBITS_CLUB": "1"
+    }
+   },
+   "expect": "Knowledge Atlas|Decay radar"
+  },
+  "MarathonHistoryView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Marathon History"
+  },
+  "GameContainerView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "1\\s*/\\s*10|of 10"
+  },
+  "MacLiveJoinView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Join a game|CODE"
+  },
+  "ClubPaywallView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Restore Purchases"
+  },
+  "OnboardingSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Skip|Start Playing"
+  },
+  "HomeView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Quick Play.*Trivia"
+  },
+  "RecordsView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Accuracy"
+  },
+  "LeaderboardView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Leaderboard"
+  },
+  "CreateView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Create"
+  },
+  "LiveBuilderView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "New Event|Tidbits Live"
+  },
+  "SharedItemView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Pompeii"
+  },
+  "ExpeditionMapView_macOS": {
+   "apple": {
+    "gallery": true,
+    "door": {
+     "TIDBITS_CLUB": "1"
+    }
+   },
+   "expect": "Stage"
+  },
+  "CustomizeSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Custom Mix|Climb from easy"
+  },
+  "DailyArchiveSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Previous Tidbits"
+  },
+  "NightSetupSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Pub Night"
+  },
+  "MultiplayerSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "CPU"
+  },
+  "ClubHubView_macOS": {
+   "apple": {
+    "gallery": true,
+    "door": {
+     "TIDBITS_CLUB": "1"
+    }
+   },
+   "expect": "Tidbits Club"
+  },
+  "LinkWallView_macOS": {
+   "apple": {
+    "gallery": true,
+    "door": {
+     "TIDBITS_CLUB": "1"
+    }
+   },
+   "expect": "Find the four groups|Link Wall"
+  },
+  "LiveLibraryPicker_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Add"
+  },
+  "LiveQuestionEditor_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Which planet has the shortest day"
+  },
+  "LiveNightsSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Night"
+  },
+  "TieBreakSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Tie|closest"
+  },
+  "MarathonResultsView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Accuracy"
+  },
+  "RecapSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Sample question"
+  },
+  "DomainSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Missed|Got right"
+  },
+  "BestsSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "attempts|Your best"
+  },
+  "AllGamesSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "All games"
+  },
+  "DailyBoardContent": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "How the world did|Today's top"
+  },
+  "StoryDetailSheet_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Answer"
+  },
+  "StoryReaskContainer_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Which planet"
+  },
+  "SettingsView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Appearance"
+  },
+  "LiveBigScreen_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "host will start|Tidbits"
+  },
+  "AnswerSheetPage": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Tuesday Night|Juniper"
+  },
+  "QuestionPackPage": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Which planet"
+  },
+  "ResultsPage": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "The Otters"
+  },
+  "ContentView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Tidbits Live.*Settings|Settings & Account",
+   "same_as": "HomeView_macOS"
+  },
+  "LiveHostView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Which planet|Warm up|Reveal"
+  },
+  "VersusResultsView_macOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Rematch|Play again"
+  },
+  "RootView": {
+   "apple": {
+    "door": {}
+   },
+   "expect": "Quick Play|Daily",
+   "same_as": "HomeView"
+  },
+  "TVGameContainer": {
+   "apple": {
+    "door": {
+     "TIDBITS_AUTOPLAY": "classic:mixed",
+     "TIDBITS_SCREENED": "1"
+    }
+   },
+   "expect": "1\\s*/\\s*10|of 10",
+   "same_as": "GameContainerView"
+  },
+  "TVVersusContainer": {
+   "apple": {
+    "door": {
+     "TIDBITS_VERSUS": "regular"
+    }
+   },
+   "expect": "Regular|CPU",
+   "same_as": "VersusContainerView"
+  },
+  "TVQuickMatchContainer": {
+   "apple": {
+    "door": {
+     "TIDBITS_MULTIPLAYER": "1"
+    }
+   },
+   "expect": "Connecting|Finding|Match",
+   "same_as": "MultiplayerSheet"
+  },
+  "CreateView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_CREATE": "1"
+    }
+   },
+   "expect": "Create"
+  },
+  "TVNightContainer": {
+   "apple": {
+    "door": {
+     "TIDBITS_AUTOPLAY": "barTrivia:mixed"
+    }
+   },
+   "expect": "General Knowledge|Round 1"
+  },
+  "TVNightHostView": {
+   "apple": {
+    "door": {
+     "TIDBITS_NIGHT_HOST": "1"
+    }
+   },
+   "expect": "Close the room|End the night|join",
+   "same_as": "NightHostView"
+  },
+  "TVJoinGameContainer": {
+   "apple": {
+    "door": {
+     "TIDBITS_LIVE_JOIN": "WXYZ"
+    }
+   },
+   "expect": "code|Join"
+  },
+  "NightSetupView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_NIGHT_SETUP": "1"
+    }
+   },
+   "expect": "Pub Night",
+   "same_as": "NightSetupView"
+  },
+  "RecordsView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_TAB": "records"
+    }
+   },
+   "expect": "Accuracy",
+   "same_as": "RecordsView"
+  },
+  "SettingsView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_SETTINGS": "1"
+    }
+   },
+   "expect": "Settings|Account",
+   "same_as": "SettingsView"
+  },
+  "SharedItemView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_ITEM": "chron:P571:102765173615"
+    }
+   },
+   "expect": "Pompeii",
+   "same_as": "SharedItemView"
+  },
+  "OnboardingView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_ONBOARD": "1",
+     "APP_SKIP_ONBOARD": "0"
+    }
+   },
+   "expect": "Next|Start Playing",
+   "same_as": "OnboardingView"
+  },
+  "ClubPaywallView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_PAYWALL": "1"
+    }
+   },
+   "expect": "Restore",
+   "same_as": "ClubPaywallView"
+  },
+  "ClubHubView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_CLUB": "1",
+     "TIDBITS_CLUB_HUB": "1"
+    }
+   },
+   "expect": "Tidbits Club",
+   "same_as": "ClubHubView"
+  },
+  "LinkWallView_tvOS": {
+   "apple": {
+    "door": {
+     "TIDBITS_CLUB": "1",
+     "TIDBITS_LINKWALL": "1"
+    }
+   },
+   "expect": "Find the four groups|Link Wall",
+   "same_as": "LinkWallView"
+  },
+  "TVCustomizePicker": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Classic"
+  },
+  "TVDailyArchive": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Previous|Daily"
+  },
+  "TVMarathonChoiceView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Resume|Start Over"
+  },
+  "TVQuizDetail": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Rivers and planets"
+  },
+  "TVGameRecapView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Sample question"
+  },
+  "LeaderboardView_tvOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Leaderboard|Overall"
+  },
+  "StoryDetailView_tvOS": {
+   "apple": {
+    "gallery": true,
+    "door": {
+     "TIDBITS_CLUB": "1"
+    }
+   },
+   "expect": "Answer"
+  },
+  "StoryReaskContainer_tvOS": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Which planet"
+  },
+  "TVExpeditionMapView": {
+   "apple": {
+    "gallery": true,
+    "door": {
+     "TIDBITS_CLUB": "1"
+    }
+   },
+   "expect": "Stage"
+  },
+  "TVMarathonResultsView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Accuracy"
+  },
+  "TVMarathonHistoryView": {
+   "apple": {
+    "gallery": true
+   },
+   "expect": "Marathon History"
   }
  },
- "cannot": {},
+ "cannot": {
+  "ShareSheet": "It is the system's share sheet, drawn by iOS with the device's own apps and people.",
+  "MatchmakerSheet": "It is Game Center's own matchmaker, and a capture build never signs in to Game Center.",
+  "TVMatchmakerSheet": "It is Game Center's own matchmaker, and a capture build never signs in to Game Center.",
+  "MessagesViewController": "It runs inside Messages, which a capture build cannot open.",
+  "ShotRoot": "It is the store-picture tool's own target, not a screen of the app."
+ },
  "owed": [
   "AllGamesDialog",
-  "AllGamesSheet",
-  "AllGamesSheet_macOS",
-  "AllQuizzesView",
-  "AnswerSheetPage",
   "AppRoot",
   "BestAttemptsDialog",
-  "BestAttemptsSheet",
-  "BestsSheet_macOS",
   "ClosestPanel",
   "ClubHubScreen",
-  "ClubHubView",
-  "ClubHubView_macOS",
-  "ClubHubView_tvOS",
   "ClubPaywallScreen",
-  "ClubPaywallView",
-  "ClubPaywallView_macOS",
-  "ClubPaywallView_tvOS",
-  "ContentView_macOS",
-  "CreateQuizView",
+  "windows:ClubPaywallView",
   "CreateScreen",
   "CreateView",
-  "CreateView_macOS",
-  "CreateView_tvOS",
-  "CustomGameContainer",
-  "CustomizeSheet",
-  "CustomizeSheet_macOS",
-  "DailyArchiveSheet",
-  "DailyArchiveSheet_macOS",
-  "DailyBoardContent",
-  "DailyBoardView",
+  "android:CustomizeSheet",
+  "android:DailyArchiveSheet",
   "DomainDrillDialog",
-  "DomainDrillSheet",
-  "DomainSheet_macOS",
-  "DuelGameContainer",
   "DuelsScreen",
-  "DuelsView",
   "EnumeratePanel",
   "ExpeditionMapScreen",
-  "ExpeditionMapView",
-  "ExpeditionMapView_macOS",
   "ExpeditionStageResultScreen",
   "ExpeditionsHubScreen",
-  "ExpeditionsHubView_macOS",
-  "ExpeditionsView",
-  "GameContainerView",
-  "GameContainerView_macOS",
-  "GameRecapSheet",
   "GameScreen",
   "GameView",
   "HomeScreen",
-  "HomeView",
-  "HomeView_macOS",
   "HostLobby",
   "JoinPlayerView",
   "JoinerWaiting",
   "KnowledgeAtlasScreen",
-  "KnowledgeAtlasView",
-  "KnowledgeAtlasView_macOS",
   "LeaderboardScreen",
-  "LeaderboardView",
-  "LeaderboardView_macOS",
-  "LeaderboardView_tvOS",
+  "windows:LeaderboardView",
   "LinkWallScreen",
-  "LinkWallView",
-  "LinkWallView_macOS",
-  "LinkWallView_tvOS",
-  "LiveBigScreen_macOS",
-  "LiveBuilderView_macOS",
   "LiveCockpitView",
-  "LiveHostView_macOS",
-  "LiveJoinView",
-  "LiveLibraryPicker_macOS",
-  "LiveNightsSheet_macOS",
-  "LiveQuestionEditor_macOS",
   "LiveRemoteScreen",
-  "LiveRemoteView",
   "LiveRoomScreen",
   "LiveView",
-  "MacLiveJoinView_macOS",
   "MainWindow",
   "MarathonHistoryScreen",
-  "MarathonHistoryView",
-  "MarathonHistoryView_macOS",
-  "MarathonResultsView",
-  "MarathonResultsView_macOS",
   "MatchingPanel",
-  "MatchmakerSheet",
-  "MessagesViewController",
-  "MultiplayerSheet",
-  "MultiplayerSheet_macOS",
-  "NightContainerView",
-  "NightEntrySheet",
+  "android:MultiplayerSheet",
+  "android:NightEntrySheet",
   "NightHostScreen",
-  "NightHostView",
   "NightJoinScreen",
   "NightPlaying",
   "NightSetupScreen",
-  "NightSetupSheet_macOS",
-  "NightSetupView",
-  "NightSetupView_tvOS",
   "NightStandings",
   "OnboardingScreen",
-  "OnboardingSheet_macOS",
-  "OnboardingView",
-  "OnboardingView_tvOS",
   "OnlineMatchScreen",
   "OrderingPanel",
-  "PartyContainerView",
   "PartyView",
   "PlayView",
   "PlayingScreen",
   "ProfileScreen",
-  "ProfileView",
   "ProjectorView",
-  "QuestionPackPage",
-  "QuickMatchContainer",
   "QuickMatchView",
   "RecapDialog",
-  "RecapSheet_macOS",
   "RecordsScreen",
-  "RecordsView",
-  "RecordsView_macOS",
-  "RecordsView_tvOS",
-  "ResultsPage",
+  "windows:RecordsView",
   "ResultsScreen",
-  "RootView",
   "RoundIntroScreen",
   "SectionFrameView",
   "SettingsScreen",
-  "SettingsView",
-  "SettingsView_macOS",
-  "SettingsView_tvOS",
-  "ShareSheet",
+  "windows:SettingsView",
   "SharedItemScreen",
-  "SharedItemView",
-  "SharedItemView_macOS",
-  "SharedItemView_tvOS",
-  "SharedQuizSheet",
-  "ShotRoot",
   "StoryArchiveScreen",
-  "StoryArchiveView",
-  "StoryArchiveView_macOS",
-  "StoryDetailSheet",
-  "StoryDetailSheet_macOS",
-  "StoryDetailView_tvOS",
-  "StoryReaskContainer",
-  "StoryReaskContainer_macOS",
-  "StoryReaskContainer_tvOS",
-  "TVCustomizePicker",
-  "TVDailyArchive",
-  "TVExpeditionMapView",
-  "TVGameContainer",
-  "TVGameRecapView",
-  "TVJoinGameContainer",
-  "TVMarathonChoiceView",
-  "TVMarathonHistoryView",
-  "TVMarathonResultsView",
-  "TVMatchmakerSheet",
-  "TVNightContainer",
-  "TVNightHostView",
-  "TVQuickMatchContainer",
-  "TVQuizDetail",
-  "TVVersusContainer",
-  "TieBreakSheet_macOS",
-  "VersusContainerView",
-  "VersusResultsView_macOS",
+  "android:StoryDetailSheet",
   "VersusScreen",
   "VersusView"
  ]

@@ -138,10 +138,11 @@ private fun nightGame(store: Store, hostPaced: Boolean) = GameState(
     listOf(Mode.CLASSIC.name.lowercase() to quiz.size), hostPaced = hostPaced,
 )
 
+// The app's own computer players (Bots.kt): invented names a picture may show.
 private val table = listOf(
-    NightPlayer(0, "Quiz Owls", 300, isHost = true),
-    NightPlayer(1, "Night Herons", 200),
-    NightPlayer(2, "Paper Foxes", 100),
+    NightPlayer(0, "Trivia Tina", 300, isHost = true),
+    NightPlayer(1, "Rookie Rae", 200),
+    NightPlayer(2, "Ace Botsworth", 100),
 )
 
 /**
@@ -230,7 +231,7 @@ private fun Show(show: String, store: Store) {
         "NightStandings" -> sampleNight(store, LiveNight.Stage.FINISHED, LiveNight.Role.JOINER)
         "LiveRemoteScreen" -> LiveRemoteScreen("QKMT", onDone = {})
         "OnlineMatchScreen" -> byName("OnlineLobby", "QKMT", true,
-            mapOf("a" to FirebaseNet.Player("Quiz Owls", 0, false), "b" to FirebaseNet.Player("Night Herons", 0, false)),
+            mapOf("a" to FirebaseNet.Player("Trivia Tina", 0, false), "b" to FirebaseNet.Player("Rookie Rae", 0, false)),
             false, none, none, none, none, file = "OnlineMatchKt")
     }
     rounds[show]?.let { (mode, questions) -> sampleRound(store, mode, questions, finish = show == "ResultsScreen") }

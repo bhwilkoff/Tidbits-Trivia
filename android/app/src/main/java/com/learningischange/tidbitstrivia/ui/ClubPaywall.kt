@@ -113,9 +113,9 @@ fun ClubPaywallScreen(onBack: () -> Unit) {
 
     LaunchedEffect(Unit) { message = null }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().screenPadding(20.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
             Text("Tidbits Club", fontSize = 26.sp, fontWeight = FontWeight.Black, color = ink)
         }

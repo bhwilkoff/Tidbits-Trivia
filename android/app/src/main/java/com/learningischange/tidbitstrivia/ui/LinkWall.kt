@@ -153,7 +153,7 @@ fun LinkWallScreen(store: Store, onBack: () -> Unit, onClub: () -> Unit) {
 
 @Composable
 private fun LinkWallHeader(onBack: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
         TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
         Text("Link Wall", fontSize = 24.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
     }

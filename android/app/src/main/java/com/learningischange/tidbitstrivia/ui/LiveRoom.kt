@@ -388,7 +388,7 @@ fun LiveRoomScreen(code: String, team: String, onDone: () -> Unit) {
                             revealed -> "Not this time." to Pops.coral
                             submittedQid == p.qid -> "Locked in — waiting for the reveal…" to Pops.mint
                             p.locked -> "Answers locked — pencils down!" to Pops.coral
-                            else -> "Tap your answer." to soft
+                            else -> (if (isTv()) "Choose your answer." else "Tap your answer.") to soft
                         }
                         Text(note.first, color = note.second, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                         if (revealed && !p.story.isNullOrBlank()) {   // Wave A: the story behind the answer

@@ -983,7 +983,7 @@
     "door": {
      "tidbits_open": "clubHub"
     },
-    "expect": "Tidbits Club"
+    "expect": "You're a member|Your record"
    }
   },
   "ClubPaywallScreen": {
@@ -999,7 +999,7 @@
     "door": {
      "tidbits_open": "atlas"
     },
-    "expect": "Knowledge Atlas"
+    "expect": "A map of what you actually know"
    }
   },
   "LinkWallScreen": {
@@ -1007,7 +1007,7 @@
     "door": {
      "tidbits_open": "linkWall"
     },
-    "expect": "Link Wall|connections"
+    "expect": "4 hidden groups|Find the four groups"
    }
   },
   "ExpeditionsHubScreen": {
@@ -1015,7 +1015,7 @@
     "door": {
      "tidbits_open": "expeditions"
     },
-    "expect": "Expeditions"
+    "expect": "Pick an expedition"
    }
   },
   "StoryArchiveScreen": {
@@ -1023,7 +1023,7 @@
     "door": {
      "tidbits_open": "storyArchive"
     },
-    "expect": "Story Archive"
+    "expect": "Search prompts|the stories you unlock"
    }
   },
   "MarathonHistoryScreen": {
@@ -1031,7 +1031,7 @@
     "door": {
      "tidbits_open": "marathonHistory"
     },
-    "expect": "Marathon History"
+    "expect": "200-question test"
    }
   },
   "NightSetupScreen": {
@@ -1039,7 +1039,7 @@
     "door": {
      "tidbits_night_setup": true
     },
-    "expect": "Trivia Night"
+    "expect": "Host for others"
    }
   },
   "OnboardingScreen": {

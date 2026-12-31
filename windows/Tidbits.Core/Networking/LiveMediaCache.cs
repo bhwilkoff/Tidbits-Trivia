@@ -18,7 +18,7 @@ public sealed class LiveMediaCache
     public LiveMediaCache(FirebaseRtdb? db = null) => _db = db ?? new FirebaseRtdb();
 
     public static string Directory { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TidbitsTrivia", "LiveRoomMedia");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppHome.Name, "LiveRoomMedia");
 
     /// The extension a player needs to recognise the container.
     public static string FileExtension(string mime, string kind) => mime.ToLowerInvariant() switch

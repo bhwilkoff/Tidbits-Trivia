@@ -32,7 +32,7 @@ public sealed class DpapiTokenStore : ITokenStore
     {
         _dir = dir ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "TidbitsTrivia", "tokens");
+            Tidbits.Core.AppHome.Name, "tokens");
         _fallback = OperatingSystem.IsWindows() ? null : new FileTokenStore(_dir);
     }
 

@@ -20,6 +20,9 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
+#if SHOTS
+        ShotsStart();
+#endif
         LaunchUrl = System.Array.Find(args, a =>
             a.StartsWith("tidbitstrivia:", StringComparison.OrdinalIgnoreCase)
             || a.StartsWith("https://tidbitstrivia.com", StringComparison.OrdinalIgnoreCase));
@@ -27,6 +30,20 @@ sealed class Program
             a.EndsWith(".tidbits", StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(a));
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
+
+#if SHOTS
+    /// The screen capture build starts empty, and any client that was not given the invented answers
+    /// finds no network.
+    private static void ShotsStart()
+    {
+        System.Net.Http.HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:9");
+        foreach (var name in new[] { Tidbits.Core.AppHome.Name, Tidbits.Core.AppHome.Media })
+        {
+            var folder = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), name);
+            if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, true);
+        }
+    }
+#endif
 
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()

@@ -17,7 +17,14 @@ namespace Tidbits.App.Views;
 
 public partial class LeaderboardView : UserControl
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(12) };
+    private static readonly HttpClient Http = Client();
+
+    private static HttpClient Client()
+    {
+        var http = Tidbits.Core.AppHome.Client();
+        http.Timeout = TimeSpan.FromSeconds(12);
+        return http;
+    }
 
     /// The signed-in player's uid, to highlight their own row (null until auth is
     /// wired on Windows — champion is still marked).

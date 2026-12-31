@@ -16,7 +16,7 @@ public sealed class FileTokenStore : ITokenStore
 
     public FileTokenStore(string? dir = null) =>
         _dir = dir ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TidbitsTrivia", "tokens");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppHome.Name, "tokens");
 
     private string PathFor(string key) => Path.Combine(_dir, key + ".txt");
 

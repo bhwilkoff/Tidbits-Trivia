@@ -46,7 +46,7 @@ public sealed class EntitlementStore
         _store = store ?? new NoStoreGateway();
         _cachePath = cachePath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "TidbitsTrivia", "entitlement.json");
+            AppHome.Name, "entitlement.json");
         _isClubStored = LoadCache();
     }
 

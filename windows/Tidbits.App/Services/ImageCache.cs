@@ -24,7 +24,7 @@ public sealed class ImageCache
     /// `handler` is for tests (ImageCacheUserAgentTest proves the header is on the wire).
     public ImageCache(HttpMessageHandler? handler = null)
     {
-        _http = handler is null ? new HttpClient() : new HttpClient(handler);
+        _http = handler is null ? Tidbits.Core.AppHome.Client() : new HttpClient(handler);
         _http.Timeout = TimeSpan.FromSeconds(12);
         _http.DefaultRequestHeaders.Add("User-Agent", UserAgent);
     }

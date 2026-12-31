@@ -26,7 +26,7 @@ public sealed class PlayedLog
     private Dictionary<string, PlayedEntry> _entries = new();
 
     public static readonly Lazy<PlayedLog> Shared = new(() => new PlayedLog(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TidbitsTrivia", "live-played.json")));
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppHome.Name, "live-played.json")));
 
     public PlayedLog(string path)
     {

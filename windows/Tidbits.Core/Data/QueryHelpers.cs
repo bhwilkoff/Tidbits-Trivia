@@ -213,6 +213,9 @@ internal static class QueryHelpers
 
     public static List<T> Shuffle<T>(List<T> list)
     {
+#if SHOTS
+        if (list.Count >= 0) return list;       // the same pictures every run
+#endif
         for (int i = list.Count - 1; i > 0; i--)
         {
             int j = Random.Shared.Next(i + 1);

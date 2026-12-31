@@ -43,7 +43,7 @@ public static class LiveMediaStore
     /// Overridable so tests (and the headless harness) keep their media out of the
     /// user's real store.
     public static string Directory { get; set; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Tidbits", "LiveMedia");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppHome.Media, "LiveMedia");
 
     private static string IndexPath => Path.Combine(Directory, "index.json");
     private static readonly object Gate = new();

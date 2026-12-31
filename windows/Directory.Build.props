@@ -1,0 +1,7 @@
+<Project>
+  <!-- `-p:Shots=true` makes the screen capture build (tools/shots.json): invented data, its own data
+       folder, no address of a real server. No ship path passes it. -->
+  <PropertyGroup Condition="'$(Shots)' == 'true'">
+    <DefineConstants>$(DefineConstants);SHOTS</DefineConstants>
+  </PropertyGroup>
+</Project>

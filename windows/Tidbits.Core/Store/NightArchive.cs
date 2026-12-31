@@ -64,7 +64,7 @@ public sealed class NightArchive
     private List<ArchivedNight> _nights = new();
 
     public static readonly Lazy<NightArchive> Shared = new(() => new NightArchive(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TidbitsTrivia", "live-nights.json")));
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppHome.Name, "live-nights.json")));
 
     public NightArchive(string path)
     {

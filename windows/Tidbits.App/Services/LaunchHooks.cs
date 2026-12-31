@@ -84,7 +84,7 @@ public static class LaunchHooks
         if (!Flag("TIDBITS_LIVE_DIAG")) return;
         try
         {
-            var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TidbitsTrivia");
+            var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Tidbits.Core.AppHome.Name);
             System.IO.Directory.CreateDirectory(dir);
             System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "launch-hooks.log"), $"{DateTime.Now:HH:mm:ss.fff} {line}\n");
         }

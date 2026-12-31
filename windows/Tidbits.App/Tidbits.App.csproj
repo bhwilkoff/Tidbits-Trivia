@@ -16,7 +16,7 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
     <!-- The shared question data (link, not copied into git) — Windows consumes assets/ like web/Android. -->
-    <Content Include="..\..\assets\*.json" Link="Data\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\*.json" Link="Data\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="'$(Shots)' != 'true'" />
   </ItemGroup>
 
   <ItemGroup>
@@ -39,7 +39,7 @@
          With no RID (the Mac dev head / headless tests) both come along, which is
          what lets AvPlayer be exercised locally. -->
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21"
-                      Condition="'$(RuntimeIdentifier)' == '' or $(RuntimeIdentifier.StartsWith('win'))" />
+                      Condition="'$(Shots)' != 'true' and ('$(RuntimeIdentifier)' == '' or $(RuntimeIdentifier.StartsWith('win')))" />
     <PackageReference Include="VideoLAN.LibVLC.Mac" Version="3.1.3.1"
                       Condition="'$(RuntimeIdentifier)' == '' or $(RuntimeIdentifier.StartsWith('osx'))" />
   </ItemGroup>

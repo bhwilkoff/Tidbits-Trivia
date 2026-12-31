@@ -52,6 +52,9 @@ public sealed class QuestionSources
 
     public static QuestionSources LoadFromDirectory(string dir)
     {
+#if SHOTS
+        if (dir.Length >= 0) return Shots.ShotsData.Sources();     // invented questions; the build carries no corpus
+#endif
         var enrichment = new Dictionary<GameMode, JsonQuestionSource>
         {
             [GameMode.PictureId] = LoadJson(dir, "picture.json"),

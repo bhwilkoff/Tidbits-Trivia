@@ -47,6 +47,31 @@
     "tidbits_screened": true
    },
    "gallery": "com.learningischange.tidbitstrivia.shots.GalleryActivity"
+  },
+  "windows": {
+   "project": "windows/Tidbits.App/Tidbits.App.csproj",
+   "exe": "Tidbits.App.exe",
+   "id": "TidbitsTrivia.shots",
+   "props": [
+    "-p:Shots=true"
+   ],
+   "env": {
+    "TIDBITS_SKIP_ONBOARD": "1",
+    "TIDBITS_APPEARANCE": "light",
+    "TIDBITS_PROFILE_NAME": "Sam Rivera",
+    "TIDBITS_SEED_RECORDS": "24"
+   },
+   "fixtures": [
+    "windows/Tidbits.Core/Shots/ShotsData.cs",
+    "windows/Tidbits.Core/Shots/ShotsHttp.cs"
+   ],
+   "never_built": [
+    "default-rtdb.firebaseio.com",
+    "tidbits-auth.benwilkoff.workers.dev",
+    "identitytoolkit.googleapis.com",
+    "securetoken.googleapis.com",
+    "tidbitstrivia.com/data/"
+   ]
   }
  },
  "fixture": {
@@ -170,7 +195,13 @@
      "TIDBITS_TAB": "records"
     }
    },
-   "expect": "Accuracy"
+   "expect": "Accuracy",
+   "windows": {
+    "door": {
+     "TIDBITS_TAB": "records"
+    },
+    "expect": "Accuracy"
+   }
   },
   "CreateQuizView": {
    "apple": {
@@ -186,7 +217,13 @@
      "TIDBITS_SETTINGS": "1"
     }
    },
-   "expect": "Appearance"
+   "expect": "Appearance",
+   "windows": {
+    "door": {
+     "TIDBITS_SETTINGS": "1"
+    },
+    "expect": "Appearance"
+   }
   },
   "ProfileView": {
    "apple": {
@@ -202,7 +239,13 @@
      "TIDBITS_PAYWALL": "1"
     }
    },
-   "expect": "Get better[,.] not just play"
+   "expect": "Get better[,.] not just play",
+   "windows": {
+    "door": {
+     "TIDBITS_PAYWALL": "1"
+    },
+    "expect": "Get better[,.] not just play|Tidbits Club.*(month|year|Restore)"
+   }
   },
   "ClubHubView": {
    "apple": {
@@ -432,7 +475,13 @@
    "apple": {
     "gallery": true
    },
-   "expect": "Overall|CHAMPION"
+   "expect": "Overall|CHAMPION",
+   "windows": {
+    "door": {
+     "TIDBITS_TAB": "leaderboard"
+    },
+    "expect": "Ana Whitfield"
+   }
   },
   "DailyBoardView": {
    "apple": {
@@ -1228,6 +1277,91 @@
     "gallery": "OnlineMatchScreen",
     "expect": "Ready when you are"
    }
+  },
+  "PlayView": {
+   "windows": {
+    "expect": "Quick Play.*Daily Tidbit|Quick Play.*Versus"
+   }
+  },
+  "MainWindow": {
+   "windows": {
+    "expect": "Quick Play"
+   },
+   "same_as": "PlayView"
+  },
+  "CreateView": {
+   "windows": {
+    "door": {
+     "TIDBITS_TAB": "create"
+    },
+    "expect": "Create|quiz"
+   }
+  },
+  "LiveView": {
+   "windows": {
+    "door": {
+     "TIDBITS_TAB": "live"
+    },
+    "expect": "Add round|Host"
+   }
+  },
+  "PartyView": {
+   "windows": {
+    "door": {
+     "TIDBITS_PARTY": "1"
+    },
+    "expect": "Pass.{0,12}Play|Player 1"
+   }
+  },
+  "GameView": {
+   "windows": {
+    "door": {
+     "TIDBITS_AUTOPLAY": "classic:mixed"
+    },
+    "expect": "1\\s*/\\s*10|of 10|1 of|Which"
+   }
+  },
+  "JoinPlayerView": {
+   "windows": {
+    "do": [
+     "press:Join a game"
+    ],
+    "expect": "code|Code"
+   }
+  },
+  "QuickMatchView": {
+   "windows": {
+    "do": [
+     "press:Quick Match"
+    ],
+    "expect": "Looking|Finding|opponent|Quick Match"
+   }
+  },
+  "VersusView": {
+   "windows": {
+    "do": [
+     "press:Trivia Tina"
+    ],
+    "expect": "Trivia Tina.*(Which|What|Who|How|In)"
+   }
+  },
+  "LiveCockpitView": {
+   "windows": {
+    "door": {
+     "TIDBITS_NIGHT_HOST": "1"
+    },
+    "expect": "Reveal|room code|Join"
+   }
+  },
+  "ProjectorView": {
+   "windows": {
+    "door": {
+     "TIDBITS_NIGHT_HOST": "1",
+     "TIDBITS_LIVE_PROJECTOR": "1"
+    },
+    "window": "Projector",
+    "expect": "Join|code|Tidbits"
+   }
   }
  },
  "cannot": {
@@ -1236,26 +1370,11 @@
   "TVMatchmakerSheet": "It is Game Center's own matchmaker, and a capture build never signs in to Game Center.",
   "MessagesViewController": "It runs inside Messages, which a capture build cannot open.",
   "android:LeaderboardScreen": "The capture build reads the real board, so the picture would show live players' rows.",
-  "ShotRoot": "It is the store-picture tool's own target, not a screen of the app."
+  "ShotRoot": "It is the store-picture tool's own target, not a screen of the app.",
+  "windows:SectionFrameView": "The empty frame is a fallback for a tab with no surface, and every tab has one."
  },
  "owed": [
-  "windows:ClubPaywallView",
-  "CreateView",
-  "GameView",
-  "JoinPlayerView",
-  "windows:LeaderboardView",
-  "LiveCockpitView",
   "LiveRoomScreen",
-  "LiveView",
-  "MainWindow",
-  "PartyView",
-  "PlayView",
-  "ProjectorView",
-  "QuickMatchView",
-  "windows:RecordsView",
-  "SectionFrameView",
-  "windows:SettingsView",
-  "VersusView",
   "NightHostScreen"
  ]
 }

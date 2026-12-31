@@ -59,7 +59,8 @@
     "TIDBITS_SKIP_ONBOARD": "1",
     "TIDBITS_APPEARANCE": "light",
     "TIDBITS_PROFILE_NAME": "Sam Rivera",
-    "TIDBITS_SEED_RECORDS": "24"
+    "TIDBITS_SEED_RECORDS": "24",
+    "TIDBITS_LIVE_CODE": "QUIZ"
    },
    "fixtures": [
     "windows/Tidbits.Core/Shots/ShotsData.cs",

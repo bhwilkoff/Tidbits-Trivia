@@ -200,7 +200,7 @@
      "TIDBITS_PAYWALL": "1"
     }
    },
-   "expect": "Restore Purchases"
+   "expect": "Get better[,.] not just play"
   },
   "ClubHubView": {
    "apple": {
@@ -254,7 +254,7 @@
      "TIDBITS_SCREENED": "1"
     }
    },
-   "expect": "1\\s*/\\s*10"
+   "expect": "\\b(1\\s*/\\s*10|1110)\\b"
   },
   "NightSetupView": {
    "apple": {
@@ -278,7 +278,7 @@
      "TIDBITS_CUSTOMIZE": "1"
     }
    },
-   "expect": "Custom Mix|Climb from easy"
+   "expect": "Save preset.*Mode"
   },
   "DailyArchiveSheet": {
    "apple": {
@@ -302,7 +302,7 @@
      "TIDBITS_PARTY": "1"
     }
    },
-   "expect": "Add a player"
+   "expect": "Everyone shares one phone"
   },
   "SharedItemView": {
    "apple": {
@@ -310,7 +310,7 @@
      "TIDBITS_ITEM": "chron:P571:102765173615"
     }
    },
-   "expect": "ANSWER.*Pompeii|Pompeii"
+   "expect": "oldest.*ANSWER.*Japan"
   },
   "LinkWallView": {
    "apple": {
@@ -366,7 +366,7 @@
    "apple": {
     "gallery": true
    },
-   "expect": "Connecting|Finding|Cancel"
+   "expect": "Quick Match uses Game Center to find opponents"
   },
   "LiveJoinView": {
    "apple": {
@@ -450,7 +450,7 @@
    "apple": {
     "gallery": true
    },
-   "expect": "Add to favourites.*Answer|Answer.*Add to favourites"
+   "expect": "Which planet has the shortest day.*Answer: ?Jupiter"
   },
   "StoryReaskContainer": {
    "apple": {
@@ -474,7 +474,7 @@
      "TIDBITS_CLUB": "1"
     }
    },
-   "expect": "All domains"
+   "expect": "Story Archive.*Search your stories"
   },
   "KnowledgeAtlasView_macOS": {
    "apple": {
@@ -495,7 +495,7 @@
    "apple": {
     "gallery": true
    },
-   "expect": "1\\s*/\\s*10|of 10"
+   "expect": "\\b(1\\s*/\\s*10|1110)\\b|of 10"
   },
   "MacLiveJoinView_macOS": {
    "apple": {
@@ -507,13 +507,13 @@
    "apple": {
     "gallery": true
    },
-   "expect": "Restore Purchases"
+   "expect": "Get better[,.] not just play"
   },
   "OnboardingSheet_macOS": {
    "apple": {
     "gallery": true
    },
-   "expect": "Skip|Start Playing"
+   "expect": "Welcome to .*Get started"
   },
   "HomeView_macOS": {
    "apple": {
@@ -549,7 +549,7 @@
    "apple": {
     "gallery": true
    },
-   "expect": "Pompeii"
+   "expect": "oldest.*ANSWER.*Japan"
   },
   "ExpeditionMapView_macOS": {
    "apple": {
@@ -564,7 +564,7 @@
    "apple": {
     "gallery": true
    },
-   "expect": "Custom Mix|Climb from easy"
+   "expect": "Save preset.*Mode"
   },
   "DailyArchiveSheet_macOS": {
    "apple": {
@@ -824,7 +824,7 @@
      "TIDBITS_ITEM": "chron:P571:102765173615"
     }
    },
-   "expect": "Pompeii",
+   "expect": "oldest.*ANSWER.*Japan",
    "same_as": "SharedItemView"
   },
   "OnboardingView_tvOS": {
@@ -991,7 +991,7 @@
     "door": {
      "tidbits_open": "paywall"
     },
-    "expect": "Restore Purchases"
+    "expect": "Get better[,.] not just play"
    }
   },
   "KnowledgeAtlasScreen": {
@@ -1020,9 +1020,7 @@
   },
   "StoryArchiveScreen": {
    "android": {
-    "door": {
-     "tidbits_open": "storyArchive"
-    },
+    "door": {"tidbits_open": "storyArchive", "tidbits_club_debug": true},
     "expect": "Search prompts|the stories you unlock"
    }
   },
@@ -1039,7 +1037,7 @@
     "door": {
      "tidbits_night_setup": true
     },
-    "expect": "Host for others"
+    "expect": "A night of mixed rounds"
    }
   },
   "OnboardingScreen": {

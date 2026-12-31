@@ -290,7 +290,7 @@ struct LeaderboardView: View {
                     HStack {
                         Text(PlayerIdentity.seasonDisplay(PlayerIdentity.currentSeason())).font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                         Spacer()
-                        Text("Resets in \(PlayerIdentity.seasonResetDays()) days").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
+                        Text(PlayerIdentity.seasonResetLine()).font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
                     }
                     .listRowBackground(Tidbits.Palette.coral.opacity(0.15))
                 }

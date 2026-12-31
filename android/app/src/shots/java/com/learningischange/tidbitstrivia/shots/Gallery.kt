@@ -1,6 +1,15 @@
 package com.learningischange.tidbitstrivia.shots
 
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import com.google.firebase.database.FirebaseDatabase
+import com.learningischange.tidbitstrivia.net.FirebaseNet
+import com.learningischange.tidbitstrivia.net.NightClient
+import com.learningischange.tidbitstrivia.net.NightPlayer
+import com.learningischange.tidbitstrivia.net.NightTransports
+import com.learningischange.tidbitstrivia.ui.LiveNight
+import com.learningischange.tidbitstrivia.ui.LiveRemoteScreen
+import com.learningischange.tidbitstrivia.ui.NightContainer
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.learningischange.tidbitstrivia.data.Corpus
@@ -51,6 +60,8 @@ class GalleryActivity : ComponentActivity() {
         val store = Store(applicationContext)
         store.setOnboarded(true)
         Entitlement.setDebugForceClub(true)
+        // The live rooms are drawn from invented data. Nothing here may reach the real database.
+        FirebaseDatabase.getInstance().goOffline()
         setContent {
             AppTheme(darkTheme = false, dynamicColor = false) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -114,11 +125,65 @@ private val none: () -> Unit = {}
 private val open: (Any?) -> Unit = {}
 private val two: (Any?, Any?) -> Unit = { _, _ -> }
 
-/** Draw one of AppRoot.kt's private composables, with every argument in its order. */
+/** One invented round of a hosted night, stopped at its opening card. */
 @Composable
-private fun byName(name: String, vararg args: Any?) {
+private fun sampleIntro(store: Store) {
+    val game = remember { nightGame(store, hostPaced = false) }
+    LaunchedEffect(Unit) { game.start() }
+    if (game.phase == GamePhase.ROUND_INTRO) byName("RoundIntroScreen", game)
+}
+
+private fun nightGame(store: Store, hostPaced: Boolean) = GameState(
+    Mode.BAR_TRIVIA, Category.byId("science"), store, quiz.map { it.copy(roundIndex = 0) }, "Trivia Night",
+    listOf(Mode.CLASSIC.name.lowercase() to quiz.size), hostPaced = hostPaced,
+)
+
+private val table = listOf(
+    NightPlayer(0, "Quiz Owls", 300, isHost = true),
+    NightPlayer(1, "Night Herons", 200),
+    NightPlayer(2, "Paper Foxes", 100),
+)
+
+/**
+ * The networked night at one of its stages, as host or joiner, with no network: the night is built
+ * without starting a host or a connection, and its state is set here.
+ */
+@Composable
+private fun sampleNight(store: Store, stage: LiveNight.Stage, role: LiveNight.Role) {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    var ready by remember { mutableStateOf<LiveNight?>(null) }
+    LaunchedEffect(Unit) {
+        val live = LiveNight::class.java.declaredConstructors.first { it.parameterCount == 5 }
+            .apply { isAccessible = true }
+            .newInstance(role, store, context, listOf(Mode.CLASSIC.name.lowercase() to quiz.size), "science") as LiveNight
+        val client = NightClient(NightTransports.client(context), "shots")
+        client.players.addAll(table)
+        client.state("seat", 1)
+        client.state("roomName", "Trivia Night QKMT")
+        LiveNight::class.java.getDeclaredField("client").apply { isAccessible = true }.set(live, client)
+        if (stage == LiveNight.Stage.PLAYING) {
+            val game = nightGame(store, hostPaced = true)
+            game.start()
+            live.state("game", game)
+        }
+        live.state("stage", stage)
+        ready = live
+    }
+    ready?.let { NightContainer(it, store, onExit = {}) }
+}
+
+/** Set a `var … by mutableStateOf` whose setter is private. */
+@Suppress("UNCHECKED_CAST")
+private fun Any.state(name: String, value: Any?) {
+    val field = javaClass.getDeclaredField("$name\$delegate").apply { isAccessible = true }
+    (field.get(this) as MutableState<Any?>).value = value
+}
+
+/** Draw one of a file's private composables (AppRoot.kt's unless named), with every argument in its order. */
+@Composable
+private fun byName(name: String, vararg args: Any?, file: String = "AppRootKt") {
     val method = remember(name) {
-        Class.forName("com.learningischange.tidbitstrivia.ui.AppRootKt").declaredMethods.first { it.name == name }
+        Class.forName("com.learningischange.tidbitstrivia.ui.$file").declaredMethods.first { it.name == name }
             .apply { isAccessible = true }.asComposableMethod() ?: error("$name is not a composable")
     }
     method.invoke(currentComposer, null, *args)
@@ -158,6 +223,15 @@ private fun Show(show: String, store: Store) {
             none, none,
         )
         "SharedItemScreen" -> SharedItemScreen("chron:P571:102765173615", onBack = {}, onPlay = {})
+        "RoundIntroScreen" -> sampleIntro(store)
+        "HostLobby" -> sampleNight(store, LiveNight.Stage.LOBBY, LiveNight.Role.HOST)
+        "JoinerWaiting" -> sampleNight(store, LiveNight.Stage.LOBBY, LiveNight.Role.JOINER)
+        "NightPlaying" -> sampleNight(store, LiveNight.Stage.PLAYING, LiveNight.Role.HOST)
+        "NightStandings" -> sampleNight(store, LiveNight.Stage.FINISHED, LiveNight.Role.JOINER)
+        "LiveRemoteScreen" -> LiveRemoteScreen("QKMT", onDone = {})
+        "OnlineMatchScreen" -> byName("OnlineLobby", "QKMT", true,
+            mapOf("a" to FirebaseNet.Player("Quiz Owls", 0, false), "b" to FirebaseNet.Player("Night Herons", 0, false)),
+            false, none, none, none, none, file = "OnlineMatchKt")
     }
     rounds[show]?.let { (mode, questions) -> sampleRound(store, mode, questions, finish = show == "ResultsScreen") }
 }

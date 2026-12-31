@@ -1186,6 +1186,48 @@
     "expect": "QUICK PLAY"
    },
    "same_as": "HomeScreen"
+  },
+  "RoundIntroScreen": {
+   "android": {
+    "gallery": "RoundIntroScreen",
+    "expect": "Start Round 1"
+   }
+  },
+  "HostLobby": {
+   "android": {
+    "gallery": "HostLobby",
+    "expect": "Others join with this code"
+   }
+  },
+  "JoinerWaiting": {
+   "android": {
+    "gallery": "JoinerWaiting",
+    "expect": "You're in"
+   }
+  },
+  "NightPlaying": {
+   "android": {
+    "gallery": "NightPlaying",
+    "expect": "Reveal the answer"
+   }
+  },
+  "NightStandings": {
+   "android": {
+    "gallery": "NightStandings",
+    "expect": "Quiz Owls wins"
+   }
+  },
+  "LiveRemoteScreen": {
+   "android": {
+    "gallery": "LiveRemoteScreen",
+    "expect": "Drive the night"
+   }
+  },
+  "OnlineMatchScreen": {
+   "android": {
+    "gallery": "OnlineMatchScreen",
+    "expect": "Ready when you are"
+   }
   }
  },
  "cannot": {
@@ -1200,24 +1242,17 @@
   "windows:ClubPaywallView",
   "CreateView",
   "GameView",
-  "HostLobby",
   "JoinPlayerView",
-  "JoinerWaiting",
   "windows:LeaderboardView",
   "LiveCockpitView",
-  "LiveRemoteScreen",
   "LiveRoomScreen",
   "LiveView",
   "MainWindow",
-  "NightPlaying",
-  "NightStandings",
-  "OnlineMatchScreen",
   "PartyView",
   "PlayView",
   "ProjectorView",
   "QuickMatchView",
   "windows:RecordsView",
-  "RoundIntroScreen",
   "SectionFrameView",
   "windows:SettingsView",
   "VersusView",

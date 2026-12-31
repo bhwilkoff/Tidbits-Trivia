@@ -7,7 +7,10 @@ import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -115,3 +118,12 @@ fun tapVerb(): String = if (isTv()) "Press OK" else "Tap"
 /** Lowercase form, for mid-sentence use ("… — tap one to see the questions"). */
 @Composable
 fun tapVerbLower(): String = if (isTv()) "press OK on" else "tap"
+
+/** The gap between a header's Back control and its title. On a TV Back wears a focus ring, which touched the title. */
+@Composable
+fun headerGap(): Arrangement.Horizontal = Arrangement.spacedBy(if (isTv()) 12.dp else 0.dp)
+
+/** A bottom sheet's drag handle. A remote cannot drag, and on a TV the handle took focus as an empty gray box. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun sheetHandle(): (@Composable () -> Unit)? = if (isTv()) null else { { BottomSheetDefaults.DragHandle() } }

@@ -110,7 +110,7 @@ fun CpuTag(tint: Color = Color.White) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MultiplayerSheet(store: Store, onDismiss: () -> Unit, onPickBot: (String) -> Unit, onQuickMatch: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Online Multiplayer", fontWeight = FontWeight.Black, fontSize = 26.sp)

@@ -100,8 +100,8 @@ fun LeaderboardScreen(onBack: () -> Unit) {
         loading = false
     }
 
-    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().readable().screenPadding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
             Text("Leaderboard", fontSize = 28.sp, fontWeight = FontWeight.Black, color = ink)
         }

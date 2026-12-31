@@ -75,15 +75,6 @@
   "appleDownloads": {
    "daily": [
     {
-     "date": "2026-11-29",
-     "units": 3,
-     "byDevice": {
-      "iPad": 1,
-      "iPhone": 1,
-      "Apple TV": 1
-     }
-    },
-    {
      "date": "2026-11-30",
      "units": 2,
      "byDevice": {
@@ -297,18 +288,25 @@
       "iPhone": 2,
       "iPad": 3
      }
+    },
+    {
+     "date": "2026-12-29",
+     "units": 2,
+     "byDevice": {
+      "iPhone": 2
+     }
     }
    ],
-   "total14d": 61,
-   "total28d": 104,
+   "total14d": 59,
+   "total28d": 100,
    "byDevice": {
-    "iPhone": 88,
-    "iPad": 10,
+    "iPhone": 89,
+    "iPad": 9,
     "Desktop": 9,
-    "Apple TV": 2
+    "Apple TV": 1
    },
    "byCountry": {
-    "US": 56,
+    "US": 55,
     "CA": 15,
     "GB": 4,
     "MY": 3,
@@ -324,13 +322,14 @@
     "DE": 1
    },
    "byVersion": {
-    "1.9.0": 56,
-    "1.10.0": 53
+    "1.10.0": 53,
+    "1.9.0": 53,
+    "1.10.1": 2
    },
    "perDevice": {
     "iPhone": {
      "byCountry": {
-      "US": 46,
+      "US": 47,
       "CA": 13,
       "MY": 3,
       "GB": 3,
@@ -346,14 +345,15 @@
       "IS": 1
      },
      "byVersion": {
-      "1.9.0": 48,
-      "1.10.0": 40
+      "1.9.0": 47,
+      "1.10.0": 40,
+      "1.10.1": 2
      },
-     "units": 88
+     "units": 89
     },
     "iPad": {
      "byCountry": {
-      "US": 3,
+      "US": 2,
       "CA": 2,
       "RO": 1,
       "TT": 1,
@@ -363,9 +363,9 @@
      },
      "byVersion": {
       "1.10.0": 8,
-      "1.9.0": 2
+      "1.9.0": 1
      },
-     "units": 10
+     "units": 9
     },
     "Desktop": {
      "byCountry": {
@@ -382,18 +382,17 @@
     },
     "Apple TV": {
      "byCountry": {
-      "IL": 1,
-      "US": 1
+      "IL": 1
      },
      "byVersion": {
-      "1.9.0": 2
+      "1.9.0": 1
      },
-     "units": 2
+     "units": 1
     }
    },
    "skippedProductTypes": {
-    "F7": 170,
-    "F3": 5
+    "F7": 269,
+    "F3": 4
    }
   },
   "playVitals": {},
@@ -403,7 +402,7 @@
   "playUsers": {
    "daily": [],
    "byDimension": {},
-   "window": "2026-12-02..2026-12-29"
+   "window": "2026-12-03..2026-12-30"
   },
   "playInstalls": {
    "asOf": "2026-12-26",
@@ -694,7 +693,7 @@
     "zh_CN": 1
    },
    "readVia": "service account",
-   "staleDays": 4,
+   "staleDays": 5,
    "fileWritten": "2026-12-30T14:40:15.561Z",
    "monthsFound": [
     "2026-11",
@@ -1048,214 +1047,214 @@
   "apple_stores": {
    "ok": true,
    "note": "3 Apple platform(s)",
-   "at": "2026-12-30T16:12:19+00:00"
+   "at": "2026-12-31T01:07:28+00:00"
   },
   "apple_reviews": {
    "ok": true,
    "note": "0 review(s)",
-   "at": "2026-12-30T16:12:20+00:00"
+   "at": "2026-12-31T01:07:28+00:00"
   },
   "apple_rating": {
    "ok": true,
    "note": "0 from 0",
-   "at": "2026-12-30T16:12:20+00:00"
+   "at": "2026-12-31T01:07:28+00:00"
   },
   "apple_performance": {
    "ok": true,
    "note": "Apple has not aggregated enough device data yet",
-   "at": "2026-12-30T16:12:22+00:00"
+   "at": "2026-12-31T01:07:29+00:00"
   },
   "apple_downloads": {
    "ok": true,
-   "note": "109 first-time download(s) over 30 day(s), 4 device type(s); skipped 175 unit(s) across 2 other product type(s) ['F3', 'F7']",
-   "at": "2026-12-30T16:13:01+00:00"
+   "note": "108 first-time download(s) over 30 day(s), 4 device type(s); skipped 273 unit(s) across 2 other product type(s) ['F3', 'F7']",
+   "at": "2026-12-31T01:07:57+00:00"
   },
   "play_stores": {
    "ok": true,
    "note": "3 track(s)",
-   "at": "2026-12-30T16:13:03+00:00"
+   "at": "2026-12-31T01:07:58+00:00"
   },
   "play_reviews": {
    "ok": true,
    "note": "0 review(s) in Play's 7-day window",
-   "at": "2026-12-30T16:13:03+00:00"
+   "at": "2026-12-31T01:07:59+00:00"
   },
   "play_vitals": {
    "ok": true,
    "note": "crashRate: too few users for Play to publish a rate; userPerceivedCrashRate: too few users for Play to publish a rate; anrRate: too few users for Play to publish a rate; userPerceivedAnrRate: too few users for Play to publish a rate",
-   "at": "2026-12-30T16:13:05+00:00"
+   "at": "2026-12-31T01:08:00+00:00"
   },
   "play_crashes": {
    "ok": true,
    "note": "0 cluster(s), 0 still on build 131",
-   "at": "2026-12-30T16:13:06+00:00"
+   "at": "2026-12-31T01:08:01+00:00"
   },
   "play_users": {
    "ok": true,
    "note": "every query was accepted and returned nothing — Play withholds per-user figures below a minimum audience",
-   "at": "2026-12-30T16:13:10+00:00"
+   "at": "2026-12-31T01:08:04+00:00"
   },
   "play_reports": {
    "ok": true,
-   "note": "27 install(s) over 28 day(s) to 2026-12-26 (4d behind — Play's normal reporting lag); the export was last WRITTEN 2026-12-30T14:40:15.561Z",
-   "at": "2026-12-30T16:13:18+00:00"
+   "note": "27 install(s) over 28 day(s) to 2026-12-26 (5d behind — Play's normal reporting lag); the export was last WRITTEN 2026-12-30T14:40:15.561Z",
+   "at": "2026-12-31T01:08:12+00:00"
   },
   "play_daily_exports": {
    "ok": true,
    "note": "crashes: 2 day(s) to 2026-11-21",
-   "at": "2026-12-30T16:13:35+00:00"
+   "at": "2026-12-31T01:08:24+00:00"
   },
   "play_rating": {
    "ok": false,
    "note": "the Play listing carries no rating yet (Play prints none below a minimum audience)",
-   "at": "2026-12-30T16:13:35+00:00"
+   "at": "2026-12-31T01:08:24+00:00"
   },
   "play_acquisition": {
    "ok": true,
    "note": "21 acquisition(s) from 72 visitor(s) to 2026-12-24, 29% conversion",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "amazon_vitals": {
    "ok": false,
    "off": true,
    "note": "not configured: set amazon.package (the Fire TV package; often the same as play.package) in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "amazon_installs": {
    "ok": false,
    "off": true,
    "note": "not configured: set amazon.package (the Fire TV package; often the same as play.package) in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "amazon_live": {
    "ok": false,
    "off": true,
    "note": "not configured: set amazon.package (the Fire TV package; often the same as play.package) in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "roku_engagement": {
    "ok": false,
    "off": true,
    "note": "not configured: set web.ingestOrigin in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "manual_stores": {
    "ok": true,
    "note": "no ops/stores-manual.json — only machine-read stores are shown",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "social_program": {
    "ok": false,
    "off": true,
    "note": "not configured: no posting ledger at social/posted.json",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "social_reach": {
    "ok": false,
    "off": true,
    "note": "not configured: no social.profiles and no social credentials",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "social_replies": {
    "ok": false,
    "off": true,
    "note": "not configured: no social.profiles.bluesky and no BLUESKY_HANDLE/BLUESKY_APP_PASSWORD",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "social_liveness": {
    "ok": false,
    "off": true,
    "note": "not configured: no posting ledger at social/posted.json",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "youtube_channel": {
    "ok": false,
    "off": true,
    "note": "not configured: no social.profiles.youtube and no YOUTUBE_* credentials",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "mentions_reddit": {
    "ok": false,
    "note": "HTTP Error 404: Not Found",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:25+00:00"
   },
   "mentions_hn": {
    "ok": true,
    "note": "0 kept of 0",
-   "at": "2026-12-30T16:13:37+00:00"
+   "at": "2026-12-31T01:08:26+00:00"
   },
   "mentions_lemmy": {
    "ok": true,
    "note": "0 kept",
-   "at": "2026-12-30T16:13:38+00:00"
+   "at": "2026-12-31T01:08:27+00:00"
   },
   "mentions_news": {
    "ok": true,
    "note": "0 kept",
-   "at": "2026-12-30T16:13:39+00:00"
+   "at": "2026-12-31T01:08:28+00:00"
   },
   "mentions_bluesky": {
    "ok": false,
    "off": true,
    "note": "not configured: no social.profiles.bluesky and no BLUESKY_HANDLE/BLUESKY_APP_PASSWORD",
-   "at": "2026-12-30T16:13:39+00:00"
+   "at": "2026-12-31T01:08:28+00:00"
   },
   "mentions_mastodon": {
    "ok": false,
    "off": true,
    "note": "not configured: no social.profiles.mastodon and no MASTODON_INSTANCE/MASTODON_ACCESS_TOKEN",
-   "at": "2026-12-30T16:13:39+00:00"
+   "at": "2026-12-31T01:08:28+00:00"
   },
   "github": {
    "ok": true,
    "note": "0 star(s), 0 open issue(s), 0 from outside",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   },
   "workflows": {
    "ok": false,
    "off": true,
    "note": "not configured: no tools/audit_workflow_health.py",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   },
   "web_usage": {
    "ok": false,
    "off": true,
    "note": "not configured: set web.counterOrigin in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   },
   "counter_tallies": {
    "ok": false,
    "off": true,
    "note": "not configured: set web.counterOrigin in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   },
   "cloud_api_usage": {
    "ok": false,
    "off": true,
    "note": "not configured: set cloudUsage.project and cloudUsage.service in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   },
   "search_console": {
    "ok": false,
    "off": true,
    "note": "not configured: set search.site in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   },
   "search_index": {
    "ok": false,
    "off": true,
    "note": "not configured: set search.site in ops/pulse.config.json",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   },
   "distribution": {
    "ok": true,
    "note": "none yet",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   },
   "asks": {
    "ok": true,
    "note": "0 request(s), 0 bit(s) of praise",
-   "at": "2026-12-30T16:13:40+00:00"
+   "at": "2026-12-31T01:08:29+00:00"
   }
  },
  "stale": {},
@@ -1378,9 +1377,26 @@
    "pagesIndexed": null,
    "searchClicks28d": null,
    "urgent": 0
+  },
+  {
+   "date": "2026-12-31",
+   "appleRating": 0,
+   "appleRatings": 0,
+   "playRating": null,
+   "playRatings": null,
+   "reviews": 0,
+   "mentions": 0,
+   "posts": null,
+   "likes": null,
+   "followers": null,
+   "stars": 0,
+   "views14d": null,
+   "pagesIndexed": null,
+   "searchClicks28d": null,
+   "urgent": 0
   }
  ],
- "generatedAt": "2026-12-30T16:13:40+00:00",
+ "generatedAt": "2026-12-31T01:08:29+00:00",
  "app": {
   "name": "Tidbits Trivia",
   "site": "https://tidbitstrivia.com",

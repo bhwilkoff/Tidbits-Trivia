@@ -144,7 +144,7 @@ private struct ExpeditionRow_macOS: View {
 
 // MARK: - Expedition map (the stage path — a real preview even for non-members)
 
-struct ExpeditionMapView_macOS: View {
+private struct ExpeditionMapView_macOS: View {
     let expedition: Expedition
     let isClub: Bool
     let progress: ExpeditionProgress?
@@ -253,4 +253,12 @@ struct ExpeditionMapView_macOS: View {
             .foregroundStyle(Tidbits.Palette.inkSoft)
     }
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsExpeditionMapMac(_ expedition: Expedition) -> some View {
+    ExpeditionMapView_macOS(expedition: expedition, isClub: true, progress: nil, hasCertificate: false) { _ in }
+}
+#endif
+
 #endif

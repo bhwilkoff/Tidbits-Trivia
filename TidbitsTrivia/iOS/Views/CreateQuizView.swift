@@ -500,7 +500,7 @@ private struct ShareSheet: UIViewControllerRepresentable {
 /// What you see when someone sends you a quiz. It is already saved to your shelf by
 /// the time this appears — a link a friend sent shouldn't evaporate when you close
 /// the sheet.
-struct SharedQuizSheet: View {
+private struct SharedQuizSheet: View {
     let quiz: SavedQuiz
     let onPlay: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -548,4 +548,10 @@ struct SharedQuizSheet: View {
         return "\(by)\(quiz.questionCount) questions"
     }
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsSharedQuiz(_ quiz: SavedQuiz) -> some View { SharedQuizSheet(quiz: quiz, onPlay: {}) }
+#endif
+
 #endif

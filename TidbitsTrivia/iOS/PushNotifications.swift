@@ -53,8 +53,10 @@ final class PushManager: NSObject, ObservableObject, UIApplicationDelegate {
                      supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         #if SHOTS
         if ShotsEnv.sideways { return .landscape }
-        #endif
         return UIDevice.current.userInterfaceIdiom == .pad ? .all : .portrait
+        #else
+        UIDevice.current.userInterfaceIdiom == .pad ? .all : .portrait
+        #endif
     }
 
     // MARK: APNs token callbacks

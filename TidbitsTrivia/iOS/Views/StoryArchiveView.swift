@@ -175,7 +175,7 @@ private struct StoryCard: View {
 
 // MARK: - Story detail (the full story + "Re-ask this")
 
-struct StoryDetailSheet: View {
+private struct StoryDetailSheet: View {
     let story: SeenStory
     let onFavorite: () -> Void
     @Environment(\.dismiss) private var dismiss
@@ -226,7 +226,7 @@ struct StoryDetailSheet: View {
 
 // MARK: - "Re-ask this" — a 1-question drill on the shared engine (mirrors DuelGameContainer)
 
-struct StoryReaskContainer: View {
+private struct StoryReaskContainer: View {
     let question: Question
     let onDone: () -> Void
     @State private var game = GameEngine()
@@ -253,4 +253,11 @@ struct StoryReaskContainer: View {
 
     private func close() { game.quit(); onDone() }
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsStoryDetailIOS(_ story: SeenStory) -> some View { StoryDetailSheet(story: story, onFavorite: {}) }
+@MainActor func shotsStoryReaskIOS(_ question: Question) -> some View { StoryReaskContainer(question: question, onDone: {}) }
+#endif
+
 #endif

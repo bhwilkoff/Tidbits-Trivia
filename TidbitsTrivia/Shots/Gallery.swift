@@ -82,7 +82,7 @@ struct GalleryRoot: View {
         "MarathonResultsView": .cover { d in
             if let score = d.scores.first { MarathonResultsView(score: score, onDone: {}) }
         },
-        "NightEntrySheet": .sheet { _ in NightEntrySheet(onStart: {}, onJoin: {}) },
+        "NightEntrySheet": .sheet { _ in shotsNightEntry() },
         "NightContainerView": .cover { _ in NightContainerView(plan: night, category: mixed) },
         "QuickMatchContainer": .cover { _ in QuickMatchContainer() },
         "LiveJoinView": .cover { _ in LiveJoinView() },
@@ -90,7 +90,7 @@ struct GalleryRoot: View {
         "CustomGameContainer": .cover { _ in
             CustomGameContainer(topic: "Rivers and planets", questions: ShotsData.questions)
         },
-        "SharedQuizSheet": .sheet { _ in SharedQuizSheet(quiz: ShotsData.quiz, onPlay: {}) },
+        "SharedQuizSheet": .sheet { _ in shotsSharedQuiz(ShotsData.quiz) },
         "AllQuizzesView": .page { _ in AllQuizzesView() },
         "DuelGameContainer": .cover { _ in
             DuelGameContainer(duelId: "shots-d1", questions: ShotsData.questions, onDone: {})
@@ -107,9 +107,9 @@ struct GalleryRoot: View {
         "BestAttemptsSheet": .sheet { d in BestAttemptsSheet(mode: .classic, records: d.records, onOpen: { _ in }) },
         "AllGamesSheet": .sheet { d in AllGamesSheet(records: d.records, onOpen: { _ in }) },
         "StoryDetailSheet": .sheet { d in
-            if let story = d.stories.first { StoryDetailSheet(story: story, onFavorite: {}) }
+            if let story = d.stories.first { shotsStoryDetailIOS(story) }
         },
-        "StoryReaskContainer": .cover { _ in StoryReaskContainer(question: ShotsData.questions[0], onDone: {}) },
+        "StoryReaskContainer": .cover { _ in shotsStoryReaskIOS(ShotsData.questions[0]) },
     ]
     #elseif os(macOS)
     private static var liveEvent: LiveEvent {
@@ -144,7 +144,7 @@ struct GalleryRoot: View {
         "LiveBuilderView_macOS": .page { _ in LiveBuilderView_macOS(onPreview: { _ in }, onHost: { _ in }) },
         "SharedItemView_macOS": .sheet { _ in SharedItemView_macOS(id: ShotsData.sharedItemID) },
         "ExpeditionMapView_macOS": .sheet { _ in
-            ExpeditionMapView_macOS(expedition: expedition, isClub: true, progress: nil, hasCertificate: false) { _ in }
+            shotsExpeditionMapMac(expedition)
         },
         "CustomizeSheet_macOS": .sheet { _ in
             CustomizeSheet_macOS(initial: LaunchRequest(mode: .classic, category: mixed), presets: [],
@@ -180,10 +180,10 @@ struct GalleryRoot: View {
                 .frame(width: 520, height: 640)
         },
         "StoryDetailSheet_macOS": .sheet { d in
-            if let story = d.stories.first { StoryDetailSheet_macOS(story: story, onFavorite: {}, onReask: { _ in }) }
+            if let story = d.stories.first { shotsStoryDetailMac(story) }
         },
         "StoryReaskContainer_macOS": .sheet { _ in
-            StoryReaskContainer_macOS(question: ShotsData.questions[0], onDone: {})
+            shotsStoryReaskMac(ShotsData.questions[0])
         },
         "SettingsView_macOS": .page { _ in SettingsView_macOS() },
         "LiveBigScreen_macOS": .page { _ in LiveBigScreen_macOS().environment(coordinator) },
@@ -227,5 +227,11 @@ struct GalleryRoot: View {
         "TVMarathonHistoryView": .cover { _ in TVMarathonHistoryView() },
     ]
     #endif
+}
+/// Shows the Gallery instead of the app when `APP_SHOW` names a screen.
+struct ShotsGallery: ViewModifier {
+    func body(content: Content) -> some View {
+        if let name = ShotsEnv.show { GalleryRoot(name: name) } else { content }
+    }
 }
 #endif

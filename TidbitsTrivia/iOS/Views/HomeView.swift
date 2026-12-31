@@ -430,7 +430,7 @@ private struct SmallTile: View {
 
 // MARK: - Unified Trivia Night sheet (host OR join — backlog #4)
 
-struct NightEntrySheet: View {
+private struct NightEntrySheet: View {
     let onStart: () -> Void
     let onJoin: () -> Void
     var body: some View {
@@ -912,4 +912,10 @@ private struct ModeChip: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
+
+#if SHOTS
+// The screenshot copy's Gallery opens these; the views stay private to the app.
+@MainActor func shotsNightEntry() -> some View { NightEntrySheet(onStart: {}, onJoin: {}) }
+#endif
+
 #endif

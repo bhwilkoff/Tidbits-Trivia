@@ -32,6 +32,9 @@ struct TidbitsTriviaApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                #if SHOTS
+                .modifier(ShotsGallery())
+                #endif
                 .qaLabel()                                 // TIDBITS_QA_LABEL; absent unless set
                 .appliesAppearanceSetting()                // DARK-MODE-DESIGN §7: System / Light / Dark
                 .environment(store)
@@ -169,18 +172,6 @@ struct TidbitsTriviaApp: App {
 /// experience is not.
 struct RootView: View {
     var body: some View {
-        #if SHOTS
-        if let name = ShotsEnv.show {
-            GalleryRoot(name: name)
-        } else {
-            app
-        }
-        #else
-        app
-        #endif
-    }
-
-    @ViewBuilder private var app: some View {
         #if os(tvOS)
         // tvOS is dark in every mode (tvOS-DESIGN §5.1, DARK-MODE-DESIGN D7). The
         // views draw TVTheme themselves; this makes the SYSTEM pieces (alerts, the

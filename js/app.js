@@ -5,7 +5,7 @@ import { Corpus, Pictures, ThisOrThat, ClosestCall, Ordering, Matching, TypeAnsw
 import { allQuizzes, deleteQuiz, saveCreated, resolveForPlay, migrateLegacySavedSets, getQuiz,
          publishQuiz, fetchSharedQuiz, keepSharedQuiz, quizShareURL } from './quizstore.js';
 import { PLAYABLE_MODES, MODE_LABELS, playableMode, webLink, cleanClosest } from './quiz.js';
-import { Store, CATEGORIES, catColor, catById, MODES, NIGHT, STAKE_BUDGET, dayKey, APP_STORES, SITE_URL, CLUB, WeakSpotArena, StoryArchive, answerTextOf, Marathon, marathonAccuracy, KnowledgeAtlas, Expeditions, LinkWall, LinkWallLog } from './store.js';
+import { Store, CATEGORIES, catColor, catById, MODES, NIGHT, STAKE_BUDGET, dayKey, APP_STORES, SITE_URL, CLUB, WeakSpotArena, StoryArchive, answerTextOf, Marathon, marathonPercent, marathonChange, KnowledgeAtlas, Expeditions, LinkWall, LinkWallLog } from './store.js';
 import { Scoring } from './engine.js';
 import { BOTS, houseBot, botById, VsMatch } from './bots.js';
 import { FirebaseNet } from './firebase.js';
@@ -1014,7 +1014,7 @@ function viewMarathon() {
 }
 
 function marathonHistoryRowHTML(s, i) {
-  const acc = Math.round(marathonAccuracy(s) * 100);
+  const acc = marathonPercent(s);
   return `<button class="card game-row rec-tap" data-marathon-detail="${i}">
     <span class="game-main"><span class="game-head"><b>${s.correct}/${s.total} correct · ${acc}%</b></span>
     <span class="muted game-sub">${h(new Date(s.date).toLocaleDateString())}</span></span>
@@ -1038,10 +1038,10 @@ function marathonCompareHTML(entry, previous) {
     return `<div class="card pad marathon-compare"><div class="body-strong">Your first Marathon</div>
       <div class="muted">Play another to see how you're improving</div></div>`;
   }
-  const delta = Math.round((marathonAccuracy(entry) - marathonAccuracy(previous)) * 100);
+  const delta = marathonChange(entry, previous);
   const word = delta === 0 ? 'Same as your last run' : `${delta > 0 ? '+' : ''}${delta}% vs your last run`;
   return `<div class="card pad marathon-compare"><div class="body-strong">${h(word)}</div>
-    <div class="muted">Last run: ${Math.round(marathonAccuracy(previous) * 100)}% · this run: ${Math.round(marathonAccuracy(entry) * 100)}%</div></div>`;
+    <div class="muted">Last run: ${marathonPercent(previous)}% · this run: ${marathonPercent(entry)}%</div></div>`;
 }
 
 // Per-domain accuracy bars — the measured-mastery map, not just a score.
@@ -1072,7 +1072,7 @@ function openMarathonScoreDetail(entry) {
   const runs = Marathon.history();
   const idx = runs.findIndex((s) => s.date === entry.date);
   const previous = idx >= 0 ? runs[idx + 1] : null;
-  const body = `<h2>${entry.correct}/${entry.total} correct · ${Math.round(marathonAccuracy(entry) * 100)}%</h2>
+  const body = `<h2>${entry.correct}/${entry.total} correct · ${marathonPercent(entry)}%</h2>
     <p class="muted">${h(new Date(entry.date).toLocaleDateString())} · ${marathonDurationLabel(entry.durationSeconds)}</p>
     ${marathonCompareHTML(entry, previous)}
     <h3 class="section">Where you stood this run</h3>
@@ -1087,7 +1087,7 @@ function openMarathonScoreDetail(entry) {
 function renderMarathonResults(entry) {
   const runs = Marathon.history();
   const previous = runs[1] || null;   // runs[0] is the one we just wrote
-  const acc = Math.round(marathonAccuracy(entry) * 100);
+  const acc = marathonPercent(entry);
   app.innerHTML = `
     <div class="results">
       <div class="card scorecard" style="--tint:var(--color-teal)">

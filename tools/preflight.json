@@ -27,6 +27,14 @@
       "run": "playwright install chromium-headless-shell && python3 tools/test_web_a11y.py && python3 tools/test_web_daily.py"
     },
     {
+      "name": "The Marathon change matches its two percents",
+      "workflow": "web-tests.yml",
+      "needs": [
+        "node"
+      ],
+      "run": "node --test tools/test_web_marathon.mjs"
+    },
+    {
       "name": "Names from other players are safe",
       "workflow": "web-untrusted.yml",
       "needs": [

@@ -1111,7 +1111,7 @@ struct TVMarathonResultsView: View {
                     .font(.system(size: 29, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 comparisonMoment
                 HStack(spacing: 60) {
-                    stat("\(Int(score.accuracy * 100))%", "Accuracy")
+                    stat("\(score.percent)%", "Accuracy")
                     stat(score.score.formatted(), "Score")
                     stat("\(allScores.count)", "Marathons")
                 }
@@ -1144,12 +1144,12 @@ struct TVMarathonResultsView: View {
 
     @ViewBuilder private var comparisonMoment: some View {
         if let previous {
-            let delta = Int((score.accuracy - previous.accuracy) * 100)
+            let delta = score.percentChange(since: previous)
             VStack(spacing: 6) {
                 Text(delta == 0 ? "Same as your last run" : "\(delta > 0 ? "+" : "")\(delta)% vs your last run")
                     .font(.system(size: 36, weight: .black, design: .rounded))
                     .foregroundStyle(delta >= 0 ? Tidbits.Palette.mint : Tidbits.Palette.coral)
-                Text("Last run: \(Int(previous.accuracy * 100))% · this run: \(Int(score.accuracy * 100))%")
+                Text("Last run: \(previous.percent)% · this run: \(score.percent)%")
                     .font(.system(size: 25, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
             }
             .padding(.vertical, 8).padding(.horizontal, 40)

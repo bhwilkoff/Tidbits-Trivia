@@ -91,6 +91,10 @@ final class MarathonScore {
     }
 
     var accuracy: Double { total == 0 ? 0 : Double(correct) / Double(total) }
+    /// The whole percent a screen shows, counted in integers: 58 of 200 through `accuracy` truncates to 28.
+    var percent: Int { total == 0 ? 0 : correct * 100 / total }
+    /// The change a screen states beside the two percents.
+    func percentChange(since earlier: MarathonScore) -> Int { percent - earlier.percent }
     var domainBreakdown: [MarathonDomainStat] {
         guard let domainBreakdownData else { return [] }
         return (try? JSONDecoder().decode([MarathonDomainStat].self, from: domainBreakdownData)) ?? []

@@ -62,7 +62,7 @@ struct TVMarathonHistoryView: View {
     private func row(_ s: MarathonScore) -> some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("\(s.correct)/\(s.total) correct · \(Int(s.accuracy * 100))%")
+                Text("\(s.correct)/\(s.total) correct · \(s.percent)%")
                     .font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(.white)
                 Text(s.date.formatted(date: .abbreviated, time: .omitted))
                     .font(.system(size: 24, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)

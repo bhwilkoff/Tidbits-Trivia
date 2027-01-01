@@ -31,22 +31,27 @@ struct ClubPaywallView_tvOS: View {
         ZStack {
             TVTheme.bg.ignoresSafeArea()
             ScrollView {
-                VStack(alignment: .leading, spacing: 40) {
-                    hero
-                    if entitlement.isClub { memberBanner } else {
-                        pillarList
-                        plans
-                        restoreRow
-                        webNote
-                        legalFooter
+                // Two columns, so joining and Restore are on the first screen: a television
+                // scrolls only to what can take focus, and text below the fold stays there.
+                HStack(alignment: .top, spacing: 40) {
+                    VStack(alignment: .leading, spacing: 24) {
+                        hero
+                        if entitlement.isClub { memberBanner } else { pillarList }
                     }
-                    if let message {
-                        Text(message).font(.system(size: 25, weight: .medium, design: .rounded))
-                            .foregroundStyle(TVTheme.textSoft)
+                    .frame(maxWidth: .infinity)
+                    if !entitlement.isClub {
+                        VStack(alignment: .leading, spacing: 24) {
+                            plans
+                            restoreRow
+                            if let message { status(message) }
+                            webNote
+                            legalFooter
+                        }
+                        .frame(width: 640, alignment: .leading)
+                        .focusSection()
                     }
                 }
-                .padding(.horizontal, 90)
-                .padding(.vertical, 60)
+                .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -69,6 +74,12 @@ struct ClubPaywallView_tvOS: View {
         }
     }
 
+    private func status(_ message: String) -> some View {
+        Text(message).font(.system(size: 25, weight: .medium, design: .rounded))
+            .foregroundStyle(TVTheme.textSoft)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var memberBanner: some View {
         TVRecordsCard(dark: true) {
             VStack(alignment: .leading, spacing: 8) {
@@ -81,7 +92,7 @@ struct ClubPaywallView_tvOS: View {
 
     private var pillarList: some View {
         TVRecordsCard(dark: true) {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 16) {
                 ForEach(pillars) { pillar in
                     HStack(alignment: .top, spacing: 20) {
                         Image(systemName: pillar.symbol).font(.system(size: 30, weight: .bold)).foregroundStyle(Tidbits.Palette.blue).frame(width: 40)

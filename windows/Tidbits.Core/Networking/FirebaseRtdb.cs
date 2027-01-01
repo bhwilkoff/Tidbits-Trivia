@@ -17,7 +17,17 @@ public sealed class FirebaseRtdb
     /// The committed non-secret web config (same project as js/firebase-config.js).
     public static readonly Config DefaultConfig = new(
         "AIzaSyCns8iba6zVqkddEUY_gqoc4eVxz-3BGaA",
-        "https://tidbits-trivia-f2ddb-default-rtdb.firebaseio.com");
+        DatabaseHost);
+
+#if SHOTS
+    private const string DatabaseHost = "https://db.shots.invalid";
+    private const string IdentityHost = "https://identity.shots.invalid";
+    private const string TokenHost = "https://token.shots.invalid";
+#else
+    private const string DatabaseHost = "https://tidbits-trivia-f2ddb-default-rtdb.firebaseio.com";
+    private const string IdentityHost = "https://identitytoolkit.googleapis.com";
+    private const string TokenHost = "https://securetoken.googleapis.com";
+#endif
 
     public const string RefreshKey = "tidbits.fb.anonRefresh";
 
@@ -34,7 +44,7 @@ public sealed class FirebaseRtdb
     public FirebaseRtdb(Config? config = null, HttpClient? http = null, ITokenStore? tokens = null)
     {
         _config = config ?? DefaultConfig;
-        _http = http ?? new HttpClient();
+        _http = http ?? AppHome.Client();
         _tokens = tokens ?? new FileTokenStore();
     }
 
@@ -74,7 +84,7 @@ public sealed class FirebaseRtdb
     private async Task SignUpAnonymous()
     {
         using var resp = await _http.PostAsync(
-            $"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={_config.ApiKey}",
+            $"{IdentityHost}/v1/accounts:signUp?key={_config.ApiKey}",
             new StringContent("{\"returnSecureToken\":true}", Encoding.UTF8, "application/json"));
         Check(resp);
         var r = JsonSerializer.Deserialize<SignUpResponse>(await resp.Content.ReadAsStringAsync())!;
@@ -85,7 +95,7 @@ public sealed class FirebaseRtdb
     {
         if (_refreshToken is null) { await SignUpAnonymous(); return; }
         using var resp = await _http.PostAsync(
-            $"https://securetoken.googleapis.com/v1/token?key={_config.ApiKey}",
+            $"{TokenHost}/v1/token?key={_config.ApiKey}",
             new StringContent($"grant_type=refresh_token&refresh_token={_refreshToken}",
                 Encoding.UTF8, "application/x-www-form-urlencoded"));
         if (IsDeadSession((int)resp.StatusCode, await resp.Content.ReadAsStringAsync())) throw new SessionGoneException();
@@ -205,7 +215,7 @@ public sealed class FirebaseRtdb
         await EnsureAuth();
         var body = JsonSerializer.Serialize(new Dictionary<string, string> { ["idToken"] = _idToken ?? "" });
         using var resp = await _http.PostAsync(
-            $"https://identitytoolkit.googleapis.com/v1/accounts:delete?key={_config.ApiKey}",
+            $"{IdentityHost}/v1/accounts:delete?key={_config.ApiKey}",
             new StringContent(body, Encoding.UTF8, "application/json"));
         Check(resp);
         _tokens.Delete(RefreshKey);
@@ -223,7 +233,7 @@ public sealed class FirebaseRtdb
         };
         if (linkTo is not null) body["idToken"] = linkTo;
         using var resp = await _http.PostAsync(
-            $"https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key={_config.ApiKey}",
+            $"{IdentityHost}/v1/accounts:signInWithIdp?key={_config.ApiKey}",
             new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json"));
         var text = await resp.Content.ReadAsStringAsync();
         if ((int)resp.StatusCode >= 400)
@@ -255,7 +265,11 @@ public sealed class FirebaseRtdb
     public Task PutJson(string path, byte[] json) => WriteJson(path, json, HttpMethod.Put);
     public Task PatchJson(string path, byte[] json) => WriteJson(path, json, HttpMethod.Patch);
 
+#if SHOTS
+    private const string ClaimUrl = "https://auth.shots.invalid/identity/claim";
+#else
     private const string ClaimUrl = "https://tidbits-auth.benwilkoff.workers.dev/identity/claim";
+#endif
 
     /// Record this signed-in player as the owner of their email key (Decision 072). The
     /// Worker proves the email; the direct write covers a Worker that cannot be reached.

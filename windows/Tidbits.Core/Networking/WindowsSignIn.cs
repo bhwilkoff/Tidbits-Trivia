@@ -22,7 +22,7 @@ public sealed class WindowsSignIn
         _db = db;
         _config = config ?? GoogleOAuth.Config.Default;
         _browser = browser ?? new SystemBrowserLauncher();
-        _http = http ?? new HttpClient();
+        _http = http ?? AppHome.Client();
     }
 
     public bool IsConfigured => _config.IsConfigured;

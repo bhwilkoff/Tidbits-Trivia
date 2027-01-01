@@ -40,7 +40,7 @@ public sealed class ProjectorElements
     };
 
     public static string FilePath { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TidbitsTrivia", "projector-hidden.json");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppHome.Name, "projector-hidden.json");
 
     private readonly HashSet<string> _hidden;
     private readonly bool _persists;

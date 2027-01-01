@@ -17,10 +17,16 @@ namespace Tidbits.App.Views;
 
 public partial class LeaderboardView : UserControl
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(12) };
+    private static readonly HttpClient Http = Client();
 
-    /// The signed-in player's uid, to highlight their own row (null until auth is
-    /// wired on Windows — champion is still marked).
+    private static HttpClient Client()
+    {
+        var http = Tidbits.Core.AppHome.Client();
+        http.Timeout = TimeSpan.FromSeconds(12);
+        return http;
+    }
+
+    /// The signed-in player's uid, to highlight their own row (null when signed out).
     public string? MyUid { get; set; }
 
     /// The player's private friend list — leads the board with a "Friends" section.
@@ -46,6 +52,7 @@ public partial class LeaderboardView : UserControl
         Body.Children.Add(new TextBlock { Text = "Loading standings…", Opacity = 0.6 });
 
         try { Friends = Services.GameData.Shared.Value.Friends.All; } catch { }
+        try { MyUid ??= Services.GameData.Shared.Value.Rtdb.Uid; } catch { }
         Render(await LeaderboardApi.LoadAsync(Http));
     }
 

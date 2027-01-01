@@ -25,7 +25,11 @@ public sealed record LeaderboardData(string? Season, IReadOnlyList<LeaderboardRo
 public static class LeaderboardApi
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+#if SHOTS
+    public const string BaseUrl = "https://site.shots.invalid/data/leaderboard";
+#else
     public const string BaseUrl = ShareText.SiteUrl + "/data/leaderboard";
+#endif
 
     public static async Task<LeaderboardData> LoadAsync(HttpClient http, string baseUrl = BaseUrl)
     {

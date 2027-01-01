@@ -70,7 +70,7 @@ For: play a friend on the same questions, each in their own time
 
 ## Leaderboard
 
-Files: TidbitsTrivia/iOS/Views/ProfileView.swift, TidbitsTrivia/macOS/LeaderboardView_macOS.swift, TidbitsTrivia/tvOS/SettingsView_tvOS.swift, android/app/src/main/java/com/learningischange/tidbitstrivia/ui/LeaderboardScreen.kt
+Files: TidbitsTrivia/iOS/Views/ProfileView.swift, TidbitsTrivia/macOS/LeaderboardView_macOS.swift, TidbitsTrivia/tvOS/SettingsView_tvOS.swift, android/app/src/main/java/com/learningischange/tidbitstrivia/ui/LeaderboardScreen.kt, windows/Tidbits.App/Views/LeaderboardView.axaml, windows/Tidbits.App/Views/LeaderboardView.axaml.cs
 Views: LeaderboardView, LeaderboardView_macOS, LeaderboardView_tvOS, LeaderboardScreen
 From: Records > Leaderboard
 For: see where they stand
@@ -232,3 +232,15 @@ For: see where the remote is, and start a game
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | The focused card or button | someone on a couch with a remote | know what OK will press | most visits | |
+
+## App window
+
+Files: windows/Tidbits.App/Views/MainWindow.axaml
+Views: MainWindow
+From: open
+For: get to the part of Tidbits they came for
+
+| Element | Who | Came to | How often | Owner |
+| --- | --- | --- | --- | --- |
+| The places down the side | anyone opening the app | start a game, or look something up | most visits | |
+| The menu bar | someone running a live night | do something to the show | some visits | |

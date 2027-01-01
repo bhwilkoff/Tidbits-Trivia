@@ -56,7 +56,7 @@ struct MarathonHistoryView_macOS: View {
     private func row(_ s: MarathonScore) -> some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(s.correct)/\(s.total) correct · \(s.percent)%")
+                Text("\(s.correct)/\(s.total) correct · \(Int(s.accuracy * 100))%")
                     .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                 Text(s.date.formatted(date: .abbreviated, time: .omitted))
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)

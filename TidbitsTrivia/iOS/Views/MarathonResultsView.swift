@@ -69,12 +69,12 @@ struct MarathonResultsView: View {
     /// Marathon isn't just a long Classic).
     @ViewBuilder private var comparisonMoment: some View {
         if let previous {
-            let delta = score.percentChange(since: previous)
+            let delta = Int((score.accuracy - previous.accuracy) * 100)
             VStack(spacing: 4) {
                 Text(delta == 0 ? "Same as your last run" : "\(delta > 0 ? "+" : "")\(delta)% vs your last run")
                     .scaledFont(20, weight: .black, design: .rounded)
                     .foregroundStyle(delta >= 0 ? Tidbits.Palette.mint : Tidbits.Palette.coral)
-                Text("Last run: \(previous.percent)% · this run: \(score.percent)%")
+                Text("Last run: \(Int(previous.accuracy * 100))% · this run: \(Int(score.accuracy * 100))%")
                     .font(Tidbits.TypeRamp.l5)
                     .foregroundStyle(Tidbits.Palette.inkSoft)
             }
@@ -100,7 +100,7 @@ struct MarathonResultsView: View {
 
     private var statsRow: some View {
         ReflowStack(spacing: 12) {
-            StatBox(value: "\(score.percent)%", label: "Accuracy", tint: Tidbits.Palette.blue)
+            StatBox(value: "\(Int(score.accuracy * 100))%", label: "Accuracy", tint: Tidbits.Palette.blue)
             StatBox(value: "\(score.score)", label: "Score", tint: Tidbits.Palette.teal)
             StatBox(value: "\(allScores.count)", label: "Marathons", tint: Tidbits.Palette.coral)
         }
@@ -208,7 +208,7 @@ struct MarathonHistoryView: View {
     private func row(_ s: MarathonScore) -> some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(s.correct)/\(s.total) correct · \(s.percent)%")
+                Text("\(s.correct)/\(s.total) correct · \(Int(s.accuracy * 100))%")
                     .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                 Text(s.date.formatted(date: .abbreviated, time: .omitted))
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)

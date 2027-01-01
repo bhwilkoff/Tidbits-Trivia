@@ -60,7 +60,7 @@ public sealed class NightResume
     private ResumedNight? _snapshot;
 
     public static readonly Lazy<NightResume> Shared = new(() => new NightResume(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TidbitsTrivia", "live-resume.json")));
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppHome.Name, "live-resume.json")));
 
     public NightResume(string path)
     {

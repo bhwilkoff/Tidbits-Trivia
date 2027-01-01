@@ -20,7 +20,8 @@ public sealed class WikipediaClient
     private readonly HttpClient _http;
     public WikipediaClient(HttpClient? http = null)
     {
-        _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        _http = http ?? AppHome.Client();
+        if (http is null) _http.Timeout = TimeSpan.FromSeconds(15);
     }
 
     public sealed record Summary

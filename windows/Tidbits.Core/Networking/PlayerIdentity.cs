@@ -236,7 +236,11 @@ public static class PlayerIdentity
         {
             Name = name,
             CreatedAt = createdAt ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+#if SHOTS
+            AvatarSeed = "5a11eeb1d002",       // the same avatar in every picture
+#else
             AvatarSeed = Guid.NewGuid().ToString("N")[..12],
+#endif
         };
     }
 

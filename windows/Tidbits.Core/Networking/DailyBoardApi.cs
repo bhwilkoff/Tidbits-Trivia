@@ -15,7 +15,11 @@ namespace Tidbits.Core.Networking;
 public static class DailyBoardApi
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+#if SHOTS
+    public const string BaseUrl = "https://site.shots.invalid/data/dailyboard";
+#else
     public const string BaseUrl = ShareText.SiteUrl + "/data/dailyboard";
+#endif
 
     /// The published board for a day, or null if the cron hasn't published it yet.
     public static async Task<Board?> ResultsAsync(HttpClient http, string day, string baseUrl = BaseUrl)

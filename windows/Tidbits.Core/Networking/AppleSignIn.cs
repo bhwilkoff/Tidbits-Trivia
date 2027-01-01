@@ -26,7 +26,11 @@ public static class AppleSignIn
     public const string DefaultServicesId = "com.learningischange.tidbitstrivia.web";
 
     /// The deployed bounce. Registered as a Return URL on the Services ID.
+#if SHOTS
+    public const string DefaultRedirectUri = "https://auth.shots.invalid/apple/callback";
+#else
     public const string DefaultRedirectUri = "https://tidbits-auth.benwilkoff.workers.dev/apple/callback";
+#endif
 
     public sealed record Config(string ServicesId, string RedirectUri)
     {

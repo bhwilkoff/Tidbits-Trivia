@@ -61,7 +61,7 @@ public sealed class GameData
         Sources = sources;
         Provider = new QuestionProvider(sources);
         var appDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TidbitsTrivia");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Tidbits.Core.AppHome.Name);
         Records = new RecordsStore(Path.Combine(appDir, "records.json"));
         Settings = new GameSettings(Path.Combine(appDir, "settings.json"));
         Daily = new DailyLog(Path.Combine(appDir, "daily.json"));
@@ -78,7 +78,7 @@ public sealed class GameData
         Account.OwnedPaths = async uid =>
         {
             var paths = Daily.Days.Select(day => $"dailyBoard/{day}/{uid}").ToList();
-            using var http = new System.Net.Http.HttpClient();
+            using var http = Tidbits.Core.AppHome.Client();
             foreach (var (season, venues) in await Tidbits.Core.Networking.LeaderboardApi.IndexAsync(http))
                 paths.AddRange(venues.Select(v => Tidbits.Core.Networking.PlayerIdentity.StandingPath(season, v, uid)));
             // A duel record is SHARED with the opponent: drop only my own slot, never theirs.

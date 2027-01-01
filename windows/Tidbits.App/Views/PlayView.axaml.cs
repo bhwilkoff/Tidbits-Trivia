@@ -188,7 +188,7 @@ public partial class PlayView : UserControl
         var marathonSub = run is not null
             ? $"Question {run.CurrentIndex + 1} of {run.Total} — resume where you left off."
             : (history.Count > 0
-                ? $"{(int)Math.Round(history[0].Accuracy * 100)}% on your last run. Start another."
+                ? $"{history[0].Percent}% on your last run. Start another."
                 : "200 questions, graded by domain. Stop and resume anytime.");
 
         var stack = new StackPanel { Spacing = 8, MinWidth = 460 };

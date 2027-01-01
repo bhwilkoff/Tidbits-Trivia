@@ -564,6 +564,9 @@ export const Marathon = {
 };
 
 export function marathonAccuracy(entry) { return entry && entry.total ? entry.correct / entry.total : 0; }
+export function marathonPercent(entry) { return Math.round(marathonAccuracy(entry) * 100); }
+// The change a screen states beside the two percents.
+export function marathonChange(entry, previous) { return marathonPercent(entry) - marathonPercent(previous); }
 
 // Tidbits Club EXCLUSIVE — Knowledge Atlas (docs/CLUB-FEATURES-BUILD.md "Feature
 // 4"). A transparent, interpreted layer over the SAME per-game rows the free

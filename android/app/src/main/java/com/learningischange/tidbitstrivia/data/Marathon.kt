@@ -3,6 +3,7 @@ package com.learningischange.tidbitstrivia.data
 import com.learningischange.tidbitstrivia.BuildConfig
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** One question's outcome inside a Marathon run — enough to rebuild the domain
  *  scorecard without re-fetching the corpus (docs/CLUB-FEATURES-BUILD.md "Feature 3").
@@ -40,6 +41,9 @@ data class MarathonScore(
     val durationSeconds: Double, val domainBreakdown: List<MarathonDomainStat>,
 ) {
     val accuracy: Double get() = if (total == 0) 0.0 else correct.toDouble() / total
+    val percent: Int get() = (accuracy * 100).roundToInt()
+    /** The change a screen states beside the two percents. */
+    fun percentChange(since: MarathonScore): Int = percent - since.percent
 }
 
 /**

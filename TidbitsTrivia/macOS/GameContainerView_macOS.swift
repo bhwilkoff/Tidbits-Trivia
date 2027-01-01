@@ -505,12 +505,12 @@ struct MarathonResultsView_macOS: View {
     /// Marathon isn't just a long Classic).
     @ViewBuilder private var comparisonMoment: some View {
         if let previous {
-            let delta = Int((score.accuracy - previous.accuracy) * 100)
+            let delta = score.percentChange(since: previous)
             VStack(spacing: 4) {
                 Text(delta == 0 ? "Same as your last run" : "\(delta > 0 ? "+" : "")\(delta)% vs your last run")
                     .font(.system(size: 20, weight: .black, design: .rounded))
                     .foregroundStyle(delta >= 0 ? Tidbits.Palette.mint : Tidbits.Palette.coral)
-                Text("Last run: \(Int(previous.accuracy * 100))% · this run: \(Int(score.accuracy * 100))%")
+                Text("Last run: \(previous.percent)% · this run: \(score.percent)%")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }
             .frame(maxWidth: .infinity)
@@ -532,7 +532,7 @@ struct MarathonResultsView_macOS: View {
 
     private var statsRow: some View {
         HStack(spacing: 12) {
-            stat("\(Int(score.accuracy * 100))%", "Accuracy", Tidbits.Palette.blue)
+            stat("\(score.percent)%", "Accuracy", Tidbits.Palette.blue)
             stat("\(score.score)", "Score", Tidbits.Palette.teal)
             stat("\(allScores.count)", "Marathons", Tidbits.Palette.coral)
         }

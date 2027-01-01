@@ -15,7 +15,7 @@
                         </StackPanel>
                     </Button>
                 </Grid>
-                <TextBlock Text="Season standings across every venue where you've played a live Tidbits night."
+                <TextBlock Text="Season standings from live Tidbits nights at every venue."
                            FontSize="{DynamicResource Fs15}" Opacity="0.7" TextWrapping="Wrap"/>
                 <StackPanel x:Name="Body" Spacing="10"/>
             </StackPanel>

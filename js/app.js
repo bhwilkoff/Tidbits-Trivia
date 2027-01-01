@@ -3243,7 +3243,7 @@ function linkWallPaywallHTML() {
     <div class="card pad" style="margin-bottom:14px"><p class="body-strong">${h(LinkWall.previewLine())}</p></div>
     <div class="card pad" style="text-align:center">
       <p class="body-strong">16 tiles. 4 hidden groups. 4 mistakes allowed.</p>
-      <p class="muted">A second daily, NYT-Connections style — find all four groups before you run out of guesses.</p>
+      <p class="muted">A second daily: find all four groups before you run out of guesses.</p>
       <a href="#/club" class="btn btn-primary" style="margin-top:12px;display:inline-block;text-decoration:none">Join Tidbits Club</a>
     </div>`;
 }

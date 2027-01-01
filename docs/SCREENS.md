@@ -92,6 +92,9 @@ For: see how two hundred questions went
 | --- | --- | --- | --- | --- |
 | Score, accuracy, and the change since last time | someone who just finished | know whether they beat their last one | most visits | |
 | Where they stood by subject | the same | see what to work on | many visits | |
+| Start a new Marathon | someone who wants another try | begin again straight away | rarely | |
+| Done | everyone, once they have read it | get back to Play | most visits | |
+| See Marathon history | someone who plays them often | compare with earlier long games | rarely | |
 
 ## Marathon history
 

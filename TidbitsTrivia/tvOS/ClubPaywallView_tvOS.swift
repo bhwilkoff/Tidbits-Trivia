@@ -56,7 +56,11 @@ struct ClubPaywallView_tvOS: View {
         }
         .onExitCommand { if let onClose { onClose() } else { dismiss() } }   // Menu leaves the paywall
         .defaultFocus($focus, .plan(0))
-        .task { await store.loadProducts() }
+        .task {
+            await store.loadProducts()
+            // With no plans the default has no target, and nothing on the screen is lit.
+            if store.products.isEmpty { focus = .retry }
+        }
     }
 
     private var hero: some View {

@@ -101,7 +101,7 @@ struct MarathonResultsView: View {
     private var statsRow: some View {
         ReflowStack(spacing: 12) {
             StatBox(value: "\(score.percent)%", label: "Accuracy", tint: Tidbits.Palette.blue)
-            StatBox(value: "\(score.score)", label: "Score", tint: Tidbits.Palette.teal)
+            StatBox(value: score.score.formatted(), label: "Score", tint: Tidbits.Palette.teal)
             StatBox(value: "\(allScores.count)", label: "Marathons", tint: Tidbits.Palette.coral)
         }
     }
@@ -191,8 +191,10 @@ struct MarathonHistoryView: View {
                             row(s)
                         }
                         .buttonStyle(.plain)
+                        .listRowBackground(Color.clear)
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)   // §9.7: a light list (§5.6) on the paper
                 }
             }
             .background(Tidbits.Palette.bg.ignoresSafeArea())

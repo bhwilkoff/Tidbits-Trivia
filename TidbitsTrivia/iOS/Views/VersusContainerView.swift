@@ -54,6 +54,7 @@ struct MultiplayerSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        .presentationBackground(Tidbits.Palette.bg)   // §9.7
     }
 
     private func botRow(_ bot: BotProfile, blurb: String, fill: Pop) -> some View {

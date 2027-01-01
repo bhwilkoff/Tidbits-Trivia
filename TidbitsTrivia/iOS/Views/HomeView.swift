@@ -457,6 +457,7 @@ private struct NightEntrySheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
+        .presentationBackground(Tidbits.Palette.bg)   // §9.7: paper, not glass over Home's cards
     }
 
     private func nightRow(symbol: String, title: String, sub: String, on: Pop) -> some View {

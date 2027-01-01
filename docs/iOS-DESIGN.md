@@ -411,6 +411,12 @@ Native grouped Forms/Lists use `.tidbitsGroupedBackground()` + rows
 warm charcoal in dark. Sign in with Apple uses `.appearanceAppleButtonStyle()`
 (black in light, white in dark).
 
+9.7 **A sheet has a ground.** A sheet that is not a grouped form sits on the
+paper, `.presentationBackground(Tidbits.Palette.bg)`, never on the system's
+glass, and a light list in a sheet clears its rows so the paper shows
+(picture audit, 2026-12-31: Trivia Night and Multiplayer read as gray fog
+over the page behind them).
+
 ---
 
 ## §10 — State, persistence & sync (binding)

@@ -13,7 +13,9 @@
    "web": "tidbitstrivia.com",
    "Windows": "Microsoft Store (PARITY.md, windows-store.yml)"
   },
-  "not_shipped": {}
+  "not_shipped": {
+   "iPhone sideways": "iPhone is held upright (docs/iOS-DESIGN.md 13.10)"
+  }
  },
  "app": {
   "web": {

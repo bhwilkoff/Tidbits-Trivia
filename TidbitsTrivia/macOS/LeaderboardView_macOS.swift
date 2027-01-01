@@ -47,7 +47,7 @@ struct LeaderboardView_macOS: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(PlayerIdentity.seasonDisplay(PlayerIdentity.currentSeason()))
                 .font(.title2.weight(.bold)).foregroundStyle(Tidbits.Palette.ink)
-            Text("Resets in " + pluralized(PlayerIdentity.seasonResetDays(), "day") + " · refreshes hourly")
+            Text(PlayerIdentity.seasonResetLine() + " · refreshes hourly")
                 .font(.callout).foregroundStyle(Tidbits.Palette.inkSoft)
         }
     }

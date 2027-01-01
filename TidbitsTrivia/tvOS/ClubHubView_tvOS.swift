@@ -170,7 +170,7 @@ struct ClubHubView_tvOS: View {
 
     private var marathonSubtitle: String {
         if let run = marathonRuns.first { return "Question \(run.currentIndex + 1) of \(run.total) — resume where you left off." }
-        if let last = marathonHistory.first { return "\(last.percent)% on your last run. Start another." }
+        if let last = marathonHistory.first { return "\(Int(last.accuracy * 100))% on your last run. Start another." }
         return "200 questions, graded by domain. Stop and resume anytime."
     }
 

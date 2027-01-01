@@ -6,5 +6,21 @@
   "look": "87e4f074c4096529",
   "seen": "2026-12-31",
   "pr": 91
+ },
+ {
+  "screen": "ClubPaywallView_tvOS",
+  "device": "Apple TV",
+  "what": "Finding (level 2): no card or button is lit",
+  "look": "6a4ee2c5afcf4dad",
+  "seen": "2026-12-31",
+  "pr": 92
+ },
+ {
+  "screen": "TVMarathonResultsView",
+  "device": "Apple TV",
+  "what": "Finding (level 2): nothing is lit, and the score and subjects cannot take focus",
+  "look": "db814cf453b3bcdf",
+  "seen": "2026-12-31",
+  "pr": 92
  }
 ]

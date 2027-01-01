@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,7 +51,7 @@ private fun HostLobby(live: LiveNight, onExit: () -> Unit) {
         Text("Trivia Night", fontWeight = FontWeight.Black, fontSize = 26.sp)
         Text("Others join with this code:", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         NightCard(fill = Pops.coral) {
-            Text(live.roomCode, Modifier.padding(vertical = 22.dp, horizontal = 40.dp),
+            Text(live.roomCode, Modifier.fillMaxWidth().padding(vertical = 22.dp), textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Black, fontSize = 56.sp, color = onAccentTitle(Pops.coral))
         }
         Text("On the same Wi-Fi. Apple or Android — same code.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), textAlign = TextAlign.Center)
@@ -91,12 +92,14 @@ private fun NightPlaying(live: LiveNight, onExit: () -> Unit) {
         while (game.phase == GamePhase.PLAYING && !game.awaitingReveal) { delay(100); game.tick() }
     }
     val host = live.role == LiveNight.Role.HOST
+    // A phone on its side and a TV: the bars above and below take one row each, so the answers stay in view.
+    val short = LocalConfiguration.current.screenHeightDp < 600
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(colors = linkButtonColors(), onClick = { confirmLeave = true }) {
                 Text(if (host) "End night" else "Leave", color = accentText(Pops.coral), fontWeight = FontWeight.Bold)
             }
-            Spacer(Modifier.weight(1f))
+            if (short) StandingsStrip(live.players, live.mySeat, live.leaderSeat) else Spacer(Modifier.weight(1f))
         }
         if (live.reconnecting) {
             Surface(color = Pops.yellow.copy(alpha = 0.9f), modifier = Modifier.fillMaxWidth()) {
@@ -104,9 +107,9 @@ private fun NightPlaying(live: LiveNight, onExit: () -> Unit) {
                     fontWeight = FontWeight.Bold, color = Ink)
             }
         }
-        StandingsStrip(live.players, live.mySeat, live.leaderSeat)
+        if (!short) StandingsStrip(live.players, live.mySeat, live.leaderSeat)
         Box(Modifier.weight(1f)) { PlayingScreen(game) }
-        if (host) HostControls(live)
+        if (host) HostControls(live, short)
     }
     if (confirmLeave) {
         AlertDialog(
@@ -120,10 +123,10 @@ private fun NightPlaying(live: LiveNight, onExit: () -> Unit) {
 }
 
 @Composable
-private fun HostControls(live: LiveNight) {
+private fun HostControls(live: LiveNight, short: Boolean) {
     val game = live.game ?: return
     Surface(tonalElevation = 3.dp, shadowElevation = 8.dp) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (short) 8.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (game.phase == GamePhase.REVEAL) {
                 val last = game.index + 1 >= game.questions.size
                 Button(onClick = { live.next() }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
@@ -131,11 +134,17 @@ private fun HostControls(live: LiveNight) {
                     Text(if (last) "Finish the Night" else "Next question", fontWeight = FontWeight.Bold)
                 }
             } else {
-                Text("${live.answeredCount} of ${live.players.size} answered", fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
-                Button(onClick = { live.reveal() }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) {
-                    Text("Reveal the answer", fontWeight = FontWeight.Bold)
+                val answered = @Composable {
+                    Text("${live.answeredCount} of ${live.players.size} answered", fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                }
+                if (!short) answered()
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (short) answered()
+                    Button(onClick = { live.reveal() }, modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Pops.coral, contentColor = onAccent(Pops.coral))) {
+                        Text("Reveal the answer", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }

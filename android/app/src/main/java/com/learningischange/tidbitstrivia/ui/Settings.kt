@@ -81,7 +81,7 @@ fun SettingsScreen(store: Store, dynamicColor: Boolean, onDynamicColor: (Boolean
 
         val profile = com.learningischange.tidbitstrivia.data.PlayerIdentity.profile
         ActionRow(profile?.name ?: "Your Profile",
-            profile?.let { "Rating ${it.rating.value.toInt()} · ${it.streak.current}-day streak · tap to view" }
+            profile?.let { "Rating ${it.rating.value.toInt()} · ${it.streak.current}-day streak" }
                 ?: "Your portable Tidbits identity") { onProfile() }
 
         Section("Feedback")

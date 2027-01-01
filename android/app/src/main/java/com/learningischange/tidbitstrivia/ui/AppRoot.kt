@@ -646,8 +646,8 @@ private fun ClubHubScreen(
     val history = remember { Marathon.history(store) }
     val fade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().screenPadding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
             Text("Tidbits Club", fontWeight = FontWeight.Black, fontSize = 26.sp)
         }
@@ -744,9 +744,9 @@ private fun marathonHubSubtitle(run: MarathonRun?, history: List<MarathonScore>)
 
 private fun marathonSubtitle(isClub: Boolean, run: MarathonRun?, history: List<MarathonScore>): String {
     if (!isClub) return Marathon.previewLine()
-    if (run != null) return "Question ${run.currentIndex + 1} of ${run.total} — tap to resume"
+    if (run != null) return "Question ${run.currentIndex + 1} of ${run.total}"
     val last = history.firstOrNull()
-    if (last != null) return "${last.percent}% on your last run — tap to start a new one"
+    if (last != null) return "${last.percent}% on your last run"
     return "200 questions. Play it across as many sittings as you like — we'll keep your place."
 }
 
@@ -844,7 +844,7 @@ private fun ExpeditionsCard(store: Store, isClub: Boolean, onClick: () -> Unit) 
     val progressCount = remember(isClub) { Expeditions.available(store).count { it.second != null } }
     val certCount = remember(isClub) { Expeditions.certificates(store).size }
     val subtitle = when {
-        progressCount > 0 -> "$progressCount expedition${if (progressCount == 1) "" else "s"} in progress — tap to continue"
+        progressCount > 0 -> "$progressCount expedition${if (progressCount == 1) "" else "s"} in progress"
         certCount > 0 -> "$certCount completed — pick a new one, or play one again"
         else -> Expeditions.previewLine()
     }
@@ -907,7 +907,7 @@ private fun KnowledgeAtlasCard(store: Store, isClub: Boolean, onClick: () -> Uni
     val n = remember(isClub) { if (isClub) KnowledgeAtlas.domains(store).size else 0 }
     val subtitle = if (isClub) {
         if (n == 0) "Play across a few domains and your Atlas fills in."
-        else "$n domain${if (n == 1) "" else "s"} mapped over 12 months — tap one to play it."
+        else "$n domain${if (n == 1) "" else "s"} mapped over 12 months"
     } else (remember(isClub) { KnowledgeAtlas.previewLine(store) } ?: "Club maps everything you know and where it's drifting.")
     ChunkyCard(fill = Pops.pink, onClick = onClick) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -946,7 +946,8 @@ private fun HomeTile(icon: ImageVector, title: String, fill: Color, modifier: Mo
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DailyArchiveSheet(store: Store, onDismiss: () -> Unit, onPlayDay: (String) -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Previous Tidbits", fontWeight = FontWeight.Black, fontSize = 22.sp)
@@ -986,7 +987,8 @@ private fun dayLabel(day: String): String {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NightEntrySheet(onDismiss: () -> Unit, onStart: () -> Unit, onJoin: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("Trivia Night", fontWeight = FontWeight.Black, fontSize = 26.sp)
             Text("A night of mixed rounds — every kind of question. Host for the room, or join someone's code. Apple or Android, same code.",
@@ -1022,7 +1024,8 @@ private fun CustomizeSheet(store: Store, initial: Pair<Mode, Category>, onDismis
     var saving by remember { mutableStateOf(false) }
     val fade = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Customize a game", fontWeight = FontWeight.Black, fontSize = 22.sp)
@@ -1809,7 +1812,7 @@ private fun MatchingPanel(game: GameState, m: MatchSpec) {
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(key, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(10.dp))
-                    Text(game.matchedValue(i) ?: "tap a value →", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), fontSize = 14.sp,
+                    Text(game.matchedValue(i) ?: if (isTv()) "choose a value →" else "tap a value →", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), fontSize = 14.sp,
                         textAlign = TextAlign.End, modifier = Modifier.weight(1f, fill = false))
                 }
             }
@@ -2241,7 +2244,8 @@ private fun AnswerLine(a: Store.AnswerDetail) {
 @Composable
 private fun RecapDialog(rec: Store.Rec, onDismiss: () -> Unit) {
     val mode = runCatching { Mode.valueOf(rec.mode) }.getOrDefault(Mode.CLASSIC)
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("${mode.title} · ${rec.score}", fontWeight = FontWeight.Black, fontSize = 22.sp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (largeText()) 1 else 3) {
@@ -2260,7 +2264,8 @@ private fun DomainDrillDialog(categoryId: String, records: List<Store.Rec>, onDi
     val seen = HashSet<String>(); val answers = mutableListOf<Store.AnswerDetail>()
     records.forEach { r -> r.answers.forEach { a -> if (a.categoryId == categoryId && seen.add(a.qid)) answers.add(a) } }
     val wrong = answers.filter { !it.correct }; val right = answers.filter { it.correct }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(Category.byId(categoryId).name, fontWeight = FontWeight.Black, fontSize = 22.sp)
             if (answers.isEmpty()) Text("No per-question history yet for this domain. Play a game here and it'll show up.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -2274,7 +2279,8 @@ private fun DomainDrillDialog(categoryId: String, records: List<Store.Rec>, onDi
 @Composable
 private fun BestAttemptsDialog(mode: Mode, attempts: List<Store.Rec>, onOpen: (Store.Rec) -> Unit, onDismiss: () -> Unit) {
     val best = attempts.maxOfOrNull { it.score } ?: 0
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("${mode.title} attempts", fontWeight = FontWeight.Black, fontSize = 22.sp)
             Text("Newest first. Your best is $best.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -2300,7 +2306,8 @@ private fun BestAttemptsDialog(mode: Mode, attempts: List<Store.Rec>, onOpen: (S
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AllGamesDialog(records: List<Store.Rec>, onOpen: (Store.Rec) -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("All games", fontWeight = FontWeight.Black, fontSize = 22.sp)
             Text("Newest first — ${tapVerbLower()} one to see the questions.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -2320,8 +2327,8 @@ private fun AllGamesDialog(records: List<Store.Rec>, onOpen: (Store.Rec) -> Unit
 private fun StoryArchiveScreen(store: Store, onBack: () -> Unit, onClub: () -> Unit, onReask: (Question) -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
     val soft = ink.copy(alpha = 0.6f)
-    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().readable().screenPadding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
             Text("Story Archive", fontSize = 26.sp, fontWeight = FontWeight.Black, color = ink)
         }
@@ -2348,7 +2355,7 @@ private fun StoryArchiveScreen(store: Store, onBack: () -> Unit, onClub: () -> U
             return@Column
         }
 
-        Text("${all.size} stor${if (all.size == 1) "y" else "ies"} kept — search or filter, then tap one to read it again.",
+        Text("${all.size} stor${if (all.size == 1) "y" else "ies"} kept — search or filter, then ${tapVerbLower()} one to read it again.",
             fontSize = 13.sp, color = soft)
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(
@@ -2433,7 +2440,8 @@ private fun StoryCard(s: Store.SeenStory, onClick: () -> Unit, onToggleFav: () -
 private fun StoryDetailSheet(store: Store, s: Store.SeenStory, onDismiss: () -> Unit, onFavToggle: () -> Unit, onReask: (Question) -> Unit) {
     var fav by remember(s.qid) { mutableStateOf(s.favorite) }
     val cat = Category.byId(s.categoryId)
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = sheetHandle()) {
+        SheetTop()
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Surface(shape = RoundedCornerShape(999.dp), color = Pops.at(cat.colorIndex), modifier = Modifier.width(IntrinsicSize.Min)) {
                 Text(cat.name, fontSize = 12.sp, fontWeight = FontWeight.Black, color = onAccent(Pops.at(cat.colorIndex)),
@@ -2495,8 +2503,8 @@ private fun MarathonHistoryCard(store: Store, isClub: Boolean, onClick: () -> Un
 @Composable
 private fun MarathonHistoryScreen(store: Store, onBack: () -> Unit, onClub: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
-    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().readable().screenPadding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
             Text("Marathon History", fontSize = 24.sp, fontWeight = FontWeight.Black, color = ink)
         }
@@ -2550,7 +2558,8 @@ private fun MarathonHistoryScreen(store: Store, onBack: () -> Unit, onClub: () -
             }
         }
         selected?.let { s ->
-            ModalBottomSheet(onDismissRequest = { selected = null }) {
+            ModalBottomSheet(onDismissRequest = { selected = null }, dragHandle = sheetHandle()) {
+                SheetTop()
                 MarathonResultCard(store, s, historical = true, onPlayAgain = null, onSeeHistory = null, onDone = { selected = null })
             }
         }
@@ -2597,7 +2606,7 @@ private fun MarathonResultCard(
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), maxItemsInEachRow = if (largeText()) 1 else 3) {
             StatBox("$acc%", "Accuracy", Pops.blue)
-            StatBox("${score.score}", "Score", Pops.teal)
+            StatBox("%,d".format(score.score), "Score", Pops.teal)
             StatBox("${history.size}", "Marathons", Pops.coral)
         }
         // Per-domain accuracy bars — the measured-mastery map, not just a score.
@@ -2652,7 +2661,7 @@ private fun KnowledgeAtlasScreen(store: Store, onBack: () -> Unit, onClub: () ->
     val ink = MaterialTheme.colorScheme.onSurface
     val soft = ink.copy(alpha = 0.6f)
     Column(Modifier.fillMaxSize().readable().screenPadding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
             Text("Knowledge Atlas", fontSize = 24.sp, fontWeight = FontWeight.Black, color = ink)
         }
@@ -2666,7 +2675,7 @@ private fun KnowledgeAtlasScreen(store: Store, onBack: () -> Unit, onClub: () ->
             ChunkyCard(fill = Pops.pink.copy(alpha = 0.12f)) {
                 Column(Modifier.padding(20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("A map of what you actually know, by domain, over time.", fontWeight = FontWeight.Black, fontSize = 18.sp, textAlign = TextAlign.Center)
-                    Text("Plain accuracy and sample counts — no opaque score. Tap any domain to play a round in it.",
+                    Text("Plain accuracy and sample counts — no opaque score. ${tapVerbLower().replaceFirstChar { it.uppercase() }} any domain to play a round in it.",
                         fontSize = 13.sp, color = soft, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = onClub) { Text("Join Tidbits Club") }
@@ -2687,7 +2696,7 @@ private fun KnowledgeAtlasScreen(store: Store, onBack: () -> Unit, onClub: () ->
             return@Column
         }
 
-        Text("Your accuracy by domain over the trailing 12 months. Tap any domain to play a round in it.",
+        Text("Your accuracy by domain over the trailing 12 months. ${tapVerbLower().replaceFirstChar { it.uppercase() }} any domain to play a round in it.",
             fontSize = 13.sp, color = soft)
         Spacer(Modifier.height(10.dp))
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2776,8 +2785,8 @@ private fun ExpeditionsHubScreen(store: Store, onBack: () -> Unit, onOpenMap: (S
     val soft = ink.copy(alpha = 0.6f)
     val progressRows = remember { Expeditions.available(store).associate { it.first.id to it.second } }
     val certificates = remember { Expeditions.certificates(store) }
-    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().readable().screenPadding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
             Text("Expeditions", fontSize = 24.sp, fontWeight = FontWeight.Black, color = ink)
         }
@@ -2804,8 +2813,8 @@ private fun ExpeditionsHubScreen(store: Store, onBack: () -> Unit, onOpenMap: (S
 private fun ExpeditionRow(expedition: Expedition, progress: ExpeditionProgress?, hasCertificate: Boolean, onClick: () -> Unit) {
     val col = Pops.at(Category.byId(expedition.domain).colorIndex)
     val subtitle = when {
-        progress != null -> "Stage ${minOf(progress.currentStageIndex + 1, expedition.stageCount)} of ${expedition.stageCount} — tap to continue"
-        hasCertificate -> "Completed — tap to play again"
+        progress != null -> "Stage ${minOf(progress.currentStageIndex + 1, expedition.stageCount)} of ${expedition.stageCount}"
+        hasCertificate -> "Completed"
         else -> expedition.subtitle
     }
     ChunkyCard(fill = col, onClick = onClick) {
@@ -2845,8 +2854,8 @@ private fun ExpeditionMapScreen(store: Store, expeditionId: String, onBack: () -
     val progress = remember(expeditionId) { Expeditions.progress(store, expeditionId) }
     val hasCertificate = remember(expeditionId) { Expeditions.certificates(store).any { it.expeditionId == expeditionId } }
     val currentStageIndex = progress?.currentStageIndex ?: 0
-    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().readable().screenPadding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
             Text(expedition.title, fontSize = 20.sp, fontWeight = FontWeight.Black, color = ink)
         }
@@ -2928,7 +2937,7 @@ private fun ExpeditionStageResultScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ChunkyCard(fill = (if (passed) Pops.mint else Pops.coral).copy(alpha = 0.16f), modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(vertical = 22.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.padding(horizontal = 18.dp, vertical = 22.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(
                     if (certificate != null) Icons.Filled.WorkspacePremium else if (passed) Icons.Filled.CheckCircle else Icons.Filled.Replay,
                     null, tint = if (passed) Pops.mint else Pops.coral, modifier = Modifier.size(44.dp),
@@ -3291,8 +3300,8 @@ private fun DuelsScreen(onBack: () -> Unit, onPlay: (String, List<Question>) -> 
         }
         onPlay(id, qs)
     }
-    Column(Modifier.fillMaxSize().readable().padding(20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().readable().screenPadding(20.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             TextButton(colors = linkButtonColors(), onClick = onBack) { Text("‹ Back") }
             Text("Duels", fontSize = 28.sp, fontWeight = FontWeight.Black, color = ink)
         }
@@ -3305,7 +3314,7 @@ private fun DuelsScreen(onBack: () -> Unit, onPlay: (String, List<Question>) -> 
                 val pending = inbox.filter { it.id !in mineIds }
                 LazyColumn(Modifier.fillMaxSize()) {
                     if (pending.isEmpty() && mine.isEmpty()) item {
-                        Text("No duels yet. Add friends from a live night, then tap Duel on the Leaderboard.", color = soft)
+                        Text("No duels yet. Add friends from a live night, then choose Duel on the Leaderboard.", color = soft)
                     }
                     if (pending.isNotEmpty()) {
                         item { Text("Challenges for you", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(vertical = 6.dp)) }
@@ -3327,7 +3336,7 @@ private fun DuelsScreen(onBack: () -> Unit, onPlay: (String, List<Question>) -> 
                                             if (d.myScore > d.oppScore) "Won ${d.myScore}-${d.oppScore}"
                                             else if (d.myScore < d.oppScore) "Lost ${d.myScore}-${d.oppScore}"
                                             else "Tied ${d.myScore}-${d.oppScore}",
-                                            fontWeight = FontWeight.Bold, color = if (d.myScore > d.oppScore) Pops.coral else soft)
+                                            fontWeight = FontWeight.Bold, color = if (d.myScore > d.oppScore) accentText(Pops.mint) else soft)
                                         if (d.oppUid.isNotEmpty()) TextButton(colors = linkButtonColors(), onClick = {
                                             scope.launch {
                                                 val qs = buildDuelSet()

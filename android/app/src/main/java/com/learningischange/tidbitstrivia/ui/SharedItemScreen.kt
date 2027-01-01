@@ -60,9 +60,9 @@ fun SharedItemScreen(id: String, onBack: () -> Unit, onPlay: () -> Unit) {
     val soft = ink.copy(alpha = 0.6f)
     val uri = LocalUriHandler.current
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().screenPadding(20.dp),
            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
             Text("Tidbits", fontSize = 22.sp, fontWeight = FontWeight.Black, color = ink)
         }

@@ -141,9 +141,13 @@ struct CreateView_tvOS: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 400), spacing: 24)], alignment: .leading, spacing: 24) {
                 ForEach(SavedQuiz.playableModes, id: \.self) { m in
                     Button { playMode = m } label: {
-                        Text(SavedQuiz.modeLabel(m))
-                            .font(.system(size: 29, weight: .bold, design: .rounded))
-                            .frame(maxWidth: .infinity, minHeight: 48)
+                        // The mark tells the chosen mode from the focused one, which share the fill.
+                        HStack(spacing: 12) {
+                            if playMode == m { Image(systemName: "checkmark") }
+                            Text(SavedQuiz.modeLabel(m))
+                        }
+                        .font(.system(size: 29, weight: .bold, design: .rounded))
+                        .frame(maxWidth: .infinity, minHeight: 48)
                     }
                     .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: playMode == m))
                     .accessibilityAddTraits(playMode == m ? .isSelected : [])

@@ -915,7 +915,7 @@
      "TIDBITS_PAYWALL": "1"
     }
    },
-   "expect": "Restore",
+   "expect": "Restore Purchases",
    "same_as": "ClubPaywallView"
   },
   "ClubHubView_tvOS": {

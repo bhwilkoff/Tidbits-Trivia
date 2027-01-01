@@ -32,7 +32,7 @@ struct TVMarathonHistoryView: View {
                         VStack(spacing: 20) {
                             ForEach(scores) { s in
                                 Button { detail = s } label: { row(s) }
-                                    .buttonStyle(TVChipStyle(accent: Tidbits.Palette.teal, selected: false))
+                                    .buttonStyle(TVStoryRowStyle())
                             }
                         }
                         .focusSection()
@@ -62,7 +62,7 @@ struct TVMarathonHistoryView: View {
     private func row(_ s: MarathonScore) -> some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("\(s.correct)/\(s.total) correct · \(Int(s.accuracy * 100))%")
+                Text("\(s.correct)/\(s.total) correct · \(s.percent)%")
                     .font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(.white)
                 Text(s.date.formatted(date: .abbreviated, time: .omitted))
                     .font(.system(size: 24, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
@@ -71,8 +71,6 @@ struct TVMarathonHistoryView: View {
             Text("\(s.score)")
                 .font(.system(size: 40, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.teal)
         }
-        .padding(.horizontal, 30).padding(.vertical, 18)
-        .frame(maxWidth: .infinity)
     }
 }
 #endif

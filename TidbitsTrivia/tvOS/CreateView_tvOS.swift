@@ -95,16 +95,16 @@ struct CreateView_tvOS: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Create").font(.largeTitle).foregroundStyle(TVTheme.text)
+            Text("CREATE").font(.system(size: 64, weight: .black, design: .rounded)).foregroundStyle(TVTheme.text)
             Text("Pick a subject and we'll build a quiz from the whole of Wikipedia.")
-                .font(.body).foregroundStyle(TVTheme.textSoft)
+                .font(.system(size: 29, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
         }
     }
 
     private var workingRow: some View {
         HStack(spacing: 18) {
             ProgressView().controlSize(.large)
-            Text("Building your quiz…").font(.headline).foregroundStyle(TVTheme.textSoft)
+            Text("Building your quiz…").font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.textSoft)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 40)
@@ -112,7 +112,7 @@ struct CreateView_tvOS: View {
 
     private func errorRow(_ message: String) -> some View {
         Label(message, systemImage: "exclamationmark.triangle.fill")
-            .font(.body).foregroundStyle(TVTheme.text)
+            .font(.system(size: 29, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.text)
             .padding(24)
             .background(RoundedRectangle(cornerRadius: 18).fill(TVTheme.panelFocused))
     }
@@ -124,10 +124,10 @@ struct CreateView_tvOS: View {
             ForEach(Array(suggestions.enumerated()), id: \.element) { index, subject in
                 Button { generate(subject) } label: {
                     Text(subject)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 92)
+                        .font(.system(size: 29, weight: .bold, design: .rounded))
+                        .frame(maxWidth: .infinity, minHeight: 60)
                 }
-                .buttonStyle(.card)
+                .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false))
                 .focused($firstChipFocused, equals: index == 0)
             }
         }
@@ -137,17 +137,20 @@ struct CreateView_tvOS: View {
     /// and a menu-style Picker is a fiddly two-step with a remote.
     private var modeRow: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Play it as").font(.title3).foregroundStyle(TVTheme.text)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 20)], alignment: .leading, spacing: 20) {
+            Text("Play it as").font(.system(size: 38, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.text)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 400), spacing: 24)], alignment: .leading, spacing: 24) {
                 ForEach(SavedQuiz.playableModes, id: \.self) { m in
                     Button { playMode = m } label: {
+                        // The mark tells the chosen mode from the focused one, which share the fill.
                         HStack(spacing: 12) {
-                            Image(systemName: playMode == m ? "checkmark.circle.fill" : "circle")
+                            if playMode == m { Image(systemName: "checkmark") }
                             Text(SavedQuiz.modeLabel(m))
                         }
-                        .font(.headline).frame(maxWidth: .infinity, minHeight: 74)
+                        .font(.system(size: 29, weight: .bold, design: .rounded))
+                        .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.card)
+                    .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: playMode == m))
+                    .accessibilityAddTraits(playMode == m ? .isSelected : [])
                 }
             }
         }
@@ -157,10 +160,10 @@ struct CreateView_tvOS: View {
     /// occasionally the only way to ask for something specific.
     private var typeRow: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Something else?").font(.title3).foregroundStyle(TVTheme.text)
+            Text("Something else?").font(.system(size: 38, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.text)
             TextField("Type a subject", text: $topic)
                 .textFieldStyle(.plain)
-                .font(.headline)
+                .font(.system(size: 29, weight: .bold, design: .rounded))
                 .onSubmit { generate(topic) }
         }
     }
@@ -170,16 +173,16 @@ struct CreateView_tvOS: View {
     private var shelf: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .firstTextBaseline, spacing: 16) {
-                Text("Your quizzes").font(.title3).foregroundStyle(TVTheme.text)
+                Text("Your quizzes").font(.system(size: 38, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.text)
                 if let syncNote {
-                    Text("· \(syncNote)").font(.caption).foregroundStyle(TVTheme.textSoft)
+                    Text("· \(syncNote)").font(.system(size: 25, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 }
             }
             if saved.isEmpty {
                 // Says where they come FROM, because on a TV most of them will have
                 // been made somewhere else.
                 Text("Quizzes you make here — or on your phone — are saved to your account and show up in this list.")
-                    .font(.body).foregroundStyle(TVTheme.textSoft)
+                    .font(.system(size: 29, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                     .frame(maxWidth: 900, alignment: .leading)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 420), spacing: 24)], alignment: .leading, spacing: 24) {
@@ -187,15 +190,14 @@ struct CreateView_tvOS: View {
                         Button { detail = record } label: {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(record.title)
-                                    .font(.headline).lineLimit(2)
+                                    .font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.text).lineLimit(2)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Text(subtitle(record))
-                                    .font(.caption).foregroundStyle(TVTheme.textSoft)
+                                    .font(.system(size: 25, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                             }
-                            .frame(maxWidth: .infinity, minHeight: 130, alignment: .leading)
-                            .padding(.horizontal, 8)
+                            .frame(maxWidth: .infinity, minHeight: 82, alignment: .leading)
                         }
-                        .buttonStyle(.card)
+                        .buttonStyle(TVStoryRowStyle())
                     }
                 }
             }
@@ -269,24 +271,21 @@ private struct TVQuizDetail: View {
             TVTheme.bg.ignoresSafeArea()
             HStack(alignment: .top, spacing: 70) {
                 VStack(alignment: .leading, spacing: 26) {
-                    Text(record.title).font(.largeTitle).foregroundStyle(TVTheme.text)
+                    Text(record.title).font(.system(size: 56, weight: .black, design: .rounded)).foregroundStyle(TVTheme.text)
                     Text("\(record.questionCount) questions")
-                        .font(.body).foregroundStyle(TVTheme.textSoft)
+                        .font(.system(size: 29, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                     Spacer().frame(height: 10)
-                    // `.card` sizes to its label, so a bare Button in a narrow column
-                    // collapses to a clipped pill — at ten feet the verbs were
-                    // unreadable and the focus ring had nothing to sit on. Each label
-                    // gets a real target: full column width and a ten-foot height.
+                    // Each label is the full column width, so the verbs are one size.
                     Button(action: onPlay) { detailLabel("Play") }
-                        .buttonStyle(.card).focused($playFocused)
+                        .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false)).focused($playFocused)
                     Button(action: share) { detailLabel(isSharing ? "Sharing…" : "Share") }
-                        .buttonStyle(.card).disabled(isSharing)
+                        .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false)).disabled(isSharing)
                     Button { confirmingDelete = true } label: { detailLabel("Delete") }
-                        .buttonStyle(.card)
+                        .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false))
                     Button { dismiss() } label: { detailLabel("Back") }
-                        .buttonStyle(.card)
+                        .buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false))
                     if let shareError {
-                        Text(shareError).font(.caption).foregroundStyle(TVTheme.textSoft)
+                        Text(shareError).font(.system(size: 25, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                             .frame(maxWidth: 480, alignment: .leading)
                     }
                 }
@@ -318,8 +317,8 @@ private struct TVQuizDetail: View {
     /// One shape for every verb in the column, so focus moves between equals.
     private func detailLabel(_ text: String) -> some View {
         Text(text)
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 76)
+            .font(.system(size: 29, weight: .bold, design: .rounded))
+            .frame(maxWidth: .infinity, minHeight: 48)
     }
 
     /// The QR IS the share on tvOS. Big, high-contrast, on white — a code rendered on
@@ -336,9 +335,9 @@ private struct TVQuizDetail: View {
                     .background(RoundedRectangle(cornerRadius: 24).fill(.white))
             }
             Text("Scan to play on your phone")
-                .font(.headline).foregroundStyle(TVTheme.text)
+                .font(.system(size: 29, weight: .bold, design: .rounded)).foregroundStyle(TVTheme.text)
             Text(url.absoluteString)
-                .font(.caption).foregroundStyle(TVTheme.textSoft)
+                .font(.system(size: 25, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 .lineLimit(1).truncationMode(.middle).frame(maxWidth: 480)
         }
     }

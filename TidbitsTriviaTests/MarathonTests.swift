@@ -105,4 +105,18 @@ struct MarathonTests {
         run.append(answer("q1", correct: true))
         #expect(run.lastPlayedAt > before)
     }
+
+    // MEASURES (copy): the Marathon result states the change its two percents show, +9% from 65% to 74%
+    // IF RED (2): fix before merging; the screen would state a wrong figure beside the right ones
+    // SEEN RED: TidbitsTrivia/Core/Models/MarathonModels.swift: `percent - earlier.percent` -> `Int((accuracy - earlier.accuracy) * 100)`
+    // EXPECTS: docs/SCREENS.md, Marathon result: "Score, accuracy, and the change since last time"
+    @Test func theChangeSinceLastRunIsTheDifferenceOfThePercentsShown() {
+        func run(_ correct: Int) -> MarathonScore {
+            MarathonScore(score: 0, correct: correct, total: 200, durationSeconds: 1, domainBreakdown: [])
+        }
+        #expect(run(130).percent == 65)
+        #expect(run(148).percent == 74)
+        #expect(run(148).percentChange(since: run(130)) == 9)
+        #expect(run(58).percent == 29)   // 58 of 200 through a Double truncates to 28
+    }
 }

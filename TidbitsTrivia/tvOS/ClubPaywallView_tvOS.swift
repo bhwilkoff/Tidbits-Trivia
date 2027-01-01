@@ -31,22 +31,26 @@ struct ClubPaywallView_tvOS: View {
         ZStack {
             TVTheme.bg.ignoresSafeArea()
             ScrollView {
-                VStack(alignment: .leading, spacing: 40) {
+                // Joining sits beside what Club adds, so both and Restore are on the first screen:
+                // a television scrolls only to what can take focus, and text below the fold stays there.
+                VStack(alignment: .leading, spacing: 24) {
                     hero
                     if entitlement.isClub { memberBanner } else {
-                        pillarList
-                        plans
-                        restoreRow
-                        webNote
-                        legalFooter
-                    }
-                    if let message {
-                        Text(message).font(.system(size: 25, weight: .medium, design: .rounded))
-                            .foregroundStyle(TVTheme.textSoft)
+                        HStack(alignment: .top, spacing: 40) {
+                            pillarList.frame(maxWidth: .infinity)
+                            VStack(alignment: .leading, spacing: 24) {
+                                plans
+                                if let message { status(message) }
+                                legalFooter
+                                webNote
+                                restoreRow      // the rarest thing on the screen, so the lowest
+                            }
+                            .frame(width: 640, alignment: .leading)
+                            .focusSection()
+                        }
                     }
                 }
-                .padding(.horizontal, 90)
-                .padding(.vertical, 60)
+                .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -69,6 +73,12 @@ struct ClubPaywallView_tvOS: View {
         }
     }
 
+    private func status(_ message: String) -> some View {
+        Text(message).font(.system(size: 25, weight: .medium, design: .rounded))
+            .foregroundStyle(TVTheme.textSoft)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var memberBanner: some View {
         TVRecordsCard(dark: true) {
             VStack(alignment: .leading, spacing: 8) {
@@ -81,7 +91,7 @@ struct ClubPaywallView_tvOS: View {
 
     private var pillarList: some View {
         TVRecordsCard(dark: true) {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 16) {
                 ForEach(pillars) { pillar in
                     HStack(alignment: .top, spacing: 20) {
                         Image(systemName: pillar.symbol).font(.system(size: 30, weight: .bold)).foregroundStyle(Tidbits.Palette.blue).frame(width: 40)
@@ -104,7 +114,7 @@ struct ClubPaywallView_tvOS: View {
                 // retry button is what App Review 2.1(a) found missing behind the error text.
                 Text(store.lastError
                      ?? (store.returnedEmpty
-                         ? "The App Store hasn't published the plans for this build yet."
+                         ? "The plans aren't available right now. Try again later."
                          : "The App Store didn't send the plans back. This usually clears on a second try."))
                     .font(.system(size: 25, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                     .fixedSize(horizontal: false, vertical: true)

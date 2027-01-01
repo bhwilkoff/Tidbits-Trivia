@@ -50,4 +50,14 @@ struct CatalogTests {
             #expect(TriviaCategory.named(c.id).id == c.id)
         }
     }
+
+    // MEASURES (copy): a Trivia Night round is announced with one question count, its own
+    // IF RED (2): the round card says "5 questions · Ten questions." again; give that kind its own line in nightBlurb
+    // SEEN RED: TidbitsTrivia/Core/Models/GameMode.swift: `self == .classic ? "Speed counts." : blurb` -> `blurb`
+    // EXPECTS: docs/tvOS-DESIGN.md: "Density comes from removing chrome"
+    @MainActor @Test func aNightRoundsLineNeverCountsQuestions() {
+        for kind in NightPlan.allKinds {
+            #expect(!kind.nightBlurb.lowercased().contains("questions"), "\(kind)")
+        }
+    }
 }

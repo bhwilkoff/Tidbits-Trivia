@@ -52,7 +52,7 @@ struct TVNightContainer: View {
         VStack(spacing: 24) {
             Text("Couldn't build the night").font(.system(size: 48, weight: .black, design: .rounded)).foregroundStyle(.white)
             Text("Some rounds need fresh data we couldn't reach.").font(.system(size: 29)).foregroundStyle(TVTheme.textSoft)
-            Button("Back", action: close).buttonStyle(.bordered)
+            Button("Back", action: close).buttonStyle(TVChipStyle(accent: Tidbits.Palette.coral, selected: false))
         }
     }
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The press page: the owner's words are the owner's, and facts have sources."""
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -53,6 +54,28 @@ class PressPage(unittest.TestCase):
     # EXPECTS: docs/templates/press/README.md "a claim its source no longer makes"
     def test_the_published_page_holds_only_sourced_facts(self):
         self.assertEqual(press_page.check(PRESS, ROOT), [])
+
+
+class ShippedWords(unittest.TestCase):
+    # MEASURES (copy): no line a person reads, in any app or listing, names another company's puzzle
+    # IF RED (3): stop; describe the game in its own words
+    # SEEN RED: js/app.js: `A second daily: find all four` -> `A second daily, NYT-Connections style: find all four`
+    # EXPECTS: the owner, 2026-12-31: "Remove the name"
+    def test_no_screen_or_listing_names_another_companys_puzzle(self):
+        files = []
+        for pattern in ("js/*.js", "*.html", "TidbitsTrivia/**/*.swift", "android/app/src/main/**/*.kt",
+                        "android/app/src/main/res/**/*.xml", "windows/Tidbits.*/**/*.cs",
+                        "windows/Tidbits.*/**/*.axaml", "docs/*store-listing.md", "press/*.md"):
+            files += [f for f in ROOT.glob(pattern) if not {"bin", "obj"} & set(f.parts)]
+        self.assertGreater(len(files), 100, "the scan lost its files")
+        named = []
+        for f in files:
+            for number, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                if line.lstrip().startswith(("//", "*", "/*", "<!--")):
+                    continue
+                if re.search(r"\bNYT\b|New York Times|\bWordle\b", line.split(" // ")[0]):
+                    named.append(f"{f.relative_to(ROOT)}:{number}")
+        self.assertEqual(named, [])
 
 
 if __name__ == "__main__":

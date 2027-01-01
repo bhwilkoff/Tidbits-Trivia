@@ -53,7 +53,7 @@
    "exe": "Tidbits.App.exe",
    "id": "TidbitsTrivia.shots",
    "props": [
-    "-p:Shots=true"
+    "-p:Shots=true", "--disable-build-servers", "-nodeReuse:false"
    ],
    "env": {
     "TIDBITS_SKIP_ONBOARD": "1",

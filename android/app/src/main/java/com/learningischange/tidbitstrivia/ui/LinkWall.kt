@@ -169,7 +169,7 @@ private fun LinkWallPaywall(onClub: () -> Unit) {
         ChunkyCard(fill = Pops.grape.copy(alpha = 0.12f)) {
             Column(Modifier.padding(20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("16 tiles. 4 hidden groups. 4 mistakes allowed.", fontWeight = FontWeight.Black, fontSize = 18.sp, textAlign = TextAlign.Center)
-                Text("A second daily, NYT-Connections style — find all four groups before you run out of guesses.",
+                Text("A second daily: find all four groups before you run out of guesses.",
                     fontSize = 13.sp, color = soft, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = onClub) { Text("Join Tidbits Club") }

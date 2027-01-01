@@ -56,10 +56,13 @@ struct ClubPaywallView_tvOS: View {
         }
         .onExitCommand { if let onClose { onClose() } else { dismiss() } }   // Menu leaves the paywall
         .defaultFocus($focus, .plan(0))
-        .task {
-            await store.loadProducts()
-            // With no plans the default has no target, and nothing on the screen is lit.
-            if store.products.isEmpty { focus = .retry }
+        .task { await store.loadProducts() }
+        // With no plans the default has no target, and nothing on the screen is lit. Try Again is
+        // lit once it is in the tree, which is a beat after the store answers.
+        .task(id: !store.loading && store.products.isEmpty) {
+            guard !store.loading, store.products.isEmpty else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            focus = .retry
         }
     }
 

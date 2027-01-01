@@ -44,7 +44,7 @@ fun NightContainer(live: LiveNight, store: Store, onExit: () -> Unit) {
 @Composable
 private fun HostLobby(live: LiveNight, onExit: () -> Unit) {
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().screenPadding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth()) {
             TextButton(colors = linkButtonColors(), onClick = onExit) { Text("Cancel", color = accentText(Pops.coral), fontWeight = FontWeight.Bold) }
         }
@@ -65,7 +65,7 @@ private fun HostLobby(live: LiveNight, onExit: () -> Unit) {
 
 @Composable
 private fun JoinerWaiting(live: LiveNight, onExit: () -> Unit) {
-    Column(Modifier.fillMaxSize().readable().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().readable().screenPadding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         val joined = live.mySeat != null
         if (!joined) CircularProgressIndicator()
         Spacer(Modifier.height(16.dp))
@@ -95,7 +95,8 @@ private fun NightPlaying(live: LiveNight, onExit: () -> Unit) {
     // A phone on its side and a TV: the bars above and below take one row each, so the answers stay in view.
     val short = LocalConfiguration.current.screenHeightDp < 600
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        val tv = isTv()      // a television crops its edges (TvFocus.kt)
+        Row(Modifier.fillMaxWidth().padding(start = if (tv) 48.dp else 4.dp, end = if (tv) 48.dp else 0.dp, top = if (tv) 27.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(colors = linkButtonColors(), onClick = { confirmLeave = true }) {
                 Text(if (host) "End night" else "Leave", color = accentText(Pops.coral), fontWeight = FontWeight.Bold)
             }
@@ -126,7 +127,9 @@ private fun NightPlaying(live: LiveNight, onExit: () -> Unit) {
 private fun HostControls(live: LiveNight, short: Boolean) {
     val game = live.game ?: return
     Surface(tonalElevation = 3.dp, shadowElevation = 8.dp) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (short) 8.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val tv = isTv()
+        Column(Modifier.fillMaxWidth().padding(start = if (tv) 48.dp else 16.dp, end = if (tv) 48.dp else 16.dp,
+            top = if (short) 8.dp else 16.dp, bottom = if (tv) 27.dp else if (short) 8.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (game.phase == GamePhase.REVEAL) {
                 val last = game.index + 1 >= game.questions.size
                 Button(onClick = { live.next() }, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
@@ -154,7 +157,7 @@ private fun HostControls(live: LiveNight, short: Boolean) {
 @Composable
 private fun NightStandings(live: LiveNight, onExit: () -> Unit) {
     val ranked = live.players.sortedByDescending { it.score }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().screenPadding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // A tie is a real outcome; naming the first-sorted player "the winner"
         // reported an arbitrary sort order as a victory (Core/StandingsOutcome).
         val topScore = ranked.maxOfOrNull { it.score }

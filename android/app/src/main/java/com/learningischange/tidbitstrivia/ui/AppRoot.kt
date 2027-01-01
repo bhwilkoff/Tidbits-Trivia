@@ -251,7 +251,9 @@ fun AppRoot(
     val routeFocus = remember { FocusRequester() }
     val tvRoute = isTv()
     LaunchedEffect(current, tvRoute) {
-        if (tvRoute && current !is Route.Game) {
+        // Route.Create too: its first focusable is the subject field, which opens the keyboard over
+        // the screen. It claims its own first suggestion instead.
+        if (tvRoute && current !is Route.Game && current !is Route.Create) {
             kotlinx.coroutines.delay(400)   // let the screen finish composing
             runCatching { routeFocus.requestFocus() }
         }
@@ -3055,6 +3057,9 @@ private fun CreateScreen(onPlay: (List<Question>, String) -> Unit) {
     // showed the shelf without it — the link looked like it had done nothing.
     LaunchedEffect(Unit) { saved = com.learningischange.tidbitstrivia.data.QuizStore.all() }
     val suggestions = listOf("The Solar System", "Ancient Rome", "Jazz", "Volcanoes", "The Olympics", "Marie Curie")
+    val tv = isTv()
+    val firstSpark = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (tv) { delay(400); runCatching { firstSpark.requestFocus() } } }
     fun generate(t: String) {
         if (t.trim().length < 2 || working) return
         working = true; error = null
@@ -3112,7 +3117,10 @@ private fun CreateScreen(onPlay: (List<Question>, String) -> Unit) {
 
         Text("Need a spark?", fontWeight = FontWeight.Bold, fontSize = 20.sp)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(suggestions, key = { it }) { s -> AssistChip(onClick = { topic = s; generate(s) }, label = { Text(s) }) }
+            items(suggestions, key = { it }) { s ->
+                AssistChip(onClick = { topic = s; generate(s) }, label = { Text(s) },
+                    modifier = (if (s == suggestions.first()) Modifier.focusRequester(firstSpark) else Modifier).tvFocus(AssistChipDefaults.shape))
+            }
         }
 
         // Every created quiz is kept. The empty line teaches the mechanic on first

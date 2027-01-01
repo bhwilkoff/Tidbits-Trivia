@@ -15,7 +15,7 @@ struct MultiplayerSheet_macOS: View {
             HStack {
                 Text("Online Multiplayer").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Done") { dismiss() }.buttonStyle(CompactButtonStyle()).keyboardShortcut(.cancelAction)
             }
             .padding()
             Divider().overlay(Tidbits.Palette.border)
@@ -121,12 +121,12 @@ struct VersusResultsView_macOS: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Text(won ? "You won! 🎉" : "\(match.standings.first?.bot.name ?? "The CPU") takes it")
+                Text(match.headline(you: game.score))
                     .font(.system(size: 30, weight: .black, design: .rounded)).foregroundStyle(Tidbits.Palette.ink).padding(.top, 20)
                 VStack(spacing: 10) {
                     row("You", game.score, isCPU: false, highlight: won)
                     ForEach(match.standings) { seat in
-                        row(seat.bot.name, seat.score, isCPU: true, highlight: !won && seat.id == match.standings.first?.id)
+                        row(seat.bot.name, seat.score, isCPU: true, highlight: seat.score >= game.score && seat.score == match.standings.first?.score)
                     }
                 }
                 Text("\(game.summary.correct)/\(game.summary.total) correct · rematches sharpen recall")

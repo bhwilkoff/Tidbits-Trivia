@@ -106,6 +106,10 @@ struct LiveLibraryPicker_macOS: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            Text("Question library")
+                .font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding([.top, .horizontal], 14)
             HStack(spacing: 10) {
                 TextField("Search your library", text: $query)
                     .textFieldStyle(.roundedBorder)
@@ -121,8 +125,10 @@ struct LiveLibraryPicker_macOS: View {
                 ContentUnavailableView("Your library is empty",
                                        systemImage: "books.vertical",
                                        description: Text("Save a question from any round with its ••• menu, or import a bank package."))
+                    .frame(maxHeight: .infinity)
             } else if results.isEmpty {
                 ContentUnavailableView.search(text: query)
+                    .frame(maxHeight: .infinity)
             } else {
                 List(results) { item in
                     HStack(alignment: .top, spacing: 10) {
@@ -154,12 +160,14 @@ struct LiveLibraryPicker_macOS: View {
                 Button("Add all shown") {
                     for item in results where !added.contains(item.id) { onAdd(item.question); added.insert(item.id) }
                 }
+                .buttonStyle(CompactButtonStyle())
                 .disabled(results.isEmpty || results.allSatisfy { added.contains($0.id) })
-                Button("Done") { onClose() }.keyboardShortcut(.defaultAction)
+                Button("Done") { onClose() }.buttonStyle(CompactButtonStyle()).keyboardShortcut(.defaultAction)
             }
             .padding(14)
         }
         .frame(width: 720, height: 520)
+        .background(Tidbits.Palette.bg)
     }
 }
 #endif

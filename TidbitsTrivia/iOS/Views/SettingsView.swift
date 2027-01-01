@@ -94,7 +94,7 @@ struct SettingsView: View {
                         .appearanceAppleButtonStyle()
                         .frame(height: 44)
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                        Text("Keeps your records, rating, and streak if you change phones.")
+                        Text("Keeps your records, rating, and streak if you change devices.")
                             .font(.footnote).foregroundStyle(.secondary)
                         if let e = identity.authError {
                             Text(e).font(.footnote).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)

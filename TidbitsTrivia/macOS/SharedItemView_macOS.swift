@@ -48,7 +48,7 @@ struct SharedItemView_macOS: View {
             }
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button("Done") { dismiss() }.buttonStyle(CompactButtonStyle()).keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)

@@ -83,6 +83,8 @@ class MainActivity : ComponentActivity() {
         // as the Apple ones instead of relying on blind `adb input tap` coordinates.
         com.learningischange.tidbitstrivia.data.ScreenshotHooks.apply(intent)
         if (com.learningischange.tidbitstrivia.data.ScreenshotHooks.skipOnboarding) store.setOnboarded(true)
+        // Asked for by name (the screen pictures): a screen opened earlier may have marked it seen.
+        else if (com.learningischange.tidbitstrivia.BuildConfig.DEBUG && intent.hasExtra("tidbits_skip_onboard")) store.setOnboarded(false)
         com.learningischange.tidbitstrivia.data.ScreenshotHooks.seedRecords?.let { seedRecordsForScreenshots(store, it) }
         // DEBUG-only env hook (no-op in release): `--ez tidbits_club_debug true` forces
         // Entitlement.isClub so Club features (Weak-Spot Arena, etc.) are verifiable on

@@ -86,6 +86,9 @@ public partial class GameView : UserControl
     {
         if (MarathonResultHost is null) return;
         var engine = _vm?.Engine;
+        // The finished scorecard is the whole run; the last sitting's score and clock would contradict it.
+        if (GameHeader is not null)
+            GameHeader.IsVisible = !(engine?.Mode == GameMode.Marathon && engine.CurrentPhase == GameEngine.Phase.Finished);
         if (engine?.Mode != GameMode.Marathon || engine.CurrentPhase != GameEngine.Phase.Finished
             || _vm?.MarathonResult is not { } result || _vm.Records is not { } records)
         {

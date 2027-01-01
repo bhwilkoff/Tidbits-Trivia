@@ -92,7 +92,6 @@ For: see how two hundred questions went
 | --- | --- | --- | --- | --- |
 | Score, accuracy, and the change since last time | someone who just finished | know whether they beat their last one | most visits | |
 | Where they stood by subject | the same | see what to work on | many visits | |
-| Share | someone proud of it | show a friend | some visits | |
 
 ## Marathon history
 

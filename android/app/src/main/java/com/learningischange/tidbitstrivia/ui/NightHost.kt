@@ -146,6 +146,8 @@ fun NightHostScreen(rounds: List<Pair<String, Int>>, category: Category, store: 
         val job = scope.launch {
             try {
                 questions = buildNightQuestions(rounds, category.id, emptySet())
+                // The screen-picture copy has no server: its lobby opens on a made-up code.
+                if (com.learningischange.tidbitstrivia.BuildConfig.BUILD_TYPE == "shots") { code = "QKMT"; return@launch }
                 // Offline, a database write never returns, so give the room a deadline.
                 code = kotlinx.coroutines.withTimeout(15_000) {
                     FirebaseNet.liveHostOpen("Trivia Night", forceCode = ScreenshotHooks.forcedLiveCode)

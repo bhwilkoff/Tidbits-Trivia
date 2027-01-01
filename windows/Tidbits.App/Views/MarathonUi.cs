@@ -101,7 +101,7 @@ public static class MarathonUi
             var score = s;
             var row = new Button
             {
-                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
+                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Padding = new Avalonia.Thickness(14, 12),
             };
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
@@ -217,7 +217,9 @@ public static class MarathonUi
             Grid.SetColumn(line, 1);
             head.Children.Add(line);
             row.Children.Add(head);
-            row.Children.Add(new ProgressBar { Minimum = 0, Maximum = 1, Value = d.Accuracy });
+            var bar = new ProgressBar { Minimum = 0, Maximum = 1, Value = d.Accuracy };
+            bar.Fg(Tok.CategoryFill(cat.ColorIndex));
+            row.Children.Add(bar);
             stack.Children.Add(row);
         }
         return new Border { Classes = { "card" }, Child = stack };

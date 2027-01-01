@@ -509,7 +509,7 @@ struct MarathonResultsView_macOS: View {
             VStack(spacing: 4) {
                 Text(delta == 0 ? "Same as your last run" : "\(delta > 0 ? "+" : "")\(delta)% vs your last run")
                     .font(.system(size: 20, weight: .black, design: .rounded))
-                    .foregroundStyle(delta >= 0 ? Tidbits.Palette.mint : Tidbits.Palette.coral)
+                    .foregroundStyle(delta >= 0 ? Pop.mint.text : Pop.coral.text)
                 Text("Last run: \(previous.percent)% · this run: \(score.percent)%")
                     .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
             }

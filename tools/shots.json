@@ -46,7 +46,8 @@
    "build": "assembleShots",
    "extras": {
     "tidbits_skip_onboard": true,
-    "tidbits_screened": true
+    "tidbits_screened": true,
+    "tidbits_club_debug": false
    },
    "gallery": "com.learningischange.tidbitstrivia.shots.GalleryActivity"
   },
@@ -1042,6 +1043,12 @@
      "tidbits_open": "settings"
     },
     "expect": "Use system colors"
+   },
+   "androidtv": {
+    "door": {
+     "tidbits_open": "settings"
+    },
+    "expect": "Settings.*Rating"
    }
   },
   "ProfileScreen": {
@@ -1055,7 +1062,8 @@
   "ClubHubScreen": {
    "android": {
     "door": {
-     "tidbits_open": "clubHub"
+     "tidbits_open": "clubHub",
+     "tidbits_club_debug": true
     },
     "expect": "You're a member|Your record"
    }
@@ -1079,7 +1087,8 @@
   "LinkWallScreen": {
    "android": {
     "door": {
-     "tidbits_open": "linkWall"
+     "tidbits_open": "linkWall",
+     "tidbits_club_debug": true
     },
     "expect": "4 hidden groups|Find the four groups"
    }
@@ -1087,7 +1096,8 @@
   "ExpeditionsHubScreen": {
    "android": {
     "door": {
-     "tidbits_open": "expeditions"
+     "tidbits_open": "expeditions",
+     "tidbits_club_debug": true
     },
     "expect": "Pick an expedition"
    }
@@ -1104,7 +1114,8 @@
   "MarathonHistoryScreen": {
    "android": {
     "door": {
-     "tidbits_open": "marathonHistory"
+     "tidbits_open": "marathonHistory",
+     "tidbits_club_debug": true
     },
     "expect": "200-question test|No Marathons yet"
    }
@@ -1213,6 +1224,18 @@
    "android": {
     "gallery": "EnumeratePanel",
     "expect": "Name the planets"
+   }
+  },
+  "LiveRoomScreen": {
+   "android": {
+    "gallery": "LiveRoomScreen",
+    "expect": "Waiting for the host to start"
+   }
+  },
+  "NightHostScreen": {
+   "android": {
+    "gallery": "NightHostScreen",
+    "expect": "SCAN TO JOIN"
    }
   },
   "DuelsScreen": {
@@ -1376,8 +1399,5 @@
   "ShotRoot": "It is the store-picture tool's own target, not a screen of the app.",
   "windows:SectionFrameView": "The empty frame is a fallback for a tab with no surface, and every tab has one."
  },
- "owed": [
-  "LiveRoomScreen",
-  "NightHostScreen"
- ]
+ "owed": []
 }

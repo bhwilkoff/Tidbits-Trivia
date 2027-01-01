@@ -91,6 +91,8 @@ fun LiveRoomScreen(code: String, team: String, onDone: () -> Unit) {
     DisposableEffect(code) {
         val unsubs = mutableListOf<() -> Unit>()
         val job = scope.launch {
+            // The screen-picture copy has no server, so a join never returns: show the seat as taken.
+            if (com.learningischange.tidbitstrivia.BuildConfig.BUILD_TYPE == "shots") { joined = true; return@launch }
             try {
                 FirebaseNet.liveJoin(code, team)
                 joined = true

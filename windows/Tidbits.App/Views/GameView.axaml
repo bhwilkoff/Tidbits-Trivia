@@ -8,7 +8,7 @@
              x:DataType="vm:GameViewModel">
     <Grid RowDefinitions="Auto,*">
         <!-- Header: score · streak · timer -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="28,18,28,4">
+        <Grid x:Name="GameHeader" Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="28,18,28,4">
             <StackPanel Orientation="Horizontal" Spacing="18">
                 <TextBlock Text="{Binding Engine.Score, StringFormat='Score {0}'}" FontWeight="Bold" FontSize="{DynamicResource Fs15}"/>
                 <TextBlock Text="{Binding Engine.Streak, StringFormat='Streak {0}'}" Opacity="0.7" FontSize="{DynamicResource Fs15}"/>

@@ -14,8 +14,8 @@ For: see what Club adds, and join it
 | Element | Who | Came to | How often | Owner |
 | --- | --- | --- | --- | --- |
 | What Club adds | someone who plays often | learn what they would get for the money | most visits | |
-| Join, with its price | someone convinced | pay and start | many visits | |
-| Try Again, when the plans did not load | someone ready to join | get the plans and prices to show | rarely | |
+| Join, with its price | someone convinced | pay and start | rarely | |
+| Try Again, when nothing to buy came up | someone ready to pay | have another go at seeing what it costs | rarely | |
 | Restore Purchases | someone with a new phone | get back what they already paid for | rarely | |
 
 ## Create a quiz

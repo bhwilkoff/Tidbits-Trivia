@@ -31,24 +31,23 @@ struct ClubPaywallView_tvOS: View {
         ZStack {
             TVTheme.bg.ignoresSafeArea()
             ScrollView {
-                // Two columns, so joining and Restore are on the first screen: a television
-                // scrolls only to what can take focus, and text below the fold stays there.
-                HStack(alignment: .top, spacing: 40) {
-                    VStack(alignment: .leading, spacing: 24) {
-                        hero
-                        if entitlement.isClub { memberBanner } else { pillarList }
-                    }
-                    .frame(maxWidth: .infinity)
-                    if !entitlement.isClub {
-                        VStack(alignment: .leading, spacing: 24) {
-                            plans
-                            if let message { status(message) }
-                            legalFooter
-                            webNote
-                            restoreRow      // the rarest thing on the screen, so the lowest
+                // Joining sits beside what Club adds, so both and Restore are on the first screen:
+                // a television scrolls only to what can take focus, and text below the fold stays there.
+                VStack(alignment: .leading, spacing: 24) {
+                    hero
+                    if entitlement.isClub { memberBanner } else {
+                        HStack(alignment: .top, spacing: 40) {
+                            pillarList.frame(maxWidth: .infinity)
+                            VStack(alignment: .leading, spacing: 24) {
+                                plans
+                                if let message { status(message) }
+                                legalFooter
+                                webNote
+                                restoreRow      // the rarest thing on the screen, so the lowest
+                            }
+                            .frame(width: 640, alignment: .leading)
+                            .focusSection()
                         }
-                        .frame(width: 640, alignment: .leading)
-                        .focusSection()
                     }
                 }
                 .padding(.horizontal, 20)

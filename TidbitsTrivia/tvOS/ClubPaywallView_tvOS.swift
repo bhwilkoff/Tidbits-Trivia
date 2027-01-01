@@ -42,10 +42,10 @@ struct ClubPaywallView_tvOS: View {
                     if !entitlement.isClub {
                         VStack(alignment: .leading, spacing: 24) {
                             plans
-                            restoreRow
                             if let message { status(message) }
-                            webNote
                             legalFooter
+                            webNote
+                            restoreRow      // the rarest thing on the screen, so the lowest
                         }
                         .frame(width: 640, alignment: .leading)
                         .focusSection()

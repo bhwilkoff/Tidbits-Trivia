@@ -24,6 +24,13 @@ import LocalAuthentication
 /// along.
 enum Keychain {
 
+    /// A test run keeps secrets in memory and never touches a keychain: a test Mac may
+    /// have none, and one write then raises a dialog on the owner's screen (2027-01-01).
+    nonisolated static let underTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        || NSClassFromString("XCTestCase") != nil
+    nonisolated private static let memoryLock = NSLock()
+    nonisolated(unsafe) private static var memory: [String: String] = [:]
+
     /// tvOS: synchronizable is the only keychain that CAN persist, so it is still
     /// asked first — it costs nothing and works on a TV signed into an Apple Account.
     /// Elsewhere it stays local; syncing every device's token through iCloud isn't
@@ -185,6 +192,7 @@ enum Keychain {
     #endif
 
     nonisolated static func set(_ value: String, for key: String) {
+        if underTests { memoryLock.withLock { memory[key] = value }; return }
         #if SHOTS
         return
         #endif
@@ -205,6 +213,7 @@ enum Keychain {
     }
 
     nonisolated static func get(_ key: String) -> String? {
+        if underTests { return memoryLock.withLock { memory[key] } }
         #if SHOTS
         return nil
         #endif
@@ -228,6 +237,7 @@ enum Keychain {
     }
 
     nonisolated static func delete(_ key: String) {
+        if underTests { memoryLock.withLock { memory[key] = nil }; return }
         #if SHOTS
         return
         #endif

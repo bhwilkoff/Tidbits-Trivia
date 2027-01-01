@@ -114,6 +114,8 @@ public sealed class GameViewModel : ObservableObject, IDisposable
         $"I knew \"{a.Question.Prompt}\" on Tidbits Trivia — it's {a.Question.CorrectAnswer}. How did YOU know that?\n"
         + ShareText.ItemUrl(a.Question.Id);
     public bool CanPlayAgain => Summary.Mode != GameMode.Daily;
+    /// Today's Daily is the one run with a global board (archive replays carry their day).
+    public bool IsTodaysDaily => Summary.Mode == GameMode.Daily && Summary.DailyDay is null;
 
     // Day-streak surfacing at the results moment (read after the record write).
     public int DayStreak => _records?.Streak.Current ?? 0;

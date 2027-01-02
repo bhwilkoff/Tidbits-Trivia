@@ -514,6 +514,7 @@ struct CompactButtonStyle: ButtonStyle {
         let textColor: Color
         let prominent: Bool
         @State private var hovering = false
+        @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
             let pressed = configuration.isPressed
@@ -532,12 +533,12 @@ struct CompactButtonStyle: ButtonStyle {
                     .fill(hovering && !pressed ? fill.opacity(0.82) : fill))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Tidbits.Palette.border, lineWidth: 2))
                 .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .opacity(pressed ? 0.75 : 1)
+                .opacity(isEnabled ? (pressed ? 0.75 : 1) : 0.4)
                 .offset(y: pressed ? 1 : 0)
                 .animation(.snappy(duration: 0.08), value: pressed)
                 .animation(.easeOut(duration: 0.12), value: hovering)
                 #if os(macOS)
-                .onHover { hovering = $0 }
+                .onHover { hovering = $0 && isEnabled }
                 #endif
         }
     }

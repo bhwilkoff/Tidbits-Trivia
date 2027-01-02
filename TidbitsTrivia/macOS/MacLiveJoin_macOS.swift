@@ -66,7 +66,7 @@ struct MacLiveJoinView_macOS: View {
             Text("JOIN A GAME")
                 .font(.system(size: 30, weight: .black, design: .rounded))
                 .foregroundStyle(Tidbits.Palette.ink)
-            Text("Enter the 4-character code from the host's screen.")
+            Text("Enter the 4-letter code from the host's screen.")
                 .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
 
             TextField("CODE", text: $code)
@@ -98,6 +98,7 @@ struct MacLiveJoinView_macOS: View {
 
             HStack(spacing: 12) {
                 Button("Cancel", action: onClose)
+                    .buttonStyle(CompactButtonStyle(prominent: true))
                 Button(client.joining ? "Joining…" : "Join") { Task { await resolve() } }
                     .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral,
                                                     textColor: Pop.coral.on, prominent: true))
@@ -114,7 +115,7 @@ struct MacLiveJoinView_macOS: View {
     private func resolve() async {
         let c = code.uppercased().filter { $0.isLetter || $0.isNumber }
         let t = team.trimmingCharacters(in: .whitespaces)
-        guard c.count >= 4 else { formError = "Enter the 4-character code from the screen."; return }
+        guard c.count >= 4 else { formError = "Enter the 4-letter code from the screen."; return }
         guard !t.isEmpty else { formError = "Enter a team name."; return }
         formError = nil
         await client.join(code: c, team: t)
@@ -139,6 +140,7 @@ struct MacLiveJoinView_macOS: View {
                     Text("points").font(Tidbits.TypeRamp.l6).foregroundStyle(Tidbits.Palette.inkSoft)
                 }
                 Button("Leave") { Task { await client.leave(); onClose() } }
+                    .buttonStyle(CompactButtonStyle())
                     .padding(.leading, 10)
             }
             .padding(20)

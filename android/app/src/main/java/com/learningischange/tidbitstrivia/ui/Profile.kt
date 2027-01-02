@@ -69,10 +69,10 @@ fun ProfileScreen(onBack: () -> Unit, onLeaderboard: () -> Unit = {}, onDuels: (
     val soft = ink.copy(alpha = 0.6f)
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().screenPadding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = headerGap()) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
             Text("Profile", fontSize = 28.sp, fontWeight = FontWeight.Black, color = ink)
         }
@@ -82,7 +82,7 @@ fun ProfileScreen(onBack: () -> Unit, onLeaderboard: () -> Unit = {}, onDuels: (
         }
         Spacer(Modifier.height(12.dp))
         Box(Modifier.clickable { PlayerIdentity.rerollAvatar() }) { ProfileAvatar(p.avatarSeed, initialsOf(p.name), 96.dp) }   // L4 cosmetics
-        Text("Tap your avatar to shuffle its color", fontSize = 12.sp, color = soft)
+        Text("${tapVerbLower().replaceFirstChar { it.uppercase() }} your avatar to shuffle its color", fontSize = 12.sp, color = soft)
         TextButton(colors = linkButtonColors(), onClick = { draft = p.name; editing = true }) {
             Text(p.name, fontSize = 24.sp, fontWeight = FontWeight.Black, color = ink)
         }

@@ -365,7 +365,7 @@ private struct SheetChrome_macOS<Content: View>: View {
             HStack {
                 Text(title).font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Done") { dismiss() }.buttonStyle(CompactButtonStyle()).keyboardShortcut(.cancelAction)
             }
             .padding()
             Divider().overlay(Tidbits.Palette.border)

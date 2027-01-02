@@ -16,6 +16,7 @@ on:
       - 'tools/stage_site.sh'
       - 'tools/test_web_a11y.py'
       - 'tools/test_web_daily.py'
+      - 'tools/test_web_marathon.mjs'
       - 'tools/build_share_pages.py'
       - 'tools/test_share_pages.py'
       - '.github/workflows/web-tests.yml'
@@ -34,6 +35,7 @@ on:
       - 'tools/stage_site.sh'
       - 'tools/test_web_a11y.py'
       - 'tools/test_web_daily.py'
+      - 'tools/test_web_marathon.mjs'
       - 'tools/build_share_pages.py'
       - 'tools/test_share_pages.py'
       - '.github/workflows/web-tests.yml'
@@ -70,3 +72,7 @@ jobs:
           python3 tools/test_web_a11y.py
       - name: A Daily across midnight, a reused match code, a refused remote PIN
         run: python3 tools/test_web_daily.py
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: The Marathon change matches its two percents
+        run: node --test tools/test_web_marathon.mjs

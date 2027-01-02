@@ -71,7 +71,7 @@ struct LinkWallView_macOS: View {
                 }
             }
         }
-        .frame(width: 560, height: 720)
+        .modifier(SheetFrame_macOS(width: 560, height: 720))
         .background(Tidbits.Palette.bg)
         .task { loadIfNeeded() }
         .task { await runAutoplayIfNeeded() }

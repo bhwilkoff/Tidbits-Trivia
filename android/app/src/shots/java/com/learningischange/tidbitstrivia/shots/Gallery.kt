@@ -9,6 +9,8 @@ import com.learningischange.tidbitstrivia.net.NightPlayer
 import com.learningischange.tidbitstrivia.net.NightTransports
 import com.learningischange.tidbitstrivia.ui.LiveNight
 import com.learningischange.tidbitstrivia.ui.LiveRemoteScreen
+import com.learningischange.tidbitstrivia.ui.LiveRoomScreen
+import com.learningischange.tidbitstrivia.ui.NightHostScreen
 import com.learningischange.tidbitstrivia.ui.NightContainer
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -230,6 +232,8 @@ private fun Show(show: String, store: Store) {
         "NightPlaying" -> sampleNight(store, LiveNight.Stage.PLAYING, LiveNight.Role.HOST)
         "NightStandings" -> sampleNight(store, LiveNight.Stage.FINISHED, LiveNight.Role.JOINER)
         "LiveRemoteScreen" -> LiveRemoteScreen("QKMT", onDone = {})
+        "LiveRoomScreen" -> LiveRoomScreen("QKMT", "Quiz Owls", onDone = {})
+        "NightHostScreen" -> NightHostScreen(listOf(Mode.CLASSIC.name.lowercase() to 5), Category.byId("science"), store, onDone = {})
         "OnlineMatchScreen" -> byName("OnlineLobby", "QKMT", true,
             mapOf("a" to FirebaseNet.Player("Trivia Tina", 0, false), "b" to FirebaseNet.Player("Rookie Rae", 0, false)),
             false, none, none, none, none, file = "OnlineMatchKt")

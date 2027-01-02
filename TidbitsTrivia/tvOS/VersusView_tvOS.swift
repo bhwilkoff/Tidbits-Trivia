@@ -129,14 +129,14 @@ struct TVVersusResults: View {
 
     var body: some View {
         VStack(spacing: 34) {
-            Text(won ? "You won! 🎉" : "\(match.standings.first?.bot.name ?? "The CPU") takes it")
+            Text(match.headline(you: game.score))
                 .font(.system(size: 56, weight: .black, design: .rounded))
                 .foregroundStyle(TVTheme.text)
             VStack(spacing: 16) {
                 row(name: "You", score: game.score, isCPU: false, highlight: won)
                 ForEach(match.standings) { seat in
                     row(name: seat.bot.name, score: seat.score, isCPU: true,
-                        highlight: !won && seat.id == match.standings.first?.id)
+                        highlight: seat.score >= game.score && seat.score == match.standings.first?.score)
                 }
             }
             .frame(maxWidth: 900)

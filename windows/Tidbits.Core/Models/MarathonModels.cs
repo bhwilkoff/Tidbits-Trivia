@@ -72,4 +72,7 @@ public sealed class MarathonScore
     public List<MarathonDomainStat> DomainBreakdown { get; set; } = new();
 
     public double Accuracy => Total == 0 ? 0 : (double)Correct / Total;
+    public int Percent => (int)Math.Round(Accuracy * 100);
+    /// The change a screen states beside the two percents.
+    public int PercentChangeSince(MarathonScore earlier) => Percent - earlier.Percent;
 }

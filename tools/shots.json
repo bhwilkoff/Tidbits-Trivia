@@ -13,7 +13,9 @@
    "web": "tidbitstrivia.com",
    "Windows": "Microsoft Store (PARITY.md, windows-store.yml)"
   },
-  "not_shipped": {}
+  "not_shipped": {
+   "iPhone sideways": "iPhone is held upright (docs/iOS-DESIGN.md 13.10)"
+  }
  },
  "app": {
   "web": {
@@ -45,7 +47,8 @@
    "build": "assembleShots",
    "extras": {
     "tidbits_skip_onboard": true,
-    "tidbits_screened": true
+    "tidbits_screened": true,
+    "tidbits_club_debug": false
    },
    "gallery": "com.learningischange.tidbitstrivia.shots.GalleryActivity"
   },
@@ -677,6 +680,7 @@
   },
   "LiveLibraryPicker_macOS": {
    "apple": {
+    "real": true,
     "gallery": true
    },
    "expect": "Add"
@@ -1041,10 +1045,17 @@
      "tidbits_open": "settings"
     },
     "expect": "Use system colors"
+   },
+   "androidtv": {
+    "door": {
+     "tidbits_open": "settings"
+    },
+    "expect": "Settings.*Rating"
    }
   },
   "ProfileScreen": {
    "android": {
+    "real": true,
     "door": {
      "tidbits_open": "profile"
     },
@@ -1054,7 +1065,8 @@
   "ClubHubScreen": {
    "android": {
     "door": {
-     "tidbits_open": "clubHub"
+     "tidbits_open": "clubHub",
+     "tidbits_club_debug": true
     },
     "expect": "You're a member|Your record"
    }
@@ -1078,7 +1090,8 @@
   "LinkWallScreen": {
    "android": {
     "door": {
-     "tidbits_open": "linkWall"
+     "tidbits_open": "linkWall",
+     "tidbits_club_debug": true
     },
     "expect": "4 hidden groups|Find the four groups"
    }
@@ -1086,7 +1099,8 @@
   "ExpeditionsHubScreen": {
    "android": {
     "door": {
-     "tidbits_open": "expeditions"
+     "tidbits_open": "expeditions",
+     "tidbits_club_debug": true
     },
     "expect": "Pick an expedition"
    }
@@ -1103,7 +1117,8 @@
   "MarathonHistoryScreen": {
    "android": {
     "door": {
-     "tidbits_open": "marathonHistory"
+     "tidbits_open": "marathonHistory",
+     "tidbits_club_debug": true
     },
     "expect": "200-question test|No Marathons yet"
    }
@@ -1174,6 +1189,7 @@
   },
   "SharedItemScreen": {
    "android": {
+    "real": true,
     "gallery": "SharedItemScreen",
     "expect": "oldest.*Japan|Pompeii"
    }
@@ -1212,6 +1228,18 @@
    "android": {
     "gallery": "EnumeratePanel",
     "expect": "Name the planets"
+   }
+  },
+  "LiveRoomScreen": {
+   "android": {
+    "gallery": "LiveRoomScreen",
+    "expect": "Waiting for the host to start"
+   }
+  },
+  "NightHostScreen": {
+   "android": {
+    "gallery": "NightHostScreen",
+    "expect": "SCAN TO JOIN"
    }
   },
   "DuelsScreen": {
@@ -1375,8 +1403,5 @@
   "ShotRoot": "It is the store-picture tool's own target, not a screen of the app.",
   "windows:SectionFrameView": "The empty frame is a fallback for a tab with no surface, and every tab has one."
  },
- "owed": [
-  "LiveRoomScreen",
-  "NightHostScreen"
- ]
+ "owed": []
 }

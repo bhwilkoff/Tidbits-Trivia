@@ -71,7 +71,7 @@
                 <!-- ─── right column ─── -->
                 <StackPanel c:ColumnsPanel.Column="1" Spacing="16">
                 <TextBlock Text="Trivia Night" Classes="section-header" Margin="0,6,0,0"/>
-                <TextBlock Text="A themed night of rounds — each round a different question type. Host from any device, or join someone else's with a code."
+                <TextBlock Text="A themed night of rounds, each a different question type. Host from any device, or join someone else's with a code."
                            FontSize="{DynamicResource Fs13}" Classes="soft" TextWrapping="Wrap"/>
                 <TextBlock Text="Play one solo" Classes="body-strong" Margin="0,6,0,0"/>
                 <WrapPanel x:Name="NightPanel"/>

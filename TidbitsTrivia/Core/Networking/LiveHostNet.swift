@@ -118,6 +118,11 @@ final class LiveHostNet {
     /// survive: the host's app died mid-night and is picking the same room back up, so
     /// wiping scores would punish every table for a crash they did not cause (A2.13).
     func open(name: String, venue: String = "", code forced: String? = nil, resuming: Bool = false) async -> String? {
+        #if SHOTS
+        // The screen-picture copy has no server: the room opens on a made-up code, not on an error.
+        previewSeed(code: forced ?? "QKMT", teams: [:], scores: [:], answers: [:])
+        return code
+        #else
         do {
             let host = try await db.ensureAuth()
             sessionStartMS = Self.nowMS()
@@ -159,6 +164,7 @@ final class LiveHostNet {
             lastError = "Couldn't open a networked room: \(error)"
             return nil
         }
+        #endif
     }
 
     /// Publish the current question state for players to render.

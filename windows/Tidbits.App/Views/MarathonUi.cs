@@ -101,14 +101,14 @@ public static class MarathonUi
             var score = s;
             var row = new Button
             {
-                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
+                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Padding = new Avalonia.Thickness(14, 12),
             };
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
             var left = new StackPanel { Spacing = 3 };
             left.Children.Add(new TextBlock
             {
-                Text = $"{score.Correct}/{score.Total} correct · {(int)Math.Round(score.Accuracy * 100)}%",
+                Text = $"{score.Correct}/{score.Total} correct · {score.Percent}%",
                 FontWeight = FontWeight.SemiBold,
             });
             left.Children.Add(new TextBlock
@@ -161,9 +161,9 @@ public static class MarathonUi
         }
         else
         {
-            var delta = (int)Math.Round((score.Accuracy - previous.Accuracy) * 100);
+            var delta = score.PercentChangeSince(previous);
             headline = delta == 0 ? "Same as your last run" : $"{(delta > 0 ? "+" : "")}{delta}% vs your last run";
-            subtitle = $"Last run: {(int)Math.Round(previous.Accuracy * 100)}% · this run: {(int)Math.Round(score.Accuracy * 100)}%";
+            subtitle = $"Last run: {previous.Percent}% · this run: {score.Percent}%";
         }
         return new Border
         {
@@ -183,7 +183,7 @@ public static class MarathonUi
     private static Control StatsRow(MarathonScore score, int historyCount)
     {
         var grid = new UniformGrid { Columns = 3 };
-        grid.Children.Add(StatBox($"{(int)Math.Round(score.Accuracy * 100)}%", "Accuracy", Blue));
+        grid.Children.Add(StatBox($"{score.Percent}%", "Accuracy", Blue));
         grid.Children.Add(StatBox(score.Score.ToString(), "Score", Teal));
         grid.Children.Add(StatBox(historyCount.ToString(), "Marathons", Coral));
         return grid;
@@ -217,7 +217,9 @@ public static class MarathonUi
             Grid.SetColumn(line, 1);
             head.Children.Add(line);
             row.Children.Add(head);
-            row.Children.Add(new ProgressBar { Minimum = 0, Maximum = 1, Value = d.Accuracy });
+            var bar = new ProgressBar { Minimum = 0, Maximum = 1, Value = d.Accuracy };
+            bar.Fg(Tok.CategoryFill(cat.ColorIndex));
+            row.Children.Add(bar);
             stack.Children.Add(row);
         }
         return new Border { Classes = { "card" }, Child = stack };

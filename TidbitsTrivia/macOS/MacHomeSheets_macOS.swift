@@ -50,7 +50,8 @@ struct CustomizeSheet_macOS: View {
                 Text("Customize a game").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
                 Spacer()
                 Button("Save preset") { presetName = suggestedName; saving = true }
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                    .buttonStyle(CompactButtonStyle())
+                Button("Done") { dismiss() }.buttonStyle(CompactButtonStyle()).keyboardShortcut(.cancelAction)
             }
             .padding()
             Divider().overlay(Tidbits.Palette.border)
@@ -170,6 +171,21 @@ struct CustomizeSheet_macOS: View {
     }
 }
 
+// MARK: - Sheet size
+
+/// A sheet as tall as it asks to be, and never taller than the window it hangs from, so its
+/// header and footer stay on screen and only the middle scrolls.
+struct SheetFrame_macOS: ViewModifier {
+    let width: CGFloat
+    let height: CGFloat
+    @State private var room = (NSApp.mainWindow ?? NSApp.orderedWindows.first { $0.isVisible && $0.canBecomeMain })?
+        .contentLayoutRect.height
+
+    func body(content: Content) -> some View {
+        content.frame(width: width, height: min(height, max(360, (room ?? height) - 20)))
+    }
+}
+
 // MARK: - Previous Tidbits (Daily archive) — parity R-DAILY-1
 
 struct DailyArchiveSheet_macOS: View {
@@ -181,27 +197,34 @@ struct DailyArchiveSheet_macOS: View {
             HStack {
                 Text("Previous Tidbits").font(Tidbits.TypeRamp.l2).foregroundStyle(Tidbits.Palette.ink)
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Done") { dismiss() }.buttonStyle(CompactButtonStyle()).keyboardShortcut(.cancelAction)
             }
             .padding()
             Divider().overlay(Tidbits.Palette.border)
-            List {
-                Section {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(DailyLog.recentDays(), id: \.day) { entry in
                         let today = QuestionProvider.dayKey()
                         HStack {
-                            Text(DailyLog.label(for: entry.day, today: today)).foregroundStyle(Tidbits.Palette.ink)
+                            Text(DailyLog.label(for: entry.day, today: today))
+                                .font(Tidbits.TypeRamp.l3).foregroundStyle(Tidbits.Palette.ink)
                             Spacer()
                             if let score = entry.score {
                                 Text("Scored \(score)").font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
                             } else {
-                                Button("Play") { dismiss(); onPlay(entry.day) }.buttonStyle(.borderedProminent).tint(Tidbits.Palette.coral)
+                                Button("Play") { dismiss(); onPlay(entry.day) }
+                                    .buttonStyle(CompactButtonStyle(fill: Tidbits.Palette.coral, textColor: Pop.coral.on))
                             }
                         }
+                        .frame(minHeight: 30)
+                        .padding(14)
+                        .chunkyCard()
                     }
-                } footer: {
                     Text("Every day has its own set of 7 — the same for everyone. Catching up on a missed day doesn't change your streak.")
+                        .font(Tidbits.TypeRamp.l5).foregroundStyle(Tidbits.Palette.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(20)
             }
         }
         .frame(width: 460, height: 520)

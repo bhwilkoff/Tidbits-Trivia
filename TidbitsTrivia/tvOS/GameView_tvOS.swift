@@ -1096,49 +1096,56 @@ struct TVMarathonResultsView: View {
 
     @Query(sort: \MarathonScore.date, order: .reverse) private var allScores: [MarathonScore]
     @State private var showHistory = false
-    @FocusState private var playAgainFocused: Bool
+    @FocusState private var focus: Target?
+
+    private enum Target { case playAgain, done }
 
     private var previous: MarathonScore? {
         allScores.first { $0.date < score.date }
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 30) {
-                Text("MARATHON COMPLETE").font(.system(size: 40, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.textSoft)
-                Text("\(score.score)").font(.system(size: 110, weight: .black, design: .rounded)).foregroundStyle(.white)
+        // One screen, no scrolling: a television scrolls only to what can take focus, and with the
+        // buttons under the subjects nothing on the first screen was lit.
+        HStack(alignment: .top, spacing: 80) {
+            VStack(spacing: 24) {
+                Text("MARATHON COMPLETE").font(.system(size: 38, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.textSoft)
+                Text("\(score.score)").font(.system(size: 96, weight: .black, design: .rounded)).foregroundStyle(.white)
                 Text("\(score.correct)/\(score.total) correct · \(Self.durationLabel(score.durationSeconds))")
                     .font(.system(size: 29, weight: .medium, design: .rounded)).foregroundStyle(TVTheme.textSoft)
                 comparisonMoment
-                HStack(spacing: 60) {
+                HStack(spacing: 40) {
                     stat("\(score.percent)%", "Accuracy")
                     stat(score.score.formatted(), "Score")
                     stat("\(allScores.count)", "Marathons")
                 }
-                domainCard
-                HStack(spacing: 30) {
+                VStack(spacing: 20) {
                     if let onPlayAgain {
                         Button("Start a new Marathon", action: onPlayAgain)
                             .buttonStyle(TVChipStyle(accent: Tidbits.Palette.teal, selected: false))
-                            .focused($playAgainFocused)
+                            .focused($focus, equals: .playAgain)
                     }
                     Button("Done", action: onDone)
                         .buttonStyle(TVChipStyle(accent: Tidbits.Palette.blue, selected: false))
+                        .focused($focus, equals: .done)
+                    if !isHistorical {
+                        Button { showHistory = true } label: {
+                            Label("See Marathon history", systemImage: "clock.arrow.circlepath")
+                        }
+                        .buttonStyle(TVChipStyle(accent: Tidbits.Palette.teal, selected: false))
+                    }
                 }
                 .padding(.top, 8)
-                if !isHistorical {
-                    Button { showHistory = true } label: {
-                        Label("See Marathon history", systemImage: "clock.arrow.circlepath")
-                    }
-                    .buttonStyle(TVChipStyle(accent: Tidbits.Palette.teal, selected: false))
-                }
             }
-            .padding(90)
-            .frame(maxWidth: .infinity)
+            .frame(width: 700)
+            .focusSection()
+            domainCard
         }
+        .padding(.vertical, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         // Opened from the history it is its own cover, with nothing dark behind it (§5.1).
         .background(TVTheme.bg.ignoresSafeArea())
-        .defaultFocus($playAgainFocused, true)
+        .defaultFocus($focus, onPlayAgain == nil ? .done : .playAgain)
         .fullScreenCover(isPresented: $showHistory) { TVMarathonHistoryView() }
     }
 
@@ -1168,11 +1175,11 @@ struct TVMarathonResultsView: View {
 
     /// Per-domain accuracy bars — the measured-mastery map (not just a score).
     private var domainCard: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("Where you stood this run").font(.system(size: 34, weight: .heavy, design: .rounded)).foregroundStyle(TVTheme.text)
             ForEach(score.domainBreakdown.filter { $0.total > 0 }) { stat in domainRow(stat) }
         }
-        .frame(maxWidth: 1400)
+        .frame(maxWidth: 900)
     }
 
     private func domainRow(_ stat: MarathonDomainStat) -> some View {
@@ -1191,10 +1198,10 @@ struct TVMarathonResultsView: View {
                     Capsule().fill(cat.color).frame(width: max(10, geo.size.width * stat.accuracy))
                 }
             }
-            .frame(height: 18)
+            .frame(height: 10)
         }
-        .padding(20)
-        .background(RoundedRectangle(cornerRadius: 18).fill(TVTheme.panel))
+        .padding(.vertical, 8).padding(.horizontal, 20)
+        .background(RoundedRectangle(cornerRadius: 14).fill(TVTheme.panel))
     }
 
     private func stat(_ v: String, _ l: String) -> some View {

@@ -101,4 +101,12 @@ struct BotOpponentTests {
             if let choice = a.choiceIndex { #expect(choice == 0 || choice == 1) }
         }
     }
+
+    /// A level score is a tie, not the player's win.
+    @MainActor @Test func aTiedMatchIsNotCalledAWin() {
+        let match = BotMatch(bots: [.regular])
+        #expect(match.headline(you: 0) == "It's a tie!")
+        #expect(match.headline(you: 1) == "You won! 🎉")
+        #expect(match.headline(you: -1) == "\(BotProfile.regular.name) takes it")
+    }
 }

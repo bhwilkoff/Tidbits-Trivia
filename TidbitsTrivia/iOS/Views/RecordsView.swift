@@ -106,9 +106,9 @@ struct RecordsView: View {
         let totalQs = records.reduce(0) { $0 + $1.total }
         let pct = totalQs == 0 ? 0 : Int(Double(totalCorrect) / Double(totalQs) * 100)
         return ReflowStack(spacing: 12) {
-            StatBox(value: "\(records.count)", label: "Games", tint: Tidbits.Palette.grape)
+            StatBox(value: records.count.formatted(), label: "Games", tint: Tidbits.Palette.grape)
             StatBox(value: "\(pct)%", label: "Accuracy", tint: Tidbits.Palette.blue)
-            StatBox(value: "\(totalCorrect)", label: "Correct", tint: Tidbits.Palette.mint)
+            StatBox(value: totalCorrect.formatted(), label: "Correct", tint: Tidbits.Palette.mint)
         }
     }
 
@@ -434,7 +434,7 @@ struct GameRecapSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     ReflowStack(spacing: 14) {
-                        StatBox(value: "\(record.score)", label: "Score", tint: record.mode.accent)
+                        StatBox(value: record.score.formatted(), label: "Score", tint: record.mode.accent)
                         StatBox(value: "\(record.correct)/\(record.total)", label: "Correct", tint: Tidbits.Palette.mint)
                         StatBox(value: "\(Int(record.accuracy * 100))%", label: "Accuracy", tint: Tidbits.Palette.blue)
                     }

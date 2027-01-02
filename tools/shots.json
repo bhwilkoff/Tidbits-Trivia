@@ -680,6 +680,7 @@
   },
   "LiveLibraryPicker_macOS": {
    "apple": {
+    "real": true,
     "gallery": true
    },
    "expect": "Add"
@@ -1054,6 +1055,7 @@
   },
   "ProfileScreen": {
    "android": {
+    "real": true,
     "door": {
      "tidbits_open": "profile"
     },
@@ -1187,6 +1189,7 @@
   },
   "SharedItemScreen": {
    "android": {
+    "real": true,
     "gallery": "SharedItemScreen",
     "expect": "oldest.*Japan|Pompeii"
    }

@@ -3059,7 +3059,9 @@ private fun CreateScreen(onPlay: (List<Question>, String) -> Unit) {
     val suggestions = listOf("The Solar System", "Ancient Rome", "Jazz", "Volcanoes", "The Olympics", "Marie Curie")
     val tv = isTv()
     val firstSpark = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (tv) { delay(400); runCatching { firstSpark.requestFocus() } } }
+    val scroll = rememberScrollState()
+    // Focusing the chip scrolls the title off the top. The chip is on screen without that, so go back.
+    LaunchedEffect(Unit) { if (tv) { delay(400); runCatching { firstSpark.requestFocus() }; delay(400); scroll.animateScrollTo(0) } }
     fun generate(t: String) {
         if (t.trim().length < 2 || working) return
         working = true; error = null
@@ -3096,7 +3098,7 @@ private fun CreateScreen(onPlay: (List<Question>, String) -> Unit) {
             } else error = "Couldn't build a good quiz for “$topicT”. Try a broader subject."
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Create a quiz", fontSize = 30.sp, fontWeight = FontWeight.Black)
         Text("Pick any subject. We'll pull it from Wikipedia and build you a quiz.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         OutlinedTextField(topic, { topic = it }, label = { Text("e.g. The Renaissance") }, singleLine = true, modifier = Modifier.fillMaxWidth())

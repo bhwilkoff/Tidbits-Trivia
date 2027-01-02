@@ -46,7 +46,8 @@ public sealed class DailyBoardButton : Button
         var host = new ContentControl();
         var dialog = new FAContentDialog
         {
-            Title = $"Daily · {day}",
+            Title = "Daily · " + (DateOnly.TryParse(day, System.Globalization.CultureInfo.InvariantCulture, out var date)
+                ? date.ToString("ddd, MMM d") : day),
             CloseButtonText = "Done",
             Content = new ScrollViewer { Content = host, MaxHeight = 460, Width = 420 },
         };

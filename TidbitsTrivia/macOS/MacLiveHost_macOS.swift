@@ -1506,6 +1506,13 @@ struct LiveHostView_macOS: View {
                 sfxBar
                 HStack(spacing: 10) { audioClipBar; Divider().frame(height: 20); musicBedBar }
             }
+            // The narrowest cockpit: the output menu takes its own line, so the stingers fit.
+            VStack(alignment: .leading, spacing: 8) {
+                outputMenu
+                stingers
+                audioClipBar
+                musicBedBar
+            }
         }
     }
 
@@ -1513,14 +1520,24 @@ struct LiveHostView_macOS: View {
     /// (the venue PA when connected). Sounds are synthesized, so nothing is licensed or bundled.
     private var sfxBar: some View {
         HStack(spacing: 8) {
-            Menu {   // Wave B: route show audio to the venue PA (or any output device)
-                Button("System default") { LiveSFXBoard.shared.select(deviceID: nil, name: "System default") }
-                ForEach(LiveSFXBoard.availableOutputs(), id: \.id) { dev in
-                    Button(dev.name) { LiveSFXBoard.shared.select(deviceID: dev.id, name: dev.name) }
-                }
-            } label: { Label(LiveSFXBoard.shared.outputName, systemImage: "hifispeaker.fill") }
-                .menuStyle(.button).buttonStyle(CompactButtonStyle()).fixedSize()
+            outputMenu
             Divider().frame(height: 20)
+            stingers
+        }
+    }
+
+    private var outputMenu: some View {
+        Menu {   // Wave B: route show audio to the venue PA (or any output device)
+            Button("System default") { LiveSFXBoard.shared.select(deviceID: nil, name: "System default") }
+            ForEach(LiveSFXBoard.availableOutputs(), id: \.id) { dev in
+                Button(dev.name) { LiveSFXBoard.shared.select(deviceID: dev.id, name: dev.name) }
+            }
+        } label: { Label(LiveSFXBoard.shared.outputName, systemImage: "hifispeaker.fill") }
+            .menuStyle(.button).buttonStyle(CompactButtonStyle()).fixedSize()
+    }
+
+    private var stingers: some View {
+        HStack(spacing: 8) {
             ForEach(LiveSFXBoard.Stinger.allCases) { s in
                 Button { LiveSFXBoard.shared.play(s) } label: {
                     Label(s.label, systemImage: s.symbol)

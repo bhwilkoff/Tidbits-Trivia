@@ -149,4 +149,11 @@ final class BotMatch {
 
     /// Standings rows (bot side only — the caller weaves in the human player).
     var standings: [Seat] { seats.sorted { $0.score > $1.score } }
+
+    /// How the finished match is announced to the player who scored `you`.
+    func headline(you: Int) -> String {
+        guard let top = standings.first else { return "You won! 🎉" }
+        if you == top.score { return "It's a tie!" }
+        return you > top.score ? "You won! 🎉" : "\(top.bot.name) takes it"
+    }
 }

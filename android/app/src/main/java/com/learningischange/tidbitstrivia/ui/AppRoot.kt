@@ -737,7 +737,7 @@ private fun ClubHubRow(icon: ImageVector, title: String, subtitle: String, tint:
 private fun marathonHubSubtitle(run: MarathonRun?, history: List<MarathonScore>): String {
     if (run != null) return "Question ${run.currentIndex + 1} of ${run.total} — resume where you left off."
     val last = history.firstOrNull()
-    if (last != null) return "${(last.accuracy * 100).roundToInt()}% on your last run. Start another."
+    if (last != null) return "${last.percent}% on your last run. Start another."
     return "200 questions, graded by domain. Stop and resume anytime."
 }
 
@@ -746,7 +746,7 @@ private fun marathonSubtitle(isClub: Boolean, run: MarathonRun?, history: List<M
     if (!isClub) return Marathon.previewLine()
     if (run != null) return "Question ${run.currentIndex + 1} of ${run.total} — tap to resume"
     val last = history.firstOrNull()
-    if (last != null) return "${(last.accuracy * 100).roundToInt()}% on your last run — tap to start a new one"
+    if (last != null) return "${last.percent}% on your last run — tap to start a new one"
     return "200 questions. Play it across as many sittings as you like — we'll keep your place."
 }
 
@@ -2540,7 +2540,7 @@ private fun MarathonHistoryScreen(store: Store, onBack: () -> Unit, onClub: () -
                     ChunkyCard(onClick = { selected = s }, modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(14.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Column {
-                                Text("${s.correct}/${s.total} correct · ${(s.accuracy * 100).roundToInt()}%", fontWeight = FontWeight.Bold)
+                                Text("${s.correct}/${s.total} correct · ${s.percent}%", fontWeight = FontWeight.Bold)
                                 Text(java.text.DateFormat.getDateInstance().format(java.util.Date(s.date)), fontSize = 12.sp, color = ink.copy(alpha = 0.6f))
                             }
                             Text("${s.score}", fontWeight = FontWeight.Black, fontSize = 20.sp, color = accentText(Pops.teal))
@@ -2568,7 +2568,7 @@ private fun MarathonResultCard(
 ) {
     val history = remember(score) { Marathon.history(store) }
     val previous = remember(score, history) { history.firstOrNull { it.date < score.date } }
-    val acc = if (score.total == 0) 0 else (score.accuracy * 100).roundToInt()
+    val acc = score.percent
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).readable().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         ChunkyCard(fill = Pops.teal.copy(alpha = 0.18f), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 26.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -2583,11 +2583,11 @@ private fun MarathonResultCard(
         ChunkyCard(fill = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 14.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (previous != null) {
-                    val delta = ((score.accuracy - previous.accuracy) * 100).roundToInt()
+                    val delta = score.percentChange(since = previous)
                     Text(if (delta == 0) "Same as your last run" else "${if (delta > 0) "+" else ""}$delta% vs your last run",
                         fontWeight = FontWeight.Black, fontSize = 18.sp,
                         color = if (delta >= 0) accentText(Pops.mint) else accentText(Pops.coral))
-                    Text("Last run: ${(previous.accuracy * 100).roundToInt()}% · this run: $acc%",
+                    Text("Last run: ${previous.percent}% · this run: $acc%",
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                 } else {
                     Text("Your first Marathon", fontWeight = FontWeight.Black, fontSize = 18.sp)

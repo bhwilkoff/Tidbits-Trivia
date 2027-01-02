@@ -109,7 +109,7 @@ public static class Marathon
     {
         var last = records.MarathonHistory.FirstOrDefault();
         if (last is null) return null;
-        return $"{(int)Math.Round(last.Accuracy * 100)}% on your last run — Club turns 200 questions into a measured map of what you know.";
+        return $"{last.Percent}% on your last run — Club turns 200 questions into a measured map of what you know.";
     }
 
     /// Deterministic id pick from a seed — the same rank-and-slice `DailyPick`
